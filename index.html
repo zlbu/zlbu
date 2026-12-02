@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>즐부 — 경매·등기, 혼자 끝내는 힘</title>
-<meta name="description" content="즐부 박성찬의 경매·공매·셀프등기 실무 허브. 클래스유·클래스101·유튜브 강의, 저서 3권, 취득세 계산과 신청서·위임장을 만들어 주는 셀프등기 서류 생성기, 물건검색 챌린지와 1:1 상담을 한곳에서.">
+<title>즐부 — 경매·임대·셀프등기 무료 실전 도구함</title>
+<meta name="description" content="감정가와 월세만 넣으면 실투자금·월 순수익·연 수익률과 10% 적정 매입가가 바로 나오는 낙찰가 계산기, 등기부 위험신호 5초 체크, 취득세·채권을 계산해 신청서까지 만드는 셀프등기 생성기. 유튜브 무료강의 150편과 저서 4권. 회원가입 없이 무료.">
 <meta name="theme-color" content="#0A1220">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.json">
@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="즐부">
 <meta property="og:type" content="website">
-<meta property="og:title" content="즐부 — 경매·등기, 혼자 끝내는 힘">
-<meta property="og:description" content="클래스유·클래스101·유튜브 강의 520편, 저서 3권, 셀프등기 서류 생성기, 물건검색 챌린지와 1:1 상담을 한곳에.">
+<meta property="og:title" content="즐부 — 경매·임대·셀프등기 무료 실전 도구함">
+<meta property="og:description" content="낙찰가·수익률 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기, 유튜브 무료강의 150편, 저서 4권. 회원가입 없이 바로 쓰는 무료 실전 포털.">
 <meta property="og:image" content="https://zlbu.github.io/zlbu/assets/og-cover.jpg">
 <meta property="og:url" content="https://zlbu.github.io/zlbu/">
 <meta property="og:locale" content="ko_KR">
@@ -36,6 +36,9 @@
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.2 3.6h7.1l4.5 4.6V20a.8.8 0 0 1-.8.8H6.2a.8.8 0 0 1-.8-.8V4.4a.8.8 0 0 1 .8-.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 4v4.4h4.4M8.7 12.4h6.6M8.7 15.8h4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-kakao" viewBox="0 0 24 24"><rect x="3.4" y="5" width="17.2" height="11.8" rx="5.2" fill="currentColor"/><path d="M8.6 16.2 7.2 19.6l3.9-2.4z" fill="currentColor"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4.6" y="3" width="14.8" height="18" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.8 5.8h8.4v2.6H7.8z" fill="currentColor" opacity=".55"/><path d="M7.9 12h1.6M10.9 12h1.6M13.9 12h1.6M7.9 15.4h1.6M10.9 15.4h1.6M13.9 15.4h1.6M7.9 18.4h5.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.3 18.8 6v5.5c0 4.2-2.8 7.3-6.8 9.2-4-1.9-6.8-5-6.8-9.2V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.9 11.9 2.1 2.2 4-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m15.6 15.6 3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
 </svg>
 
 <div class="app">
@@ -44,16 +47,16 @@
       <span class="brand__mark" aria-hidden="true">즐</span>
       <span class="brand__text">
         <strong>즐부</strong>
-        <small>즐기는 부자들 · 경공매·등기 실무</small>
+        <small>무료 실전 도구함 · 경매·임대·셀프등기</small>
       </span>
     </div>
     <button class="install-btn" id="installBtn" type="button" hidden>앱 설치</button>
     <nav class="topnav" aria-label="주요 메뉴">
       <button class="topnav__btn is-active" type="button" data-tab="home" aria-current="page">홈</button>
-      <button class="topnav__btn" type="button" data-tab="lecture">강의·유튜브</button>
-      <button class="topnav__btn" type="button" data-tab="store">전자책·도구</button>
-      <button class="topnav__btn" type="button" data-tab="deed">등기 생성</button>
-      <button class="topnav__btn" type="button" data-tab="challenge">챌린지·상담</button>
+      <button class="topnav__btn" type="button" data-tab="videos">무료강의</button>
+      <button class="topnav__btn" type="button" data-tab="deed">셀프등기</button>
+      <button class="topnav__btn" type="button" data-tab="lecture">책·강의</button>
+      <button class="topnav__btn" type="button" data-tab="challenge">상담</button>
     </nav>
   </header>
 
@@ -61,71 +64,180 @@
 
     <!-- ================= 홈 ================= -->
     <section class="view" id="view-home" role="tabpanel" aria-labelledby="tab-home">
-      <div class="hero">
+      <div class="hero hero--tools">
         <div class="hero__bg" aria-hidden="true"></div>
         <div class="hero__inner">
-          <p class="eyebrow">즐기는 부자들 · 즐부 박성찬</p>
-          <h1 class="hero__title">경매·등기,<br><em>혼자 끝내는 힘</em></h1>
-          <p class="hero__desc">클래스유 기초강의·클래스101·유튜브 강의 520편과 저서 3권, 1:1 상담까지 — 즐부가 쌓아온 실무를 한곳에 모았습니다.</p>
+          <p class="eyebrow">무료 실전 도구함 · 즐부</p>
+          <h1 class="hero__title">경매·임대·셀프등기<br><em>계산부터 서류까지</em></h1>
+          <p class="hero__desc">경매 사이트 보다가 바로 쓰세요. 회원가입 없이, 입력값은 이 기기에만 남습니다.</p>
 
-          <ul class="stats" aria-label="주요 실적">
-            <li><strong>290<sup>건</sup></strong><span>셀프등기</span></li>
-            <li><strong>110<sup>건</sup></strong><span>경·공매·명도</span></li>
-            <li><strong>3<sup>권</sup></strong><span>저서</span></li>
-          </ul>
-
-          <div class="cta-row">
-            <a class="btn btn--primary" href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">물건검색 챌린지 참여</a>
-            <a class="btn btn--ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSfJ6wxm55cJX0zQkpUvkW0kQweoBFYHekkm5fqNrBP9eZocig/viewform" target="_blank" rel="noopener">1:1 상담</a>
+          <div class="hero__tools">
+            <a class="hero__tool" href="#calc" data-scroll="calc">
+              <svg><use href="#i-calc"/></svg><b>낙찰가·수익률</b><span>10초 계산</span>
+            </a>
+            <a class="hero__tool" href="#risk" data-scroll="risk">
+              <svg><use href="#i-shield"/></svg><b>등기부 위험신호</b><span>5초 체크</span>
+            </a>
+            <button class="hero__tool" type="button" data-go="deed">
+              <svg><use href="#i-doc"/></svg><b>셀프등기 서류</b><span>신청서·위임장</span>
+            </button>
+            <button class="hero__tool" type="button" data-go="videos">
+              <svg><use href="#i-play"/></svg><b>무료강의</b><span><span data-videos-count>150</span>편 모아보기</span>
+            </button>
           </div>
-          <a class="hero__kakao" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">
-            <svg><use href="#i-kakao"/></svg> 카카오톡 채널로 바로 문의 — 24시간 열려 있습니다
-          </a>
         </div>
       </div>
 
       <div class="wrap">
+
+        <!-- ---------- 도구 1 : 계산기 ---------- -->
+        <section class="card toolbox" id="calc" aria-labelledby="calcTitle">
+          <header class="toolbox__head">
+            <p class="kicker"><span>도구 1</span> 실시간 계산</p>
+            <h2 id="calcTitle">낙찰가 · 월세 수익률 계산기</h2>
+            <p class="toolbox__lead">감정가·월세·대출만 넣으면 <b>실투자금</b>, <b>월 이자 vs 월 순수익</b>, <b>연 수익률</b>과 <b>10% 기준 적정 매입가</b>까지 바로 나옵니다.</p>
+          </header>
+
+          <div class="calc" id="calcApp">
+            <div class="calc__grid">
+              <label class="calc__f">
+                <span>감정가 <em>선택</em></span>
+                <span class="calc__won"><input id="cAppraisal" type="text" inputmode="numeric" placeholder="350,000,000" autocomplete="off"><i>원</i></span>
+              </label>
+              <label class="calc__f">
+                <span>예상 매입가</span>
+                <span class="calc__won"><input id="cPrice" type="text" inputmode="numeric" placeholder="250,000,000" autocomplete="off"><i>원</i></span>
+              </label>
+              <label class="calc__f">
+                <span>예상 보증금</span>
+                <span class="calc__won"><input id="cDeposit" type="text" inputmode="numeric" placeholder="30,000,000" autocomplete="off"><i>원</i></span>
+              </label>
+              <label class="calc__f">
+                <span>예상 월세</span>
+                <span class="calc__won"><input id="cRent" type="text" inputmode="numeric" placeholder="1,100,000" autocomplete="off"><i>원</i></span>
+              </label>
+              <label class="calc__f">
+                <span>LTV <em>매입가 대비</em></span>
+                <span class="calc__won"><input id="cLtv" type="number" inputmode="decimal" min="0" max="100" step="1" value="70"><i>%</i></span>
+              </label>
+              <label class="calc__f">
+                <span>대출 연이율</span>
+                <span class="calc__won"><input id="cRate" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="4.5"><i>%</i></span>
+              </label>
+              <label class="calc__f">
+                <span>명도비</span>
+                <span class="calc__won"><input id="cEvict" type="text" inputmode="numeric" placeholder="2,000,000" autocomplete="off" value="2,000,000"><i>원</i></span>
+              </label>
+              <label class="calc__f">
+                <span>수리비</span>
+                <span class="calc__won"><input id="cRepair" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><i>원</i></span>
+              </label>
+              <label class="calc__f calc__f--full">
+                <span>물건 종류 <em>취득세 자동</em></span>
+                <select id="cKind">
+                  <option value="house">주택 (1~2주택)</option>
+                  <option value="other">상가·오피스텔·지식산업센터 (4.6%)</option>
+                  <option value="multi">주택 3주택 이상 (8%)</option>
+                </select>
+              </label>
+              <label class="calc__f calc__f--full">
+                <span>기타 비용 <em>등기·채권·법무 등</em></span>
+                <span class="calc__won"><input id="cEtc" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><i>원</i></span>
+              </label>
+            </div>
+
+            <label class="calc__chk"><input type="checkbox" id="cFarm"><span>전용 85㎡ 초과 (농어촌특별세 0.2%)</span></label>
+
+            <div class="calc__out" id="calcOut" aria-live="polite"></div>
+
+            <div class="calc__bar">
+              <button class="btn btn--ghost btn--sm" type="button" id="calcSample">예시값 넣기</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="calcClear">지우기</button>
+            </div>
+            <p class="calc__foot">2026년 현행 취득세율(지방세법) 기준 참고값입니다. 실제 고지액은 위택스, 대출 조건은 은행 창구 기준으로 확인하세요. 이자만 계산하며 원리금 균등 상환은 아닙니다.</p>
+          </div>
+        </section>
+
+        <!-- ---------- 도구 2 : 위험신호 ---------- -->
+        <section class="card toolbox toolbox--risk" id="risk" aria-labelledby="riskTitle">
+          <header class="toolbox__head">
+            <p class="kicker"><span>도구 2</span> 5초 체크</p>
+            <h2 id="riskTitle">등기부 위험신호 5초 체크</h2>
+            <p class="toolbox__lead">등기부등본을 보면서 해당되는 항목만 눌러 보세요. 지금 확인해야 할 순서를 바로 알려드립니다.</p>
+          </header>
+
+          <div class="risk" id="riskApp">
+            <div class="risk__list" role="group" aria-label="등기부 위험신호">
+              <label class="risk__item" data-risk="mortgage" data-level="caution">
+                <input type="checkbox">
+                <span class="risk__box" aria-hidden="true"></span>
+                <span class="risk__txt"><b>근저당 채권최고액이 예상 낙찰가보다 크다</b><small>을구 1번 근저당 · 채권최고액</small></span>
+              </label>
+              <label class="risk__item" data-risk="seizure" data-level="caution">
+                <input type="checkbox">
+                <span class="risk__box" aria-hidden="true"></span>
+                <span class="risk__txt"><b>가압류·압류가 남아 있다</b><small>갑구 압류 · 가압류 · 배당요구</small></span>
+              </label>
+              <label class="risk__item" data-risk="tenant" data-level="stop">
+                <input type="checkbox">
+                <span class="risk__box" aria-hidden="true"></span>
+                <span class="risk__txt"><b>전입일이 근저당·압류 접수일보다 앞선 임차인이 있다</b><small>대항력 있는 임차인 · 전입세대 열람</small></span>
+              </label>
+              <label class="risk__item" data-risk="injunction" data-level="stop">
+                <input type="checkbox">
+                <span class="risk__box" aria-hidden="true"></span>
+                <span class="risk__txt"><b>가처분 등기가 있다</b><small>처분금지가처분 · 본안 소송</small></span>
+              </label>
+              <label class="risk__item" data-risk="lien" data-level="stop">
+                <input type="checkbox">
+                <span class="risk__box" aria-hidden="true"></span>
+                <span class="risk__txt"><b>유치권 신고 또는 점유자가 있다</b><small>현황조사서 · 점유 관계</small></span>
+              </label>
+              <label class="risk__item" data-risk="provisional" data-level="stop">
+                <input type="checkbox">
+                <span class="risk__box" aria-hidden="true"></span>
+                <span class="risk__txt"><b>가등기(소유권이전청구권)가 있다</b><small>갑구 가등기 · 본등기 청구</small></span>
+              </label>
+              <label class="risk__item" data-risk="separate" data-level="caution">
+                <input type="checkbox">
+                <span class="risk__box" aria-hidden="true"></span>
+                <span class="risk__txt"><b>토지와 건물 소유자가 다르다</b><small>별도 등기 · 대지권 · 법정지상권</small></span>
+              </label>
+              <label class="risk__item" data-risk="late" data-level="caution">
+                <input type="checkbox">
+                <span class="risk__box" aria-hidden="true"></span>
+                <span class="risk__txt"><b>배당요구 종기 이후에 전입한 임차인이 있다</b><small>전입세대 열람 · 배당요구 내역</small></span>
+              </label>
+            </div>
+
+            <div class="risk__verdict" id="riskVerdict" aria-live="polite"></div>
+            <p class="risk__foot">체크한 항목만 판단합니다. 등기부등본·전입세대 열람·현황조사서는 입찰 전에 직접 확인하세요. 이 화면은 교육용 참고이며 법률 자문이 아닙니다.</p>
+          </div>
+        </section>
+
+        <!-- ---------- 빠른 이동 ---------- -->
+        <div class="promo-duo">
+          <button class="promo-card" type="button" data-go="deed">
+            <span class="promo-card__ico"><svg><use href="#i-doc"/></svg></span>
+            <strong>셀프등기 서류 생성기</strong>
+            <span>취득세·채권 계산하고 신청서·위임장·체크리스트를 바로 인쇄</span>
+            <i>바로 만들기 <svg><use href="#i-arrow"/></svg></i>
+          </button>
+          <button class="promo-card" type="button" data-go="videos">
+            <span class="promo-card__ico"><svg><use href="#i-play"/></svg></span>
+            <strong>유튜브 무료강의 <span data-videos-count>150</span>편</strong>
+            <span>기초강의·등기부·명도·셀프등기, 주제별로 골라 보기</span>
+            <i>강의 모아보기 <svg><use href="#i-arrow"/></svg></i>
+          </button>
+        </div>
+
+        <p class="trust-line">셀프등기 <b>290건</b> · 경·공매·명도 <b>110건</b> · 저서 <b>4권</b> — 이 도구들은 그 현장에서 쓰던 순서를 그대로 옮긴 것입니다.</p>
+
         <div class="card philosophy">
           <p class="philosophy__tag">휴먼 인 더 루프</p>
-          <p class="philosophy__line">“AI가 계산은 대신해도,<br>마지막 판단은 사람이 합니다.”</p>
-          <p class="philosophy__body">즐부의 강의·도구·상담은 모두 그 판단을 내 손에 남기는 쪽으로 만들어져 있습니다. 대신 안 되는 것은 안 된다고 말합니다. 물건이 맞지 않으면 다음 물건을 권합니다.</p>
+          <p class="philosophy__line">“계산은 도구가,<br>마지막 판단은 사람이 합니다.”</p>
+          <p class="philosophy__body">도구는 숫자와 순서를 대신합니다. 대신 안 되는 것은 안 된다고 말하는 것 — 물건이 맞지 않으면 다음 물건을 권합니다.</p>
         </div>
-
-        <h2 class="section-title">바로 가기</h2>
-        <div class="quick-grid">
-          <a class="quick" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">
-            <span class="quick__ico"><svg><use href="#i-kakao"/></svg></span>
-            <span class="quick__title">카카오톡 24시간</span>
-            <span class="quick__sub">챌린지·상담 한 줄 문의</span>
-          </a>
-          <button class="quick" type="button" data-go="lecture">
-            <span class="quick__ico"><svg><use href="#i-play"/></svg></span>
-            <span class="quick__title">강의·유튜브</span>
-            <span class="quick__sub">기초부터 실전까지</span>
-          </button>
-          <button class="quick" type="button" data-go="store">
-            <span class="quick__ico"><svg><use href="#i-book"/></svg></span>
-            <span class="quick__title">전자책·도구</span>
-            <span class="quick__sub">저서 3권 · 엑셀 도구</span>
-          </button>
-          <button class="quick" type="button" data-go="challenge">
-            <span class="quick__ico"><svg><use href="#i-chat"/></svg></span>
-            <span class="quick__title">챌린지·상담</span>
-            <span class="quick__sub">2년 반의 기록</span>
-          </button>
-          <button class="quick quick--wide" type="button" data-go="deed">
-            <span class="quick__ico"><svg><use href="#i-doc"/></svg></span>
-            <span class="quick__title">등기 생성기</span>
-            <span class="quick__sub">취득세·채권 계산하고 신청서·위임장까지 바로 인쇄</span>
-          </button>
-        </div>
-
-        <h2 class="section-title">즐부가 하는 일</h2>
-        <ol class="steps">
-          <li><span class="steps__no">01</span><div><strong>가르칩니다</strong><p>실전 기수반 1~37기, 등기부·재개발·대항력 특강, 클래스유·클래스101.</p></div></li>
-          <li><span class="steps__no">02</span><div><strong>도구로 남깁니다</strong><p>셀프등기 자동완성 엑셀, 계약서 템플릿, 검산도표 — 손으로 쓰는 대신 순서를 남깁니다.</p></div></li>
-          <li><span class="steps__no">03</span><div><strong>끝까지 봅니다</strong><p>낙찰 뒤 권리·명도·등기까지. 60분 상담과 정리본으로 다음 행동을 정리합니다.</p></div></li>
-        </ol>
 
         <h2 class="section-title">채널</h2>
         <div class="chips">
@@ -142,23 +254,449 @@
 
         <div class="install-card" id="installCard">
           <div>
-            <strong>홈 화면에 추가하면 앱처럼 열립니다</strong>
-            <p>주소창 없이 전체 화면으로 열리고, 한 번 열면 오프라인에서도 표지가 뜹니다.</p>
+            <strong>홈 화면에 추가하면 계산기가 앱처럼 열립니다</strong>
+            <p>주소창 없이 전체 화면으로 열리고, 한 번 열면 오프라인에서도 계산기와 등기 생성기가 뜹니다.</p>
           </div>
           <button class="btn btn--small" id="installBtn2" type="button" hidden>추가</button>
         </div>
       </div>
     </section>
 
-    <!-- ================= 강의·유튜브 ================= -->
+    <!-- ================= 무료강의 ================= -->
+    <section class="view" id="view-videos" role="tabpanel" aria-labelledby="tab-videos" hidden>
+      <div class="wrap">
+        <header class="page-head">
+          <p class="eyebrow">유튜브 무료강의 · @zlbutv</p>
+          <h1>올린 강의,<br>한 곳에 모았습니다</h1>
+          <p>즐부공감 채널에 공개된 실전 강의 <b data-videos-count>150</b>편입니다. 보고 싶은 주제만 골라 보세요. 전부 무료입니다.</p>
+        </header>
+
+        <h2 class="section-title">먼저 볼 3편</h2>
+        <div class="start3">
+          <a class="vcard vcard--start" href="https://www.youtube.com/watch?v=9SIV7PBZkNk" target="_blank" rel="noopener">
+            <span class="vcard__thumb"><img src="https://i.ytimg.com/vi/9SIV7PBZkNk/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="vcard__dur">11:48</span></span>
+            <span class="vcard__title">기초 01강 · 마인드깨기</span>
+            <span class="vcard__tag">처음 시작</span>
+          </a>
+          <a class="vcard vcard--start" href="https://www.youtube.com/watch?v=eKEttBWglEI" target="_blank" rel="noopener">
+            <span class="vcard__thumb"><img src="https://i.ytimg.com/vi/eKEttBWglEI/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="vcard__dur">4:58</span></span>
+            <span class="vcard__title">기초 28강 · 등기부 기초지식</span>
+            <span class="vcard__tag">등기부 읽기</span>
+          </a>
+          <a class="vcard vcard--start" href="https://www.youtube.com/watch?v=Ou6G-Y7Z7eg" target="_blank" rel="noopener">
+            <span class="vcard__thumb"><img src="https://i.ytimg.com/vi/Ou6G-Y7Z7eg/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="vcard__dur">27:27</span></span>
+            <span class="vcard__title">일반매매 셀프등기 20분</span>
+            <span class="vcard__tag">셀프등기</span>
+          </a>
+        </div>
+
+        <h2 class="section-title">주제별로 찾기</h2>
+        <div class="vfilter" id="vFilter" role="group" aria-label="주제 필터">
+          <button class="vchip is-on" type="button" data-cat="all" aria-pressed="true">전체 <span data-cat-count="all">150</span></button>
+          <button class="vchip" type="button" data-cat="basic" aria-pressed="false">기초·입문 <span data-cat-count="basic">0</span></button>
+          <button class="vchip" type="button" data-cat="rights" aria-pressed="false">권리분석·경매 <span data-cat-count="rights">0</span></button>
+          <button class="vchip" type="button" data-cat="deed" aria-pressed="false">셀프등기·서류 <span data-cat-count="deed">0</span></button>
+          <button class="vchip" type="button" data-cat="rent" aria-pressed="false">임대·월세 <span data-cat-count="rent">0</span></button>
+          <button class="vchip" type="button" data-cat="case" aria-pressed="false">사례·챌린지 <span data-cat-count="case">0</span></button>
+        </div>
+
+        <div class="vsearch">
+          <svg><use href="#i-search"/></svg>
+          <input id="vQuery" type="search" placeholder="제목으로 찾기 — 명도, 취득세, 대항력" autocomplete="off" aria-label="강의 제목 검색">
+          <button class="vsearch__x" type="button" id="vQueryClear" hidden aria-label="검색어 지우기">×</button>
+        </div>
+
+        <p class="vcount" id="vCount">150편</p>
+        <div class="vgrid" id="vGrid"></div>
+        <p class="vempty" id="vEmpty" hidden>해당하는 강의가 없습니다. 다른 주제나 검색어로 찾아보세요.</p>
+        <button class="btn btn--ghost btn--sm vmore" id="vMore" type="button" hidden>더 보기</button>
+
+        <h2 class="section-title">재생목록으로 순서대로</h2>
+        <div class="playlists">
+          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQAfkrezisxvmq0yKGyE-z_" target="_blank" rel="noopener">
+            <strong>즐부의 경매기초 강의 모음</strong><span>78개 · 처음 시작할 때</span>
+          </a>
+          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNTVHqKZgdSVLn1C4XBqDGND" target="_blank" rel="noopener">
+            <strong>등기부설명</strong><span>31개 · 등기부 읽기</span>
+          </a>
+          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNRXfhwQ3634go1118Yl5VKZ" target="_blank" rel="noopener">
+            <strong>등기부멱살강의</strong><span>44개 · 권리분석 심화</span>
+          </a>
+          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNSjtDxcqHxTbPS2O9L-UDbW" target="_blank" rel="noopener">
+            <strong>부동산경매팁</strong><span>119개 · 실전 요령</span>
+          </a>
+          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNSRYGZFt0cuYDJcUiz62tSA" target="_blank" rel="noopener">
+            <strong>수익 성과 사례</strong><span>32개 · 수강생 기록</span>
+          </a>
+          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQHHXGIxFhR66VMfGu66L8g" target="_blank" rel="noopener">
+            <strong>마인드셋</strong><span>55개 · 오래 남는 태도</span>
+          </a>
+          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQyrpdVddYdNglp5y8z6Rpx" target="_blank" rel="noopener">
+            <strong>독서</strong><span>46개 · 함께 읽는 책</span>
+          </a>
+        </div>
+        <article class="card yt-channel">
+          <div class="yt-channel__top">
+            <img src="assets/profile.jpg" alt="" width="56" height="56" loading="lazy">
+            <div>
+              <strong>즐부공감</strong>
+              <span>@zlbutv · 구독자 1.16천명 · 영상 520개</span>
+            </div>
+            <a class="btn btn--primary btn--sm" href="https://www.youtube.com/@zlbutv" target="_blank" rel="noopener">채널 열기</a>
+          </div>
+          <p>새 강의는 유튜브에 먼저 올라갑니다. 구독해 두시면 이 목록에 없는 최신 영상도 바로 보실 수 있습니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 도구 3 : 셀프등기 ================= -->
+    <!-- ================= 등기 생성기 ================= -->
+    <section class="view" id="view-deed" role="tabpanel" aria-labelledby="tab-deed" hidden>
+      <div class="wrap">
+        <header class="page-head">
+          <p class="eyebrow">셀프등기 도구</p>
+          <h1>서류까지,<br>한 번에 만듭니다</h1>
+          <p>일반매매·경매·공매 중 하나를 고르고 값을 넣으면 취득세·국민주택채권·등기신청수수료를 계산해 <strong>신청서·위임장·취득세 신고서·체크리스트</strong>를 바로 만듭니다. A4로 인쇄하거나 PDF로 저장해 그대로 쓰세요.</p>
+        </header>
+
+        <div class="deed-privacy" role="note">
+          <span class="deed-privacy__ico" aria-hidden="true">🔒</span>
+          <p><strong>입력한 내용은 이 브라우저에만 남습니다.</strong> 이름·주민등록번호·주소·금액은 어떤 서버로도 보내지 않고 이 기기의 저장소에만 보관합니다. 공용 기기에서는 ‘입력 지우기’를 눌러 주세요.</p>
+        </div>
+
+        <form class="deed-ui" id="deedForm" autocomplete="off" novalidate>
+
+          <!-- 1. 유형 -->
+          <div class="deed-block">
+            <h2 class="deed-block__t"><span>1</span>어떤 등기인가요</h2>
+            <div class="type-grid" role="radiogroup" aria-label="등기 유형">
+              <button type="button" class="type-card is-on" data-type="sale" role="radio" aria-checked="true">
+                <b>일반매매</b><small>매도인·매수인 직거래</small>
+              </button>
+              <button type="button" class="type-card" data-type="auction" role="radio" aria-checked="false">
+                <b>경매</b><small>법원 매각 (타경)</small>
+              </button>
+              <button type="button" class="type-card" data-type="gongmae" role="radio" aria-checked="false">
+                <b>공매</b><small>온비드 · 캠코</small>
+              </button>
+            </div>
+            <div class="deed-sub" data-show="auction" hidden>
+              <label class="radio"><input type="radio" name="auctionMode" value="chuktak" checked><span>법원 촉탁 (표준)</span></label>
+              <label class="radio"><input type="radio" name="auctionMode" value="direct"><span>직접 등기 신청</span></label>
+            </div>
+            <p class="deed-tip" data-show="auction" hidden>촉탁은 법원이 등기소에 넘기는 방식이고, 직접 등기는 매수인이 매각허가결정 정본을 들고 등기소에 내는 방식입니다. 서류와 순서가 다릅니다.</p>
+          </div>
+
+          <!-- 2. 부동산 -->
+          <div class="deed-block">
+            <h2 class="deed-block__t"><span>2</span>부동산</h2>
+            <div class="field-grid">
+              <div class="field field--full">
+                <label for="fAddr">소재지</label>
+                <input id="fAddr" type="text" placeholder="서울특별시 송파구 올림픽로 300, 101동 1001호">
+              </div>
+              <div class="field field--full">
+                <label for="fDisplay">부동산의 표시 <em>면적·구조·대지권 비율</em></label>
+                <textarea id="fDisplay" rows="3" placeholder="철근콘크리트조 84.74㎡&#10;대지권 비율 49,671.6분의 43.10"></textarea>
+              </div>
+              <div class="field">
+                <label for="fUniq">부동산 고유번호</label>
+                <input id="fUniq" type="text" inputmode="numeric" placeholder="1173-2026-0001">
+              </div>
+              <div class="field">
+                <label for="fKind">물건 종류</label>
+                <select id="fKind">
+                  <option value="house">주택</option>
+                  <option value="land">토지</option>
+                  <option value="building">건축물·상가</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fArea">전용면적 <em>㎡ · 농특세 85㎡ 판정</em></label>
+                <input id="fArea" type="number" step="0.01" min="0" inputmode="decimal" placeholder="84.74">
+              </div>
+              <div class="field">
+                <label for="fStd">시가표준액 <em>공시가격</em></label>
+                <div class="money-wrap"><input class="js-money" id="fStd" type="text" inputmode="numeric" placeholder="620,000,000"></div>
+              </div>
+              <div class="field">
+                <label for="fRegion">채권 매입률 지역</label>
+                <select id="fRegion">
+                  <option value="metro">서울특별시 · 광역시</option>
+                  <option value="other">그 밖의 지역</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 금액과 날짜 -->
+          <div class="deed-block">
+            <h2 class="deed-block__t"><span>3</span>금액과 날짜</h2>
+            <div class="field-grid">
+              <div class="field field--full">
+                <label for="fAmount"><span id="lbAmount">거래가액</span></label>
+                <div class="money-wrap"><input class="js-money" id="fAmount" type="text" inputmode="numeric" placeholder="1,150,000,000"></div>
+              </div>
+              <div class="field">
+                <label for="fDate1" id="lbDate1">매매 계약일</label>
+                <input id="fDate1" type="date">
+              </div>
+              <div class="field">
+                <label for="fDate2" id="lbDate2">잔금 완납일</label>
+                <input id="fDate2" type="date">
+              </div>
+              <div class="field field--full" data-show="sale">
+                <label for="fDealNo">거래신고관리번호 <em>없으면 비워 두세요</em></label>
+                <input id="fDealNo" type="text" placeholder="2026-1173-0001">
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 사건 정보 -->
+          <div class="deed-block" data-show="auction,gongmae" hidden>
+            <h2 class="deed-block__t"><span>4</span>사건 정보</h2>
+            <div class="field-grid" data-show="auction" hidden>
+              <div class="field">
+                <label for="fCourt">법원</label>
+                <input id="fCourt" type="text" placeholder="서울동부지방법원">
+              </div>
+              <div class="field">
+                <label for="fCaseNo">사건번호</label>
+                <input id="fCaseNo" type="text" placeholder="2025타경105432">
+              </div>
+              <div class="field">
+                <label for="fCreditor">채권자</label>
+                <input id="fCreditor" type="text" placeholder="○○신용협동조합">
+              </div>
+              <div class="field">
+                <label for="fDebtor">채무자</label>
+                <input id="fDebtor" type="text" placeholder="김채무">
+              </div>
+              <div class="field">
+                <label for="fOwner">소유자 <em>등기의무자</em></label>
+                <input id="fOwner" type="text" placeholder="김채무">
+              </div>
+            </div>
+            <div class="field-grid" data-show="gongmae" hidden>
+              <div class="field">
+                <label for="fDisposer">처분청 <em>위임기관</em></label>
+                <input id="fDisposer" type="text" placeholder="○○세무서">
+              </div>
+              <div class="field">
+                <label for="fManageNo">관리번호</label>
+                <input id="fManageNo" type="text" placeholder="2026-0001-001">
+              </div>
+              <div class="field">
+                <label for="fGmDebtor">체납자 <em>등기의무자</em></label>
+                <input id="fGmDebtor" type="text" placeholder="김체납">
+              </div>
+              <div class="field">
+                <label for="fGmRrn">체납자 주민등록번호</label>
+                <input id="fGmRrn" type="text" inputmode="numeric" placeholder="781021-1000000">
+              </div>
+              <div class="field field--full">
+                <label for="fGmAddr">체납자 주소</label>
+                <input id="fGmAddr" type="text" placeholder="서울특별시 노원구 노해로 00">
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. 세율 조건 -->
+          <div class="deed-block" id="houseOnly">
+            <h2 class="deed-block__t"><span>5</span>세율 조건 <em>주택일 때</em></h2>
+            <div class="field-grid">
+              <div class="field">
+                <label for="fHouseCount">취득 후 1세대 주택 수</label>
+                <select id="fHouseCount">
+                  <option value="1">1주택</option>
+                  <option value="2">2주택</option>
+                  <option value="3">3주택</option>
+                  <option value="4">4주택 이상</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fFirstLimit">생애최초 감면 한도</label>
+                <select id="fFirstLimit">
+                  <option value="2000000">200만원 (일반)</option>
+                  <option value="3000000">300만원 (60㎡ 이하 소형 등)</option>
+                </select>
+              </div>
+            </div>
+            <div class="chk-grid">
+              <label class="chk"><input id="fAdjust" type="checkbox"><span>조정대상지역 주택<small>서울 25개 구·경기 일부. 계약일 기준 국토부 고시 확인</small></span></label>
+              <label class="chk"><input id="fTemp2" type="checkbox"><span>일시적 2주택<small>2주택일 때만. 기한 내 종전 주택 처분 조건</small></span></label>
+              <label class="chk"><input id="fFirst" type="checkbox"><span>생애최초 취득<small>본인·배우자 무주택, 12억원 이하 (2028.12.31까지)</small></span></label>
+            </div>
+          </div>
+
+          <!-- 6. 당사자 -->
+          <div class="deed-block">
+            <h2 class="deed-block__t"><span>6</span>당사자</h2>
+            <div data-show="sale">
+              <p class="deed-tip" style="margin:0 0 8px">매도인</p>
+              <div class="field-grid">
+                <div class="field"><label for="fSellerName">성명</label><input id="fSellerName" type="text" placeholder="김매도"></div>
+                <div class="field"><label for="fSellerRrn">주민등록번호</label><input id="fSellerRrn" type="text" inputmode="numeric" placeholder="700101-1000000"></div>
+                <div class="field"><label for="fSellerTel">전화번호</label><input id="fSellerTel" type="text" inputmode="tel" placeholder="010-0000-0001"></div>
+                <div class="field field--full"><label for="fSellerAddr">주소</label><input id="fSellerAddr" type="text" placeholder="서울특별시 송파구 올림픽로 300, 101동 1001호"></div>
+              </div>
+            </div>
+            <p class="deed-tip" style="margin:12px 0 8px">매수인 <span data-show="auction,gongmae">— 등기권리자·청구인</span></p>
+            <div class="field-grid">
+              <div class="field"><label for="fBuyerName">성명</label><input id="fBuyerName" type="text" placeholder="홍즐부"></div>
+              <div class="field"><label for="fBuyerRrn">주민등록번호</label><input id="fBuyerRrn" type="text" inputmode="numeric" placeholder="810228-1000000"></div>
+              <div class="field"><label for="fBuyerTel">전화번호</label><input id="fBuyerTel" type="text" inputmode="tel" placeholder="010-0000-0002"></div>
+              <div class="field field--full"><label for="fBuyerAddr">주소</label><input id="fBuyerAddr" type="text" placeholder="서울특별시 송파구 올림픽로 300, 101동 1001호"></div>
+            </div>
+            <p class="deed-tip" style="margin:12px 0 8px">대리인 <em>직접 방문하면 비워 두세요</em></p>
+            <div class="field-grid">
+              <div class="field"><label for="fAgentName">성명</label><input id="fAgentName" type="text" placeholder="박대리"></div>
+              <div class="field"><label for="fAgentTel">전화번호</label><input id="fAgentTel" type="text" inputmode="tel" placeholder="010-0000-0003"></div>
+              <div class="field field--full"><label for="fAgentAddr">주소</label><input id="fAgentAddr" type="text" placeholder="서울특별시 송파구 올림픽로 300, 101동 1002호"></div>
+            </div>
+          </div>
+
+          <!-- 7. 비용 조건 -->
+          <div class="deed-block">
+            <h2 class="deed-block__t"><span>7</span>비용 조건</h2>
+            <div class="field-grid">
+              <div class="field">
+                <label for="fDiscount">채권 즉시매도 할인율 <em>% · 당일 고시</em></label>
+                <input id="fDiscount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="15">
+              </div>
+              <div class="field">
+                <label for="fFeeMethod">등기신청 방식</label>
+                <select id="fFeeMethod">
+                  <option value="paper">서면 방문 (18,000원)</option>
+                  <option value="eform">전자표준양식 (15,000원)</option>
+                  <option value="online">전자신청 (10,000원)</option>
+                </select>
+              </div>
+              <div class="field" data-show="auction,gongmae" hidden>
+                <label for="fErasures">말소할 등기 건수</label>
+                <input id="fErasures" type="number" min="0" step="1" inputmode="numeric" placeholder="3">
+              </div>
+              <div class="field field--full" data-show="auction,gongmae" hidden>
+                <label for="fErasureList">말소할 사항 <em>한 줄에 하나 · 순위번호 | 등기목적 | 접수일자 | 접수번호 | 비고</em></label>
+                <textarea id="fErasureList" rows="3" placeholder="갑구 3번 | 압류 | 2025. 3. 6. | 802563 | 채권자 ○○세무서&#10;을구 11번 | 근저당권설정 | 2024. 7. 9. | 116759 | 채권최고액 3억원"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="deed-tools">
+            <button class="btn btn--primary btn--sm" type="button" id="deedPrint">인쇄 / PDF 저장</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="deedCopy">텍스트 복사</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="deedSample">예시값 넣기</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="deedReset">입력 지우기</button>
+          </div>
+        </form>
+
+        <section class="deed-sum" id="deedSum"></section>
+
+        <section class="deed-out" id="deedOut">
+          <div class="deed-out__head no-print">
+            <h2 class="section-title">생성된 서류</h2>
+            <p class="deed-out__hint">A4에 맞춰 짜여 있습니다. PDF로 받으려면 인쇄 창에서 ‘PDF로 저장’을 고르세요. 값을 바꾸면 서류도 바로 다시 만들어집니다.</p>
+          </div>
+          <div id="deedDocs"></div>
+        </section>
+
+        <div class="card deed-cta no-print">
+          <strong>권리관계가 복잡하거나 직접 다녀야 할 때</strong>
+          <p>압류·가처분 말소, 배당, 명도, 보정 요구처럼 계산만으로 끝나지 않는 일은 1:1로 봅니다. 셀프등기 자동완성 엑셀 3종(경매·일반매매·공매)도 함께 안내합니다.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary btn--sm" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카카오톡 1:1 상담</a>
+            <a class="btn btn--ghost btn--sm" href="#store" data-go="store">엑셀 3종 안내</a>
+          </div>
+        </div>
+        <p class="fineprint no-print">계산은 2026년 현행 세율·수수료(지방세법·농어촌특별세법·주택도시기금법 시행령·등기사항증명서 등 수수료규칙)를 기준으로 한 참고값입니다. 실제 고지액은 위택스·이택스와 은행 창구의 당일 기준을 따르며, 이 화면은 세무·법률 자문이 아닙니다.</p>
+      </div>
+    </section>
+    <!-- ================= 책·강의 ================= -->
     <section class="view" id="view-lecture" role="tabpanel" aria-labelledby="tab-lecture" hidden>
       <div class="wrap">
         <header class="page-head">
-          <p class="eyebrow">강의 · 유튜브</p>
-          <h1>기초부터 실전까지,<br>같은 기준으로</h1>
-          <p>클래스유 기초강의 53강, 클래스101 『경매근육』 29강, 유튜브 520편. 어디서 들어도 등기부를 읽는 순서는 같습니다. 두 클래스 모두 지금 수강 신청할 수 있습니다.</p>
+          <p class="eyebrow">책 · 강의 · 도구</p>
+          <h1>읽고, 듣고,<br>그대로 씁니다</h1>
+          <p>도구는 무료, 책과 강의는 각 판매처 기준입니다. 책에 정리한 순서를 강의와 상담에서도 같은 기준으로 씁니다.</p>
         </header>
 
+        <a class="card tool tool--live" href="book.html">
+          <div class="tool__head">
+            <strong>근육 2부작 세트 — 경매 + 임대</strong>
+            <span class="badge badge--live">16,900원</span>
+          </div>
+          <p>『경매근육』 261쪽 + 『임대근육』 214쪽(출간 예약) PDF와 도구 3종. 『경매근육』은 바로, 『임대근육』은 출간 즉시 보냅니다.</p>
+          <span class="tool__link">세트 안내 보기 <svg><use href="#i-arrow"/></svg></span>
+        </a>
+        <h2 class="section-title">저서 4권</h2>
+        <div class="books">
+        <article class="book">
+          <img class="book__cover" src="assets/book-gyeongmae.jpg" alt="『경매근육』 표지" loading="lazy">
+          <div class="book__body">
+            <h3>경매근육</h3>
+            <p class="book__sub">내 집 마련과 임대수익을 위한 기본기</p>
+            <p class="book__meta">즐부·리원 · 2026.09 · 261쪽</p>
+            <div class="book__links">
+              <span class="book__label">PDF 전자책 10,000원</span>
+              <a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013559741" target="_blank" rel="noopener">교보eBook</a>
+              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=403811402" target="_blank" rel="noopener">알라딘</a>
+              <a href="https://www.yes24.com/product/goods/196112511" target="_blank" rel="noopener">예스24</a>
+              <span class="book__label">종이책 23,000원</span>
+              <a href="https://product.kyobobook.co.kr/detail/S000221194780" target="_blank" rel="noopener">교보문고</a>
+              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=401866998" target="_blank" rel="noopener">알라딘</a>
+              <a href="https://www.yes24.com/product/goods/196189764" target="_blank" rel="noopener">예스24</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="book">
+          <img class="book__cover" src="assets/book-imdae.jpg" alt="『임대근육』 표지" loading="lazy">
+          <div class="book__body">
+            <h3>임대근육</h3>
+            <p class="book__sub">전세와 월세, 단기임대·고시원·공간대여까지</p>
+            <p class="book__meta"><span class="badge badge--soon">출간 예약</span> 즐부 · 즐부출판사 · 2026.12 · 214쪽</p>
+            <div class="book__links">
+              <span class="book__label">종이책·전자책 등록 중</span>
+              <a href="book.html">세트로 먼저 받기</a>
+              <a href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">출간 알림 받기</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="book">
+          <img class="book__cover" src="assets/book-1eok.jpg" alt="『1억 근육』 표지" loading="lazy">
+          <div class="book__body">
+            <h3>1억 근육</h3>
+            <p class="book__sub">그 어떤 상황에서도 다시 일어설 수 있는 부의 기초 체력</p>
+            <p class="book__meta">‘즐부’ 박성찬 · 쏭북스 · 2025.04 · 296쪽</p>
+            <div class="book__links">
+              <span class="book__label">종이책 19,800원</span>
+              <a href="https://product.kyobobook.co.kr/detail/S000216210464" target="_blank" rel="noopener">교보문고</a>
+              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644" target="_blank" rel="noopener">알라딘</a>
+              <a href="https://www.yes24.com/product/goods/144484222" target="_blank" rel="noopener">예스24</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="book">
+          <img class="book__cover" src="assets/book-am.jpg" alt="『아무것도 아닌 암(앎)』 표지" loading="lazy">
+          <div class="book__body">
+            <h3>아무것도 아닌 암(앎)</h3>
+            <p class="book__sub">삶의 벼랑 끝에서 다시 일어서는 회복 서사</p>
+            <p class="book__meta">박성찬(즐부)·리원 · 2026.07 · 361쪽</p>
+            <div class="book__links">
+              <span class="book__label">PDF 전자책 10,000원</span>
+              <a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013286133" target="_blank" rel="noopener">교보eBook</a>
+              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=399508931" target="_blank" rel="noopener">알라딘</a>
+              <a href="https://www.yes24.com/product/goods/193985247" target="_blank" rel="noopener">예스24</a>
+              <span class="book__label">종이책 26,000원 / 흑백판 19,800원</span>
+              <a href="https://product.kyobobook.co.kr/detail/S000220705880" target="_blank" rel="noopener">컬러판</a>
+              <a href="https://product.kyobobook.co.kr/detail/S000220517099" target="_blank" rel="noopener">흑백판</a>
+            </div>
+          </div>
+        </article>
+        </div>
         <h2 class="section-title">온라인 클래스</h2>
         <div class="grid-2">
           <article class="card course" id="course-classu">
@@ -306,151 +844,6 @@
         </div>
         <p class="fineprint">수강 인원·가격·할인은 각 플랫폼 사정에 따라 바뀝니다. 결제 전에 클래스 페이지에서 최종 금액을 확인하세요.</p>
 
-        <article class="card yt-channel">
-          <div class="yt-channel__top">
-            <img src="assets/profile.jpg" alt="" width="56" height="56" loading="lazy">
-            <div>
-              <strong>즐부공감</strong>
-              <span>@zlbutv · 구독자 1.16천명 · 동영상 520개</span>
-            </div>
-            <a class="btn btn--primary btn--sm" href="https://www.youtube.com/@zlbutv" target="_blank" rel="noopener">채널 열기</a>
-          </div>
-          <p>매주 올라오는 경매 기초·등기부·명도 강의와 임장 영상. 재생목록으로 순서대로 보시면 책의 목차와 같은 흐름입니다.</p>
-        </article>
-
-        <h2 class="section-title">재생목록</h2>
-        <div class="playlists">
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQAfkrezisxvmq0yKGyE-z_" target="_blank" rel="noopener">
-            <strong>즐부의 경매기초 강의 모음</strong><span>78개 · 처음 시작할 때</span>
-          </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNTVHqKZgdSVLn1C4XBqDGND" target="_blank" rel="noopener">
-            <strong>등기부설명</strong><span>31개 · 등기부 읽기</span>
-          </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNRXfhwQ3634go1118Yl5VKZ" target="_blank" rel="noopener">
-            <strong>등기부멱살강의</strong><span>44개 · 권리분석 심화</span>
-          </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNSjtDxcqHxTbPS2O9L-UDbW" target="_blank" rel="noopener">
-            <strong>부동산경매팁</strong><span>119개 · 실전 요령</span>
-          </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNSRYGZFt0cuYDJcUiz62tSA" target="_blank" rel="noopener">
-            <strong>수익 성과 사례</strong><span>32개 · 수강생 기록</span>
-          </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQHHXGIxFhR66VMfGu66L8g" target="_blank" rel="noopener">
-            <strong>마인드셋</strong><span>55개 · 오래 남는 태도</span>
-          </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQyrpdVddYdNglp5y8z6Rpx" target="_blank" rel="noopener">
-            <strong>독서</strong><span>46개 · 함께 읽는 책</span>
-          </a>
-        </div>
-
-        <h2 class="section-title">먼저 볼 영상</h2>
-        <div class="videos">
-          <a class="video" href="https://www.youtube.com/watch?v=8LVE95B5bmc" target="_blank" rel="noopener">
-            <span class="video__thumb"><img src="https://i.ytimg.com/vi/8LVE95B5bmc/hqdefault.jpg" alt="" loading="lazy"><span class="video__time">4:35</span></span>
-            <span class="video__title">경매 입문 5분 컷! 임의경매 vs 강제경매</span>
-          </a>
-          <a class="video" href="https://www.youtube.com/watch?v=RXAxll7zCS8" target="_blank" rel="noopener">
-            <span class="video__thumb"><img src="https://i.ytimg.com/vi/RXAxll7zCS8/hqdefault.jpg" alt="" loading="lazy"><span class="video__time">0:38</span></span>
-            <span class="video__title">생애최초 취득세 200만원 감면, 이 조건 모르면 못 받습니다</span>
-          </a>
-          <a class="video" href="https://www.youtube.com/watch?v=cJwLJxqUjbQ" target="_blank" rel="noopener">
-            <span class="video__thumb"><img src="https://i.ytimg.com/vi/cJwLJxqUjbQ/hqdefault.jpg" alt="" loading="lazy"><span class="video__time">0:54</span></span>
-            <span class="video__title">이거 하나 몰라서 3억 세금 폭탄 맞았다</span>
-          </a>
-          <a class="video" href="https://www.youtube.com/watch?v=u1X-FHA4VCc" target="_blank" rel="noopener">
-            <span class="video__thumb"><img src="https://i.ytimg.com/vi/u1X-FHA4VCc/hqdefault.jpg" alt="" loading="lazy"><span class="video__time">0:41</span></span>
-            <span class="video__title">서울 아파트 2억 싸게, 경매로 가능합니다</span>
-          </a>
-          <a class="video" href="https://www.youtube.com/watch?v=pnlaPW9wMiA" target="_blank" rel="noopener">
-            <span class="video__thumb"><img src="https://i.ytimg.com/vi/pnlaPW9wMiA/hqdefault.jpg" alt="" loading="lazy"><span class="video__time">14:26</span></span>
-            <span class="video__title">헬리오시티 vs 올림픽훼밀리타운, 송파 투톱 랜선 임장</span>
-          </a>
-          <a class="video" href="https://www.youtube.com/watch?v=Olh0CqE3Rp8" target="_blank" rel="noopener">
-            <span class="video__thumb"><img src="https://i.ytimg.com/vi/Olh0CqE3Rp8/hqdefault.jpg" alt="" loading="lazy"><span class="video__time">3:57</span></span>
-            <span class="video__title">경매초보자가 가장 궁금해하는 질문들</span>
-          </a>
-        </div>
-
-        <article class="card mini-card">
-          <strong>음악은 ‘힐유’에서</strong>
-          <p>3040을 위한 위로의 발라드 — 즐부의 또 다른 채널입니다.</p>
-          <a class="btn btn--ghost btn--sm" href="https://www.youtube.com/@healu.official" target="_blank" rel="noopener">힐유 채널</a>
-        </article>
-      </div>
-    </section>
-
-    <!-- ================= 전자책·도구 ================= -->
-    <section class="view" id="view-store" role="tabpanel" aria-labelledby="tab-store" hidden>
-      <div class="wrap">
-        <header class="page-head">
-          <p class="eyebrow">전자책 · 도구</p>
-          <h1>읽고, 계산하고,<br>그대로 씁니다</h1>
-          <p>책에 정리한 기준을 강의와 상담에서 그대로 씁니다. 가격은 각 판매처 기준입니다.</p>
-        </header>
-
-        <a class="card tool tool--live" href="book.html">
-          <div class="tool__head">
-            <strong>근육 2부작 세트 — 경매 + 임대</strong>
-            <span class="badge badge--live">16,900원</span>
-          </div>
-          <p>『경매근육』 261쪽 + 『임대근육』 214쪽(출간 예약) PDF와 도구 3종. 『경매근육』은 바로, 『임대근육』은 출간 즉시 보냅니다.</p>
-          <span class="tool__link">세트 안내 보기 <svg><use href="#i-arrow"/></svg></span>
-        </a>
-
-        <div class="books">
-        <article class="book">
-          <img class="book__cover" src="assets/book-gyeongmae.jpg" alt="『경매근육』 표지" loading="lazy">
-          <div class="book__body">
-            <h3>경매근육</h3>
-            <p class="book__sub">내 집 마련과 임대수익을 위한 기본기</p>
-            <p class="book__meta">즐부·리원 · 2026.09 · 261쪽</p>
-            <div class="book__links">
-              <span class="book__label">PDF 전자책 10,000원</span>
-              <a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013559741" target="_blank" rel="noopener">교보eBook</a>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=403811402" target="_blank" rel="noopener">알라딘</a>
-              <a href="https://www.yes24.com/product/goods/196112511" target="_blank" rel="noopener">예스24</a>
-              <span class="book__label">종이책 23,000원</span>
-              <a href="https://product.kyobobook.co.kr/detail/S000221194780" target="_blank" rel="noopener">교보문고</a>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=401866998" target="_blank" rel="noopener">알라딘</a>
-              <a href="https://www.yes24.com/product/goods/196189764" target="_blank" rel="noopener">예스24</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="book">
-          <img class="book__cover" src="assets/book-1eok.jpg" alt="『1억 근육』 표지" loading="lazy">
-          <div class="book__body">
-            <h3>1억 근육</h3>
-            <p class="book__sub">그 어떤 상황에서도 다시 일어설 수 있는 부의 기초 체력</p>
-            <p class="book__meta">‘즐부’ 박성찬 · 쏭북스 · 2025.04 · 296쪽</p>
-            <div class="book__links">
-              <span class="book__label">종이책 19,800원</span>
-              <a href="https://product.kyobobook.co.kr/detail/S000216210464" target="_blank" rel="noopener">교보문고</a>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644" target="_blank" rel="noopener">알라딘</a>
-              <a href="https://www.yes24.com/product/goods/144484222" target="_blank" rel="noopener">예스24</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="book">
-          <div class="book__cover book__cover--type" aria-hidden="true"><span>아무것도<br>아닌<br><em>암</em></span></div>
-          <div class="book__body">
-            <h3>아무것도 아닌 암(앎)</h3>
-            <p class="book__sub">삶의 벼랑 끝에서 다시 일어서는 회복 서사</p>
-            <p class="book__meta">박성찬(즐부)·리원 · 2026.07 · 361쪽</p>
-            <div class="book__links">
-              <span class="book__label">PDF 전자책 10,000원</span>
-              <a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013286133" target="_blank" rel="noopener">교보eBook</a>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=399508931" target="_blank" rel="noopener">알라딘</a>
-              <a href="https://www.yes24.com/product/goods/193985247" target="_blank" rel="noopener">예스24</a>
-              <span class="book__label">종이책 26,000원 / 흑백판 19,800원</span>
-              <a href="https://product.kyobobook.co.kr/detail/S000220705880" target="_blank" rel="noopener">컬러판</a>
-              <a href="https://product.kyobobook.co.kr/detail/S000220517099" target="_blank" rel="noopener">흑백판</a>
-            </div>
-          </div>
-        </article>
-        </div>
-
         <h2 class="section-title">도구·컨설팅</h2>
 
         <a class="card tool tool--live" href="https://kmong.com/gig/823597" target="_blank" rel="noopener">
@@ -488,8 +881,13 @@
           <p>공간임대·파티룸·비상주 사무실 등 실제로 쓰는 계약서 묶음. 수정해 바로 쓰는 워드·한글 서식.</p>
           <a class="tool__link" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 문의 <svg><use href="#i-arrow"/></svg></a>
         </article>
-
         <p class="fineprint">‘등록 준비 중’은 크몽 심사가 끝나지 않아 아직 구매 페이지가 열리지 않은 상품입니다. 심사가 끝나면 이 화면에서 바로 구매할 수 있게 연결합니다. 그전에는 카카오톡으로 문의해 주세요.</p>
+
+        <article class="card mini-card">
+          <strong>음악은 ‘힐유’에서</strong>
+          <p>3040을 위한 위로의 발라드 — 즐부의 또 다른 채널입니다.</p>
+          <a class="btn btn--ghost btn--sm" href="https://www.youtube.com/@healu.official" target="_blank" rel="noopener">힐유 채널</a>
+        </article>
       </div>
     </section>
 
@@ -537,7 +935,7 @@
           <li><span>매일</span> 물건 1건 검색해 게시판에 인증</li>
           <li><span>매달</span> 20일 중 15건 이상이면 그 달 완주</li>
           <li><span>24회</span> 를 채우면 완주 트랙</li>
-          <li><span>티타임</span> 매달 마지막 일요일 16시 · 서울 송파구 가락로 71, 404호</li>
+          <li><span>티타임</span> 매달 마지막 일요일 16시 · 서울 송파 (장소는 참여자에게 따로 안내)</li>
           <li><span>회차</span> 지금은 31회차(2026년 12월) 참여를 받습니다</li>
         </ul>
 
@@ -562,271 +960,6 @@
         <p class="fineprint">참여 조건과 회비는 신청 후 개별로 안내드립니다. 이 앱의 안내는 교육·컨설팅이며 법률 자문이 아닙니다. 등기 대행과 소송 대리는 법무사·변호사 영역입니다.</p>
       </div>
     </section>
-
-    <!-- ================= 등기 생성기 ================= -->
-    <section class="view" id="view-deed" role="tabpanel" aria-labelledby="tab-deed" hidden>
-      <div class="wrap">
-        <header class="page-head">
-          <p class="eyebrow">셀프등기 도구</p>
-          <h1>서류까지,<br>한 번에 만듭니다</h1>
-          <p>일반매매·경매·공매 중 하나를 고르고 값을 넣으면 취득세·국민주택채권·등기신청수수료를 계산해 <strong>신청서·위임장·취득세 신고서·체크리스트</strong>를 바로 만듭니다. A4로 인쇄하거나 PDF로 저장해 그대로 쓰세요.</p>
-        </header>
-
-        <div class="deed-privacy" role="note">
-          <span class="deed-privacy__ico" aria-hidden="true">🔒</span>
-          <p><strong>입력한 내용은 이 브라우저에만 남습니다.</strong> 이름·주민등록번호·주소·금액은 어떤 서버로도 보내지 않고 이 기기의 저장소에만 보관합니다. 공용 기기에서는 ‘입력 지우기’를 눌러 주세요.</p>
-        </div>
-
-        <form class="deed-ui" id="deedForm" autocomplete="off" novalidate>
-
-          <!-- 1. 유형 -->
-          <div class="deed-block">
-            <h2 class="deed-block__t"><span>1</span>어떤 등기인가요</h2>
-            <div class="type-grid" role="radiogroup" aria-label="등기 유형">
-              <button type="button" class="type-card is-on" data-type="sale" role="radio" aria-checked="true">
-                <b>일반매매</b><small>매도인·매수인 직거래</small>
-              </button>
-              <button type="button" class="type-card" data-type="auction" role="radio" aria-checked="false">
-                <b>경매</b><small>법원 매각 (타경)</small>
-              </button>
-              <button type="button" class="type-card" data-type="gongmae" role="radio" aria-checked="false">
-                <b>공매</b><small>온비드 · 캠코</small>
-              </button>
-            </div>
-            <div class="deed-sub" data-show="auction" hidden>
-              <label class="radio"><input type="radio" name="auctionMode" value="chuktak" checked><span>법원 촉탁 (표준)</span></label>
-              <label class="radio"><input type="radio" name="auctionMode" value="direct"><span>직접 등기 신청</span></label>
-            </div>
-            <p class="deed-tip" data-show="auction" hidden>촉탁은 법원이 등기소에 넘기는 방식이고, 직접 등기는 매수인이 매각허가결정 정본을 들고 등기소에 내는 방식입니다. 서류와 순서가 다릅니다.</p>
-          </div>
-
-          <!-- 2. 부동산 -->
-          <div class="deed-block">
-            <h2 class="deed-block__t"><span>2</span>부동산</h2>
-            <div class="field-grid">
-              <div class="field field--full">
-                <label for="fAddr">소재지</label>
-                <input id="fAddr" type="text" placeholder="서울특별시 송파구 가락로 71, 403호">
-              </div>
-              <div class="field field--full">
-                <label for="fDisplay">부동산의 표시 <em>면적·구조·대지권 비율</em></label>
-                <textarea id="fDisplay" rows="3" placeholder="철근콘크리트조 84.74㎡&#10;대지권 비율 49,671.6분의 43.10"></textarea>
-              </div>
-              <div class="field">
-                <label for="fUniq">부동산 고유번호</label>
-                <input id="fUniq" type="text" inputmode="numeric" placeholder="1173-2026-0001">
-              </div>
-              <div class="field">
-                <label for="fKind">물건 종류</label>
-                <select id="fKind">
-                  <option value="house">주택</option>
-                  <option value="land">토지</option>
-                  <option value="building">건축물·상가</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="fArea">전용면적 <em>㎡ · 농특세 85㎡ 판정</em></label>
-                <input id="fArea" type="number" step="0.01" min="0" inputmode="decimal" placeholder="84.74">
-              </div>
-              <div class="field">
-                <label for="fStd">시가표준액 <em>공시가격</em></label>
-                <div class="money-wrap"><input class="js-money" id="fStd" type="text" inputmode="numeric" placeholder="620,000,000"></div>
-              </div>
-              <div class="field">
-                <label for="fRegion">채권 매입률 지역</label>
-                <select id="fRegion">
-                  <option value="metro">서울특별시 · 광역시</option>
-                  <option value="other">그 밖의 지역</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. 금액과 날짜 -->
-          <div class="deed-block">
-            <h2 class="deed-block__t"><span>3</span>금액과 날짜</h2>
-            <div class="field-grid">
-              <div class="field field--full">
-                <label for="fAmount"><span id="lbAmount">거래가액</span></label>
-                <div class="money-wrap"><input class="js-money" id="fAmount" type="text" inputmode="numeric" placeholder="1,150,000,000"></div>
-              </div>
-              <div class="field">
-                <label for="fDate1" id="lbDate1">매매 계약일</label>
-                <input id="fDate1" type="date">
-              </div>
-              <div class="field">
-                <label for="fDate2" id="lbDate2">잔금 완납일</label>
-                <input id="fDate2" type="date">
-              </div>
-              <div class="field field--full" data-show="sale">
-                <label for="fDealNo">거래신고관리번호 <em>없으면 비워 두세요</em></label>
-                <input id="fDealNo" type="text" placeholder="2026-1173-0001">
-              </div>
-            </div>
-          </div>
-
-          <!-- 4. 사건 정보 -->
-          <div class="deed-block" data-show="auction,gongmae" hidden>
-            <h2 class="deed-block__t"><span>4</span>사건 정보</h2>
-            <div class="field-grid" data-show="auction" hidden>
-              <div class="field">
-                <label for="fCourt">법원</label>
-                <input id="fCourt" type="text" placeholder="서울동부지방법원">
-              </div>
-              <div class="field">
-                <label for="fCaseNo">사건번호</label>
-                <input id="fCaseNo" type="text" placeholder="2025타경105432">
-              </div>
-              <div class="field">
-                <label for="fCreditor">채권자</label>
-                <input id="fCreditor" type="text" placeholder="○○신용협동조합">
-              </div>
-              <div class="field">
-                <label for="fDebtor">채무자</label>
-                <input id="fDebtor" type="text" placeholder="김채무">
-              </div>
-              <div class="field">
-                <label for="fOwner">소유자 <em>등기의무자</em></label>
-                <input id="fOwner" type="text" placeholder="김채무">
-              </div>
-            </div>
-            <div class="field-grid" data-show="gongmae" hidden>
-              <div class="field">
-                <label for="fDisposer">처분청 <em>위임기관</em></label>
-                <input id="fDisposer" type="text" placeholder="○○세무서">
-              </div>
-              <div class="field">
-                <label for="fManageNo">관리번호</label>
-                <input id="fManageNo" type="text" placeholder="2026-0001-001">
-              </div>
-              <div class="field">
-                <label for="fGmDebtor">체납자 <em>등기의무자</em></label>
-                <input id="fGmDebtor" type="text" placeholder="김체납">
-              </div>
-              <div class="field">
-                <label for="fGmRrn">체납자 주민등록번호</label>
-                <input id="fGmRrn" type="text" inputmode="numeric" placeholder="781021-1000000">
-              </div>
-              <div class="field field--full">
-                <label for="fGmAddr">체납자 주소</label>
-                <input id="fGmAddr" type="text" placeholder="서울특별시 노원구 노해로 00">
-              </div>
-            </div>
-          </div>
-
-          <!-- 5. 세율 조건 -->
-          <div class="deed-block" id="houseOnly">
-            <h2 class="deed-block__t"><span>5</span>세율 조건 <em>주택일 때</em></h2>
-            <div class="field-grid">
-              <div class="field">
-                <label for="fHouseCount">취득 후 1세대 주택 수</label>
-                <select id="fHouseCount">
-                  <option value="1">1주택</option>
-                  <option value="2">2주택</option>
-                  <option value="3">3주택</option>
-                  <option value="4">4주택 이상</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="fFirstLimit">생애최초 감면 한도</label>
-                <select id="fFirstLimit">
-                  <option value="2000000">200만원 (일반)</option>
-                  <option value="3000000">300만원 (60㎡ 이하 소형 등)</option>
-                </select>
-              </div>
-            </div>
-            <div class="chk-grid">
-              <label class="chk"><input id="fAdjust" type="checkbox"><span>조정대상지역 주택<small>서울 25개 구·경기 일부. 계약일 기준 국토부 고시 확인</small></span></label>
-              <label class="chk"><input id="fTemp2" type="checkbox"><span>일시적 2주택<small>2주택일 때만. 기한 내 종전 주택 처분 조건</small></span></label>
-              <label class="chk"><input id="fFirst" type="checkbox"><span>생애최초 취득<small>본인·배우자 무주택, 12억원 이하 (2028.12.31까지)</small></span></label>
-            </div>
-          </div>
-
-          <!-- 6. 당사자 -->
-          <div class="deed-block">
-            <h2 class="deed-block__t"><span>6</span>당사자</h2>
-            <div data-show="sale">
-              <p class="deed-tip" style="margin:0 0 8px">매도인</p>
-              <div class="field-grid">
-                <div class="field"><label for="fSellerName">성명</label><input id="fSellerName" type="text" placeholder="김매도"></div>
-                <div class="field"><label for="fSellerRrn">주민등록번호</label><input id="fSellerRrn" type="text" inputmode="numeric" placeholder="700101-1000000"></div>
-                <div class="field"><label for="fSellerTel">전화번호</label><input id="fSellerTel" type="text" inputmode="tel" placeholder="010-0000-0001"></div>
-                <div class="field field--full"><label for="fSellerAddr">주소</label><input id="fSellerAddr" type="text" placeholder="서울특별시 송파구 가락로 71, 403호"></div>
-              </div>
-            </div>
-            <p class="deed-tip" style="margin:12px 0 8px">매수인 <span data-show="auction,gongmae">— 등기권리자·청구인</span></p>
-            <div class="field-grid">
-              <div class="field"><label for="fBuyerName">성명</label><input id="fBuyerName" type="text" placeholder="홍즐부"></div>
-              <div class="field"><label for="fBuyerRrn">주민등록번호</label><input id="fBuyerRrn" type="text" inputmode="numeric" placeholder="810228-1000000"></div>
-              <div class="field"><label for="fBuyerTel">전화번호</label><input id="fBuyerTel" type="text" inputmode="tel" placeholder="010-0000-0002"></div>
-              <div class="field field--full"><label for="fBuyerAddr">주소</label><input id="fBuyerAddr" type="text" placeholder="서울특별시 송파구 올림픽로 300, 101동 1001호"></div>
-            </div>
-            <p class="deed-tip" style="margin:12px 0 8px">대리인 <em>직접 방문하면 비워 두세요</em></p>
-            <div class="field-grid">
-              <div class="field"><label for="fAgentName">성명</label><input id="fAgentName" type="text" placeholder="박대리"></div>
-              <div class="field"><label for="fAgentTel">전화번호</label><input id="fAgentTel" type="text" inputmode="tel" placeholder="010-0000-0003"></div>
-              <div class="field field--full"><label for="fAgentAddr">주소</label><input id="fAgentAddr" type="text" placeholder="서울특별시 송파구 가락로 71, 404호"></div>
-            </div>
-          </div>
-
-          <!-- 7. 비용 조건 -->
-          <div class="deed-block">
-            <h2 class="deed-block__t"><span>7</span>비용 조건</h2>
-            <div class="field-grid">
-              <div class="field">
-                <label for="fDiscount">채권 즉시매도 할인율 <em>% · 당일 고시</em></label>
-                <input id="fDiscount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="15">
-              </div>
-              <div class="field">
-                <label for="fFeeMethod">등기신청 방식</label>
-                <select id="fFeeMethod">
-                  <option value="paper">서면 방문 (18,000원)</option>
-                  <option value="eform">전자표준양식 (15,000원)</option>
-                  <option value="online">전자신청 (10,000원)</option>
-                </select>
-              </div>
-              <div class="field" data-show="auction,gongmae" hidden>
-                <label for="fErasures">말소할 등기 건수</label>
-                <input id="fErasures" type="number" min="0" step="1" inputmode="numeric" placeholder="3">
-              </div>
-              <div class="field field--full" data-show="auction,gongmae" hidden>
-                <label for="fErasureList">말소할 사항 <em>한 줄에 하나 · 순위번호 | 등기목적 | 접수일자 | 접수번호 | 비고</em></label>
-                <textarea id="fErasureList" rows="3" placeholder="갑구 3번 | 압류 | 2025. 3. 6. | 802563 | 채권자 ○○세무서&#10;을구 11번 | 근저당권설정 | 2024. 7. 9. | 116759 | 채권최고액 3억원"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="deed-tools">
-            <button class="btn btn--primary btn--sm" type="button" id="deedPrint">인쇄 / PDF 저장</button>
-            <button class="btn btn--ghost btn--sm" type="button" id="deedCopy">텍스트 복사</button>
-            <button class="btn btn--ghost btn--sm" type="button" id="deedSample">예시값 넣기</button>
-            <button class="btn btn--ghost btn--sm" type="button" id="deedReset">입력 지우기</button>
-          </div>
-        </form>
-
-        <section class="deed-sum" id="deedSum"></section>
-
-        <section class="deed-out" id="deedOut">
-          <div class="deed-out__head no-print">
-            <h2 class="section-title">생성된 서류</h2>
-            <p class="deed-out__hint">A4에 맞춰 짜여 있습니다. PDF로 받으려면 인쇄 창에서 ‘PDF로 저장’을 고르세요. 값을 바꾸면 서류도 바로 다시 만들어집니다.</p>
-          </div>
-          <div id="deedDocs"></div>
-        </section>
-
-        <div class="card deed-cta no-print">
-          <strong>권리관계가 복잡하거나 직접 다녀야 할 때</strong>
-          <p>압류·가처분 말소, 배당, 명도, 보정 요구처럼 계산만으로 끝나지 않는 일은 1:1로 봅니다. 셀프등기 자동완성 엑셀 3종(경매·일반매매·공매)도 함께 안내합니다.</p>
-          <div class="btn-row">
-            <a class="btn btn--primary btn--sm" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카카오톡 1:1 상담</a>
-            <a class="btn btn--ghost btn--sm" href="#store" data-go="store">엑셀 3종 안내</a>
-          </div>
-        </div>
-        <p class="fineprint no-print">계산은 2026년 현행 세율·수수료(지방세법·농어촌특별세법·주택도시기금법 시행령·등기사항증명서 등 수수료규칙)를 기준으로 한 참고값입니다. 실제 고지액은 위택스·이택스와 은행 창구의 당일 기준을 따르며, 이 화면은 세무·법률 자문이 아닙니다.</p>
-      </div>
-    </section>
-
-
   </main>
 
   <footer class="site-footer">
@@ -837,7 +970,7 @@
         <div><dt>상호</dt><dd>주식회사 즐부</dd></div>
         <div><dt>대표</dt><dd>박성찬</dd></div>
         <div><dt>사업자등록번호</dt><dd>385-42-00556</dd></div>
-        <div><dt>주소</dt><dd>서울특별시 송파구 가락로 71, 4층 403호</dd></div>
+        <div><dt>주소</dt><dd>서울특별시 송파구</dd></div>
       </dl>
       <p class="footer__contact">강연·출강·저자 섭외 문의 <a href="mailto:iuuime@naver.com">iuuime@naver.com</a></p>
       <p class="footer__note">© 2026 주식회사 즐부. 이 앱은 교육·컨설팅 안내이며 법률 자문이 아닙니다.</p>
@@ -846,23 +979,26 @@
 </div>
 
 <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
-  <button class="tab is-active" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" data-tab="home">    <svg><use href="#i-home"/></svg><span>홈</span>
+  <button class="tab is-active" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" data-tab="home">
+    <svg><use href="#i-home"/></svg><span>홈</span>
   </button>
-  <button class="tab" id="tab-lecture" role="tab" aria-selected="false" aria-controls="view-lecture" data-tab="lecture">
-    <svg><use href="#i-play"/></svg><span>강의·유튜브</span>
-  </button>
-  <button class="tab" id="tab-store" role="tab" aria-selected="false" aria-controls="view-store" data-tab="store">
-    <svg><use href="#i-book"/></svg><span>전자책·도구</span>
+  <button class="tab" id="tab-videos" role="tab" aria-selected="false" aria-controls="view-videos" data-tab="videos">
+    <svg><use href="#i-play"/></svg><span>무료강의</span>
   </button>
   <button class="tab" id="tab-deed" role="tab" aria-selected="false" aria-controls="view-deed" data-tab="deed">
-    <svg><use href="#i-doc"/></svg><span>등기 생성</span>
+    <svg><use href="#i-doc"/></svg><span>셀프등기</span>
+  </button>
+  <button class="tab" id="tab-lecture" role="tab" aria-selected="false" aria-controls="view-lecture" data-tab="lecture">
+    <svg><use href="#i-book"/></svg><span>책·강의</span>
   </button>
   <button class="tab" id="tab-challenge" role="tab" aria-selected="false" aria-controls="view-challenge" data-tab="challenge">
-    <svg><use href="#i-chat"/></svg><span>챌린지·상담</span>
+    <svg><use href="#i-chat"/></svg><span>상담</span>
   </button>
 </nav>
 
+<script src="videos.js" defer></script>
 <script src="app.js" defer></script>
+<script src="tools.js" defer></script>
 <script src="deed.js" defer></script>
 </body>
 </html>

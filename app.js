@@ -1,14 +1,15 @@
-/* 즐부 허브 — 탭 라우팅 · 설치 · 오프라인 캐시 */
+/* 즐부 허브 — 탭 라우팅 · 앵커 이동 · 설치 · 오프라인 캐시 */
 (function () {
   "use strict";
 
-  var TABS = ["home", "lecture", "store", "deed", "challenge"];
+  var TABS = ["home", "videos", "deed", "lecture", "challenge"];
+  var ALIAS = { tools: "home", calc: "home", risk: "home", store: "lecture", books: "lecture" };
   var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
   var views = {
     home: document.getElementById("view-home"),
-    lecture: document.getElementById("view-lecture"),
-    store: document.getElementById("view-store"),
+    videos: document.getElementById("view-videos"),
     deed: document.getElementById("view-deed"),
+    lecture: document.getElementById("view-lecture"),
     challenge: document.getElementById("view-challenge")
   };
 
@@ -16,7 +17,15 @@
     return TABS.indexOf(name) !== -1;
   }
 
+  function scrollToId(id) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    var top = target.getBoundingClientRect().top + window.pageYOffset - 58;
+    window.scrollTo({ top: top < 0 ? 0 : top, behavior: "smooth" });
+  }
+
   function activate(name, opts) {
+    if (ALIAS[name]) name = ALIAS[name];
     if (!isValid(name)) name = "home";
 
     TABS.forEach(function (key) {
@@ -83,13 +92,34 @@
     });
   });
 
+  // 홈 안의 도구로 이동 (#calc · #risk)
+  document.querySelectorAll("[data-scroll]").forEach(function (el) {
+    el.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      if (views.home.hidden) activate("home", { push: false });
+      setTimeout(function () { scrollToId(el.getAttribute("data-scroll")); }, 40);
+    });
+  });
+
   window.addEventListener("hashchange", function () {
     var name = window.location.hash.replace("#", "");
-    if (isValid(name)) activate(name, { push: false });
+    if (ALIAS[name] || isValid(name)) {
+      activate(name, { push: false });
+      if (ALIAS[name] === "home" && name !== "home") {
+        setTimeout(function () { scrollToId(name); }, 60);
+      }
+    }
   });
 
   var initial = window.location.hash.replace("#", "");
-  activate(isValid(initial) ? initial : "home", { push: false });
+  if (ALIAS[initial]) {
+    activate(initial, { push: false });
+    if (ALIAS[initial] === "home" && initial !== "home") {
+      setTimeout(function () { scrollToId(initial); }, 120);
+    }
+  } else {
+    activate(isValid(initial) ? initial : "home", { push: false });
+  }
 
   /* ---------- 홈 화면 설치 ---------- */
   var deferredPrompt = null;
