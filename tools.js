@@ -6,6 +6,13 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
+  /* GA4 이벤트 — gtag가 없으면 조용히 지나갑니다 */
+  function trackEvent(name, params) {
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+    } catch (e) {}
+  }
+
   function digits(v) { return String(v == null ? "" : v).replace(/[^\d]/g, ""); }
   function won(el) { var d = digits(el && el.value); return d ? parseInt(d, 10) : 0; }
   function num(el, dflt) {
@@ -43,6 +50,7 @@
       out: $("#calcOut")
     };
     var moneyFields = [el.appraisal, el.price, el.deposit, el.rent, el.evict, el.repair, el.etc];
+    var calcTracked = false;
     var lastKind = el.kind ? el.kind.value : "house";
 
     function fmtField(input) {
@@ -131,6 +139,10 @@
       }
 
       var g = grade(d.yieldPct);
+      if (!calcTracked) {
+        calcTracked = true;
+        trackEvent("calc_used", { calc: "auction_return" });
+      }
       var rateTxt = (d.taxRateEff * 100).toFixed(2).replace(/\.?0+$/, "");
       var bidRate = d.appraisal > 0 ? Math.round((d.price / d.appraisal) * 1000) / 10 : null;
 

@@ -2,6 +2,13 @@
 (function () {
   "use strict";
 
+  /* ---------- 방문자 통계(GA4) 이벤트 ---------- */
+  function track(name, params) {
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+    } catch (e) {}
+  }
+
   var TABS = ["home", "videos", "deed", "lecture", "challenge"];
   var ALIAS = { tools: "home", calc: "home", risk: "home", store: "lecture", books: "lecture" };
   var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
@@ -67,6 +74,7 @@
       }
       window.scrollTo({ top: 0, behavior: "auto" });
     }
+    if (push) track("tab_view", { tab_name: name });
   }
 
   buttons.forEach(function (btn) {
@@ -166,6 +174,19 @@
       if (p) p.textContent = "사파리 하단의 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 열립니다.";
     }
   }
+
+  /* ---------- 외부 링크 클릭 이벤트 ---------- */
+  document.addEventListener("click", function (ev) {
+    var el = ev.target;
+    while (el && el !== document && el.tagName !== "A") el = el.parentNode;
+    if (!el || el === document) return;
+    var href = el.getAttribute("href") || "";
+    if (href.indexOf("pf.kakao.com") !== -1 || href.indexOf("open.kakao.com") !== -1) {
+      track("kakao_click", { link_text: (el.textContent || "").trim().slice(0, 40) });
+    } else if (href.indexOf("book.html") !== -1) {
+      track("book_click", { link_text: (el.textContent || "").trim().slice(0, 40) });
+    }
+  }, true);
 
   /* ---------- 서비스 워커 ---------- */
   if ("serviceWorker" in navigator) {

@@ -12,6 +12,13 @@
   var KEY = "zlbu-deed-v1";
   var TYPE = "sale";
   var MODE = "chuktak";
+
+  /* GA4 이벤트 — gtag가 없으면 조용히 지나갑니다 */
+  function trackEvent(name, params) {
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+    } catch (e) {}
+  }
   var NOTE = "※ 즐부 허브가 입력값으로 만든 초안입니다. 접수 전 관할 등기소·법원의 최신 서식과 기재사항을 대조하세요.";
 
   /* ============================================================
@@ -1081,11 +1088,13 @@
 
   var printBtn = $("#deedPrint");
   if (printBtn) printBtn.addEventListener("click", function () {
+    trackEvent("deed_print", { deed_type: TYPE });
     window.print();
   });
 
   var copyBtn = $("#deedCopy");
   if (copyBtn) copyBtn.addEventListener("click", function () {
+    trackEvent("deed_copy", { deed_type: TYPE });
     var sheets = $$("#deedDocs .doc-sheet");
     var text = sheets.map(function (s) { return (s.innerText || "").trim(); }).join("\n\n────────────────\n\n");
     var done = function () {
