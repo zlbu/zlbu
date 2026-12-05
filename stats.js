@@ -12,7 +12,7 @@
   var NS = window.ZLBU_STATS_NS || "zlbu.github.io";   /* 카운터 네임스페이스(사이트 도메인) */
   var TOTAL_KEY = "total";                /* 총 방문자 */
   var DAILY_PREFIX = "daily-";            /* 오늘 방문자: daily-YYYY-MM-DD (KST) */
-  var CLICK_PREFIX = "clk-";              /* 링크 클릭: clk-<key> */
+  var CLICK_PREFIX = "click-";            /* 링크 클릭: click-<key> */
   var OWNER_KEY = "zlbu_owner_stats";
   var VISIT_KEY = "zlbu_visit_day";
   var REFRESH_MS = 45000;                 /* 배지 자동 갱신 */
