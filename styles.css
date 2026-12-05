@@ -1285,7 +1285,7 @@ a.tool--live:hover { border-color: var(--line); }
 .res__mid.is-bad { color: #ff9f86; }
 .res__hint { margin: 4px 0 0; font-size: 10.5px; color: var(--muted-2); line-height: 1.55; }
 .res__hint b { color: #e9f0fa; }
-.res__ref { color: #6f7f96; }
+.res__ref { display: block; margin-top: 2px; color: #6f7f96; }
 .res__yield {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px;
   padding: 14px 16px;
@@ -1510,6 +1510,8 @@ a.tool--live:hover { border-color: var(--line); }
   .toolbox__lead { font-size: 13.8px; max-width: 62ch; }
   .calc__grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .calc__f--full { grid-column: 1 / -1; }
+  #calcApp .calc__f { grid-column: span 2; }
+  #calcApp .calc__f--full { grid-column: 1 / -1; }
   .res__big { font-size: 34px; }
   .res__yieldbig { font-size: 44px; }
   .res__mid { font-size: 19px; }

@@ -73,6 +73,9 @@
     function signedKrw(n) {
       return (n < 0 ? "−" : "") + krw(Math.abs(n || 0));
     }
+    function signedWon(n) {
+      return (n < 0 ? "−" : "") + comma(Math.abs(n || 0)) + "원";
+    }
     function fmtField(input) {
       var d = digits(input.value);
       input.value = d ? Number(d).toLocaleString("ko-KR") : "";
@@ -179,7 +182,9 @@
       var bandCap = baseCap == null ? null : bandOf(baseCap);
 
       var compare = mode === "business" && isHouse;
-      var applied = mode === "personal" ? "cap" : (compare && tBus.total > tCap.total ? "cap" : "bus");
+      var applied = "bus";
+      if (mode === "personal") applied = "cap";
+      else if (pre != null && compare && tBus.total > tCap.total) applied = "cap";
       var tax = pre == null ? null : (applied === "cap" ? tCap.total : tBus.total);
       var post = pre == null ? null : pre - tax;
       var diff = pre == null ? 0 : Math.abs(tBus.total - tCap.total);
@@ -252,7 +257,7 @@
         html += '<div class="res__hero">' +
           '<p class="res__label">세후 순수수익</p>' +
           '<p class="res__big' + (d.post < 0 ? ' is-bad' : '') + '">' + signedKrw(d.post) + '</p>' +
-          '<p class="res__sub">세전 매매차익 ' + comma(d.pre) + '원에서 세금 ' + comma(d.tax) + '원을 뺀 금액입니다.' +
+          '<p class="res__sub">세전 매매차익 ' + signedWon(d.pre) + '에서 세금 ' + comma(d.tax) + '원을 뺀 금액입니다.' +
           (d.applied === "cap" && d.mode === "business" ? ' <b>양도세와 비교해 유리한 쪽으로 계산했습니다.</b>' : '') +
           (d.post < 0 ? ' <b class="res__warn">차익이 마이너스입니다. 낙찰가나 비용을 다시 보세요.</b>' : '') +
           '</p>' +
@@ -276,7 +281,7 @@
       if (d.pre != null) {
         /* 세전차익 · 세금 */
         html += '<div class="res__two">' +
-          '<div><p class="res__label">세전 매매차익</p><p class="res__mid ' + (d.pre < 0 ? 'is-bad' : 'is-good') + '">' + signedKrw(d.pre) + '</p><p class="res__hint">평균가 − 총 투자원가</p></div>' +
+          '<div><p class="res__label">세전 매매차익</p><p class="res__mid ' + (d.pre < 0 ? 'is-bad' : 'is-good') + '">' + signedWon(d.pre) + '</p><p class="res__hint">평균가 − 총 투자원가</p></div>' +
           '<div><p class="res__label">예상 세금</p><p class="res__mid">' + comma(d.tax) + '원</p><p class="res__hint">' + (d.applied === "bus" ? "매매사업자 종합소득세" : "개인 양도소득세") + ' · 실효 ' + roiTxt(d.eff) + '%</p></div>' +
           '</div>';
 
@@ -302,8 +307,8 @@
 
         /* 비교과세 */
         html += '<div class="res__two">' +
-          '<div><p class="res__label">매매사업자 · 종합소득세</p><p class="res__mid' + (d.applied === "bus" ? ' is-good' : '') + '">' + krw(d.taxBus) + '</p></div>' +
-          '<div><p class="res__label">개인 · 양도소득세</p><p class="res__mid' + (d.applied === "cap" ? ' is-good' : '') + '">' + krw(d.taxCap) + '</p></div>' +
+          '<div><p class="res__label">매매사업자 · 종합소득세</p><p class="res__mid' + (d.applied === "bus" ? ' is-good' : '') + '">' + comma(d.taxBus) + '원</p></div>' +
+          '<div><p class="res__label">개인 · 양도소득세</p><p class="res__mid' + (d.applied === "cap" ? ' is-good' : '') + '">' + comma(d.taxCap) + '원</p></div>' +
           '</div>' +
           '<p class="res__note">' + (d.compare
             ? '주택 매매는 매매사업자여도 양도소득세와 비교해 유리한 쪽으로 과세됩니다(소득세법 제64조의2). 이 계산은 <b>' +
@@ -353,8 +358,8 @@
 
     moneyFields.forEach(function (input) {
       if (!input) return;
-      input.addEventListener("input", function () { fmtField(input); render(); });
-      input.addEventListener("blur", function () { fmtField(input); render(); });
+      input.addEventListener("input", function () { fmtField(input); refresh(); });
+      input.addEventListener("blur", function () { fmtField(input); refresh(); });
     });
     [mx.bidMode, mx.acqKind, mx.taxMode, mx.hold].forEach(function (s) {
       if (s) s.addEventListener("change", refresh);
