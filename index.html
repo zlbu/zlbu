@@ -378,12 +378,12 @@
         <header class="page-head">
           <p class="eyebrow">셀프등기 도구</p>
           <h1>서류까지,<br>한 번에 만듭니다</h1>
-          <p>일반매매·경매·공매 중 하나를 고르고 값을 넣으면 취득세·국민주택채권·등기신청수수료를 계산해 <strong>신청서·위임장·취득세 신고서·체크리스트</strong>를 바로 만듭니다. A4로 인쇄하거나 PDF로 저장해 그대로 쓰세요.</p>
+          <p>일반매매·경매·공매 중 하나를 고르고 값을 넣으면 취득세·국민주택채권·등기신청수수료를 계산해 <strong>엑셀 3종과 같은 서류</strong>를 바로 만듭니다 — 신청서·촉탁신청서·매매계약서·위임장·취득세·등록면허세 신고서·부동산 목록 4부·말소할 사항 4부·우편봉투·준비서류 체크리스트. A4로 인쇄하거나 PDF로 저장해 그대로 쓰세요.</p>
         </header>
 
         <div class="deed-privacy" role="note">
           <span class="deed-privacy__ico" aria-hidden="true">🔒</span>
-          <p><strong>입력한 내용은 이 브라우저에만 남습니다.</strong> 이름·주민등록번호·주소·금액은 어떤 서버로도 보내지 않고 이 기기의 저장소에만 보관합니다. 공용 기기에서는 ‘입력 지우기’를 눌러 주세요.</p>
+          <p><strong>입력한 내용은 이 브라우저에만 남습니다.</strong> 이름·주민등록번호·주소·금액은 어떤 서버로도 보내지 않고 이 기기의 저장소에만 보관합니다. 예시값은 모두 가상 인물이라 그대로 인쇄하면 안 됩니다. 공용 기기에서는 ‘입력 지우기’를 눌러 주세요.</p>
         </div>
 
         <form class="deed-ui" id="deedForm" autocomplete="off" novalidate>
@@ -407,6 +407,7 @@
               <label class="radio"><input type="radio" name="auctionMode" value="direct"><span>직접 등기 신청</span></label>
             </div>
             <p class="deed-tip" data-show="auction" hidden>촉탁은 법원이 등기소에 넘기는 방식이고, 직접 등기는 매수인이 매각허가결정 정본을 들고 등기소에 내는 방식입니다. 서류와 순서가 다릅니다.</p>
+            <p class="deed-tip" data-show="gongmae" hidden>온비드 공매는 캠코에 등기(등록)청구서를 내면 캠코가 등기소에 촉탁합니다. 세금은 구청·위택스에서 먼저 냅니다.</p>
           </div>
 
           <!-- 2. 부동산 -->
@@ -414,22 +415,22 @@
             <h2 class="deed-block__t"><span>2</span>부동산</h2>
             <div class="field-grid">
               <div class="field field--full">
-                <label for="fAddr">소재지</label>
-                <input id="fAddr" type="text" placeholder="서울특별시 송파구 올림픽로 300, 101동 1001호">
+                <label for="fAddr">소재지 <em>지번까지</em></label>
+                <input id="fAddr" type="text" placeholder="서울특별시 성동구 성수동2가 000-0">
               </div>
               <div class="field field--full">
-                <label for="fDisplay">부동산의 표시 <em>면적·구조·대지권 비율</em></label>
-                <textarea id="fDisplay" rows="3" placeholder="철근콘크리트조 84.74㎡&#10;대지권 비율 49,671.6분의 43.10"></textarea>
+                <label for="fDisplay">부동산의 표시 <em>등기부 표제부 그대로 · 건물·대지권 비율</em></label>
+                <textarea id="fDisplay" rows="4" placeholder="1. 건물&#10;  철근콘크리트조 84.74㎡&#10;2. 토지&#10;  대지권 비율 49,671.6분의 43.10"></textarea>
               </div>
               <div class="field">
                 <label for="fUniq">부동산 고유번호</label>
-                <input id="fUniq" type="text" inputmode="numeric" placeholder="1173-2026-0001">
+                <input id="fUniq" type="text" inputmode="numeric" placeholder="1111-2026-0000001">
               </div>
               <div class="field">
                 <label for="fKind">물건 종류</label>
                 <select id="fKind">
-                  <option value="house">주택</option>
-                  <option value="land">토지</option>
+                  <option value="house">주택·공동주택</option>
+                  <option value="land">토지·대지</option>
                   <option value="building">건축물·상가</option>
                 </select>
               </div>
@@ -438,7 +439,7 @@
                 <input id="fArea" type="number" step="0.01" min="0" inputmode="decimal" placeholder="84.74">
               </div>
               <div class="field">
-                <label for="fStd">시가표준액 <em>공시가격</em></label>
+                <label for="fStd">시가표준액 <em>공시가격 · 취득세 과세표준 아님</em></label>
                 <div class="money-wrap"><input class="js-money" id="fStd" type="text" inputmode="numeric" placeholder="620,000,000"></div>
               </div>
               <div class="field">
@@ -467,9 +468,23 @@
                 <label for="fDate2" id="lbDate2">잔금 완납일</label>
                 <input id="fDate2" type="date">
               </div>
-              <div class="field field--full" data-show="sale">
-                <label for="fDealNo">거래신고관리번호 <em>없으면 비워 두세요</em></label>
-                <input id="fDealNo" type="text" placeholder="2026-1173-0001">
+              <div class="field field--full" data-show="sale" hidden>
+                <label for="fDealNo">거래신고관리번호 <em>부동산거래계약신고필증에 있음 · 없으면 비워 두세요</em></label>
+                <input id="fDealNo" type="text" placeholder="2026-11110-0000001">
+              </div>
+            </div>
+
+            <div data-show="sale" hidden>
+              <p class="deed-tip" style="margin:14px 0 8px">매매대금 지급 내역 <em>비우면 잔금은 거래가액에서 자동 계산합니다</em></p>
+              <div class="field-grid">
+                <div class="field"><label for="fPay1Date">계약금 날짜</label><input id="fPay1Date" type="date"></div>
+                <div class="field"><label for="fPay1Amt">계약금</label><div class="money-wrap"><input class="js-money" id="fPay1Amt" type="text" inputmode="numeric" placeholder="115,000,000"></div></div>
+                <div class="field"><label for="fPay2Date">중도금 날짜</label><input id="fPay2Date" type="date"></div>
+                <div class="field"><label for="fPay2Amt">중도금</label><div class="money-wrap"><input class="js-money" id="fPay2Amt" type="text" inputmode="numeric" placeholder="460,000,000"></div></div>
+                <div class="field"><label for="fPay3Date">잔금 날짜</label><input id="fPay3Date" type="date"></div>
+                <div class="field"><label for="fPay3Amt">잔금</label><div class="money-wrap"><input class="js-money" id="fPay3Amt" type="text" inputmode="numeric" placeholder="575,000,000"></div></div>
+                <div class="field"><label for="fShare">이전할 지분</label><input id="fShare" type="text" placeholder="전부"></div>
+                <div class="field"><label for="fAcceptNo">접수번호 <em>등기소 접수 시</em></label><input id="fAcceptNo" type="text" placeholder="비워 두세요"></div>
               </div>
             </div>
           </div>
@@ -480,11 +495,15 @@
             <div class="field-grid" data-show="auction" hidden>
               <div class="field">
                 <label for="fCourt">법원</label>
-                <input id="fCourt" type="text" placeholder="서울동부지방법원">
+                <input id="fCourt" type="text" placeholder="서울중앙지방법원">
               </div>
               <div class="field">
-                <label for="fCaseNo">사건번호</label>
-                <input id="fCaseNo" type="text" placeholder="2025타경105432">
+                <label for="fCaseNo">사건번호 <em>타경</em></label>
+                <input id="fCaseNo" type="text" placeholder="2025타경530182">
+              </div>
+              <div class="field field--full">
+                <label for="fCourtAddr">법원 주소 <em>촉탁신청 우편봉투에 씁니다</em></label>
+                <input id="fCourtAddr" type="text" placeholder="(06594) 서울특별시 서초구 서초중앙로 157 서울중앙지법">
               </div>
               <div class="field">
                 <label for="fCreditor">채권자</label>
@@ -498,6 +517,10 @@
                 <label for="fOwner">소유자 <em>등기의무자</em></label>
                 <input id="fOwner" type="text" placeholder="김채무">
               </div>
+              <div class="field">
+                <label for="fApplicant">신청인 <em>매수인과 다를 때만</em></label>
+                <input id="fApplicant" type="text" placeholder="매수인과 같으면 비워 두세요">
+              </div>
             </div>
             <div class="field-grid" data-show="gongmae" hidden>
               <div class="field">
@@ -506,19 +529,27 @@
               </div>
               <div class="field">
                 <label for="fManageNo">관리번호</label>
-                <input id="fManageNo" type="text" placeholder="2026-0001-001">
+                <input id="fManageNo" type="text" placeholder="2021-06532-002">
               </div>
               <div class="field">
-                <label for="fGmDebtor">체납자 <em>등기의무자</em></label>
+                <label for="fGmDebtor">등기의무자 <em>체납자</em></label>
                 <input id="fGmDebtor" type="text" placeholder="김체납">
               </div>
               <div class="field">
                 <label for="fGmRrn">체납자 주민등록번호</label>
-                <input id="fGmRrn" type="text" inputmode="numeric" placeholder="781021-1000000">
+                <input id="fGmRrn" type="text" inputmode="numeric" placeholder="781021-1******">
               </div>
               <div class="field field--full">
                 <label for="fGmAddr">체납자 주소</label>
                 <input id="fGmAddr" type="text" placeholder="서울특별시 노원구 노해로 00">
+              </div>
+              <div class="field field--full">
+                <label for="fPickupAddr">등기필증 수령지 <em>배달증명우편 받을 곳</em></label>
+                <input id="fPickupAddr" type="text" placeholder="매수인 주소와 같으면 비워 두세요">
+              </div>
+              <div class="field field--full">
+                <label for="fCamcoAddr">캠코 보낼 곳 <em>지역본부 주소</em></label>
+                <input id="fCamcoAddr" type="text" placeholder="서울특별시 강남구 강남대로 262, 캠코양재타워 5층">
               </div>
             </div>
           </div>
@@ -554,19 +585,19 @@
           <!-- 6. 당사자 -->
           <div class="deed-block">
             <h2 class="deed-block__t"><span>6</span>당사자</h2>
-            <div data-show="sale">
-              <p class="deed-tip" style="margin:0 0 8px">매도인</p>
+            <div data-show="sale" hidden>
+              <p class="deed-tip" style="margin:0 0 8px">매도인 — 등기의무자</p>
               <div class="field-grid">
                 <div class="field"><label for="fSellerName">성명</label><input id="fSellerName" type="text" placeholder="김매도"></div>
-                <div class="field"><label for="fSellerRrn">주민등록번호</label><input id="fSellerRrn" type="text" inputmode="numeric" placeholder="700101-1000000"></div>
+                <div class="field"><label for="fSellerRrn">주민등록번호</label><input id="fSellerRrn" type="text" inputmode="numeric" placeholder="700101-1******"></div>
                 <div class="field"><label for="fSellerTel">전화번호</label><input id="fSellerTel" type="text" inputmode="tel" placeholder="010-0000-0001"></div>
-                <div class="field field--full"><label for="fSellerAddr">주소</label><input id="fSellerAddr" type="text" placeholder="서울특별시 송파구 올림픽로 300, 101동 1001호"></div>
+                <div class="field field--full"><label for="fSellerAddr">주소</label><input id="fSellerAddr" type="text" placeholder="서울특별시 성동구 성수동2가 000-0"></div>
               </div>
             </div>
-            <p class="deed-tip" style="margin:12px 0 8px">매수인 <span data-show="auction,gongmae">— 등기권리자·청구인</span></p>
+            <p class="deed-tip" style="margin:12px 0 8px">매수인 <span data-show="auction,gongmae">— 등기권리자·청구인·신청인</span></p>
             <div class="field-grid">
-              <div class="field"><label for="fBuyerName">성명</label><input id="fBuyerName" type="text" placeholder="홍즐부"></div>
-              <div class="field"><label for="fBuyerRrn">주민등록번호</label><input id="fBuyerRrn" type="text" inputmode="numeric" placeholder="810228-1000000"></div>
+              <div class="field"><label for="fBuyerName">성명</label><input id="fBuyerName" type="text" placeholder="이매수"></div>
+              <div class="field"><label for="fBuyerRrn">주민등록번호</label><input id="fBuyerRrn" type="text" inputmode="numeric" placeholder="810228-1******"></div>
               <div class="field"><label for="fBuyerTel">전화번호</label><input id="fBuyerTel" type="text" inputmode="tel" placeholder="010-0000-0002"></div>
               <div class="field field--full"><label for="fBuyerAddr">주소</label><input id="fBuyerAddr" type="text" placeholder="서울특별시 송파구 올림픽로 300, 101동 1001호"></div>
             </div>
@@ -578,9 +609,40 @@
             </div>
           </div>
 
-          <!-- 7. 비용 조건 -->
+          <!-- 7. 계약·등기필정보 -->
+          <div class="deed-block" data-show="sale" hidden>
+            <h2 class="deed-block__t"><span>7</span>계약·등기필정보</h2>
+            <div class="field-grid">
+              <div class="field">
+                <label for="fSerialNo">등기필증 일련번호 <em>매도인 등기필정보</em></label>
+                <input id="fSerialNo" type="text" placeholder="1111-1111-1111">
+              </div>
+              <div class="field">
+                <label for="fPassNo">등기필증 비밀번호</label>
+                <input id="fPassNo" type="text" inputmode="numeric" placeholder="01-1111">
+              </div>
+              <div class="field">
+                <label for="fRegPreNo">가등기 접수번호 <em>가등기 설정 시</em></label>
+                <input id="fRegPreNo" type="text" placeholder="비워 두세요">
+              </div>
+              <div class="field">
+                <label for="fBank">입금 은행</label>
+                <input id="fBank" type="text" placeholder="○○은행">
+              </div>
+              <div class="field field--full">
+                <label for="fAccount">입금 계좌번호</label>
+                <input id="fAccount" type="text" placeholder="000-000-000000">
+              </div>
+              <div class="field field--full">
+                <label for="fSpecial">매매계약 특약사항 <em>비우면 표준 특약(근저당 말소·직거래 대금 이체·해제·위약금)을 넣습니다</em></label>
+                <textarea id="fSpecial" rows="4" placeholder="예) 매도인은 잔금 전까지 근저당권을 전액 상환·말소한다."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. 비용 조건 -->
           <div class="deed-block">
-            <h2 class="deed-block__t"><span>7</span>비용 조건</h2>
+            <h2 class="deed-block__t"><span>8</span>비용 조건</h2>
             <div class="field-grid">
               <div class="field">
                 <label for="fDiscount">채권 즉시매도 할인율 <em>% · 당일 고시</em></label>
@@ -594,13 +656,17 @@
                   <option value="online">전자신청 (10,000원)</option>
                 </select>
               </div>
+              <div class="field field--full">
+                <label for="fBondNo">국민주택채권 발행번호 <em>매입 후 은행에서 받은 번호</em></label>
+                <input id="fBondNo" type="text" placeholder="4350-10-0180-0000">
+              </div>
               <div class="field" data-show="auction,gongmae" hidden>
                 <label for="fErasures">말소할 등기 건수</label>
                 <input id="fErasures" type="number" min="0" step="1" inputmode="numeric" placeholder="3">
               </div>
               <div class="field field--full" data-show="auction,gongmae" hidden>
                 <label for="fErasureList">말소할 사항 <em>한 줄에 하나 · 순위번호 | 등기목적 | 접수일자 | 접수번호 | 비고</em></label>
-                <textarea id="fErasureList" rows="3" placeholder="갑구 3번 | 압류 | 2025. 3. 6. | 802563 | 채권자 ○○세무서&#10;을구 11번 | 근저당권설정 | 2024. 7. 9. | 116759 | 채권최고액 3억원"></textarea>
+                <textarea id="fErasureList" rows="4" placeholder="갑구 2번 | 압류 | 2025. 3. 6. | 802563 | 채권자 ○○세무서&#10;을구 11번 | 근저당권설정 | 2024. 7. 9. | 116759 | 채권최고액 3억원"></textarea>
               </div>
             </div>
           </div>
