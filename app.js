@@ -10,7 +10,7 @@
   }
 
   var TABS = ["auction", "home", "videos", "deed", "lecture", "challenge"];
-  var DEFAULT_TAB = "auction";
+  var DEFAULT_TAB = "home";
   var ALIAS = { tools: "home", calc: "home", risk: "home", store: "lecture", books: "lecture" };
   var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
   var views = {
