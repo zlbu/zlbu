@@ -724,7 +724,9 @@
       + '<p class="doc-body">제1조 (목적) 위 부동산의 매매에 대하여 매도인과 매수인은 합의에 의하여 매매대금을 아래와 같이 지급하기로 한다.</p>'
       + '<table class="doc-t"><thead><tr><th class="doc-l">구분</th><th>지급일</th><th>금액</th><th>비율</th></tr></thead><tbody>'
       + pays.map(function (p) {
-        return '<tr><td class="doc-c">' + p.k + '</td><td class="doc-c">' + (kdateDot(p.date) || "&nbsp;") + '</td><td class="doc-num">' + money(p.amt) + '</td><td class="doc-c">' + ratio(p.amt, s.amount) + '</td></tr>';
+        return '<tr><td class="doc-c">' + p.k + '</td><td class="doc-c">' + (kdateDot(p.date) || "&nbsp;") + '</td>'
+          + '<td class="doc-num">' + (p.amt ? money(p.amt) : "&nbsp;") + '</td>'
+          + '<td class="doc-c">' + (p.amt ? ratio(p.amt, s.amount) : "&nbsp;") + '</td></tr>';
       }).join("")
       + '<tr class="doc-total"><th class="doc-l">합계</th><td></td><td class="doc-num">' + money(s.amount) + '</td><td class="doc-c">100%</td></tr>'
       + '</tbody></table>'
