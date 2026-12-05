@@ -188,6 +188,107 @@
     }
   }, true);
 
+  /* ---------- 초대 링크 복사 ---------- */
+  var SHARE_URL = "https://zlbu.github.io/zlbu/";
+  var SHARE_TITLE = "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
+  var SHARE_TEXT = "낙찰가·수익률 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 회원가입 없이 무료";
+
+  var toastEl = document.getElementById("toast");
+  var toastTimer = 0;
+  function showToast(msg, ok) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.style.borderColor = ok
+      ? "rgba(111, 206, 158, 0.5)"
+      : "rgba(255, 122, 60, 0.55)";
+    toastEl.style.color = ok ? "#dcf7e8" : "#ffd9c6";
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2400);
+  }
+
+  /* 구형 브라우저·비보안 컨텍스트용 복사 폴백 */
+  function legacyCopy(text) {
+    var ok = false;
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "-9999px";
+    ta.style.fontSize = "16px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    var sel = document.getSelection();
+    var prev = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
+    try {
+      ta.contentEditable = "true";
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    if (prev && sel && sel.rangeCount === 0) {
+      try { sel.addRange(prev); } catch (e) {}
+    }
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopy(text); }
+      );
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  var shareBtn = document.getElementById("shareLink");
+  var shareLabel = document.getElementById("shareLabel");
+  var shareMore = document.getElementById("shareMore");
+  var labelTimer = 0;
+
+  function flashCopied() {
+    if (!shareBtn || !shareLabel) return;
+    shareBtn.classList.add("is-copied");
+    shareLabel.textContent = "초대 링크가 복사되었어요!";
+    clearTimeout(labelTimer);
+    labelTimer = setTimeout(function () {
+      shareBtn.classList.remove("is-copied");
+      shareLabel.textContent = "즐부 허브 초대 링크 복사";
+    }, 2600);
+  }
+
+  if (shareBtn) {
+    shareBtn.addEventListener("click", function () {
+      copyText(SHARE_URL).then(function (ok) {
+        track("invite_copy", { ok: ok });
+        if (ok) {
+          showToast("초대 링크가 복사되었어요!", true);
+          flashCopied();
+        } else {
+          showToast("복사가 막혔어요. 주소를 직접 복사해 주세요.", false);
+          try { window.prompt("아래 주소를 복사해 붙여넣어 주세요", SHARE_URL); } catch (e) {}
+        }
+      });
+    });
+  }
+
+  /* 모바일에서는 공유 시트도 함께 제공 */
+  if (shareMore && navigator.share) {
+    shareMore.hidden = false;
+    shareMore.addEventListener("click", function () {
+      navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }).then(
+        function () { track("invite_share", { method: "sheet" }); },
+        function () {}
+      );
+    });
+  }
+
   /* ---------- 서비스 워커 ---------- */
   if ("serviceWorker" in navigator) {
     var secure = window.location.protocol === "https:" ||
