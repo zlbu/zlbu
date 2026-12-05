@@ -9,10 +9,12 @@
     } catch (e) {}
   }
 
-  var TABS = ["home", "videos", "deed", "lecture", "challenge"];
+  var TABS = ["auction", "home", "videos", "deed", "lecture", "challenge"];
+  var DEFAULT_TAB = "auction";
   var ALIAS = { tools: "home", calc: "home", risk: "home", store: "lecture", books: "lecture" };
   var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
   var views = {
+    auction: document.getElementById("view-auction"),
     home: document.getElementById("view-home"),
     videos: document.getElementById("view-videos"),
     deed: document.getElementById("view-deed"),
@@ -33,7 +35,7 @@
 
   function activate(name, opts) {
     if (ALIAS[name]) name = ALIAS[name];
-    if (!isValid(name)) name = "home";
+    if (!isValid(name)) name = DEFAULT_TAB;
 
     TABS.forEach(function (key) {
       var view = views[key];
@@ -126,7 +128,7 @@
       setTimeout(function () { scrollToId(initial); }, 120);
     }
   } else {
-    activate(isValid(initial) ? initial : "home", { push: false });
+    activate(isValid(initial) ? initial : DEFAULT_TAB, { push: false });
   }
 
   /* ---------- 홈 화면 설치 ---------- */

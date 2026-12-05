@@ -1,5 +1,5 @@
 /* 즐부 허브 서비스 워커 — 셸은 캐시, 문서는 네트워크 우선 */
-const VERSION = "zlbu-hub-v2.3.2";
+const VERSION = "zlbu-hub-v2.4.0";
 
 const SHELL = [
   "./",
@@ -7,6 +7,8 @@ const SHELL = [
   "./styles.css",
   "./app.js",
   "./videos.js",
+  "./auctions.js",
+  "./auction.js",
   "./tools.js",
   "./deed.js?v=231",
   "./deed.css?v=231",
@@ -18,6 +20,18 @@ const SHELL = [
   "./assets/book-am.jpg",
   "./assets/book-imdae.jpg",
   "./assets/classu-thumb.jpg",
+  "./assets/auction/lgmetro.png",
+  "./assets/auction/insville.png",
+  "./assets/auction/doosan.png",
+  "./assets/auction/daejam.png",
+  "./assets/auction/centum.png",
+  "./assets/auction/gwangmyeong.png",
+  "./assets/auction/seongseo5.jpg",
+  "./assets/auction/eobang.jpg",
+  "./assets/auction/songrim.jpg",
+  "./assets/auction/gangnam.jpg",
+  "./assets/auction/goeun.jpg",
+  "./assets/auction/luchestar.jpg",
   "./assets/class101-thumb.jpg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
