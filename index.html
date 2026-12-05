@@ -29,7 +29,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=253">
+<link rel="stylesheet" href="styles.css?v=254">
 <link rel="stylesheet" href="deed.css?v=231">
 </head>
 <body>
@@ -58,7 +58,7 @@
         <small>무료 실전 도구함 · 경매·임대·셀프등기</small>
       </span>
     </div>
-    <button class="install-btn" id="installBtn" type="button" hidden>앱 설치</button>
+    <button data-stat="ui-install" class="install-btn" id="installBtn" type="button" hidden>앱 설치</button>
     <nav class="topnav" aria-label="주요 메뉴">
       <button class="topnav__btn is-active" type="button" data-tab="home" aria-current="page">홈</button>
       <button class="topnav__btn" type="button" data-tab="auction">추천경매</button>
@@ -67,6 +67,12 @@
       <button class="topnav__btn" type="button" data-tab="lecture">책·강의</button>
       <button class="topnav__btn" type="button" data-tab="challenge">상담</button>
     </nav>
+    <!-- 대표 전용 방문자 배지 (기본 숨김 · 대표 기기에서만 표시) -->
+    <button class="visitstat" id="visitStat" type="button" hidden aria-haspopup="dialog" aria-controls="adminPanel">
+      <span class="visitstat__row"><span class="visitstat__k">오늘</span><b class="visitstat__v" id="visitToday">–</b></span>
+      <span class="visitstat__sep" aria-hidden="true">·</span>
+      <span class="visitstat__row"><span class="visitstat__k">총</span><b class="visitstat__v" id="visitTotal">–</b></span>
+    </button>
   </header>
 
   <main id="main">
@@ -130,7 +136,7 @@
                 <small>앱처럼 주소창 없이 전체화면으로 열립니다</small>
               </span>
             </button>
-            <button class="hero__shareBtn" id="shareLink" type="button">
+            <button data-stat="ui-share" class="hero__shareBtn" id="shareLink" type="button">
               <span class="hero__shareIco" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M10.4 13.6a4 4 0 0 0 5.6 0l2.4-2.4a4 4 0 0 0-5.6-5.6L11.5 6.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 10.4a4 4 0 0 0-5.6 0L5.6 12.8a4 4 0 0 0 5.6 5.6l1.3-1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </span>
@@ -139,7 +145,7 @@
                 <small>친구·수강생에게 보내면 이 도구함이 그대로 열립니다</small>
               </span>
             </button>
-            <button class="hero__shareMore" id="shareMore" type="button" hidden>공유</button>
+            <button data-stat="ui-share" class="hero__shareMore" id="shareMore" type="button" hidden>공유</button>
           </div>
         </div>
       </div>
@@ -347,14 +353,14 @@
 
         <h2 class="section-title">채널</h2>
         <div class="chips">
-          <a class="chip" href="https://blog.naver.com/iuuime" target="_blank" rel="noopener">네이버 블로그</a>
-          <a class="chip" href="https://cafe.naver.com/zlbu" target="_blank" rel="noopener">카페 즐기는 부자들</a>
-          <a class="chip" href="https://www.youtube.com/@zlbutv" target="_blank" rel="noopener">유튜브 즐부공감</a>
-          <a class="chip" href="https://brunch.co.kr/@zlbu" target="_blank" rel="noopener">브런치</a>
-          <a class="chip" href="https://zlbu.tistory.com" target="_blank" rel="noopener">티스토리</a>
-          <a class="chip" href="https://www.instagram.com/zlbudongsan" target="_blank" rel="noopener">인스타그램</a>
-          <a class="chip" href="https://soomgo.com/profile/users/19536128" target="_blank" rel="noopener">숨고</a>
-          <a class="chip" href="https://kmong.com/gig/823597" target="_blank" rel="noopener">크몽</a>
+          <a data-stat="link-channels" class="chip" href="https://blog.naver.com/iuuime" target="_blank" rel="noopener">네이버 블로그</a>
+          <a data-stat="link-channels" class="chip" href="https://cafe.naver.com/zlbu" target="_blank" rel="noopener">카페 즐기는 부자들</a>
+          <a data-stat="link-youtube" class="chip" href="https://www.youtube.com/@zlbutv" target="_blank" rel="noopener">유튜브 즐부공감</a>
+          <a data-stat="link-channels" class="chip" href="https://brunch.co.kr/@zlbu" target="_blank" rel="noopener">브런치</a>
+          <a data-stat="link-channels" class="chip" href="https://zlbu.tistory.com" target="_blank" rel="noopener">티스토리</a>
+          <a data-stat="link-channels" class="chip" href="https://www.instagram.com/zlbudongsan" target="_blank" rel="noopener">인스타그램</a>
+          <a data-stat="link-soomgo" class="chip" href="https://soomgo.com/profile/users/19536128" target="_blank" rel="noopener">숨고</a>
+          <a data-stat="link-kmong" class="chip" href="https://kmong.com/gig/823597" target="_blank" rel="noopener">크몽</a>
           <a class="chip" href="mailto:iuuime@naver.com?subject=%EA%B0%95%EC%97%B0%C2%B7%EC%B6%9C%EA%B0%95%20%EB%AC%B8%EC%9D%98">강연·출강 문의</a>
         </div>
 
@@ -363,7 +369,7 @@
             <strong>홈 화면에 추가하면 계산기가 앱처럼 열립니다</strong>
             <p>주소창 없이 전체 화면으로 열리고, 한 번 열면 오프라인에서도 계산기와 등기 생성기가 뜹니다.</p>
           </div>
-          <button class="btn btn--small" id="installBtn2" type="button" hidden>추가</button>
+          <button data-stat="ui-install" class="btn btn--small" id="installBtn2" type="button" hidden>추가</button>
         </div>
       </div>
     </section>
@@ -379,17 +385,17 @@
 
         <h2 class="section-title">먼저 볼 3편</h2>
         <div class="start3">
-          <a class="vcard vcard--start" href="https://www.youtube.com/watch?v=9SIV7PBZkNk" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-videos" class="vcard vcard--start" href="https://www.youtube.com/watch?v=9SIV7PBZkNk" target="_blank" rel="noopener">
             <span class="vcard__thumb"><img src="https://i.ytimg.com/vi/9SIV7PBZkNk/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="vcard__dur">11:48</span></span>
             <span class="vcard__title">기초 01강 · 마인드깨기</span>
             <span class="vcard__tag">처음 시작</span>
           </a>
-          <a class="vcard vcard--start" href="https://www.youtube.com/watch?v=eKEttBWglEI" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-videos" class="vcard vcard--start" href="https://www.youtube.com/watch?v=eKEttBWglEI" target="_blank" rel="noopener">
             <span class="vcard__thumb"><img src="https://i.ytimg.com/vi/eKEttBWglEI/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="vcard__dur">4:58</span></span>
             <span class="vcard__title">기초 28강 · 등기부 기초지식</span>
             <span class="vcard__tag">등기부 읽기</span>
           </a>
-          <a class="vcard vcard--start" href="https://www.youtube.com/watch?v=Ou6G-Y7Z7eg" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-videos" class="vcard vcard--start" href="https://www.youtube.com/watch?v=Ou6G-Y7Z7eg" target="_blank" rel="noopener">
             <span class="vcard__thumb"><img src="https://i.ytimg.com/vi/Ou6G-Y7Z7eg/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="vcard__dur">27:27</span></span>
             <span class="vcard__title">일반매매 셀프등기 20분</span>
             <span class="vcard__tag">셀프등기</span>
@@ -420,25 +426,25 @@
 
         <h2 class="section-title">재생목록으로 순서대로</h2>
         <div class="playlists">
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQAfkrezisxvmq0yKGyE-z_" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-playlists" class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQAfkrezisxvmq0yKGyE-z_" target="_blank" rel="noopener">
             <strong>즐부의 경매기초 강의 모음</strong><span>78개 · 처음 시작할 때</span>
           </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNTVHqKZgdSVLn1C4XBqDGND" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-playlists" class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNTVHqKZgdSVLn1C4XBqDGND" target="_blank" rel="noopener">
             <strong>등기부설명</strong><span>31개 · 등기부 읽기</span>
           </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNRXfhwQ3634go1118Yl5VKZ" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-playlists" class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNRXfhwQ3634go1118Yl5VKZ" target="_blank" rel="noopener">
             <strong>등기부멱살강의</strong><span>44개 · 권리분석 심화</span>
           </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNSjtDxcqHxTbPS2O9L-UDbW" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-playlists" class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNSjtDxcqHxTbPS2O9L-UDbW" target="_blank" rel="noopener">
             <strong>부동산경매팁</strong><span>119개 · 실전 요령</span>
           </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNSRYGZFt0cuYDJcUiz62tSA" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-playlists" class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNSRYGZFt0cuYDJcUiz62tSA" target="_blank" rel="noopener">
             <strong>수익 성과 사례</strong><span>32개 · 수강생 기록</span>
           </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQHHXGIxFhR66VMfGu66L8g" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-playlists" class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQHHXGIxFhR66VMfGu66L8g" target="_blank" rel="noopener">
             <strong>마인드셋</strong><span>55개 · 오래 남는 태도</span>
           </a>
-          <a class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQyrpdVddYdNglp5y8z6Rpx" target="_blank" rel="noopener">
+          <a data-stat="link-youtube-playlists" class="pl" href="https://www.youtube.com/playlist?list=PLfi1ya0AxUNQyrpdVddYdNglp5y8z6Rpx" target="_blank" rel="noopener">
             <strong>독서</strong><span>46개 · 함께 읽는 책</span>
           </a>
         </div>
@@ -449,7 +455,7 @@
               <strong>즐부공감</strong>
               <span>@zlbutv · 구독자 1.16천명</span>
             </div>
-            <a class="btn btn--primary btn--sm" href="https://www.youtube.com/@zlbutv" target="_blank" rel="noopener">채널 열기</a>
+            <a data-stat="link-youtube" class="btn btn--primary btn--sm" href="https://www.youtube.com/@zlbutv" target="_blank" rel="noopener">채널 열기</a>
           </div>
           <p>구독해 두시면 이 목록에 없는 최신 영상도 바로 보실 수 있습니다.</p>
         </article>
@@ -778,7 +784,7 @@
           <strong>권리관계가 복잡하거나 직접 다녀야 할 때</strong>
           <p>압류·가처분 말소, 배당, 명도, 보정 요구처럼 계산만으로 끝나지 않는 일은 1:1로 봅니다. 셀프등기 자동완성 엑셀 3종(경매·일반매매·공매)도 함께 안내합니다.</p>
           <div class="btn-row">
-            <a class="btn btn--primary btn--sm" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카카오톡 1:1 상담</a>
+            <a data-stat="link-kakao" class="btn btn--primary btn--sm" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카카오톡 1:1 상담</a>
             <a class="btn btn--ghost btn--sm" href="#store" data-go="store">엑셀 3종 안내</a>
           </div>
         </div>
@@ -794,7 +800,7 @@
           <p>도구는 무료, 책과 강의는 각 판매처 기준입니다. 책에 정리한 순서를 강의와 상담에서도 같은 기준으로 씁니다.</p>
         </header>
 
-        <a class="card tool tool--live" href="book.html">
+        <a data-stat="book-set" class="card tool tool--live" href="book.html">
           <div class="tool__head">
             <strong>근육 2부작 세트 — 경매 + 임대</strong>
             <span class="badge badge--live">16,900원</span>
@@ -812,13 +818,13 @@
             <p class="book__meta">즐부·리원 · 2026.09 · 261쪽</p>
             <div class="book__links">
               <span class="book__label">PDF 전자책 10,000원</span>
-              <a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013559741" target="_blank" rel="noopener">교보eBook</a>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=403811402" target="_blank" rel="noopener">알라딘</a>
-              <a href="https://www.yes24.com/product/goods/196112511" target="_blank" rel="noopener">예스24</a>
+              <a data-stat="book-gyeongmae" href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013559741" target="_blank" rel="noopener">교보eBook</a>
+              <a data-stat="book-gyeongmae" href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=403811402" target="_blank" rel="noopener">알라딘</a>
+              <a data-stat="book-gyeongmae" href="https://www.yes24.com/product/goods/196112511" target="_blank" rel="noopener">예스24</a>
               <span class="book__label">종이책 23,000원</span>
-              <a href="https://product.kyobobook.co.kr/detail/S000221194780" target="_blank" rel="noopener">교보문고</a>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=401866998" target="_blank" rel="noopener">알라딘</a>
-              <a href="https://www.yes24.com/product/goods/196189764" target="_blank" rel="noopener">예스24</a>
+              <a data-stat="book-gyeongmae" href="https://product.kyobobook.co.kr/detail/S000221194780" target="_blank" rel="noopener">교보문고</a>
+              <a data-stat="book-gyeongmae" href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=401866998" target="_blank" rel="noopener">알라딘</a>
+              <a data-stat="book-gyeongmae" href="https://www.yes24.com/product/goods/196189764" target="_blank" rel="noopener">예스24</a>
             </div>
           </div>
         </article>
@@ -831,8 +837,8 @@
             <p class="book__meta"><span class="badge badge--soon">출간 예약</span> 즐부 · 즐부출판사 · 2026.12 · 214쪽</p>
             <div class="book__links">
               <span class="book__label">종이책·전자책 등록 중</span>
-              <a href="book.html">세트로 먼저 받기</a>
-              <a href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">출간 알림 받기</a>
+              <a data-stat="book-imdae" href="book.html">세트로 먼저 받기</a>
+              <a data-stat="book-imdae" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">출간 알림 받기</a>
             </div>
           </div>
         </article>
@@ -845,9 +851,9 @@
             <p class="book__meta">‘즐부’ 박성찬 · 쏭북스 · 2025.04 · 296쪽</p>
             <div class="book__links">
               <span class="book__label">종이책 19,800원</span>
-              <a href="https://product.kyobobook.co.kr/detail/S000216210464" target="_blank" rel="noopener">교보문고</a>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644" target="_blank" rel="noopener">알라딘</a>
-              <a href="https://www.yes24.com/product/goods/144484222" target="_blank" rel="noopener">예스24</a>
+              <a data-stat="book-1eok" href="https://product.kyobobook.co.kr/detail/S000216210464" target="_blank" rel="noopener">교보문고</a>
+              <a data-stat="book-1eok" href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644" target="_blank" rel="noopener">알라딘</a>
+              <a data-stat="book-1eok" href="https://www.yes24.com/product/goods/144484222" target="_blank" rel="noopener">예스24</a>
             </div>
           </div>
         </article>
@@ -860,12 +866,12 @@
             <p class="book__meta">박성찬(즐부)·리원 · 2026.07 · 361쪽</p>
             <div class="book__links">
               <span class="book__label">PDF 전자책 10,000원</span>
-              <a href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013286133" target="_blank" rel="noopener">교보eBook</a>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=399508931" target="_blank" rel="noopener">알라딘</a>
-              <a href="https://www.yes24.com/product/goods/193985247" target="_blank" rel="noopener">예스24</a>
+              <a data-stat="book-am" href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013286133" target="_blank" rel="noopener">교보eBook</a>
+              <a data-stat="book-am" href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=399508931" target="_blank" rel="noopener">알라딘</a>
+              <a data-stat="book-am" href="https://www.yes24.com/product/goods/193985247" target="_blank" rel="noopener">예스24</a>
               <span class="book__label">종이책 26,000원 / 흑백판 19,800원</span>
-              <a href="https://product.kyobobook.co.kr/detail/S000220705880" target="_blank" rel="noopener">컬러판</a>
-              <a href="https://product.kyobobook.co.kr/detail/S000220517099" target="_blank" rel="noopener">흑백판</a>
+              <a data-stat="book-am" href="https://product.kyobobook.co.kr/detail/S000220705880" target="_blank" rel="noopener">컬러판</a>
+              <a data-stat="book-am" href="https://product.kyobobook.co.kr/detail/S000220517099" target="_blank" rel="noopener">흑백판</a>
             </div>
           </div>
         </article>
@@ -947,8 +953,8 @@
               </ol>
             </details>
             <div class="btn-row">
-              <a class="btn btn--primary btn--sm" href="https://www.classu.co.kr/new/class/18792" target="_blank" rel="noopener">클래스유에서 수강하기</a>
-              <a class="btn btn--ghost btn--sm" href="https://www.classu.co.kr/new/user/1321580" target="_blank" rel="noopener">선생님 페이지</a>
+              <a data-stat="link-classu" class="btn btn--primary btn--sm" href="https://www.classu.co.kr/new/class/18792" target="_blank" rel="noopener">클래스유에서 수강하기</a>
+              <a data-stat="link-classu" class="btn btn--ghost btn--sm" href="https://www.classu.co.kr/new/user/1321580" target="_blank" rel="noopener">선생님 페이지</a>
             </div>
           </article>
 
@@ -1010,8 +1016,8 @@
               </ol>
             </details>
             <div class="btn-row">
-              <a class="btn btn--primary btn--sm" href="https://class101.net/ko/products/688059b5b2641dfc08f18d44" target="_blank" rel="noopener">클래스101에서 수강하기</a>
-              <a class="btn btn--ghost btn--sm" href="https://class101.net/ko/creators/@hu9mf9z6" target="_blank" rel="noopener">크리에이터 홈</a>
+              <a data-stat="link-class101" class="btn btn--primary btn--sm" href="https://class101.net/ko/products/688059b5b2641dfc08f18d44" target="_blank" rel="noopener">클래스101에서 수강하기</a>
+              <a data-stat="link-class101" class="btn btn--ghost btn--sm" href="https://class101.net/ko/creators/@hu9mf9z6" target="_blank" rel="noopener">크리에이터 홈</a>
             </div>
           </article>
         </div>
@@ -1019,7 +1025,7 @@
 
         <h2 class="section-title">도구·컨설팅</h2>
 
-        <a class="card tool tool--live" href="https://kmong.com/gig/823597" target="_blank" rel="noopener">
+        <a data-stat="link-kmong" class="card tool tool--live" href="https://kmong.com/gig/823597" target="_blank" rel="noopener">
           <div class="tool__head">
             <strong>경매·공매 1:1 컨설팅</strong>
             <span class="badge badge--live">판매 중</span>
@@ -1028,7 +1034,7 @@
           <span class="tool__link">크몽에서 보기 <svg><use href="#i-arrow"/></svg></span>
         </a>
 
-        <a class="card tool tool--live" href="https://soomgo.com/profile/users/19536128" target="_blank" rel="noopener">
+        <a data-stat="link-soomgo" class="card tool tool--live" href="https://soomgo.com/profile/users/19536128" target="_blank" rel="noopener">
           <div class="tool__head">
             <strong>숨고 — 재테크·부동산 레슨</strong>
             <span class="badge badge--live">사업자 인증</span>
@@ -1043,7 +1049,7 @@
             <span class="badge badge--soon">등록 준비 중</span>
           </div>
           <p>경매·일반매매·공매 서류를 한 파일에서. 수식만 쓰고 매크로는 넣지 않아 열 때 경고가 없습니다. 39,000원 예정.</p>
-          <a class="tool__link" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 먼저 받기 <svg><use href="#i-arrow"/></svg></a>
+          <a data-stat="link-kakao" class="tool__link" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 먼저 받기 <svg><use href="#i-arrow"/></svg></a>
         </article>
 
         <article class="card tool tool--soon">
@@ -1052,14 +1058,14 @@
             <span class="badge badge--soon">등록 준비 중</span>
           </div>
           <p>공간임대·파티룸·비상주 사무실 등 실제로 쓰는 계약서 묶음. 수정해 바로 쓰는 워드·한글 서식.</p>
-          <a class="tool__link" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 문의 <svg><use href="#i-arrow"/></svg></a>
+          <a data-stat="link-kakao" class="tool__link" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 문의 <svg><use href="#i-arrow"/></svg></a>
         </article>
         <p class="fineprint">‘등록 준비 중’은 크몽 심사가 끝나지 않아 아직 구매 페이지가 열리지 않은 상품입니다. 심사가 끝나면 이 화면에서 바로 구매할 수 있게 연결합니다. 그전에는 카카오톡으로 문의해 주세요.</p>
 
         <article class="card mini-card">
           <strong>음악은 ‘힐유’에서</strong>
           <p>3040을 위한 위로의 발라드 — 즐부의 또 다른 채널입니다.</p>
-          <a class="btn btn--ghost btn--sm" href="https://www.youtube.com/@healyousleep" target="_blank" rel="noopener">힐유 채널</a>
+          <a data-stat="link-healu" class="btn btn--ghost btn--sm" href="https://www.youtube.com/@healyousleep" target="_blank" rel="noopener">힐유 채널</a>
         </article>
       </div>
     </section>
@@ -1165,17 +1171,17 @@
         </ul>
 
         <div class="cta-stack">
-          <a class="cta" href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">
+          <a data-stat="link-openchat" class="cta" href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">
             <strong>물건검색 챌린지 참여</strong>
             <span>카카오톡 오픈채팅방에서 지금 상황과 목표를 한 줄 남겨주세요.</span>
             <svg><use href="#i-arrow"/></svg>
           </a>
-          <a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSfJ6wxm55cJX0zQkpUvkW0kQweoBFYHekkm5fqNrBP9eZocig/viewform" target="_blank" rel="noopener">
+          <a data-stat="link-consult-form" class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSfJ6wxm55cJX0zQkpUvkW0kQweoBFYHekkm5fqNrBP9eZocig/viewform" target="_blank" rel="noopener">
             <strong>1:1 상담 신청 (60분)</strong>
             <span>경·공매 낙찰·처리, 명도, 부동산 소송·임차인 분쟁 상담.</span>
             <svg><use href="#i-arrow"/></svg>
           </a>
-          <a class="cta" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">
+          <a data-stat="link-kakao" class="cta" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">
             <strong>카카오톡 24시간 채팅</strong>
             <span>“챌린지 참여하고 싶습니다” 한 줄이면 됩니다.</span>
             <svg><use href="#i-arrow"/></svg>
@@ -1224,6 +1230,43 @@
   </button>
 </nav>
 
+<!-- 대표 전용 관리자 점검창 (배지 클릭 시 열림 · 일반 방문자에게는 열리지 않음) -->
+<div class="adminPanel" id="adminPanel" hidden>
+  <div class="adminPanel__scrim" data-admin-close></div>
+  <div class="adminPanel__box" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
+    <div class="adminPanel__head">
+      <div class="adminPanel__title">
+        <p>대표 전용 · 나만 보임</p>
+        <h2 id="adminPanelTitle">즐부 허브 관리자 점검</h2>
+      </div>
+      <button class="adminPanel__x" id="adminPanelClose" type="button" aria-label="닫기" data-admin-close>✕</button>
+    </div>
+    <div class="adminPanel__body">
+      <section class="adminPanel__sec">
+        <h3>방문자</h3>
+        <div class="adminStats">
+          <div class="adminStat"><span>오늘 방문</span><b id="adminToday">–</b></div>
+          <div class="adminStat"><span>총 방문</span><b id="adminTotal">–</b></div>
+        </div>
+      </section>
+      <section class="adminPanel__sec">
+        <h3>구매·전환 링크 클릭</h3>
+        <p class="adminPanel__hint">허브에서 각 판매처·상담 채널로 나간 횟수입니다. 5분마다 갱신되고 대표님 클릭은 빠집니다.</p>
+        <div class="adminTable" id="adminClicks"></div>
+      </section>
+      <section class="adminPanel__sec">
+        <h3>허브 기능 점검</h3>
+        <div class="adminTable" id="adminChecks"></div>
+      </section>
+      <p class="adminPanel__stamp" id="adminStamp">–</p>
+    </div>
+    <div class="adminPanel__foot">
+      <button class="btn btn--ghost btn--sm" id="adminPanelRefresh" type="button">새로고침</button>
+      <button class="btn btn--primary btn--sm" id="adminPanelDone" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="installModal" id="installGuide" hidden>
@@ -1240,5 +1283,6 @@
 <script src="app.js?v=251" defer></script>
 <script src="tools.js?v=253" defer></script>
 <script src="deed.js?v=231" defer></script>
+<script src="stats.js?v=1" defer></script>
 </body>
 </html>
