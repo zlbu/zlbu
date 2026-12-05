@@ -32,7 +32,7 @@ window.ZLBU_AUCTIONS = {
     { key: "23", label: "2~3억대", desc: "2억 ~ 4억" },
     { key: "45", label: "4~5억대", desc: "4억 ~ 5억" },
     { key: "59", label: "5~9억대", desc: "5억 ~ 10억" },
-    { key: "10", label: "10억 이상", desc: "10억 이상" }
+    { key: "10", label: "10억 이상", desc: "상한 없음" }
   ],
   items: [
     {
