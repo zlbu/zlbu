@@ -87,7 +87,8 @@
     bandsEl.innerHTML = "";
     DATA.bands.forEach(function (band) {
       if (activeBand !== "all" && activeBand !== band.key) return;
-      var items = DATA.items.filter(function (it) { return it.band === band.key; });
+      var items = DATA.items.filter(function (it) { return it.band === band.key; })
+        .sort(function (a, b) { return (a.minValue || 0) - (b.minValue || 0); });
       if (!items.length) return;
 
       var sec = document.createElement("section");
