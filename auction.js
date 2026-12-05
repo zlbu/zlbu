@@ -56,7 +56,7 @@
 
     var trade = item.trade
       ? '<p class="auc-trade"><b>월 실거래</b> ' + item.trade + '</p>'
-      : '<p class="auc-trade is-pending"><b>월 실거래</b> 확인 전 · 옥션원 실거래 내역에서 확인</p>';
+      : '<p class="auc-trade is-pending"><b>월 실거래</b> 확인 전</p>';
 
     el.innerHTML =
       '<div class="auc-card__thumb">' + thumb + '</div>' +
@@ -100,7 +100,7 @@
             '<h3>' + band.label + ' <span>' + band.desc + '</span></h3>' +
             '<b class="auc-band__count is-empty">0건</b>' +
           '</header>' +
-          '<p class="auc-band__empty">이번 주 기준 충족 물건 없음 <em>세대수·최저가율·거래 조건을 모두 넘는 물건이 없어 비워 두었습니다.</em></p>';
+          '<p class="auc-band__empty">이번 주 추천 물건이 없습니다.</p>';
         bandsEl.appendChild(sec);
         return;
       }
@@ -143,13 +143,13 @@
 
   if (updatedEl) {
     updatedEl.innerHTML = '<b>' + DATA.meta.updatedLabel + '</b><span>' + DATA.meta.cycle + '</span>';
-    updatedEl.title = DATA.meta.source || "";
+    updatedEl.title = "";
   }
   if (noteEl) {
     noteEl.innerHTML =
-      '<span class="auc-note__rule">' + DATA.meta.rule + '</span>' +
+      (DATA.meta.rule ? '<span class="auc-note__rule">' + DATA.meta.rule + '</span>' : '') +
       DATA.meta.guide +
-      '<span class="auc-note__src">출처 · ' + (DATA.meta.source || "-") + '</span>';
+      (DATA.meta.source ? '<span class="auc-note__src">출처 · ' + DATA.meta.source + '</span>' : '');
   }
   var totalEl = document.getElementById("aucTotal");
   if (totalEl) totalEl.textContent = DATA.items.length;
