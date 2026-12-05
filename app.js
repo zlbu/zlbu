@@ -249,21 +249,20 @@
     }
   }, true);
 
-  /* ---------- 초대·공유 링크 (앱 안에서는 앱 다운로드 링크) ---------- */
+  /* ---------- 초대·공유 링크 (앱 안에서는 '앱 다운로드 링크') ---------- */
+  /* 플레이스토어 정식 출시 승인 전까지는 앱 안에서도 허브 주소를 복사·공유합니다.
+     출시 승인 후 아래 SHARE_URL 을 `IS_APP ? PLAY_URL : HUB_URL` 로 바꾸고
+     SHARE_TITLE·SHARE_TEXT 도 앱용 문구("즐부 앱 — …", "… 앱에서 바로, 회원가입 없이 무료")로
+     되돌리면 플레이스토어 다운로드 링크로 전환됩니다. */
   var PLAY_URL = "https://play.google.com/store/apps/details?id=kr.co.zlbu.hub";
   var HUB_URL = "https://zlbu.github.io/zlbu/";
-  var SHARE_URL = IS_APP ? PLAY_URL : HUB_URL;
-  var SHARE_LABEL = IS_APP ? "앱 다운로드 링크 복사" : "즐부 허브 초대 링크 복사";
+  var SHARE_URL = HUB_URL; /* 출시 전 임시: 앱 안에서도 허브 주소 */
+  /* 앱 안에서는 부제 없이 '앱 다운로드 링크' 한 줄로만 표기 */
+  var SHARE_LABEL = IS_APP ? "앱 다운로드 링크" : "즐부 허브 초대 링크 복사";
   var COPIED_LABEL = IS_APP ? "앱 다운로드 링크가 복사되었어요!" : "초대 링크가 복사되었어요!";
-  var SHARE_NOTE = IS_APP
-    ? "친구에게 보내면 플레이스토어에서 앱을 바로 받습니다"
-    : "친구·수강생에게 보내면 이 도구함이 그대로 열립니다";
-  var SHARE_TITLE = IS_APP
-    ? "즐부 앱 — 경매·임대·셀프등기 무료 실전 도구함"
-    : "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
-  var SHARE_TEXT = IS_APP
-    ? "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 앱에서 바로, 회원가입 없이 무료"
-    : "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 회원가입 없이 무료";
+  var SHARE_NOTE = "친구·수강생에게 보내면 이 도구함이 그대로 열립니다";
+  var SHARE_TITLE = "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
+  var SHARE_TEXT = "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 회원가입 없이 무료";
 
   var toastEl = document.getElementById("toast");
   var toastTimer = 0;
@@ -326,8 +325,15 @@
   var labelTimer = 0;
 
   if (shareLabel) shareLabel.textContent = SHARE_LABEL;
-  if (shareNote) shareNote.textContent = SHARE_NOTE;
-  if (shareBtn) shareBtn.setAttribute("aria-label", SHARE_LABEL);
+  if (shareNote) {
+    if (IS_APP) {
+      shareNote.hidden = true;
+      shareNote.setAttribute("aria-hidden", "true");
+    } else {
+      shareNote.textContent = SHARE_NOTE;
+    }
+  }
+  if (shareBtn) shareBtn.setAttribute("aria-label", IS_APP ? "앱 다운로드 링크 복사" : SHARE_LABEL);
 
   function flashCopied() {
     if (!shareBtn || !shareLabel) return;
