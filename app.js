@@ -9,6 +9,11 @@
     } catch (e) {}
   }
 
+  /* ---------- 앱(안드로이드 WebView · 설치형 PWA) 안인지 판별 ---------- */
+  var IS_APP = document.documentElement.classList.contains("is-app") ||
+    /; wv\b/i.test(navigator.userAgent) ||
+    /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+
   var TABS = ["auction", "home", "videos", "deed", "lecture", "challenge"];
   var DEFAULT_TAB = "home";
   var ALIAS = { tools: "home", calc: "home", risk: "home", store: "lecture", books: "lecture" };
@@ -137,6 +142,7 @@
   var btnCard = document.getElementById("installBtn2");
 
   function showInstallButtons(show) {
+    if (IS_APP) show = false;
     [btnTop, btnCard].forEach(function (b) {
       if (b) b.hidden = !show;
     });
@@ -206,6 +212,17 @@
     if (ev.target === guide) closeGuide();
   });
 
+  /* 앱 안에서는 설치 안내(상단 버튼·설치 카드)가 필요 없습니다 */
+  if (IS_APP) {
+    showInstallButtons(false);
+    if (btnAnchor) {
+      btnAnchor.hidden = true;
+      btnAnchor.setAttribute("aria-hidden", "true");
+    }
+    var installCardEl = document.getElementById("installCard");
+    if (installCardEl) installCardEl.hidden = true;
+  }
+
   if (standalone && btnAnchor) {
     btnAnchor.classList.add("is-installed");
     if (anchorLabel) anchorLabel.textContent = "홈 화면에 설치됨";
@@ -232,10 +249,21 @@
     }
   }, true);
 
-  /* ---------- 초대 링크 복사 ---------- */
-  var SHARE_URL = "https://zlbu.github.io/zlbu/";
-  var SHARE_TITLE = "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
-  var SHARE_TEXT = "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 회원가입 없이 무료";
+  /* ---------- 초대·공유 링크 (앱 안에서는 앱 다운로드 링크) ---------- */
+  var PLAY_URL = "https://play.google.com/store/apps/details?id=kr.co.zlbu.hub";
+  var HUB_URL = "https://zlbu.github.io/zlbu/";
+  var SHARE_URL = IS_APP ? PLAY_URL : HUB_URL;
+  var SHARE_LABEL = IS_APP ? "앱 다운로드 링크 복사" : "즐부 허브 초대 링크 복사";
+  var COPIED_LABEL = IS_APP ? "앱 다운로드 링크가 복사되었어요!" : "초대 링크가 복사되었어요!";
+  var SHARE_NOTE = IS_APP
+    ? "친구에게 보내면 플레이스토어에서 앱을 바로 받습니다"
+    : "친구·수강생에게 보내면 이 도구함이 그대로 열립니다";
+  var SHARE_TITLE = IS_APP
+    ? "즐부 앱 — 경매·임대·셀프등기 무료 실전 도구함"
+    : "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
+  var SHARE_TEXT = IS_APP
+    ? "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 앱에서 바로, 회원가입 없이 무료"
+    : "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 회원가입 없이 무료";
 
   var toastEl = document.getElementById("toast");
   var toastTimer = 0;
@@ -293,26 +321,31 @@
 
   var shareBtn = document.getElementById("shareLink");
   var shareLabel = document.getElementById("shareLabel");
+  var shareNote = document.getElementById("shareNote");
   var shareMore = document.getElementById("shareMore");
   var labelTimer = 0;
+
+  if (shareLabel) shareLabel.textContent = SHARE_LABEL;
+  if (shareNote) shareNote.textContent = SHARE_NOTE;
+  if (shareBtn) shareBtn.setAttribute("aria-label", SHARE_LABEL);
 
   function flashCopied() {
     if (!shareBtn || !shareLabel) return;
     shareBtn.classList.add("is-copied");
-    shareLabel.textContent = "초대 링크가 복사되었어요!";
+    shareLabel.textContent = COPIED_LABEL;
     clearTimeout(labelTimer);
     labelTimer = setTimeout(function () {
       shareBtn.classList.remove("is-copied");
-      shareLabel.textContent = "즐부 허브 초대 링크 복사";
+      shareLabel.textContent = SHARE_LABEL;
     }, 2600);
   }
 
   if (shareBtn) {
     shareBtn.addEventListener("click", function () {
       copyText(SHARE_URL).then(function (ok) {
-        track("invite_copy", { ok: ok });
+        track("invite_copy", { ok: ok, target: IS_APP ? "app" : "web" });
         if (ok) {
-          showToast("초대 링크가 복사되었어요!", true);
+          showToast(COPIED_LABEL, true);
           flashCopied();
         } else {
           showToast("복사가 막혔어요. 주소를 직접 복사해 주세요.", false);
@@ -327,7 +360,7 @@
     shareMore.hidden = false;
     shareMore.addEventListener("click", function () {
       navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }).then(
-        function () { track("invite_share", { method: "sheet" }); },
+        function () { track("invite_share", { method: "sheet", target: IS_APP ? "app" : "web" }); },
         function () {}
       );
     });

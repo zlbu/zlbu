@@ -15,6 +15,18 @@
 <meta name="description" content="최근 3개월 실거래 평균가와 낙찰가만 넣으면 취득세·인테리어·명도비를 더한 총 투자원가, 세전 매매차익, 매매사업자 종합소득세를 적용한 세후 순수수익과 투자수익률이 바로 나오는 낙찰가 매매차익 계산기. 등기부 위험신호 5초 체크, 셀프등기 서류 생성기, 유튜브 무료강의 150편, 저서 4권. 회원가입 없이 무료.">
 <meta name="theme-color" content="#0A1220">
 <meta name="color-scheme" content="dark">
+<script>
+  /* 앱(안드로이드 WebView·설치형 PWA) 안에서 열렸는지 먼저 판별해 설치 안내를 숨깁니다 */
+  (function () {
+    try {
+      var ua = navigator.userAgent || "";
+      var standalone = false;
+      try { standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) {}
+      var isApp = /; wv\b/i.test(ua) || standalone || /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+      if (isApp) document.documentElement.className += " is-app";
+    } catch (e) {}
+  })();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -29,7 +41,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=254">
+<link rel="stylesheet" href="styles.css?v=255">
 <link rel="stylesheet" href="deed.css?v=231">
 </head>
 <body>
@@ -142,7 +154,7 @@
               </span>
               <span class="hero__shareTxt">
                 <b id="shareLabel">즐부 허브 초대 링크 복사</b>
-                <small>친구·수강생에게 보내면 이 도구함이 그대로 열립니다</small>
+                <small id="shareNote">친구·수강생에게 보내면 이 도구함이 그대로 열립니다</small>
               </span>
             </button>
             <button data-stat="ui-share" class="hero__shareMore" id="shareMore" type="button" hidden>공유</button>
@@ -1280,7 +1292,7 @@
 <script src="videos.js" defer></script>
 <script src="auctions.js?v=256" defer></script>
 <script src="auction.js?v=251" defer></script>
-<script src="app.js?v=251" defer></script>
+<script src="app.js?v=252" defer></script>
 <script src="tools.js?v=253" defer></script>
 <script src="deed.js?v=231" defer></script>
 <script src="stats.js?v=3" defer></script>

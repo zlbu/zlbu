@@ -124,6 +124,11 @@ svg { width: 1em; height: 1em; fill: none; }
 }
 .install-btn:active { transform: scale(0.97); }
 
+/* 앱(안드로이드 WebView·설치형 PWA) 안에서는 설치 안내를 완전히 숨긴다 */
+html.is-app .install-btn,
+html.is-app .hero__install,
+html.is-app .install-card { display: none !important; }
+
 /* 대표 전용 방문자 배지 — 기본은 hidden, 대표 기기에서만 보인다 */
 .visitstat {
   flex: 0 0 auto;
