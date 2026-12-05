@@ -202,12 +202,15 @@
       if (!raw) return { at: 0, values: {} };
       var o = JSON.parse(raw);
       if (!o || typeof o !== "object" || !o.values) return { at: 0, values: {} };
+      if (o.p !== CLICK_PREFIX) return { at: 0, values: {} };   /* 키 체계가 바뀐 옛 캐시는 버린다 */
       return { at: o.at || 0, values: o.values || {} };
     } catch (e) { return { at: 0, values: {} }; }
   }
 
   function saveCache() {
-    try { lsSet(CACHE_KEY, JSON.stringify({ at: clickCache.at, values: clickCache.values })); } catch (e) {}
+    try {
+      lsSet(CACHE_KEY, JSON.stringify({ at: clickCache.at, p: CLICK_PREFIX, values: clickCache.values }));
+    } catch (e) {}
   }
 
   function rowHTML(label, value, extra, cls) {
@@ -369,7 +372,7 @@
   }
 
   function loadSw() {
-    fetch("sw.js", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+    fetch("sw.js?ts=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
       var m = t.match(/zlbu-hub-v[\d.]+/);
       swInfo.ok = !!m;
       swInfo.v = m ? m[0].replace("zlbu-hub-", "") : "확인 필요";
