@@ -12,7 +12,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>즐부 — 경매·임대·셀프등기 무료 실전 도구함</title>
-<meta name="description" content="감정가와 월세만 넣으면 실투자금·월 순수익·연 수익률과 10% 적정 매입가가 바로 나오는 낙찰가 계산기, 등기부 위험신호 5초 체크, 취득세·채권을 계산해 신청서까지 만드는 셀프등기 생성기. 유튜브 무료강의 150편과 저서 4권. 회원가입 없이 무료.">
+<meta name="description" content="최근 3개월 실거래 평균가와 낙찰가만 넣으면 취득세·인테리어·명도비를 더한 총 투자원가, 세전 매매차익, 매매사업자 종합소득세를 적용한 세후 순수수익과 투자수익률이 바로 나오는 낙찰가 매매차익 계산기. 등기부 위험신호 5초 체크, 셀프등기 서류 생성기, 유튜브 무료강의 150편, 저서 4권. 회원가입 없이 무료.">
 <meta name="theme-color" content="#0A1220">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.json">
@@ -23,13 +23,13 @@
 <meta name="apple-mobile-web-app-title" content="즐부">
 <meta property="og:type" content="website">
 <meta property="og:title" content="즐부 — 경매·임대·셀프등기 무료 실전 도구함">
-<meta property="og:description" content="낙찰가·수익률 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기, 유튜브 무료강의 150편, 저서 4권. 회원가입 없이 바로 쓰는 무료 실전 포털.">
+<meta property="og:description" content="낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기, 유튜브 무료강의 150편, 저서 4권. 회원가입 없이 바로 쓰는 무료 실전 포털.">
 <meta property="og:image" content="https://zlbu.github.io/zlbu/assets/og-cover.jpg">
 <meta property="og:url" content="https://zlbu.github.io/zlbu/">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=243">
+<link rel="stylesheet" href="styles.css?v=251">
 <link rel="stylesheet" href="deed.css?v=231">
 </head>
 <body>
@@ -87,7 +87,7 @@
         <div id="aucBands"></div>
         <p class="auc-note" id="aucNote"></p>
         <a class="auc-cta" href="#home" data-go="home">
-          <span><b>낙찰가·수익률 계산기로 바로 계산하기</b><small>감정가·월세만 넣으면 실투자금과 연 수익률이 나옵니다</small></span>
+          <span><b>낙찰가·매매차익 계산기로 바로 계산하기</b><small>실거래 평균가와 낙찰가만 넣으면 세후 순수익과 수익률이 나옵니다</small></span>
           <svg aria-hidden="true"><use href="#i-calc"/></svg>
         </a>
       </div>
@@ -107,7 +107,7 @@
               <svg><use href="#i-doc"/></svg><b>추천경매</b><span>금액대별 아파트</span>
             </button>
             <a class="hero__tool" href="#calc" data-scroll="calc">
-              <svg><use href="#i-calc"/></svg><b>낙찰가·수익률</b><span>10초 계산</span>
+              <svg><use href="#i-calc"/></svg><b>낙찰가·매매차익</b><span>세후 수익 계산</span>
             </a>
             <a class="hero__tool" href="#risk" data-scroll="risk">
               <svg><use href="#i-shield"/></svg><b>등기부 위험신호</b><span>5초 체크</span>
@@ -146,63 +146,113 @@
 
       <div class="wrap">
 
-        <!-- ---------- 도구 1 : 계산기 ---------- -->
+        <!-- ---------- 도구 1 : 낙찰가 매매차익 계산기 ---------- -->
         <section class="card toolbox" id="calc" aria-labelledby="calcTitle">
           <header class="toolbox__head">
             <p class="kicker"><span>도구 1</span> 실시간 계산</p>
-            <h2 id="calcTitle">낙찰가 · 월세 수익률 계산기</h2>
-            <p class="toolbox__lead">감정가·월세·대출만 넣으면 <b>실투자금</b>, <b>월 이자 vs 월 순수익</b>, <b>연 수익률</b>과 <b>10% 기준 적정 매입가</b>까지 바로 나옵니다.</p>
+            <h2 id="calcTitle">낙찰가 · 매매차익 계산기</h2>
+            <p class="toolbox__lead">최근 3개월 실거래 평균가를 매도 예상가로 두고 <b>총 투자원가</b>, <b>세전 매매차익</b>, <b>매매사업자 세율을 적용한 세후 순수수익</b>과 <b>투자수익률</b>까지 바로 나옵니다. 개인 양도세와 비교해 어느 쪽이 유리한지도 함께 보여드립니다.</p>
           </header>
 
           <div class="calc" id="calcApp">
+            <p class="calc__gh">① 매도 예상가 · 낙찰가</p>
             <div class="calc__grid">
-              <label class="calc__f">
-                <span>감정가 <em>선택</em></span>
-                <span class="calc__won"><input id="cAppraisal" type="text" inputmode="numeric" placeholder="350,000,000" autocomplete="off"><i>원</i></span>
+              <label class="calc__f calc__f--full">
+                <span>최근 실거래 3개월 평균가 <em>매도 예상가</em></span>
+                <span class="calc__won"><input id="mAvg" type="text" inputmode="numeric" placeholder="320,000,000" autocomplete="off"><i>원</i></span>
               </label>
-              <label class="calc__f">
-                <span>예상 매입가</span>
-                <span class="calc__won"><input id="cPrice" type="text" inputmode="numeric" placeholder="250,000,000" autocomplete="off"><i>원</i></span>
+              <label class="calc__f calc__f--full">
+                <span>낙찰가 입력 <em>직접 또는 비율로</em></span>
+                <select id="mBidMode">
+                  <option value="direct">예상 낙찰가 직접 입력</option>
+                  <option value="rate">최저가 × 입찰가율</option>
+                </select>
               </label>
-              <label class="calc__f">
-                <span>예상 보증금</span>
-                <span class="calc__won"><input id="cDeposit" type="text" inputmode="numeric" placeholder="30,000,000" autocomplete="off"><i>원</i></span>
+              <label class="calc__f" data-bid="direct">
+                <span>예상 낙찰가</span>
+                <span class="calc__won"><input id="mBid" type="text" inputmode="numeric" placeholder="244,800,000" autocomplete="off"><i>원</i></span>
               </label>
-              <label class="calc__f">
-                <span>예상 월세</span>
-                <span class="calc__won"><input id="cRent" type="text" inputmode="numeric" placeholder="1,100,000" autocomplete="off"><i>원</i></span>
+              <label class="calc__f" data-bid="rate" hidden>
+                <span>최저가 <em>매각예정가</em></span>
+                <span class="calc__won"><input id="mMin" type="text" inputmode="numeric" placeholder="288,000,000" autocomplete="off"><i>원</i></span>
               </label>
-              <label class="calc__f">
-                <span>LTV <em>매입가 대비</em></span>
-                <span class="calc__won"><input id="cLtv" type="number" inputmode="decimal" min="0" max="100" step="1" value="70"><i>%</i></span>
+              <label class="calc__f" data-bid="rate" hidden>
+                <span>입찰가율 <em>최저가 대비</em></span>
+                <span class="calc__won"><input id="mBidRate" type="number" inputmode="decimal" min="0" max="300" step="0.1" value="85"><i>%</i></span>
               </label>
-              <label class="calc__f">
-                <span>대출 연이율</span>
-                <span class="calc__won"><input id="cRate" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="4.5"><i>%</i></span>
+            </div>
+            <p class="calc__hint" id="mBidEcho" hidden></p>
+
+            <p class="calc__gh">② 취득 · 투자 비용</p>
+            <div class="calc__grid">
+              <label class="calc__f calc__f--full">
+                <span>취득세율 <em>자동 / 직접</em></span>
+                <select id="mAcqKind">
+                  <option value="house">주택 자동 (1.1~3.5%)</option>
+                  <option value="multi2">주택 2주택 조정대상지역 (8.4%)</option>
+                  <option value="multi3">주택 3주택 이상 (12.4%)</option>
+                  <option value="corp">법인 (12.4%)</option>
+                  <option value="commercial">상가·오피스텔·지식산업센터 (4.4%)</option>
+                  <option value="manual">직접 입력</option>
+                </select>
+              </label>
+              <label class="calc__f calc__f--full" data-acq="manual" hidden>
+                <span>취득세율 직접 입력 <em>지방교육세 포함</em></span>
+                <span class="calc__won"><input id="mAcqRate" type="number" inputmode="decimal" min="0" max="30" step="0.1" value="4.6"><i>%</i></span>
+              </label>
+              <label class="calc__f calc__f--full">
+                <span>법무사 · 등기 비용 <em>채권·보증·수수료</em></span>
+                <span class="calc__won"><input id="mLegal" type="text" inputmode="numeric" placeholder="1,800,000" autocomplete="off"><i>원</i></span>
+              </label>
+              <label class="calc__f calc__f--full">
+                <span>인테리어 비용 <em>수리·도배·장판</em></span>
+                <span class="calc__won"><input id="mInterior" type="text" inputmode="numeric" placeholder="12,000,000" autocomplete="off"><i>원</i></span>
               </label>
               <label class="calc__f">
                 <span>명도비</span>
-                <span class="calc__won"><input id="cEvict" type="text" inputmode="numeric" placeholder="2,000,000" autocomplete="off" value="2,000,000"><i>원</i></span>
+                <span class="calc__won"><input id="mEvict" type="text" inputmode="numeric" placeholder="3,000,000" autocomplete="off"><i>원</i></span>
               </label>
               <label class="calc__f">
-                <span>수리비</span>
-                <span class="calc__won"><input id="cRepair" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><i>원</i></span>
+                <span>미납관리비</span>
+                <span class="calc__won"><input id="mUnpaid" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><i>원</i></span>
+              </label>
+              <label class="calc__f">
+                <span>대출이자 <em>보유기간 합계</em></span>
+                <span class="calc__won"><input id="mInterest" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><i>원</i></span>
+              </label>
+              <label class="calc__f">
+                <span>중개보수 <em>매도</em></span>
+                <span class="calc__won"><input id="mBroker" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><i>원</i></span>
               </label>
               <label class="calc__f calc__f--full">
-                <span>물건 종류 <em>취득세 자동</em></span>
-                <select id="cKind">
-                  <option value="house">주택 (1~2주택)</option>
-                  <option value="other">상가·오피스텔·지식산업센터 (4.6%)</option>
-                  <option value="multi">주택 3주택 이상 (8%)</option>
-                </select>
-              </label>
-              <label class="calc__f calc__f--full">
-                <span>기타 비용 <em>등기·채권·법무 등</em></span>
-                <span class="calc__won"><input id="cEtc" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><i>원</i></span>
+                <span>대출금 <em>선택 · 실투자금 계산</em></span>
+                <span class="calc__won"><input id="mLoan" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><i>원</i></span>
               </label>
             </div>
+            <label class="calc__chk" data-farm><input type="checkbox" id="mFarm"><span>전용 85㎡ 초과 주택 (농어촌특별세 0.2%)</span></label>
 
-            <label class="calc__chk"><input type="checkbox" id="cFarm"><span>전용 85㎡ 초과 (농어촌특별세 0.2%)</span></label>
+            <p class="calc__gh">③ 세금</p>
+            <div class="calc__grid">
+              <label class="calc__f calc__f--full">
+                <span>세금 계산 <em>비교과세 반영</em></span>
+                <select id="mTaxMode">
+                  <option value="business">부동산 매매사업자 (종합소득세 6~45%)</option>
+                  <option value="personal">개인 일반 (양도소득세)</option>
+                </select>
+              </label>
+              <label class="calc__f">
+                <span>보유기간 <em>개인 양도세</em></span>
+                <select id="mHold">
+                  <option value="over2">2년 이상</option>
+                  <option value="lt2">1~2년</option>
+                  <option value="lt1">1년 미만</option>
+                </select>
+              </label>
+              <label class="calc__f">
+                <span>부양가족 수 <em>150만 원/명</em></span>
+                <span class="calc__won"><input id="mDepend" type="number" inputmode="numeric" min="0" max="10" step="1" value="0"><i>명</i></span>
+              </label>
+            </div>
 
             <div class="calc__out" id="calcOut" aria-live="polite"></div>
 
@@ -210,7 +260,7 @@
               <button class="btn btn--ghost btn--sm" type="button" id="calcSample">예시값 넣기</button>
               <button class="btn btn--ghost btn--sm" type="button" id="calcClear">지우기</button>
             </div>
-            <p class="calc__foot">2026년 현행 취득세율(지방세법) 기준 참고값입니다. 실제 고지액은 위택스, 대출 조건은 은행 창구 기준으로 확인하세요. 이자만 계산하며 원리금 균등 상환은 아닙니다.</p>
+            <p class="calc__foot">2026년 현행 지방세법·소득세법 기준 참고값입니다. 취득세는 낙찰가 기준으로 6억·9억 구간 누진과 지방교육세(취득세의 10%)를 반영합니다. 종합소득세는 다른 소득과 합산되어 실제 세율이 올라갈 수 있고, 감가상각·세액공제·장기보유특별공제는 넣지 않았습니다. 실제 고지액은 위택스와 세무사 확인을 권합니다.</p>
           </div>
         </section>
 
@@ -1135,8 +1185,8 @@
 <script src="videos.js" defer></script>
 <script src="auctions.js?v=250" defer></script>
 <script src="auction.js?v=250" defer></script>
-<script src="app.js?v=250" defer></script>
-<script src="tools.js" defer></script>
+<script src="app.js?v=251" defer></script>
+<script src="tools.js?v=251" defer></script>
 <script src="deed.js?v=231" defer></script>
 </body>
 </html>

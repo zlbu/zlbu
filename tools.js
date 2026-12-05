@@ -39,157 +39,280 @@
   }
 
   /* ============================================================
-     1. 낙찰가 · 월세 수익률 계산기
+     1. 낙찰가 · 매매차익 계산기
      ============================================================ */
   var calcRoot = $("#calcApp");
   if (calcRoot) {
-    var el = {
-      appraisal: $("#cAppraisal"), price: $("#cPrice"), deposit: $("#cDeposit"),
-      rent: $("#cRent"), ltv: $("#cLtv"), rate: $("#cRate"), evict: $("#cEvict"),
-      repair: $("#cRepair"), etc: $("#cEtc"), kind: $("#cKind"), farm: $("#cFarm"),
-      out: $("#calcOut")
+    var mx = {
+      avg: $("#mAvg"), bidMode: $("#mBidMode"), bid: $("#mBid"), min: $("#mMin"), bidRate: $("#mBidRate"),
+      acqKind: $("#mAcqKind"), acqRate: $("#mAcqRate"), farm: $("#mFarm"),
+      legal: $("#mLegal"), interior: $("#mInterior"), evict: $("#mEvict"), unpaid: $("#mUnpaid"),
+      interest: $("#mInterest"), broker: $("#mBroker"), loan: $("#mLoan"),
+      taxMode: $("#mTaxMode"), hold: $("#mHold"), depend: $("#mDepend"),
+      out: $("#calcOut"), echo: $("#mBidEcho")
     };
-    var moneyFields = [el.appraisal, el.price, el.deposit, el.rent, el.evict, el.repair, el.etc];
+    var moneyFields = [mx.avg, mx.bid, mx.min, mx.legal, mx.interior, mx.evict, mx.unpaid, mx.interest, mx.broker, mx.loan];
     var calcTracked = false;
-    var lastKind = el.kind ? el.kind.value : "house";
 
+    /* 종합소득세 누진세율 (소득세법 제55조) */
+    var BANDS = [
+      { lim: 14000000, rate: 0.06, ded: 0 },
+      { lim: 50000000, rate: 0.15, ded: 1260000 },
+      { lim: 88000000, rate: 0.24, ded: 5760000 },
+      { lim: 150000000, rate: 0.35, ded: 15440000 },
+      { lim: 300000000, rate: 0.38, ded: 19940000 },
+      { lim: 500000000, rate: 0.40, ded: 25940000 },
+      { lim: 1000000000, rate: 0.42, ded: 35940000 },
+      { lim: Infinity, rate: 0.45, ded: 65940000 }
+    ];
+
+    function pct(r) {
+      var n = Math.round((r || 0) * 1000) / 10;
+      return String(n).replace(/\.0$/, "") + "%";
+    }
+    function signedKrw(n) {
+      return (n < 0 ? "−" : "") + krw(Math.abs(n || 0));
+    }
     function fmtField(input) {
       var d = digits(input.value);
       input.value = d ? Number(d).toLocaleString("ko-KR") : "";
     }
 
+    /* 주택 취득세율(지방교육세 제외) — 6억 이하 1%, 6~9억 누진, 9억 초과 3% */
     function houseRate(p) {
-      if (p <= 0) return 0.01;
       if (p <= 600000000) return 0.01;
-      if (p <= 900000000) return 0.01 + ((p - 600000000) / 300000000) * 0.02;
+      if (p <= 900000000) return ((p * 2 / 300000000) - 3) / 100;
       return 0.03;
     }
 
-    function read() {
-      var kind = el.kind ? el.kind.value : "house";
-      var price = won(el.price);
-      var deposit = won(el.deposit);
-      var rent = won(el.rent);
-      var ltv = Math.min(100, Math.max(0, num(el.ltv, 70))) / 100;
-      var rate = Math.max(0, num(el.rate, 4.5)) / 100;
-      var fixed = won(el.evict) + won(el.repair) + won(el.etc);
-      var farm = !!(el.farm && el.farm.checked);
-
-      var taxRate, eduRate, farmRate;
-      if (kind === "other") {
-        taxRate = 0.04; eduRate = 0.004; farmRate = 0;
-      } else if (kind === "multi") {
-        taxRate = 0.08; eduRate = 0.008; farmRate = farm ? 0.004 : 0;
-      } else {
-        taxRate = houseRate(price); eduRate = taxRate * 0.1; farmRate = farm ? 0.002 : 0;
+    function bidValue() {
+      var mode = mx.bidMode ? mx.bidMode.value : "direct";
+      if (mode === "rate") {
+        var min = won(mx.min);
+        var r = Math.max(0, num(mx.bidRate, 0)) / 100;
+        return { mode: mode, min: min, rate: r, bid: Math.round(min * r) };
       }
-      var tax = price * taxRate;
-      var edu = price * eduRate;
-      var farmTax = price * farmRate;
+      return { mode: mode, bid: won(mx.bid) };
+    }
 
-      var loan = price * ltv;
-      var costTotal = tax + edu + farmTax + fixed;
-      var cashAtClose = price + costTotal - loan;
-      var equity = cashAtClose - deposit;
-      var interest = loan * rate / 12;
-      var net = rent - interest;
-      var annual = net * 12;
-      var yieldPct = equity > 0 ? (annual / equity) * 100 : null;
+    function acqOf(bid, kind) {
+      var farm = !!(mx.farm && mx.farm.checked);
+      var r, label, farmOn = false;
+      if (kind === "manual") {
+        r = Math.max(0, num(mx.acqRate, 0)) / 100;
+        label = "직접 입력 " + pct(r);
+      } else if (kind === "multi2") {
+        r = 0.084; label = "2주택 8.4%"; farmOn = true;
+      } else if (kind === "multi3") {
+        r = 0.124; label = "3주택 12.4%"; farmOn = true;
+      } else if (kind === "corp") {
+        r = 0.124; label = "법인 12.4%";
+      } else if (kind === "commercial") {
+        r = 0.044; label = "상가·지산 4.4%";
+      } else {
+        r = houseRate(bid) * 1.1;
+        label = "주택 " + pct(r);
+        farmOn = true;
+      }
+      if (farmOn && farm) { r += 0.002; label += " + 농특 0.2%"; }
+      return { rate: r, label: label };
+    }
 
-      // 10% 기준 적정 매입가 역산
-      var k = (taxRate + eduRate + farmRate);
-      var target = null;
-      if (rent > 0) {
-        var numr = 12 * rent + 0.10 * deposit - 0.10 * fixed;
-        var den = ltv * rate + 0.10 * (1 - ltv) + 0.10 * k;
-        if (den > 0.0001) {
-          target = numr / den;
-          if (target <= 0) target = null;
-        }
+    function bandOf(base) {
+      if (!(base > 0)) return { rate: 0, ded: 0, zero: true };
+      for (var i = 0; i < BANDS.length; i++) {
+        if (base <= BANDS[i].lim) return BANDS[i];
+      }
+      return BANDS[BANDS.length - 1];
+    }
+
+    function bandLabel(b) {
+      if (b.zero) return "과세표준 없음";
+      if (b.rate === 0.06) return "6% 구간";
+      return pct(b.rate) + " 구간 · 누진공제 " + comma(b.ded) + "원";
+    }
+
+    /* 산출세액 + 개인지방소득세(10%) */
+    function taxOf(base, shortRate) {
+      if (!(base > 0)) return { pre: 0, local: 0, total: 0 };
+      var b = bandOf(base);
+      var pre = shortRate ? base * shortRate : Math.max(0, base * b.rate - b.ded);
+      pre = Math.round(pre);
+      var local = Math.round(pre * 0.1);
+      return { pre: pre, local: local, total: pre + local };
+    }
+
+    function readBid() {
+      return bidValue();
+    }
+
+    function read() {
+      var b = readBid();
+      var kind = mx.acqKind ? mx.acqKind.value : "house";
+      var isHouse = kind === "house" || kind === "multi2" || kind === "multi3";
+      var avg = won(mx.avg);
+      var bid = b.bid;
+      var acq = acqOf(bid, kind);
+      var acqTax = Math.round(bid * acq.rate);
+      var legal = won(mx.legal), interior = won(mx.interior);
+      var evict = won(mx.evict), unpaid = won(mx.unpaid);
+      var interest = won(mx.interest), broker = won(mx.broker);
+      var other = evict + unpaid + interest + broker;
+      var totalCost = bid + acqTax + legal + interior + other;
+      var loan = Math.min(won(mx.loan), totalCost);
+      var equity = Math.max(0, totalCost - loan);
+      var pre = avg > 0 ? avg - totalCost : null;
+
+      var depend = Math.max(0, Math.round(num(mx.depend, 0)));
+      var hold = mx.hold ? mx.hold.value : "over2";
+      var mode = mx.taxMode ? mx.taxMode.value : "business";
+
+      /* 매매사업자 — 종합소득세 (기본공제 250만 + 부양가족 150만/명) */
+      var baseBus = pre == null ? null : Math.max(0, pre - 2500000 - depend * 1500000);
+      var tBus = baseBus == null ? null : taxOf(baseBus, 0);
+      var bandBus = baseBus == null ? null : bandOf(baseBus);
+
+      /* 개인 — 양도소득세 (기본공제 250만, 대출이자는 필요경비 불인정) */
+      var baseCap = pre == null ? null : Math.max(0, avg - (totalCost - interest) - 2500000);
+      var shortRate = isHouse ? (hold === "lt1" ? 0.7 : hold === "lt2" ? 0.6 : 0) : 0;
+      var tCap = baseCap == null ? null : taxOf(baseCap, shortRate);
+      var bandCap = baseCap == null ? null : bandOf(baseCap);
+
+      var compare = mode === "business" && isHouse;
+      var applied = mode === "personal" ? "cap" : (compare && tBus.total > tCap.total ? "cap" : "bus");
+      var tax = pre == null ? null : (applied === "cap" ? tCap.total : tBus.total);
+      var post = pre == null ? null : pre - tax;
+      var diff = pre == null ? 0 : Math.abs(tBus.total - tCap.total);
+
+      var bandTxt, base, tPre, tLocal;
+      if (pre == null) { bandTxt = ""; base = 0; tPre = 0; tLocal = 0; }
+      else if (applied === "cap" && shortRate) {
+        bandTxt = "단기 양도 " + pct(shortRate) + " · 지방소득세 포함 " + pct(shortRate * 1.1);
+        base = baseCap; tPre = tCap.pre; tLocal = tCap.local;
+      } else if (applied === "cap") {
+        bandTxt = bandLabel(bandCap);
+        base = baseCap; tPre = tCap.pre; tLocal = tCap.local;
+      } else {
+        bandTxt = bandLabel(bandBus);
+        base = baseBus; tPre = tBus.pre; tLocal = tBus.local;
       }
 
       return {
-        kind: kind, price: price, deposit: deposit, rent: rent, ltv: ltv, rate: rate,
-        fixed: fixed, tax: tax, edu: edu, farmTax: farmTax, taxTotal: tax + edu + farmTax,
-        taxRateEff: price > 0 ? (tax + edu + farmTax) / price : 0,
-        loan: loan, costTotal: costTotal, cashAtClose: cashAtClose, equity: equity,
-        interest: interest, net: net, annual: annual, yieldPct: yieldPct,
-        target: target, appraisal: won(el.appraisal)
+        bidMode: b.mode, min: b.min, bidRate: b.rate, bid: bid, avg: avg,
+        kind: kind, isHouse: isHouse, acqRate: acq.rate, acqLabel: acq.label, acqTax: acqTax,
+        legal: legal, interior: interior, evict: evict, unpaid: unpaid,
+        interest: interest, broker: broker, other: other,
+        totalCost: totalCost, loan: loan, equity: equity,
+        pre: pre, tax: tax, post: post, mode: mode, applied: applied, compare: compare,
+        taxBus: tBus ? tBus.total : null, taxCap: tCap ? tCap.total : null, diff: diff,
+        bandTxt: bandTxt, base: base, tPre: tPre, tLocal: tLocal,
+        roiE: pre == null || equity <= 0 ? null : (post / equity) * 100,
+        roiT: pre == null || totalCost <= 0 ? null : (post / totalCost) * 100,
+        eff: pre == null || !pre || tax == null ? null : (tax / pre) * 100
       };
     }
 
-    function grade(y) {
-      if (y == null) return { cls: "is-na", txt: "계산 불가" };
-      if (y >= 10) return { cls: "is-good", txt: "10% 이상 · 목표 달성" };
-      if (y >= 7) return { cls: "is-ok", txt: "7~10% · 무난" };
-      if (y >= 4) return { cls: "is-warn", txt: "4~7% · 이자 수준" };
-      if (y > 0) return { cls: "is-warn", txt: "4% 미만 · 재검토" };
-      return { cls: "is-bad", txt: "마이너스 · 구조 재검토" };
+    function roiTxt(v) {
+      if (v == null) return "—";
+      return (Math.round(v * 10) / 10).toFixed(1);
+    }
+    function roiCls(v) {
+      if (v == null) return "";
+      return v > 0 ? "is-good" : (v < 0 ? "is-bad" : "");
     }
 
     function render() {
       var d = read();
-      if (!d.price) {
-        el.out.innerHTML =
+      if (!d.bid) {
+        mx.out.innerHTML =
           '<div class="res res--empty">' +
-          '<p class="res__empty-t">예상 매입가를 넣으면 바로 계산됩니다</p>' +
-          '<p class="res__empty-s">감정가·보증금·월세를 함께 넣으면 실투자금과 10% 기준 적정 매입가까지 나옵니다. 아래 <b>예시값 넣기</b>로 먼저 눌러 봐도 됩니다.</p>' +
+          '<p class="res__empty-t">최근 3개월 평균가와 예상 낙찰가를 넣으면 바로 계산됩니다</p>' +
+          '<p class="res__empty-s">낙찰가만 넣어도 취득세·비용과 <b>총 투자원가</b>가 나오고, 평균가까지 넣으면 <b>세후 순수수익</b>과 <b>투자수익률</b>이 나옵니다. 아래 <b>예시값 넣기</b>로 먼저 눌러 봐도 됩니다.</p>' +
           '</div>';
         return;
       }
 
-      var g = grade(d.yieldPct);
       if (!calcTracked) {
         calcTracked = true;
-        trackEvent("calc_used", { calc: "auction_return" });
+        trackEvent("calc_used", { calc: "auction_profit" });
       }
-      var rateTxt = (d.taxRateEff * 100).toFixed(2).replace(/\.?0+$/, "");
-      var bidRate = d.appraisal > 0 ? Math.round((d.price / d.appraisal) * 1000) / 10 : null;
 
-      var html = "";
-      html += '<div class="res">';
+      var html = '<div class="res">';
 
-      html += '<div class="res__hero">' +
-        '<p class="res__label">총 필요 현금 · 실투자금</p>' +
-        '<p class="res__big">' + krw(d.equity) + '</p>' +
-        '<p class="res__sub">' + (d.equity === d.cashAtClose
-          ? '매입 직후 ' + comma(d.cashAtClose) + '원이 필요합니다.'
-          : '매입 직후 ' + comma(d.cashAtClose) + '원 → 보증금 ' + comma(d.deposit) + '원이 들어오면 ' + comma(d.equity) + '원.') +
-        (d.equity <= 0 ? ' <b class="res__warn">자기자본이 0 이하입니다. 이자·공실 위험은 그대로 남습니다.</b>' : '') +
-        '</p>' +
-        (bidRate != null ? '<p class="res__chip">낙찰가율 ' + bidRate + '% · 감정가 ' + comma(d.appraisal) + '원</p>' : '') +
-        '</div>';
+      /* 히어로 */
+      if (d.pre == null) {
+        html += '<div class="res__hero">' +
+          '<p class="res__label">총 투자원가</p>' +
+          '<p class="res__big">' + krw(d.totalCost) + '</p>' +
+          '<p class="res__sub">매도 예상가(3개월 실거래 평균가)를 넣으면 매매차익·세금·수익률까지 이어서 나옵니다.</p>' +
+          '<p class="res__chip">예상 낙찰가 ' + comma(d.bid) + '원 · 취득세 ' + pct(d.acqRate) + '</p>' +
+          '</div>';
+      } else {
+        var vs = d.avg > 0 ? Math.round((d.bid / d.avg) * 1000) / 10 : null;
+        html += '<div class="res__hero">' +
+          '<p class="res__label">세후 순수수익</p>' +
+          '<p class="res__big' + (d.post < 0 ? ' is-bad' : '') + '">' + signedKrw(d.post) + '</p>' +
+          '<p class="res__sub">세전 매매차익 ' + comma(d.pre) + '원에서 세금 ' + comma(d.tax) + '원을 뺀 금액입니다.' +
+          (d.applied === "cap" && d.mode === "business" ? ' <b>양도세와 비교해 유리한 쪽으로 계산했습니다.</b>' : '') +
+          (d.post < 0 ? ' <b class="res__warn">차익이 마이너스입니다. 낙찰가나 비용을 다시 보세요.</b>' : '') +
+          '</p>' +
+          (vs != null ? '<p class="res__chip">평균가의 ' + vs + '%로 낙찰 · 매도가 ' + comma(d.avg) + '원</p>' : '') +
+          '</div>';
+      }
 
+      /* 투자원가 명세 */
       html += '<ul class="res__rows">' +
-        '<li><span>매입가</span><b>' + comma(d.price) + '원</b></li>' +
-        '<li><span>취득세 등 <i>' + rateTxt + '%</i></span><b>' + comma(d.taxTotal) + '원</b></li>' +
-        '<li><span>명도·수리·기타</span><b>' + comma(d.fixed) + '원</b></li>' +
-        '<li><span>대출 <i>LTV ' + Math.round(d.ltv * 100) + '%</i></span><b class="res__minus">−' + comma(d.loan) + '원</b></li>' +
-        '<li><span>보증금</span><b class="res__minus">−' + comma(d.deposit) + '원</b></li>' +
+        (d.avg > 0 ? '<li><span>매도 예상가 <i>3개월 평균</i></span><b>' + comma(d.avg) + '원</b></li>' : '') +
+        '<li><span>예상 낙찰가' + (d.bidMode === "rate" ? ' <i>최저가 ' + comma(d.min) + '원 × ' + pct(d.bidRate) + '</i>' : '') + '</span><b class="res__minus">−' + comma(d.bid) + '원</b></li>' +
+        '<li><span>취득세 <i>' + esc(d.acqLabel) + '</i></span><b class="res__minus">−' + comma(d.acqTax) + '원</b></li>' +
+        (d.legal ? '<li><span>법무사·등기</span><b class="res__minus">−' + comma(d.legal) + '원</b></li>' : '') +
+        (d.interior ? '<li><span>인테리어</span><b class="res__minus">−' + comma(d.interior) + '원</b></li>' : '') +
+        (d.other ? '<li><span>명도·기타 <i>명도 ' + comma(d.evict) + ' · 관리비 ' + comma(d.unpaid) + ' · 이자 ' + comma(d.interest) + ' · 중개 ' + comma(d.broker) + '</i></span><b class="res__minus">−' + comma(d.other) + '원</b></li>' : '') +
+        '<li class="res__total"><span>총 투자원가</span><b>' + comma(d.totalCost) + '원</b></li>' +
+        (d.loan ? '<li><span>대출금</span><b class="res__minus">−' + comma(d.loan) + '원</b></li>' +
+          '<li><span>실투자금 <i>자기자본</i></span><b>' + comma(d.equity) + '원</b></li>' : '') +
         '</ul>';
 
-      html += '<div class="res__two">' +
-        '<div><p class="res__label">월 대출이자</p><p class="res__mid">' + comma(d.interest) + '원</p><p class="res__hint">연 ' + (d.rate * 100).toFixed(2).replace(/\.?0+$/, "") + '% · 이자만</p></div>' +
-        '<div><p class="res__label">월 순수익</p><p class="res__mid ' + (d.net < 0 ? 'is-bad' : 'is-good') + '">' + (d.net < 0 ? '−' : '') + comma(Math.abs(d.net)) + '원</p><p class="res__hint">월세 ' + comma(d.rent) + '원 − 이자</p></div>' +
-        '</div>';
+      if (d.pre != null) {
+        /* 세전차익 · 세금 */
+        html += '<div class="res__two">' +
+          '<div><p class="res__label">세전 매매차익</p><p class="res__mid ' + (d.pre < 0 ? 'is-bad' : 'is-good') + '">' + signedKrw(d.pre) + '</p><p class="res__hint">평균가 − 총 투자원가</p></div>' +
+          '<div><p class="res__label">예상 세금</p><p class="res__mid">' + comma(d.tax) + '원</p><p class="res__hint">' + (d.applied === "bus" ? "매매사업자 종합소득세" : "개인 양도소득세") + ' · 실효 ' + roiTxt(d.eff) + '%</p></div>' +
+          '</div>';
 
-      html += '<div class="res__yield ' + g.cls + '">' +
-        '<div><p class="res__label">연 수익률</p>' +
-        '<p class="res__yieldbig">' + (d.yieldPct == null ? '—' : (Math.round(d.yieldPct * 10) / 10)) + '<span>%</span></p></div>' +
-        '<p class="res__badge">' + g.txt + '</p>' +
-        '<p class="res__hint">연 순수익 ' + (d.annual < 0 ? '−' : '') + comma(Math.abs(d.annual)) + '원 ÷ 실투자금 ' + comma(Math.max(0, d.equity)) + '원</p>' +
-        '</div>';
+        /* 적용 세율 구간 */
+        html += '<div class="res__target">' +
+          '<p class="res__label">적용 세율 구간</p>' +
+          '<p class="res__mid">' + esc(d.bandTxt) + '</p>' +
+          (d.tax > 0
+            ? '<p class="res__hint">과세표준 ' + comma(d.base) + '원 · 산출세액 ' + comma(d.tPre) + '원 + 지방소득세 ' + comma(d.tLocal) + '원 = <b>' + comma(d.tax) + '원</b> ' +
+              '<span class="res__ref">' + (d.applied === "bus" ? "종합소득세 6~45% + 지방소득세 10%" : "양도소득세 + 지방소득세 10%") + '</span></p>'
+            : '<p class="res__hint">과세표준이 기본공제 이하라 세금이 없습니다. <span class="res__ref">' + (d.applied === "bus" ? "기본공제 250만 원 + 부양가족 150만 원/명" : "양도소득 기본공제 250만 원") + '</span></p>') +
+          '</div>';
 
-      html += '<div class="res__target">' +
-        '<p class="res__label">10% 기준 적정 매입가</p>' +
-        (d.target == null
-          ? '<p class="res__mid">계산 불가</p><p class="res__hint">월세가 이자를 넘지 못하면 10% 수익률이 나오지 않습니다.</p>'
-          : '<p class="res__mid">' + krw(d.target) + '</p>' +
-            '<p class="res__hint">' + (d.target >= d.price
-              ? '지금 매입가보다 <b>' + comma(d.target - d.price) + '원 높아도</b> 10%가 나옵니다.'
-              : '지금 매입가보다 <b>' + comma(d.price - d.target) + '원 낮춰야</b> 10%가 됩니다.') +
-            ' <span class="res__ref">취득세율 ' + rateTxt + '%, LTV ' + Math.round(d.ltv * 100) + '%, 이자율 ' + (d.rate * 100).toFixed(1).replace(/\.0$/, "") + '% 기준</span></p>') +
-        '</div>';
+        /* 투자수익률 */
+        html += '<div class="res__two">' +
+          '<div><p class="res__label">투자수익률 · 실투자금 대비</p>' +
+          '<p class="res__mid ' + roiCls(d.roiE) + '">' + roiTxt(d.roiE) + '<small>%</small></p>' +
+          '<p class="res__hint">' + (d.roiE == null ? '실투자금이 없습니다' : '세후 순수익 ÷ 실투자금 ' + comma(d.equity) + '원') + '</p></div>' +
+          '<div><p class="res__label">투자수익률 · 총 투자원가 대비</p>' +
+          '<p class="res__mid ' + roiCls(d.roiT) + '">' + roiTxt(d.roiT) + '<small>%</small></p>' +
+          '<p class="res__hint">세후 순수익 ÷ 총 투자원가 ' + comma(d.totalCost) + '원</p></div>' +
+          '</div>';
+
+        /* 비교과세 */
+        html += '<div class="res__two">' +
+          '<div><p class="res__label">매매사업자 · 종합소득세</p><p class="res__mid' + (d.applied === "bus" ? ' is-good' : '') + '">' + krw(d.taxBus) + '</p></div>' +
+          '<div><p class="res__label">개인 · 양도소득세</p><p class="res__mid' + (d.applied === "cap" ? ' is-good' : '') + '">' + krw(d.taxCap) + '</p></div>' +
+          '</div>' +
+          '<p class="res__note">' + (d.compare
+            ? '주택 매매는 매매사업자여도 양도소득세와 비교해 유리한 쪽으로 과세됩니다(소득세법 제64조의2). 이 계산은 <b>' +
+              (d.applied === "bus" ? "종합소득세" : "양도소득세") + '</b> 쪽으로 ' + comma(d.diff) + '원 유리합니다.'
+            : (d.isHouse
+              ? '주택을 매매사업자로 등록하면 두 세금 중 유리한 쪽이 적용됩니다. 지금은 개인 양도세로 계산했습니다.'
+              : '상가·오피스텔·지식산업센터는 비교과세 대상이 아니어서 매매사업자는 종합소득세로만 과세됩니다.')) +
+          '</p>';
+      }
 
       html += '<div class="res__acts">' +
         '<a class="res__act" href="book.html">이 숫자의 원리 — 『경매근육 · 임대근육』 2부작 <svg><use href="#i-arrow"/></svg></a>' +
@@ -197,43 +320,87 @@
         '</div>';
 
       html += '</div>';
-      el.out.innerHTML = html;
+      mx.out.innerHTML = html;
     }
+
+    function sync() {
+      var bmode = mx.bidMode ? mx.bidMode.value : "direct";
+      $$("[data-bid]", calcRoot).forEach(function (n) {
+        n.hidden = n.getAttribute("data-bid") !== bmode;
+      });
+      var kind = mx.acqKind ? mx.acqKind.value : "house";
+      $$("[data-acq]", calcRoot).forEach(function (n) {
+        n.hidden = n.getAttribute("data-acq") !== kind;
+      });
+      var farmWrap = $("[data-farm]", calcRoot);
+      if (farmWrap) farmWrap.hidden = !(kind === "house" || kind === "multi2" || kind === "multi3");
+
+      if (mx.echo) {
+        if (bmode === "rate") {
+          var b = bidValue();
+          mx.echo.hidden = false;
+          mx.echo.innerHTML = b.bid
+            ? '예상 낙찰가 <b>' + comma(b.bid) + '원</b> · 최저가의 ' + pct(b.rate)
+            : '최저가와 입찰가율을 넣으면 예상 낙찰가가 계산됩니다.';
+        } else {
+          mx.echo.hidden = true;
+          mx.echo.innerHTML = "";
+        }
+      }
+    }
+
+    function refresh() { sync(); render(); }
 
     moneyFields.forEach(function (input) {
       if (!input) return;
       input.addEventListener("input", function () { fmtField(input); render(); });
       input.addEventListener("blur", function () { fmtField(input); render(); });
     });
-    [el.ltv, el.rate].forEach(function (i) { if (i) i.addEventListener("input", render); });
-    if (el.kind) el.kind.addEventListener("change", function () { lastKind = el.kind.value; render(); });
-    if (el.farm) el.farm.addEventListener("change", render);
+    [mx.bidMode, mx.acqKind, mx.taxMode, mx.hold].forEach(function (s) {
+      if (s) s.addEventListener("change", refresh);
+    });
+    [mx.bidRate, mx.acqRate, mx.depend].forEach(function (i) {
+      if (i) i.addEventListener("input", refresh);
+    });
+    if (mx.farm) mx.farm.addEventListener("change", refresh);
 
     var sample = $("#calcSample");
     if (sample) sample.addEventListener("click", function () {
-      el.appraisal.value = "350,000,000";
-      el.price.value = "250,000,000";
-      el.deposit.value = "30,000,000";
-      el.rent.value = "1,100,000";
-      el.ltv.value = "70";
-      el.rate.value = "4.5";
-      el.evict.value = "2,000,000";
-      el.repair.value = "";
-      el.etc.value = "";
-      if (el.kind) el.kind.value = "house";
-      render();
+      mx.avg.value = "320,000,000";
+      mx.bidMode.value = "direct";
+      mx.bid.value = "244,800,000";
+      mx.min.value = "288,000,000";
+      mx.bidRate.value = "85";
+      mx.acqKind.value = "house";
+      mx.acqRate.value = "4.6";
+      mx.farm.checked = false;
+      mx.legal.value = "1,800,000";
+      mx.interior.value = "12,000,000";
+      mx.evict.value = "3,000,000";
+      mx.unpaid.value = "500,000";
+      mx.interest.value = "4,000,000";
+      mx.broker.value = "1,280,000";
+      mx.loan.value = "150,000,000";
+      mx.taxMode.value = "business";
+      mx.hold.value = "over2";
+      mx.depend.value = "1";
+      refresh();
     });
     var clearBtn = $("#calcClear");
     if (clearBtn) clearBtn.addEventListener("click", function () {
       moneyFields.forEach(function (i) { if (i) i.value = ""; });
-      if (el.ltv) el.ltv.value = "70";
-      if (el.rate) el.rate.value = "4.5";
-      if (el.kind) el.kind.value = "house";
-      if (el.farm) el.farm.checked = false;
-      render();
+      mx.bidMode.value = "direct";
+      mx.acqKind.value = "house";
+      mx.acqRate.value = "4.6";
+      mx.farm.checked = false;
+      mx.bidRate.value = "85";
+      mx.taxMode.value = "business";
+      mx.hold.value = "over2";
+      mx.depend.value = "0";
+      refresh();
     });
 
-    render();
+    refresh();
   }
 
   /* ============================================================

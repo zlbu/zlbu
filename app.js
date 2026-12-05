@@ -235,7 +235,7 @@
   /* ---------- 초대 링크 복사 ---------- */
   var SHARE_URL = "https://zlbu.github.io/zlbu/";
   var SHARE_TITLE = "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
-  var SHARE_TEXT = "낙찰가·수익률 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 회원가입 없이 무료";
+  var SHARE_TEXT = "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 회원가입 없이 무료";
 
   var toastEl = document.getElementById("toast");
   var toastTimer = 0;
