@@ -169,6 +169,48 @@
   var standalone = window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
 
+  /* ---------- 공유 링크 위 ‘홈 화면에 설치’ 버튼 (항상 노출) ---------- */
+  var btnAnchor = document.getElementById("installTop");
+  var anchorLabel = document.getElementById("installTopLabel");
+  var guide = document.getElementById("installGuide");
+  var guideBody = document.getElementById("installGuideBody");
+  var guideClose = document.getElementById("installGuideClose");
+
+  function closeGuide() { if (guide) guide.hidden = true; }
+
+  function openGuide() {
+    if (!guideBody) return;
+    var ua = navigator.userAgent;
+    var msg;
+    if (standalone) {
+      msg = "이미 <b>홈 화면에 설치되어</b> 앱처럼 열리고 있습니다. 주소창 없이 전체 화면으로 쓰시면 됩니다.";
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      msg = "사파리 하단의 <b>공유 버튼</b>을 누른 뒤 <b>‘홈 화면에 추가’</b>를 선택하면 앱처럼 열립니다.";
+    } else if (/Android/i.test(ua)) {
+      msg = "크롬 오른쪽 위 <b>⋮ 메뉴</b>를 누른 뒤 <b>‘홈 화면에 추가’</b>(또는 ‘앱 설치’)를 선택하면 앱처럼 열립니다.<br><br>안드로이드 크롬에서는 설치 팝업이 자동으로 뜨기도 합니다. 잠시 뒤 다시 눌러 보세요.";
+    } else {
+      msg = "주소창 오른쪽의 <b>설치 아이콘</b>이나 브라우저 메뉴의 <b>‘설치’ / ‘홈 화면에 추가’</b>를 선택하면 앱처럼 열립니다.";
+    }
+    guideBody.innerHTML = msg;
+    if (guide) guide.hidden = false;
+  }
+
+  if (btnAnchor) {
+    btnAnchor.addEventListener("click", function () {
+      if (deferredPrompt) { promptInstall(); return; }
+      openGuide();
+    });
+  }
+  if (guideClose) guideClose.addEventListener("click", closeGuide);
+  if (guide) guide.addEventListener("click", function (ev) {
+    if (ev.target === guide) closeGuide();
+  });
+
+  if (standalone && btnAnchor) {
+    btnAnchor.classList.add("is-installed");
+    if (anchorLabel) anchorLabel.textContent = "홈 화면에 설치됨";
+  }
+
   if (isIOS && !standalone) {
     var card = document.getElementById("installCard");
     if (card) {

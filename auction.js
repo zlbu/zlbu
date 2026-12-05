@@ -74,7 +74,7 @@
         '<dl class="auc-facts">' +
           '<div><dt>매각기일</dt><dd>' + dayLabel(item.date) + ' ' + item.time + '</dd></div>' +
           '<div><dt>면적</dt><dd>' + item.area + '</dd></div>' +
-          '<div><dt>법원</dt><dd>' + item.court + '</dd></div>' +
+          '<div><dt>세대수</dt><dd>' + (item.households ? item.households.toLocaleString() + '세대' : '-') + '</dd></div>' +
           '<div><dt>진행</dt><dd>' + (item.status || "-") + '</dd></div>' +
         '</dl>' +
         trade +
@@ -89,10 +89,22 @@
       if (activeBand !== "all" && activeBand !== band.key) return;
       var items = DATA.items.filter(function (it) { return it.band === band.key; })
         .sort(function (a, b) { return (a.minValue || 0) - (b.minValue || 0); });
-      if (!items.length) return;
 
       var sec = document.createElement("section");
       sec.className = "auc-band";
+
+      if (!items.length) {
+        if (activeBand !== "all") return;
+        sec.innerHTML =
+          '<header class="auc-band__head">' +
+            '<h3>' + band.label + ' <span>' + band.desc + '</span></h3>' +
+            '<b class="auc-band__count is-empty">0건</b>' +
+          '</header>' +
+          '<p class="auc-band__empty">이번 주 기준 충족 물건 없음 <em>200세대·최저가율 61%·거래 4개월 조건을 모두 넘는 물건이 없어 비워 두었습니다.</em></p>';
+        bandsEl.appendChild(sec);
+        return;
+      }
+
       sec.innerHTML =
         '<header class="auc-band__head">' +
           '<h3>' + band.label + ' <span>' + band.desc + '</span></h3>' +
