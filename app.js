@@ -361,14 +361,29 @@
     });
   }
 
-  /* 모바일에서는 공유 시트도 함께 제공 */
-  if (shareMore && navigator.share) {
+  /* 모바일에서는 공유 시트도 함께 제공. 앱(WebView)에서는 navigator.share 가 없어도
+     오른쪽 [공유] 버튼은 항상 그대로 두고, 누르면 링크 복사로 동작합니다. */
+  if (shareMore && (navigator.share || IS_APP)) {
     shareMore.hidden = false;
     shareMore.addEventListener("click", function () {
-      navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }).then(
-        function () { track("invite_share", { method: "sheet", target: IS_APP ? "app" : "web" }); },
-        function () {}
-      );
+      if (navigator.share) {
+        navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }).then(
+          function () { track("invite_share", { method: "sheet", target: IS_APP ? "app" : "web" }); },
+          function () {}
+        );
+        return;
+      }
+      /* WebView 등 공유 시트가 없는 환경: 링크 복사로 대신 */
+      copyText(SHARE_URL).then(function (ok) {
+        track("invite_share", { method: "copy", ok: ok, target: IS_APP ? "app" : "web" });
+        if (ok) {
+          showToast("링크가 복사되었어요! 카톡·문자에 붙여넣어 주세요.", true);
+          flashCopied();
+        } else {
+          showToast("복사가 막혔어요. 주소를 직접 복사해 주세요.", false);
+          try { window.prompt("아래 주소를 복사해 붙여넣어 주세요", SHARE_URL); } catch (e) {}
+        }
+      });
     });
   }
 
