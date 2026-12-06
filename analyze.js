@@ -1160,8 +1160,10 @@
     var court = courtSel ? courtSel.value : "";
     var hits = matchItems(p);
     var item = pickItem(hits, court);
+    /* 다른 법원을 골라 조회하면 등록 확인값(그 사건의 것)을 섮지 않습니다 */
+    var crossCourt = !!item && !!court && item.court !== court;
 
-    if (item && court && item.court !== court) {
+    if (crossCourt) {
       msg("선택한 법원과 사건의 법원이 다릅니다 — 이 사건은 " + item.court + "입니다.");
     } else {
       msg("");
@@ -1172,10 +1174,10 @@
     var key = p.canonical + "|" + (court || "");
     /* 법원 없이는 대법원 경매정보를 조회할 수 없습니다 — 안내를 띄우고 호출은 건너뜁니다 */
     var useApi = !!API_BASE && !API_FAILED[key] && (!!court || !!item);
+    var base = item && !crossCourt ? buildReport(item) : emptyReport(p, court);
 
-    var report = item ? buildReport(item) : emptyReport(p, court);
-    paint(report, p, {
-      unknown: !item,
+    paint(base, p, {
+      unknown: !item || crossCourt,
       loading: useApi,
       apiState: useApi ? "loading" : (API_BASE ? "idle" : "off"),
       meta: null
@@ -1185,10 +1187,10 @@
     if (!useApi) return;
 
     fetchApi(p, court, function (apiItem, status, meta) {
-      var merged = item ? buildReport(item) : emptyReport(p, court);
+      var merged = item && !crossCourt ? buildReport(item) : emptyReport(p, court);
       if (apiItem) mergeApi(merged, apiItem);
       paint(merged, p, {
-        unknown: !item && !merged.name,
+        unknown: (!item || crossCourt) && !merged.name,
         loading: false,
         apiState: status === "ok" ? "ok" : "fail",
         meta: meta
