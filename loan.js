@@ -260,7 +260,13 @@
     var r = state.report;
     if (!r) return { caseNo: "", name: "", addr: "", price: "" };
     var name = (r.name || "") + (r.dong ? " " + r.dong : "");
-    var addr = (r.address && (r.address.lot || r.address.road)) || "";
+    var addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
+    /* API 주소에 단지명·동호수가 이미 들어 있으면 제목과 겹치므로 그 앞까지만 */
+    var nm = String(r.name || "").trim();
+    if (nm && addr.indexOf(nm) > 0) {
+      var cut = addr.slice(0, addr.indexOf(nm)).replace(/[\s,]+$/, "");
+      if (cut) addr = cut;
+    }
     var ap = r.appraisal || {};
     var price = [];
     if (ap.value) price.push("감정가 " + withWon(ap.value));
