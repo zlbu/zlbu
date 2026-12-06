@@ -718,7 +718,7 @@
       '<em class="an-tag">' + esc(rt.assume) + "</em></span>";
     var rightsSub =
       "말소기준권리 <b>" + esc(rt.base) + "</b> — " + esc(rt.baseNote) +
-      "<br>임차 " + esc(rt.depositNote) + " · " + esc(rt.assumeNote);
+      "<br>" + esc(rt.depositNote) + " · " + esc(rt.assumeNote);
     rows.push(rowHtml(2, "최선순위권리 · 보증금", rightsValue, rightsSub));
 
     /* 3. 감정가 */
@@ -875,13 +875,13 @@
 
     L.push("1. 주소");
     L.push(" · " + (r.address.lot || "확인 필요") + (r.address.building ? " " + r.address.building : ""));
-    if (r.address.area) L.push(" · " + r.address.area);
+    if (r.address.area) L.push(" · 면적 " + r.address.area);
     L.push(" · 도로명 " + (r.address.road || "확인 중(매각물건명세서)"));
 
     L.push("2. 최선순위권리 · 보증금");
     L.push(" · 보증금 " + r.rights.deposit + " / " + r.rights.assume);
     L.push(" · 말소기준권리 " + r.rights.base + " — " + r.rights.baseNote);
-    L.push(" · 임차 " + r.rights.depositNote);
+    L.push(" · " + r.rights.depositNote);
 
     L.push("3. 감정가");
     L.push(" · 감정가 " + (r.appraisal.value ? won(r.appraisal.value) : "확인 중"));
@@ -962,7 +962,7 @@
     track("analyze_run", { case_no: p.canonical, registered: !!item });
 
     var report = item ? buildReport(item) : emptyReport(p, court);
-    paint(report, p, false);
+    paint(report, p, !item);
     if (!opts || opts.scroll !== false) scrollToResult();
 
     /* API 가 붙어 있으면 실거래·주변 시세를 덮어씁니다 */
@@ -972,9 +972,9 @@
       fetchApi(p, court, function (apiItem, status) {
         state.apiPending = false;
         if (apiItem) {
-          var merged = item ? buildReport(item) : emptyReport(p, item ? item.court : court);
+          var merged = item ? buildReport(item) : emptyReport(p, court);
           mergeApi(merged, apiItem);
-          paint(merged, p, false);
+          paint(merged, p, !item && !merged.name);
           track("analyze_api_ok", { case_no: p.canonical });
         } else if (status === "failed" && !item) {
           /* 미등록 + API 실패: 안내 문구 그대로 유지 */
