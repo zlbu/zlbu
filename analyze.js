@@ -1011,7 +1011,8 @@
         '<div class="an-card__tags"><span class="an-case">' + esc(p.typed || p.canonical) + "</span>" +
         '<span class="an-status">미등록</span></div>' +
         "<h2>" + head + "</h2>" +
-        '<p class="an-meta">' + esc(court || "법원 미선택") + " · 추천경매 9건에 없는 사건번호입니다</p>" +
+        '<p class="an-meta">' + esc(court || "법원 미선택") + " · " +
+        (o.crossCourt ? "추천경매에는 다른 법원으로 등록된 사건입니다" : "추천경매 9건에 없는 사건번호입니다") + "</p>" +
       "</header>" +
       '<p class="an-empty__lead">' + lead + "</p>" +
       '<ul class="an-links">' + LINKS.map(function (l) {
@@ -1178,6 +1179,7 @@
 
     paint(base, p, {
       unknown: !item || crossCourt,
+      crossCourt: crossCourt,
       loading: useApi,
       apiState: useApi ? "loading" : (API_BASE ? "idle" : "off"),
       meta: null
@@ -1191,6 +1193,7 @@
       if (apiItem) mergeApi(merged, apiItem);
       paint(merged, p, {
         unknown: (!item || crossCourt) && !merged.name,
+        crossCourt: crossCourt,
         loading: false,
         apiState: status === "ok" ? "ok" : "fail",
         meta: meta
