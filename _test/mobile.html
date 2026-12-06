@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>물건분석 390×844 검증</title>
+<style>
+  html,body{margin:0;background:#05080d;}
+  #frame{width:390px;height:844px;border:0;display:block;background:#000;}
+</style>
+</head><body>
+<iframe id="frame" src="blank.html"></iframe>
+<script>
+(function(){
+  fetch("/zlbu/index.html?nc=" + Date.now(), {cache:"no-store"}).then(function(r){return r.text();}).then(function(html){
+    var inject = '<base href="/zlbu/">' +
+      '<script>window.__errs=[];' +
+      'window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||"")+" @ "+(e.filename||"")+":"+(e.lineno||""));});' +
+      'window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+(e.reason&&e.reason.message||e.reason));});' +
+      '["error","warn"].forEach(function(k){var o=console[k];console[k]=function(){window.__errs.push("console."+k+": "+Array.prototype.join.call(arguments," "));return o.apply(console,arguments);};});' +
+      '<\/script>';
+    html = html.replace("<head>", "<head>" + inject);
+    var d = document.getElementById("frame").contentDocument;
+    d.open(); d.write(html); d.close();
+  });
+})();
+</script>
+</body></html>
