@@ -1149,6 +1149,13 @@
     if (!o.loading && !o.unknown && o.meta) html += noticeHtml(o.meta, o.apiState, r);
     html += o.unknown ? unknownHtml(p, o) : cardHtml(r, o.apiState);
     resultEl.innerHTML = html;
+
+    /* 아래 대출상담 서식(loan.js)이 대상 물건을 받아 갈 수 있게 알립니다 */
+    try {
+      document.dispatchEvent(new CustomEvent("zlbu:analyze", {
+        detail: { report: r, unknown: !!o.unknown, loading: !!o.loading, text: state.text }
+      }));
+    } catch (e) {}
   }
 
   function run(raw, opts) {

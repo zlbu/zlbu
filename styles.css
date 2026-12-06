@@ -2540,3 +2540,277 @@ body.is-panel { overflow: hidden; }
   .topnav__btn { padding: 8px 10px; font-size: 12.5px; }
   .brand__text small { display: none; }
 }
+
+/* ============================================================
+   물건분석 아래 — 🏦 대출상담 조건 입력 (loan.js)
+   ============================================================ */
+.loan {
+  margin-top: 20px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(217, 178, 95, 0.22);
+  background: linear-gradient(180deg, rgba(24, 38, 60, 0.9), rgba(11, 19, 33, 0.96));
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.loan__head {
+  padding: 16px 15px 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: radial-gradient(120% 100% at 100% 0%, rgba(217, 178, 95, 0.15), transparent 62%);
+}
+.loan__eyebrow {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.loan__title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #fff;
+  line-height: 1.35;
+}
+.loan__desc { margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--muted); }
+
+/* 물건 연동 */
+.loan__prop {
+  margin: 12px 14px 0;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px dashed rgba(217, 178, 95, 0.28);
+  background: rgba(217, 178, 95, 0.045);
+}
+.loan__prop.is-linked { border-style: solid; border-color: rgba(217, 178, 95, 0.4); background: rgba(217, 178, 95, 0.09); }
+.loan__prop.is-off { border-style: dashed; border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.025); }
+.loan__prop-tag {
+  display: inline-block;
+  margin-bottom: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+.loan__prop.is-off .loan__prop-tag { color: var(--muted-2); }
+.loan__prop-body { margin: 0; font-size: 11.5px; line-height: 1.62; color: #cfd9e8; word-break: break-word; }
+.loan__prop-body b { color: #fff; font-weight: 700; }
+.loan__prop-switch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-light);
+  cursor: pointer;
+}
+.loan__prop-switch input { width: 15px; height: 15px; margin: 0; accent-color: var(--gold); }
+
+/* 입력 */
+.loan__body { padding: 14px 14px 16px; }
+.loan__field { margin-bottom: 15px; }
+.loan__label {
+  display: block;
+  margin: 0 0 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #c3cede;
+  letter-spacing: -0.01em;
+}
+.loan__label em {
+  font-style: normal;
+  margin-left: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted-2);
+}
+.loan__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.loan__chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3cede;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .16s, background .16s, color .16s;
+}
+.loan__chip.is-on {
+  border-color: rgba(217, 178, 95, 0.62);
+  background: rgba(217, 178, 95, 0.16);
+  color: var(--gold-light);
+}
+.loan__input {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(6, 12, 22, 0.62);
+  color: #f2f6fc;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: border-color .15s, box-shadow .15s;
+}
+.loan__input::placeholder { color: #55647c; font-size: 12px; font-weight: 500; }
+.loan__input:focus {
+  outline: none;
+  border-color: rgba(217, 178, 95, 0.55);
+  box-shadow: 0 0 0 3px rgba(217, 178, 95, 0.12);
+}
+.loan__money { position: relative; display: block; }
+.loan__money .loan__input { padding-right: 50px; }
+.loan__won {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  pointer-events: none;
+}
+.loan__echo {
+  margin: 5px 2px 0;
+  min-height: 14px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+  word-break: break-word;
+}
+.loan__echo.is-filled { color: var(--gold-light); font-weight: 600; }
+
+/* 금액 단위 */
+.loan__unit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 15px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.025);
+}
+.loan__unit-label { margin-right: 2px; font-size: 11px; font-weight: 700; color: #c3cede; }
+.loan__unit-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #a9b7ca;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.loan__unit-btn.is-on {
+  border-color: rgba(217, 178, 95, 0.6);
+  background: rgba(217, 178, 95, 0.18);
+  color: var(--gold-light);
+}
+.loan__unit-hint { margin-left: auto; font-size: 10px; color: var(--muted-2); }
+
+/* 미리보기 */
+.loan__preview {
+  margin: 2px 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(217, 178, 95, 0.26);
+  background: rgba(6, 12, 22, 0.55);
+  overflow: hidden;
+}
+.loan__preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(217, 178, 95, 0.07);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+.loan__progress { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.01em; }
+.loan__preview-body {
+  margin: 0;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: #e3eaf5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 버튼 */
+.loan__actions { display: flex; gap: 8px; }
+.loan__share {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #241a06;
+  background: linear-gradient(150deg, #f6e1ad, var(--gold) 60%, #c69a45);
+  box-shadow: 0 12px 26px -16px rgba(217, 178, 95, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+}
+.loan__share:active { transform: translateY(1px); }
+.loan__copy {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 13px;
+  border-radius: 13px;
+  border: 1px solid rgba(217, 178, 95, 0.38);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--gold-light);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.loan__copy:active { transform: translateY(1px); }
+.loan__reset {
+  display: block;
+  margin: 12px auto 0;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.loan__foot {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #6f7f95;
+  text-align: center;
+}
+
+@media (min-width: 820px) {
+  .loan__head { padding: 20px 20px 15px; }
+  .loan__title { font-size: 20px; }
+  .loan__prop { margin: 14px 18px 0; }
+  .loan__body { padding: 16px 18px 18px; }
+  .loan__preview-body { font-size: 12.5px; }
+  .loan__share { flex: 0 0 260px; }
+  .loan__actions { justify-content: flex-end; }
+}
