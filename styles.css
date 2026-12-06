@@ -2489,3 +2489,6 @@ body.is-panel { overflow: hidden; }
   .an-links { margin-left: 20px; margin-right: 20px; }
   .an-links { grid-template-columns: 1fr 1fr; }
 }
+
+/* 카드 제목의 동·호수는 줄바꿈하지 않음 */
+.an-card__head .an-dong { white-space: nowrap; }

@@ -39,7 +39,7 @@
       scope: "전남 광양시 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차인 없음 · 소유자 점유",
         assume: "인수 없음",
@@ -64,7 +64,7 @@
       scope: "부산광역시 사하구 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차인 없음 · 소유자 점유",
         assume: "인수 없음",
@@ -88,7 +88,7 @@
       scope: "부산광역시 영도구 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차인 없음",
         assume: "인수 없음",
@@ -112,7 +112,7 @@
       scope: "부산광역시 부산진구 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차인 없음",
         assume: "인수 없음",
@@ -136,7 +136,7 @@
       scope: "부산광역시 해운대구 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차인 없음",
         assume: "인수 없음",
@@ -160,7 +160,7 @@
       scope: "세종특별자치시 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차내역 없음 · 폐문, 소유자 배우자 거주로 확인",
         assume: "인수 없음",
@@ -185,7 +185,7 @@
       scope: "부산광역시 동래구 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차인 없음 · 소유자 점유",
         assume: "인수 없음",
@@ -209,7 +209,7 @@
       scope: "대전광역시 유성구 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차인 없음",
         assume: "인수 없음",
@@ -233,7 +233,7 @@
       scope: "경기도 성남시 분당구 일대",
       rights: {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "없음",
         depositNote: "임차인 없음 · 소유자 점유",
         assume: "인수 없음",
@@ -511,7 +511,7 @@
       },
       rights: d.rights || {
         base: "매각물건명세서 확인",
-        baseNote: "말소기준권리(근저당·가압류)는 매각물건명세서 기준으로 직접 대조",
+        baseNote: "근저당·압류 등은 매각물건명세서에서 직접 대조",
         deposit: "확인 필요",
         depositNote: "매각물건명세서의 임차내역 확인",
         assume: "확인 필요",
@@ -706,10 +706,10 @@
     /* 1. 주소 */
     var addrValue = '<b>' + esc(r.address.lot || "주소 확인 필요") + "</b>" +
       (r.address.building ? ' <span class="an-dim">' + esc(r.address.building) + "</span>" : "");
-    var addrSub = (r.address.area ? esc(r.address.area) + "<br>" : "") +
-      (r.address.road
-        ? "도로명 " + esc(r.address.road)
-        : "도로명주소 " + pendingHtml("확인 중 · 매각물건명세서 표시 기준"));
+    var addrSub = (r.address.area ? "면적 " + esc(r.address.area) + "<br>" : "") +
+      "도로명 " + (r.address.road
+        ? esc(r.address.road)
+        : pendingHtml("확인 중 · 매각물건명세서 표시 기준"));
     rows.push(rowHtml(1, "주소", addrValue, addrSub));
 
     /* 2. 최선순위권리·보증금 */
@@ -717,7 +717,7 @@
     var rightsValue = '<span class="an-pair"><b>보증금 ' + esc(rt.deposit) + "</b>" +
       '<em class="an-tag">' + esc(rt.assume) + "</em></span>";
     var rightsSub =
-      "말소기준권리 <b>" + esc(rt.base) + "</b> · " + esc(rt.baseNote) +
+      "말소기준권리 <b>" + esc(rt.base) + "</b> — " + esc(rt.baseNote) +
       "<br>임차 " + esc(rt.depositNote) + " · " + esc(rt.assumeNote);
     rows.push(rowHtml(2, "최선순위권리 · 보증금", rightsValue, rightsSub));
 
@@ -826,7 +826,8 @@
           '<span class="an-case">' + esc(r.caseNo) + "</span>" +
           (r.status ? '<span class="an-status">' + esc(r.status) + "</span>" : "") +
         "</div>" +
-        "<h2>" + esc(r.name || "물건명 확인 필요") + (r.dong ? " " + esc(r.dong) : "") + "</h2>" +
+        "<h2>" + esc(r.name || "물건명 확인 필요") +
+          (r.dong ? ' <span class="an-dong">' + esc(r.dong) + "</span>" : "") + "</h2>" +
         '<p class="an-meta">' + meta.join(" · ") + "</p>" +
         sourceBadge(r) +
       "</header>" +
@@ -1129,6 +1130,7 @@
   /* 앱 곳곳에서 바로 열 수 있게 */
   window.ZLBU_ANALYZE = {
     run: function (caseNo) { run(caseNo); },
+    shareText: function () { return state.text; },
     apiBase: API_BASE
   };
 })();
