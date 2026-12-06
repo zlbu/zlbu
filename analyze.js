@@ -989,7 +989,7 @@
     if (ce) {
       head = "사건을 찾지 못했습니다";
       lead = (COURT_ERROR_TEXT[ce.code] || "대법원 경매정보를 조회하지 못했습니다.") +
-        (ce.message ? BC(ce.message) : "") +
+        (ce.message ? " " + BC(ce.message) : "") +
         " 법원과 사건번호를 다시 확인해 주세요.";
       hint = "사건번호 " + BC(p.canonical) + (court ? " · 법원 " + BC(court) : "") + "로 대법원 경매정보에서 직접 조회할 수 있습니다.";
     } else if (!court && o.apiState !== "loading") {
@@ -1145,7 +1145,8 @@
       html += '<p class="an-loading" id="anLoading">' + API_WAIT_TEXT +
         " — 대법원 경매정보·국토부 실거래가를 불러오고 있습니다</p>";
     }
-    if (!o.loading && o.meta) html += noticeHtml(o.meta, o.apiState, r);
+    /* 사건을 채운 카드에서만 안내를 따로 띄웁니다 — 미등록 카드는 본문에 같은 안내가 있습니다 */
+    if (!o.loading && !o.unknown && o.meta) html += noticeHtml(o.meta, o.apiState, r);
     html += o.unknown ? unknownHtml(p, o) : cardHtml(r, o.apiState);
     resultEl.innerHTML = html;
   }
