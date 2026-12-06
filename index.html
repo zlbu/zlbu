@@ -125,7 +125,7 @@
           <p class="eyebrow">타경번호 물건분석 · 8개 항목</p>
           <h1 class="auc-hero__title">타경번호 하나로<br><em>권리·가격·거래</em> 한 장에</h1>
           <p class="auc-hero__desc">주소, 최선순위권리·보증금, 감정가, 국토부 실거래, 거래량, 주변 시세, 등기 특이사항을 한 카드로 정리하고 그대로 보낼 수 있습니다.</p>
-          <div class="an-hero__badge">추천경매 9건은 바로 분석 · 그 외 사건은 실거래 API 연결 중</div>
+          <div class="an-hero__badge">추천경매 9건은 바로 분석 · 그 외 사건은 법원만 고르면 실거래까지 자동 조회</div>
         </div>
       </div>
       <div class="wrap">
@@ -1338,9 +1338,9 @@
 
 <script src="videos.js" defer></script>
 <script src="auctions.js?v=257" defer></script>
-<!-- 물건분석 API 서버(선택) — 서버가 배포되면 아래 주석을 풀고 주소만 넣으면 실거래·주변시세가 자동으로 채워집니다 -->
-<script>/* window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app"; */</script>
-<script src="analyze.js?v=3" defer></script>
+<!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
+<script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
+<script src="analyze.js?v=4" defer></script>
 <script src="auction.js?v=251" defer></script>
 <script src="app.js?v=255" defer></script>
 <script src="tools.js?v=253" defer></script>

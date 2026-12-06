@@ -2453,6 +2453,46 @@ body.is-panel { overflow: hidden; }
   color: #e6c191;
 }
 
+/* API 안내 — 법원 조회 실패·실거래 없음·법원 미선택 */
+.an-notice {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 178, 95, 0.3);
+  background: rgba(217, 178, 95, 0.07);
+  font-size: 11.8px;
+  line-height: 1.7;
+  color: #efd9ac;
+}
+.an-notice.is-warn {
+  border-color: rgba(255, 122, 60, 0.32);
+  background: rgba(255, 122, 60, 0.08);
+  color: #ffd0ba;
+}
+.an-notice b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+}
+.an-notice p { margin: 0; }
+.an-notice p + p { margin-top: 4px; }
+.an-notice__links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.an-notice__links a {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 178, 95, 0.38);
+  font-size: 10.8px;
+  font-weight: 600;
+  color: #f3dda6;
+}
+.an-notice__links a:hover { background: rgba(217, 178, 95, 0.12); }
+.an-tag.is-warn {
+  color: #2a1406;
+  background: linear-gradient(140deg, #ffd9b0, #f0a066);
+}
+
 /* 보조 CTA */
 .auc-cta--soft {
   border-color: rgba(255, 255, 255, 0.1);

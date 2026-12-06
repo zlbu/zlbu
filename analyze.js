@@ -4,15 +4,19 @@
    1) 데이터
       · window.ZLBU_AUCTIONS (auctions.js) 의 추천경매 확인값
       · 아래 DETAIL 의 매각물건명세서·등기 확인값
-   2) API (선택)
+   2) API (Vercel · 대법원 경매정보 + 국토부 실거래가)
       · window.ZLBU_ANALYZE_API 가 있으면
         GET {API}/api/analyze?caseNo=2025타경6271&court=부산지법 동부지원
-        응답 { ok:true, item:{ address{road,lot,building,area},
+        응답 { ok:true, item:{ caseNo, court, name, status, address{road,lot,building,area},
                 rights{base,baseNote,deposit,depositNote,assume,assumeNote},
                 appraisal{value,minPrice,rate}, trades[{date,price,area}],
-                volume12m, monthly{}, nearby{avg,count,scope},
-                nearbyVolume{avg,months}, registry[], updatedAt } }
+                volume12m, nearby{avg,count,scope}, nearbyVolume{avg,months,total},
+                registry[], updatedAt },
+              meta:{ regionName, tradeScope, courtError{code,message}, courtLink, warnings[] } }
         를 확인값 위에 덮어씁니다. 없는 항목은 그대로 둡니다.
+      · 대법원 조회는 왕복 9~10초가 걸려 API_TIMEOUT 은 30초, 화면에는
+        "조회 중… 약 5~10초 소요" 를 먼저 띄웁니다.
+      · meta.courtError(사건 없음·법원명 불일치·차단)는 안내 카드로 보여 줍니다.
    3) 공유
       · navigator.share 지원 → 시스템 공유 시트
       · WebView·미지원 → 클립보드 복사 + 토스트
@@ -23,7 +27,8 @@
   var DATA = window.ZLBU_AUCTIONS || { items: [] };
   var API_BASE = String(window.ZLBU_ANALYZE_API || "").replace(/\/+$/, "");
   var SHARE_URL = "https://zlbu.github.io/zlbu/#analyze";
-  var API_TIMEOUT = 5000;
+  var API_TIMEOUT = 30000; /* 대법원 경매정보 왕복 9~10초 + 국토부 실거래 조회 */
+  var API_WAIT_TEXT = "조회 중… 약 5~10초 소요";
 
   /* ------------------------------------------------------------
      확인값 (auctions.js note·trade 에 적힌 내용만 옮겨 적었습니다)
@@ -275,6 +280,16 @@
     { name: "인터넷등기소", desc: "등기부 갑구·을구 열람", href: "https://www.iros.go.kr/" }
   ];
 
+  /* API meta.courtError.code → 안내 문구 */
+  var COURT_ERROR_TEXT = {
+    NOT_FOUND: "대법원 경매정보에서 이 사건을 찾지 못했습니다.",
+    COURT_NOT_FOUND: "법원명을 확인하지 못해 대법원 경매정보를 조회하지 못했습니다.",
+    IP_BLOCKED: "대법원 서버가 잠시 조회를 막고 있습니다. 몇 분 뒤 다시 시도해 주세요.",
+    COURT_ERROR: "대법원 경매정보가 오류를 돌려주었습니다.",
+    NETWORK: "대법원 경매정보 응답이 지연되고 있습니다.",
+    BAD_RESPONSE: "대법원 응답을 해석하지 못했습니다."
+  };
+
   /* ------------------------------------------------------------
      DOM
      ------------------------------------------------------------ */
@@ -289,7 +304,7 @@
   var resultEl = document.getElementById("anResult");
   var toastEl = document.getElementById("toast");
 
-  var state = { report: null, text: "", apiPending: false };
+  var state = { report: null, text: "", apiPending: false, apiState: "off", meta: null };
   var API_FAILED = {}; /* 같은 사건을 반복 조회하지 않도록 */
 
   /* ------------------------------------------------------------
@@ -585,11 +600,17 @@
   function mergeApi(rep, a) {
     if (!a || typeof a !== "object") return rep;
 
-    assignIf(rep, a, ["caseNo", "court", "name", "dong", "status", "date", "time", "updatedAt"]);
+    assignIf(rep, a, ["caseNo", "court", "name", "status", "updatedAt"]);
     if (a.households) rep.households = a.households;
 
     if (a.address) assignIf(rep.address, a.address, ["lot", "road", "building", "area"]);
-    if (a.rights) assignIf(rep.rights, a.rights, ["base", "baseNote", "deposit", "depositNote", "assume", "assumeNote"]);
+    if (a.rights) {
+      assignIf(rep.rights, a.rights, ["base", "baseNote", "assumeNote"]);
+      if (a.rights.assume) rep.rights.assume = a.rights.assume;
+      /* API 의 deposit 은 '매수신청보증금(최저가의 10%)' — 임차인 보증금과 뜻이 달라
+         권리 카드의 보증금을 덮어쓰지 않고 따로 표시합니다. */
+      if (a.rights.deposit) rep.bidDeposit = a.rights.deposit;
+    }
     if (a.appraisal) assignIf(rep.appraisal, a.appraisal, ["value", "minPrice", "rate"]);
 
     if (Object.prototype.toString.call(a.trades) === "[object Array]" && a.trades.length) {
@@ -615,9 +636,11 @@
         };
       }
     } else if (typeof a.volume12m === "number") {
-      rep.volume.total = a.volume12m;
-      rep.volume.api = true;
-      rep.volume.range12m = true;
+      /* 국토부 응답은 12개월 합계만 줍니다 — 등록 확인값 월별 막대와 섞지 않고 통째로 교체 */
+      rep.volume = {
+        total: a.volume12m, series: [], from: 0, to: 0, months: 0,
+        avg: a.volume12m / 12, api: true, range12m: true
+      };
     }
 
     if (a.nearby) {
@@ -627,20 +650,39 @@
     if (a.nearbyVolume) {
       if (a.nearbyVolume.avg) rep.nearbyVolume.avg = a.nearbyVolume.avg;
       if (a.nearbyVolume.months) rep.nearbyVolume.months = a.nearbyVolume.months;
+      if (a.nearbyVolume.total) rep.nearbyVolume.total = a.nearbyVolume.total;
       rep.nearbyVolume.api = true;
     }
     if (Object.prototype.toString.call(a.registry) === "[object Array]" && a.registry.length) {
       rep.registry = a.registry;
     }
 
-    rep.source = "api";
+    /* status 한 줄에 들어온 매각기일을 날짜·시간으로 떼어 냅니다 */
+    if (rep.status) {
+      var dm = String(rep.status).match(/매각기일\s*(\d{4})\.(\d{2})\.(\d{2})(?:\s+(\d{1,2}:\d{2}))?/);
+      if (dm) {
+        if (!rep.date) rep.date = dm[1] + "-" + dm[2] + "-" + dm[3];
+        if (!rep.time && dm[4]) rep.time = dm[4];
+        rep.status = String(rep.status).split("·")[0].replace(/매각기일.*$/, "").trim();
+      }
+    }
+
+    /* 동·호수를 따로 주지 않으면 물건명 뒤 나머지를 제목 옆에 붙입니다 */
+    if (!rep.dong && rep.name && rep.address.building) {
+      var rest = String(rep.address.building).replace(rep.name, "").trim();
+      if (rest && rest.length <= 24) rep.dong = rest;
+    }
+
+    var gotCourt = !!(a.name || (a.address && (a.address.lot || a.address.road)));
+    var gotTrade = !!(a.nearby || (a.trades && a.trades.length) || typeof a.volume12m === "number");
+    if (gotCourt || gotTrade) rep.source = "api";
     return rep;
   }
 
   function fetchApi(p, court, done) {
-    if (!API_BASE) { done(null, "off"); return; }
+    if (!API_BASE) { done(null, "off", null); return; }
     var key = p.canonical + "|" + (court || "");
-    if (API_FAILED[key]) { done(null, "failed"); return; }
+    if (API_FAILED[key]) { done(null, "failed", null); return; }
 
     var url = API_BASE + "/api/analyze?caseNo=" + encodeURIComponent(p.canonical) +
       "&court=" + encodeURIComponent(court || "");
@@ -660,18 +702,63 @@
       return res.json();
     }).then(function (json) {
       clearTimeout(timer);
-      if (json && json.ok !== false && json.item) done(json.item, "ok");
-      else { API_FAILED[key] = true; done(null, "empty"); }
+      var meta = (json && json.meta) || null;
+      if (json && json.ok !== false && json.item) done(json.item, "ok", meta);
+      else { API_FAILED[key] = true; done(null, "empty", meta); }
     }).catch(function () {
       clearTimeout(timer);
-      API_FAILED[key] = true;
-      done(null, "failed");
+      done(null, "failed", null); /* 일시 장애 — 다시 누르면 재시도합니다 */
     });
   }
 
   /* ------------------------------------------------------------
      렌더
      ------------------------------------------------------------ */
+  function noticeLinks(meta) {
+    var courtHref = (meta && meta.courtLink) || LINKS[0].href;
+    return '<div class="an-notice__links">' +
+      '<a href="' + esc(courtHref) + '" target="_blank" rel="noopener">대법원 경매정보 바로가기</a>' +
+      '<a href="https://asil.kr/" target="_blank" rel="noopener">아실에서 시세 보기</a>' +
+      "</div>";
+  }
+
+  /* API 가 돌려준 meta(법원 오류·실거래 없음·경고)를 카드 위 안내로 정리합니다 */
+  function noticeHtml(meta, apiState, r) {
+    if (apiState === "idle") return ""; /* 법원 미선택·이미 실패한 조회 — 카드 안내로 충분 */
+    if (!meta) {
+      if (apiState === "fail") {
+        return '<div class="an-notice is-warn"><b>실거래·경매 API 응답이 지연되고 있습니다</b>' +
+          "<p>등록된 확인값으로 먼저 보여 드렸습니다. 잠시 후 [분석하기]를 다시 누르면 실거래·주변시세까지 채워집니다.</p>" +
+          noticeLinks(null) + "</div>";
+      }
+      return "";
+    }
+
+    var ce = meta.courtError;
+    if (ce) {
+      var head = COURT_ERROR_TEXT[ce.code] || "대법원 경매정보를 조회하지 못했습니다.";
+      return '<div class="an-notice is-warn"><b>' + esc(head) + "</b>" +
+        (ce.message ? "<p>대법원 응답 · " + esc(ce.message) + "</p>" : "") +
+        "<p>법원과 사건번호를 다시 확인하시고, 아래에서 원문을 바로 열어 보세요.</p>" +
+        noticeLinks(meta) + "</div>";
+    }
+
+    var court = courtSel ? courtSel.value : "";
+    if (!court) {
+      return '<div class="an-notice"><b>법원을 고르면 자동 조회됩니다</b>' +
+        "<p>사건번호만으로는 관할 법원을 특정할 수 없어 대법원 경매정보를 조회하지 않았습니다. 위 법원 선택에서 관할 법원을 고르면 실거래·주변시세까지 채워집니다.</p>" +
+        noticeLinks(meta) + "</div>";
+    }
+
+    var scope = String(meta.tradeScope || "");
+    if (scope.indexOf("찾지 못함") !== -1 && !(r && r.trades && r.trades.length)) {
+      return '<div class="an-notice"><b>같은 단지 실거래를 찾지 못했습니다</b>' +
+        "<p>" + esc(scope) + " — 단지명·지번이 법원 자료와 달라 국토부 실거래를 이어 붙이지 못했습니다. 아실에서 단지명으로 직접 확인해 보세요.</p>" +
+        noticeLinks(meta) + "</div>";
+    }
+    return "";
+  }
+
   function rowHtml(n, title, valueHtml, subHtml, hl) {
     return '<li class="an-row' + (hl ? " an-row--hl" : "") + '">' +
       '<span class="an-no" aria-hidden="true">' + n + "</span>" +
@@ -704,8 +791,10 @@
     var rows = [];
 
     /* 1. 주소 */
+    var building = r.address.building || "";
+    if (building && r.address.lot && r.address.lot.indexOf(building) !== -1) building = "";
     var addrValue = '<b>' + esc(r.address.lot || "주소 확인 필요") + "</b>" +
-      (r.address.building ? ' <span class="an-dim">' + esc(r.address.building) + "</span>" : "");
+      (building ? ' <span class="an-dim">' + esc(building) + "</span>" : "");
     var addrSub = (r.address.area ? "면적 " + esc(r.address.area) + "<br>" : "") +
       "도로명 " + (r.address.road
         ? esc(r.address.road)
@@ -714,11 +803,15 @@
 
     /* 2. 최선순위권리·보증금 */
     var rt = r.rights;
+    var core = r.source === "api" ? "이해관계인" : "말소기준권리";
     var rightsValue = '<span class="an-pair"><b>보증금 ' + esc(rt.deposit) + "</b>" +
-      '<em class="an-tag">' + esc(rt.assume) + "</em></span>";
+      (rt.assume
+        ? '<em class="an-tag">' + esc(rt.assume) + "</em>"
+        : '<em class="an-tag is-warn">인수 여부 확인</em>') + "</span>";
     var rightsSub =
-      "말소기준권리 <b>" + esc(rt.base) + "</b> — " + esc(rt.baseNote) +
-      "<br>" + esc(rt.depositNote) + " · " + esc(rt.assumeNote);
+      core + " <b>" + esc(rt.base || "확인 필요") + "</b> — " + esc(rt.baseNote) +
+      "<br>" + esc(rt.depositNote) + (rt.assumeNote ? " · " + esc(rt.assumeNote) : "") +
+      (r.bidDeposit ? "<br>매수신청보증금 <b>" + esc(r.bidDeposit) + "원</b> (최저가의 10%) · 입찰 때 내는 돈이고 임차인 보증금이 아닙니다" : "");
     rows.push(rowHtml(2, "최선순위권리 · 보증금", rightsValue, rightsSub));
 
     /* 3. 감정가 */
@@ -731,23 +824,39 @@
     rows.push(rowHtml(3, "감정가 · 최저가 · 최저가율", priceValue, priceSub, true));
 
     /* 4. 국토부 최근 실거래가 */
+    var tradeList = r.trades || [];
+    if (r.source === "api" && r.address.area) {
+      var want = parseFloat(String(r.address.area).replace(/[^0-9.]/g, ""));
+      if (want) {
+        var sameArea = tradeList.filter(function (t) {
+          var a = parseFloat(String(t.area || "").replace(/[^0-9.]/g, ""));
+          return a && Math.abs(a - want) <= Math.max(6, want * 0.1);
+        });
+        if (sameArea.length) tradeList = sameArea;
+      }
+    }
     var tradeValue;
     var tradeSub = "";
-    if (r.trades.length) {
-      tradeValue = r.trades.slice(0, 2).map(function (t) {
+    if (tradeList.length) {
+      tradeValue = tradeList.slice(0, 2).map(function (t) {
         return '<span class="an-trade"><b>' + esc(won(t.price)) + "</b>" +
           '<span class="an-dim">' + esc(tradeDateLabel(t.date)) +
           (t.area ? " · " + esc(t.area) : "") +
           (t.memo ? " · " + esc(t.memo) : "") + "</span></span>";
       }).join("");
-      tradeSub = "국토교통부 실거래 공개분 · 계약일과 평형이 같은 건만 표시";
+      tradeSub = r.source === "api"
+        ? "국토교통부 실거래 공개분 · 같은 단지 최근 계약(면적 함께 표시)"
+        : "국토교통부 실거래 공개분 · 계약일과 평형이 같은 건만 표시";
+    } else if (r.source === "api") {
+      tradeValue = pendingHtml("같은 단지 거래 없음");
+      tradeSub = "국토부 실거래에 이 단지의 계약이 없거나 단지명이 달라 붙지 못했습니다 — 아실에서 단지명으로 확인";
     } else {
       tradeValue = pendingHtml("API 연결 중");
       tradeSub = "국토부 실거래 API가 연결되면 동일 단지·유사 평형 최근 계약이 자동 표시됩니다";
     }
     rows.push(rowHtml(4, "국토부 최근 실거래가", tradeValue, tradeSub));
 
-    /* 5. 최근 1년 거래량 */
+    /* 5. 1년 거래량 */
     var vol = r.volume;
     var volValue;
     var volSub;
@@ -756,13 +865,16 @@
         '<span class="an-dim">2026.' + vol.from + "~" + vol.to + (vol.to === 12 ? " (12월 진행 중)" : "") + "</span></span>" +
         barsHtml(vol);
       volSub = "확인된 " + vol.months + "개월 · 월평균 " + vol.avg.toFixed(1) + "건" +
-        (vol.months < 12 ? " · 1년 전체는 API 연결 후 자동 집계" : "");
-    } else if (vol.total) {
-      volValue = "<b>" + vol.total + "건</b>";
-      volSub = "최근 12개월 기준";
+        (vol.months < 12 && !vol.api ? " · 1년 전체는 API 연결 후 자동 집계" : "");
+    } else if (vol.total || vol.range12m) {
+      volValue = "<b>" + vol.total + "건</b>" +
+        (vol.avg ? '<span class="an-dim"> · 월평균 ' + vol.avg.toFixed(1) + "건</span>" : "");
+      volSub = (vol.api ? "국토부 실거래 " : "") + "최근 12개월 매매 건수 · 같은 단지 기준";
     } else {
-      volValue = pendingHtml("API 연결 중");
-      volSub = "국토부 실거래 API가 연결되면 최근 12개월 매매 건수가 표시됩니다";
+      volValue = pendingHtml(r.source === "api" ? "같은 단지 거래 없음" : "API 연결 중");
+      volSub = r.source === "api"
+        ? "국토부 실거래에 이 단지의 최근 12개월 매매가 없습니다"
+        : "국토부 실거래 API가 연결되면 최근 12개월 매매 건수가 표시됩니다";
     }
     rows.push(rowHtml(5, "최근 1년 거래량", volValue, volSub));
 
@@ -770,10 +882,12 @@
     var nb = r.nearby;
     var nbValue = nb.avg
       ? '<b class="an-min">' + esc(won(nb.avg)) + "</b>" +
-        (nb.count ? '<span class="an-dim"> · 표본 ' + nb.count + "건</span>" : "")
+        (nb.count ? '<span class="an-dim"> · 표본 ' + Number(nb.count).toLocaleString() + "건</span>" : "")
       : pendingHtml("API 연결 중");
-    var nbSub = "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 반경 50km 상한 · 유사 면적(±10%)" +
-      (nb.avg ? "" : "<br>지금은 아실·호갱노노에서 같은 생활권 시세를 바로 볼 수 있습니다");
+    var nbSub = r.source === "api" && nb.scope
+      ? esc(nb.scope)
+      : "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 반경 50km 상한 · 유사 면적(±10%)" +
+        (nb.avg ? "" : "<br>지금은 아실·호갱노노에서 같은 생활권 시세를 바로 볼 수 있습니다");
     rows.push(rowHtml(6, "주변 50km 비슷한 매물 평균가", nbValue, nbSub));
 
     /* 7. 주변 거래량 6개월 평균 */
@@ -782,14 +896,16 @@
       ? '<b class="an-min">월 ' + esc(nv.avg) + "건</b>" +
         '<span class="an-dim"> · 최근 ' + nv.months + "개월 평균</span>"
       : pendingHtml("API 연결 중");
-    var nvSub = "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 최근 6개월 월평균";
+    var nvSub = r.source === "api"
+      ? "국토부 실거래 · 반경 50km 주변 시군구" + (nv.total ? " · 표본 " + Number(nv.total).toLocaleString() + "건" : "")
+      : "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 최근 6개월 월평균";
     rows.push(rowHtml(7, "주변 거래량 6개월 평균", nvValue, nvSub));
 
     /* 8. 등기상 특이사항 */
     var regValue;
     if (r.registry.length) {
       regValue = '<ul class="an-flags">' + r.registry.map(function (t) {
-        return "<li>" + esc(t) + "</li>";
+        return "<li>" + esc(registryLabel(t)) + "</li>";
       }).join("") + "</ul>";
     } else {
       regValue = pendingHtml("등기부·매각물건명세서 확인 필요");
@@ -800,21 +916,35 @@
     return '<ol class="an-rows">' + rows.join("") + "</ol>";
   }
 
-  function sourceBadge(r) {
-    if (r.source === "api") {
-      return '<span class="an-src is-live">국토부·경매 API 연결됨' +
-        (r.updatedAt ? " · " + esc(r.updatedAt) + " 기준" : "") + "</span>";
-    }
-    if (r.source === "local" && API_BASE) {
-      return '<span class="an-src">등록 확인값 · 실거래 API 조회 중</span>';
-    }
-    if (r.source === "local") {
-      return '<span class="an-src">즐부 등록 확인값 · 실거래 API 연결 전</span>';
-    }
-    return '<span class="an-src">API 연결 중</span>';
+  /* API 문장을 목록에 어울리게 다듬습니다 */
+  function registryLabel(t) {
+    var s = String(t == null ? "" : t);
+    var m = s.match(/^법원 이해관계인 목록에 '(.+?)'이\(가\) 있습니다\.$/);
+    if (m) return m[1] + " 있음 (법원 이해관계인 목록)";
+    return s;
   }
 
-  function cardHtml(r) {
+  function sourceBadge(r, apiState) {
+    if (apiState === "loading") {
+      return '<span class="an-src">대법원·국토부 API 조회 중</span>';
+    }
+    if (apiState === "fail") {
+      return '<span class="an-src">API 응답 지연 · 등록 확인값 표시</span>';
+    }
+    if (r.source === "api") {
+      return '<span class="an-src is-live">대법원·국토부 API 연결됨' +
+        (r.updatedAt ? " · " + esc(r.updatedAt) + " 기준" : "") + "</span>";
+    }
+    if (apiState === "ok") {
+      return '<span class="an-src">법원 자료 없음 · 등록 확인값 표시</span>';
+    }
+    if (API_BASE) {
+      return '<span class="an-src">등록 확인값 · 실거래 API 연결됨</span>';
+    }
+    return '<span class="an-src">즐부 등록 확인값</span>';
+  }
+
+  function cardHtml(r, apiState) {
     var meta = [];
     if (r.court) meta.push(esc(r.court));
     if (r.date) meta.push("매각기일 " + esc(dayLabel(r.date)) + " " + esc(r.time || "") + " (" + esc(dday(r.date)) + ")");
@@ -829,7 +959,7 @@
         "<h2>" + esc(r.name || "물건명 확인 필요") +
           (r.dong ? ' <span class="an-dong">' + esc(r.dong) + "</span>" : "") + "</h2>" +
         '<p class="an-meta">' + meta.join(" · ") + "</p>" +
-        sourceBadge(r) +
+        sourceBadge(r, apiState) +
       "</header>" +
       cardRows(r) +
       '<footer class="an-card__foot">' +
@@ -843,24 +973,52 @@
     "</article>";
   }
 
-  function unknownHtml(p) {
+  function unknownHtml(p, o) {
+    o = o || {};
+    var meta = o.meta || null;
+    var ce = meta && meta.courtError;
+    var court = courtSel && courtSel.value ? courtSel.value : "";
+    var head, lead, hint;
+
+    if (ce) {
+      head = "사건을 찾지 못했습니다";
+      lead = (COURT_ERROR_TEXT[ce.code] || "대법원 경매정보를 조회하지 못했습니다.") +
+        (ce.message ? BC(ce.message) : "") +
+        " 법원과 사건번호를 다시 확인해 주세요.";
+      hint = "사건번호 " + BC(p.canonical) + (court ? " · 법원 " + BC(court) : "") + "로 대법원 경매정보에서 직접 조회할 수 있습니다.";
+    } else if (!court && o.apiState !== "loading") {
+      head = "법원을 선택해 주세요";
+      lead = "타경번호만으로는 관할 법원을 특정할 수 없어 대법원 경매정보를 조회하지 않았습니다. 위 법원 선택에서 관할 법원을 고르면 실거래·주변시세까지 자동으로 채워집니다.";
+      hint = "법원을 고르고 [분석하기]를 누르면 바로 다시 조회합니다.";
+    } else if (o.apiState === "fail") {
+      head = "API 응답이 지연되고 있습니다";
+      lead = "타경번호 " + BC(p.canonical) + " 사건을 대법원 경매정보에서 불러오지 못했습니다. 네트워크가 잠긴 잠시 뒤 [분석하기]를 다시 눌러 주세요.";
+      hint = "지금 바로 확인하려면 아래 대법원 경매정보에서 사건번호로 조회하세요.";
+    } else {
+      head = "등록된 확인값이 없습니다";
+      lead = "추천경매 9건에 없는 사건번호이고, 대법원·국토부에서 가져온 값도 아직 없습니다. 아래에서 원문을 바로 확인해 보세요.";
+      hint = "대법원 경매정보에서 법원을 고르고 사건번호 " + BC(p.canonical) + "로 조회하시면 매각물건명세서와 감정평가서를 볼 수 있습니다.";
+    }
+
     return '<article class="an-card an-card--empty">' +
       '<header class="an-card__head">' +
         '<div class="an-card__tags"><span class="an-case">' + esc(p.typed || p.canonical) + "</span>" +
         '<span class="an-status">미등록</span></div>' +
-        "<h2>실거래·경매 API 서버 연결 중</h2>" +
-        '<p class="an-meta">' + (courtSel && courtSel.value ? esc(courtSel.value) + " · " : "") +
-        "추천경매 9건에 없는 사건번호입니다</p>" +
+        "<h2>" + head + "</h2>" +
+        '<p class="an-meta">' + esc(court || "법원 미선택") + " · 추천경매 9건에 없는 사건번호입니다</p>" +
       "</header>" +
-      '<p class="an-empty__lead">등록된 확인값이 없어 8개 항목을 아직 채우지 못했습니다. ' +
-      "아래에서 사건과 시세를 바로 확인하시고, API 서버가 연결되면 이 화면에서 자동으로 채워집니다.</p>" +
+      '<p class="an-empty__lead">' + lead + "</p>" +
       '<ul class="an-links">' + LINKS.map(function (l) {
         return "<li><a href=\"" + l.href + "\" target=\"_blank\" rel=\"noopener\">" +
           "<b>" + esc(l.name) + "</b><span>" + esc(l.desc) + "</span></a></li>";
       }).join("") + "</ul>" +
-      '<p class="an-empty__hint">대법원 경매정보에서 법원을 고르고 사건번호 <b>' + esc(p.canonical) +
-      "</b>로 조회하시면 매각물건명세서와 감정평가서를 볼 수 있습니다.</p>" +
+      '<p class="an-empty__hint">' + hint + "</p>" +
     "</article>";
+  }
+
+  /* 문장 속 강조 (esc 처리된 <b>) */
+  function BC(s) {
+    return "<b>" + esc(s) + "</b>";
   }
 
   /* ------------------------------------------------------------
@@ -879,9 +1037,11 @@
     L.push(" · 도로명 " + (r.address.road || "확인 중(매각물건명세서)"));
 
     L.push("2. 최선순위권리 · 보증금");
-    L.push(" · 보증금 " + r.rights.deposit + " / " + r.rights.assume);
-    L.push(" · 말소기준권리 " + r.rights.base + " — " + r.rights.baseNote);
+    L.push(" · 보증금 " + r.rights.deposit + (r.rights.assume ? " / " + r.rights.assume : ""));
+    L.push(" · " + (r.source === "api" ? "이해관계인 " : "말소기준권리 ") +
+      (r.rights.base || "확인 필요") + " — " + r.rights.baseNote);
     L.push(" · " + r.rights.depositNote);
+    if (r.bidDeposit) L.push(" · 매수신청보증금 " + r.bidDeposit + "원 (최저가의 10%)");
 
     L.push("3. 감정가");
     L.push(" · 감정가 " + (r.appraisal.value ? won(r.appraisal.value) : "확인 중"));
@@ -901,18 +1061,19 @@
       var monthly = r.volume.series.map(function (s) { return s.month + "월 " + s.count; }).join(" · ");
       L.push(" · 확인 " + r.volume.total + "건 (2026." + r.volume.from + "~" + r.volume.to + ", 월평균 " + r.volume.avg.toFixed(1) + "건)");
       L.push(" · " + monthly);
-    } else if (r.volume.total) {
-      L.push(" · " + r.volume.total + "건");
+    } else if (r.volume.total || r.volume.range12m) {
+      L.push(" · " + r.volume.total + "건 (최근 12개월" + (r.volume.avg ? ", 월평균 " + r.volume.avg.toFixed(1) + "건" : "") + ")");
     } else {
-      L.push(" · API 연결 중");
+      L.push(" · " + (r.source === "api" ? "같은 단지 최근 12개월 거래 없음" : "API 연결 중"));
     }
 
     L.push("6. 주변 50km 비슷한 매물 평균가");
     L.push(" · " + (r.nearby.avg ? won(r.nearby.avg) + (r.nearby.count ? " (표본 " + r.nearby.count + "건)" : "") : "API 연결 중"));
-    L.push(" · 비교 범위 " + (r.nearby.scope || "같은 시·도") + " · 유사 면적(±10%)");
+    L.push(" · 비교 범위 " + (r.nearby.scope || "같은 시·도"));
 
     L.push("7. 주변 거래량 6개월 평균");
-    L.push(" · " + (r.nearbyVolume.avg ? "월 " + r.nearbyVolume.avg + "건" : "API 연결 중"));
+    L.push(" · " + (r.nearbyVolume.avg ? "월 " + r.nearbyVolume.avg + "건" : "API 연결 중") +
+      (r.nearbyVolume.total ? " (표본 " + r.nearbyVolume.total + "건 / " + r.nearbyVolume.months + "개월)" : ""));
 
     L.push("8. 등기상 특이사항");
     if (r.registry.length) {
@@ -935,10 +1096,48 @@
     window.scrollTo({ top: top < 0 ? 0 : top, behavior: "smooth" });
   }
 
-  function paint(r, p, isUnknown) {
+  /* 사건을 못 채웠을 때도 복사·공유할 문장 */
+  function unknownText(p, o) {
+    o = o || {};
+    var ce = o.meta && o.meta.courtError;
+    var court = courtSel ? courtSel.value : "";
+    var L = ["[즐부 물건분석] " + p.canonical + (court ? " · " + court : "")];
+    L.push("");
+    if (ce) {
+      L.push((COURT_ERROR_TEXT[ce.code] || "대법원 경매정보를 조회하지 못했습니다.") +
+        (ce.message ? " (" + ce.message + ")" : ""));
+      L.push("· 법원과 사건번호를 다시 확인해 주세요.");
+    } else if (o.loading) {
+      L.push("조회 중입니다. 잠시 후 다시 시도해 주세요.");
+    } else if (!court) {
+      L.push("법원을 고르면 대법원 경매정보·국토부 실거래가 자동으로 채워집니다.");
+    } else if (o.apiState === "fail") {
+      L.push("대법원·국토부 API 응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.");
+    } else {
+      L.push("등록된 확인값이 없고, 대법원·국토부에서 가져온 값도 없습니다.");
+    }
+    L.push("");
+    L.push("· 대법원 경매정보 https://www.courtauction.go.kr/");
+    L.push("· 아실 https://asil.kr/");
+    L.push("출처 · 즐부 허브 물건분석 " + SHARE_URL);
+    return L.join("\n");
+  }
+
+  function paint(r, p, o) {
+    o = o || {};
     state.report = r;
-    state.text = isUnknown ? "" : reportText(r);
-    resultEl.innerHTML = isUnknown ? unknownHtml(p) : cardHtml(r);
+    state.meta = o.meta || null;
+    state.apiState = o.apiState || "off";
+    state.text = o.unknown ? unknownText(p, o) : reportText(r);
+
+    var html = "";
+    if (o.loading) {
+      html += '<p class="an-loading" id="anLoading">' + API_WAIT_TEXT +
+        " — 대법원 경매정보·국토부 실거래가를 불러오고 있습니다</p>";
+    }
+    if (!o.loading && o.meta) html += noticeHtml(o.meta, o.apiState, r);
+    html += o.unknown ? unknownHtml(p, o) : cardHtml(r, o.apiState);
+    resultEl.innerHTML = html;
   }
 
   function run(raw, opts) {
@@ -961,34 +1160,33 @@
 
     track("analyze_run", { case_no: p.canonical, registered: !!item });
 
+    var key = p.canonical + "|" + (court || "");
+    /* 법원 없이는 대법원 경매정보를 조회할 수 없습니다 — 안내를 띄우고 호출은 건너뜁니다 */
+    var useApi = !!API_BASE && !API_FAILED[key] && (!!court || !!item);
+
     var report = item ? buildReport(item) : emptyReport(p, court);
-    paint(report, p, !item);
+    paint(report, p, {
+      unknown: !item,
+      loading: useApi,
+      apiState: useApi ? "loading" : (API_BASE ? "idle" : "off"),
+      meta: null
+    });
     if (!opts || opts.scroll !== false) scrollToResult();
 
-    /* API 가 붙어 있으면 실거래·주변 시세를 덮어씁니다 */
-    var key = p.canonical + "|" + (court || "");
-    if (API_BASE && !API_FAILED[key]) {
-      state.apiPending = true;
-      fetchApi(p, court, function (apiItem, status) {
-        state.apiPending = false;
-        if (apiItem) {
-          var merged = item ? buildReport(item) : emptyReport(p, court);
-          mergeApi(merged, apiItem);
-          paint(merged, p, !item && !merged.name);
-          track("analyze_api_ok", { case_no: p.canonical });
-        } else if (status === "failed" && !item) {
-          /* 미등록 + API 실패: 안내 문구 그대로 유지 */
-          track("analyze_api_fail", { case_no: p.canonical });
-        }
+    if (!useApi) return;
+
+    fetchApi(p, court, function (apiItem, status, meta) {
+      var merged = item ? buildReport(item) : emptyReport(p, court);
+      if (apiItem) mergeApi(merged, apiItem);
+      paint(merged, p, {
+        unknown: !item && !merged.name,
+        loading: false,
+        apiState: status === "ok" ? "ok" : "fail",
+        meta: meta
       });
-      if (!item) {
-        /* 응답이 오기 전 잠깐 안내 */
-        resultEl.insertAdjacentHTML(
-          "afterbegin",
-          '<p class="an-loading" id="anLoading">등록된 확인값이 없어 실거래·경매 API로 조회하는 중입니다…</p>'
-        );
-      }
-    }
+      track(apiItem ? "analyze_api_ok" : "analyze_api_fail", { case_no: p.canonical });
+      if (typeof opts === "object" && opts && typeof opts.onDone === "function") opts.onDone();
+    });
   }
 
   function share() {
@@ -1129,8 +1327,9 @@
 
   /* 앱 곳곳에서 바로 열 수 있게 */
   window.ZLBU_ANALYZE = {
-    run: function (caseNo) { run(caseNo); },
+    run: function (caseNo, o) { run(caseNo, o); },
     shareText: function () { return state.text; },
+    getState: function () { return { apiState: state.apiState, meta: state.meta, report: state.report }; },
     apiBase: API_BASE
   };
 })();
