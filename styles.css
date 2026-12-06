@@ -2809,7 +2809,13 @@ body.is-panel { overflow: hidden; }
   .loan__head { padding: 20px 20px 15px; }
   .loan__title { font-size: 20px; }
   .loan__prop { margin: 14px 18px 0; }
-  .loan__body { padding: 16px 18px 18px; }
+  .loan__body { padding: 16px 18px 18px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+  .loan__body > .loan__field:first-child,
+  .loan__body > .loan__unit,
+  .loan__body > .loan__preview,
+  .loan__body > .loan__actions,
+  .loan__body > .loan__reset,
+  .loan__body > .loan__foot { grid-column: 1 / -1; }
   .loan__preview-body { font-size: 12.5px; }
   .loan__share { flex: 0 0 260px; }
   .loan__actions { justify-content: flex-end; }
