@@ -2492,3 +2492,11 @@ body.is-panel { overflow: hidden; }
 
 /* 카드 제목의 동·호수는 줄바꿈하지 않음 */
 .an-card__head .an-dong { white-space: nowrap; }
+
+/* 상단 메뉴 7개: 좁은 데스크톱에서 줄바꿈 없이 한 줄로 */
+.topnav__btn { white-space: nowrap; }
+@media (min-width: 900px) and (max-width: 1240px) {
+  .topnav { gap: 0; padding: 3px; }
+  .topnav__btn { padding: 8px 10px; font-size: 12.5px; }
+  .brand__text small { display: none; }
+}
