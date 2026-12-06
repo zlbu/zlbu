@@ -14,12 +14,13 @@
     /; wv\b/i.test(navigator.userAgent) ||
     /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
 
-  var TABS = ["auction", "home", "videos", "deed", "lecture", "challenge"];
+  var TABS = ["auction", "analyze", "home", "videos", "deed", "lecture", "challenge"];
   var DEFAULT_TAB = "home";
   var ALIAS = { tools: "home", calc: "home", risk: "home", store: "lecture", books: "lecture" };
   var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
   var views = {
     auction: document.getElementById("view-auction"),
+    analyze: document.getElementById("view-analyze"),
     home: document.getElementById("view-home"),
     videos: document.getElementById("view-videos"),
     deed: document.getElementById("view-deed"),

@@ -41,6 +41,11 @@
   ],
   "shortcuts": [
     {
+      "name": "타경번호 물건분석",
+      "short_name": "물건분석",
+      "url": "./index.html#analyze"
+    },
+    {
       "name": "낙찰가·수익률 계산기",
       "short_name": "계산기",
       "url": "./index.html#calc"
