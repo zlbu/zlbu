@@ -548,7 +548,7 @@
     if (el.birthEcho) {
       var birth = oneLine(state.birth);
       var age = ageText(birth);
-      el.birthEcho.textContent = age ? age + " · " + birth : "6자리만 넣어도 됩니다 (810228)";
+      el.birthEcho.textContent = age ? age + " · " + birth : "6자리만 넣어도 됩니다 (900115)";
       el.birthEcho.classList.toggle("is-filled", !!age);
     }
 
