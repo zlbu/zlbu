@@ -570,6 +570,7 @@
     paintProp();
     paintEchoes();
     paintPreview();
+    growAll();
   }
 
   /* ------------------------------------------------------------
@@ -584,7 +585,16 @@
   function autoGrow(node) {
     if (!node || node.tagName !== "TEXTAREA") return;
     node.style.height = "auto";
-    node.style.height = Math.min(node.scrollHeight + 2, 240) + "px";
+    var h = node.scrollHeight;
+    if (!h) {
+      node.style.height = ""; /* 숨겨진 탭에서 재었을 때(0)는 CSS 기본 높이로 */
+      return;
+    }
+    node.style.height = Math.min(h + 2, 240) + "px";
+  }
+
+  function growAll() {
+    ["basic", "trades3m", "kb"].forEach(function (k) { autoGrow(el[k]); });
   }
 
   function bindText(key, max) {
@@ -1012,6 +1022,16 @@
 
   ["basic", "trades3m", "kb"].forEach(function (k) { autoGrow(el[k]); });
   render();
+
+  /* 숨겨진 탭에서 로딩되면 높이를 못 재므로 탭이 보일 때·창 크기가 바뀔 때 다시 맞춤다 */
+  var anView = document.getElementById("view-analyze");
+  if (anView && typeof MutationObserver === "function") {
+    new MutationObserver(function () {
+      if (!anView.hidden) growAll();
+    }).observe(anView, { attributes: true, attributeFilter: ["hidden"] });
+  }
+  window.addEventListener("resize", growAll);
+  setTimeout(growAll, 300);
 
   /* 앱 곳곳에서 확인할 수 있게 */
   window.ZLBU_LOAN = {
