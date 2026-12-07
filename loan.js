@@ -578,6 +578,13 @@
   function setText(key, value) {
     state[key] = value;
     if (el[key] && el[key].value !== value) el[key].value = value;
+    autoGrow(el[key]);
+  }
+
+  function autoGrow(node) {
+    if (!node || node.tagName !== "TEXTAREA") return;
+    node.style.height = "auto";
+    node.style.height = Math.min(node.scrollHeight + 2, 240) + "px";
   }
 
   function bindText(key, max) {
@@ -585,6 +592,7 @@
     if (!node) return;
     node.addEventListener("input", function () {
       state[key] = String(node.value || "").slice(0, max || 300);
+      autoGrow(node);
       save();
       paintEchoes();
       paintPreview();
@@ -1002,6 +1010,7 @@
   });
   if (el.useProp) el.useProp.checked = state.useProp;
 
+  ["basic", "trades3m", "kb"].forEach(function (k) { autoGrow(el[k]); });
   render();
 
   /* 앱 곳곳에서 확인할 수 있게 */

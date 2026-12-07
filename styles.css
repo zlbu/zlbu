@@ -2628,14 +2628,15 @@ body.is-panel { overflow: hidden; }
 .loan__lookup-btn {
   flex: 0 0 auto;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 13px;
   border-radius: 12px;
   border: 1px solid rgba(217, 178, 95, 0.46);
   background: rgba(217, 178, 95, 0.15);
   color: var(--gold-light);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   cursor: pointer;
 }
