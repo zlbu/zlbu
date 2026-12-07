@@ -369,31 +369,35 @@
     if (!p.has && !hasInfo) return ["■ 대상 물건: 미지정"];
 
     var L = [];
-    var name = p.name;
-    var addr = p.addr;
-    var samePlace =
-      name && addr && (normKey(addr).indexOf(normKey(name)) >= 0 || normKey(name).indexOf(normKey(addr)) >= 0);
-    if (samePlace) {
-      /* 주소에 이미 단지명이 들어 있으면 한 줄로 */
-      if (addr.length >= name.length) name = "";
-      else addr = "";
-    }
-
-    var head;
     if (!state.useProp) {
       /* 물건 연동을 해제하면 물건 블록 전체를 서식에서 뺀다 */
-      L.push("■ 대상 물건: 미지정 (물건 연동 해제)");
-      return L;
+      return ["■ 대상 물건: 미지정 (물건 연동 해제)"];
     }
-    if (p.caseNo) head = "■ 대상 물건: " + p.caseNo + (name ? " · " + name : "");
-    else if (name || addr) head = "■ 대상 물건: " + (name || addr);
-    else head = "■ 대상 물건";
+
+    var name = p.name;
+    var addr = p.addr;
+    var samePlace = !!(
+      name && addr &&
+      (normKey(addr).indexOf(normKey(name)) >= 0 || normKey(name).indexOf(normKey(addr)) >= 0)
+    );
+
+    var head = "";
+    var sub = "";
+    if (p.caseNo) {
+      /* 경매 물건 — 제목은 사건번호(·단지명), 주소는 다음 줄 */
+      head = "■ 대상 물건: " + p.caseNo + (name && !samePlace ? " · " + name : "");
+      sub = addr;
+    } else if (samePlace) {
+      /* 주소에 단지명이 이미 들어 있으면 한 줄로 */
+      head = "■ 대상 물건: " + (addr.length >= name.length ? addr : name);
+    } else {
+      head = "■ 대상 물건: " + (name || addr);
+      if (name && addr) sub = addr;
+    }
     L.push(head);
 
-    if (state.useProp && addr && addr !== name)
-      L.push("   " + addr + (p.price ? " · " + p.price : ""));
-    else if (state.useProp && name && p.price && !p.caseNo)
-      L.push("   " + p.price);
+    if (sub) L.push("   " + sub + (p.price ? " · " + p.price : ""));
+    else if (p.price) L.push("   " + p.price);
 
     var area = oneLine(state.area);
     var basic = oneLine(state.basic);
@@ -406,7 +410,6 @@
     L.push("■ KB시세: " + (kb || "미확인"));
     return L;
   }
-
   function formText() {
     var who = state.name ? " — " + state.name : "";
     var L = ["[대출상담 조건 문의" + who + "]"];
