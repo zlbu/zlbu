@@ -1,5 +1,5 @@
 /* 즐부 허브 서비스 워커 — 셸은 캐시, 문서는 네트워크 우선 */
-const VERSION = "zlbu-hub-v2.5.36";
+const VERSION = "zlbu-hub-v2.5.37";
 
 const SHELL = [
   "./",
@@ -72,10 +72,10 @@ self.addEventListener("fetch", (event) => {
   // 다른 사이트(유튜브 썸네일 등)는 그대로 네트워크로
   if (url.origin !== self.location.origin) return;
 
-  // 문서: 네트워크 우선, 실패하면 캐시
+  // 문서: 항상 네트워크(캐시 우회) 우선, 실패하면 캐시
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: "no-store" }))
         .then((res) => {
           const copy = res.clone();
           caches.open(VERSION).then((cache) => cache.put(req, copy)).catch(() => {});
