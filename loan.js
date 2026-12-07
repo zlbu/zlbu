@@ -380,8 +380,12 @@
     }
 
     var head;
-    if (!state.useProp) head = "■ 대상 물건: 미지정 (물건 연동 해제)";
-    else if (p.caseNo) head = "■ 대상 물건: " + p.caseNo + (name ? " · " + name : "");
+    if (!state.useProp) {
+      /* 물건 연동을 해제하면 물건 블록 전체를 서식에서 뺀다 */
+      L.push("■ 대상 물건: 미지정 (물건 연동 해제)");
+      return L;
+    }
+    if (p.caseNo) head = "■ 대상 물건: " + p.caseNo + (name ? " · " + name : "");
     else if (name || addr) head = "■ 대상 물건: " + (name || addr);
     else head = "■ 대상 물건";
     L.push(head);
@@ -954,6 +958,8 @@
       state.memo = "";
       state.prop = null;
       state.report = null;
+      state.propInfo = null;
+      state.areaNote = "";
       state.propState = "idle";
       MONEY.forEach(function (k) { state.vals[k] = null; });
       if (el.homes) el.homes.value = "";
