@@ -734,6 +734,7 @@
       area = r.address.area;
     }
     if (area) setText("area", area);
+    state.areaNote = "";
 
     var basic = [];
     var lot = String((r.address && (r.address.lot || r.address.road)) || "").trim();
