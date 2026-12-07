@@ -318,30 +318,39 @@
   }
 
   /* 물건 요약 — /api/property 응답(state.prop) 또는 물건분석 결과(state.report) */
+  function normKey(v) {
+    return String(v || "").replace(/\s+/g, "");
+  }
+
   function propertyInfo() {
     var p = state.prop;
-    var r = state.report;
+    var r = p && p.ok ? null : state.report; /* 공공데이터로 불러온 물건이 있으면 그게 우선 */
     var out = { caseNo: "", name: "", addr: "", price: "", has: false };
 
-    if (r && (r.caseNo || r.name)) {
+    if (p && p.ok) {
+      if (p.case) {
+        out.caseNo = p.case.caseNo || "";
+        out.name = p.case.name || "";
+        out.addr = (p.case.address && (p.case.address.lot || p.case.address.road)) || "";
+        var ap = p.case.appraisal || {};
+        var price = [];
+        if (ap.value) price.push("감정가 " + withWon(ap.value));
+        if (ap.minPrice) price.push("최저가 " + withWon(ap.minPrice));
+        out.price = price.join(" / ");
+      } else if (p.property) {
+        out.name = p.property.name || "";
+        out.addr = (p.property.address && (p.property.address.lot || p.property.address.road)) || "";
+        if (!out.addr) out.addr = p.query || "";
+      }
+    } else if (r && (r.caseNo || r.name)) {
       out.caseNo = r.caseNo || "";
       out.name = ((r.name || "") + (r.dong ? " " + r.dong : "")).trim();
       out.addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
-      var ap = r.appraisal || {};
-      var price = [];
-      if (ap.value) price.push("감정가 " + withWon(ap.value));
-      if (ap.minPrice) price.push("최저가 " + withWon(ap.minPrice));
-      out.price = price.join(" / ");
-    }
-    if (p && p.ok) {
-      if (p.case) {
-        out.caseNo = p.case.caseNo || out.caseNo;
-        out.name = p.case.name || out.name;
-        if (!out.addr) out.addr = (p.case.address && (p.case.address.lot || p.case.address.road)) || "";
-      } else if (!out.name && p.property) {
-        out.name = p.property.name || "";
-        out.addr = (p.property.address && p.property.address.lot) || "";
-      }
+      var rap = r.appraisal || {};
+      var rprice = [];
+      if (rap.value) rprice.push("감정가 " + withWon(rap.value));
+      if (rap.minPrice) rprice.push("최저가 " + withWon(rap.minPrice));
+      out.price = rprice.join(" / ");
     }
     out.has = !!(out.caseNo || out.name || out.addr);
     return out;
@@ -353,15 +362,27 @@
     if (!p.has && !hasInfo) return ["■ 대상 물건: 미지정"];
 
     var L = [];
-    var head = "■ 대상 물건: ";
-    if (!state.useProp) head += "미지정 (물건 연동 해제)";
-    else if (p.caseNo) head += p.caseNo + (p.name ? " · " + p.name : "");
-    else if (p.name) head += p.name;
+    var name = p.name;
+    var addr = p.addr;
+    var samePlace =
+      name && addr && (normKey(addr).indexOf(normKey(name)) >= 0 || normKey(name).indexOf(normKey(addr)) >= 0);
+    if (samePlace) {
+      /* 주소에 이미 단지명이 들어 있으면 한 줄로 */
+      if (addr.length >= name.length) name = "";
+      else addr = "";
+    }
+
+    var head;
+    if (!state.useProp) head = "■ 대상 물건: 미지정 (물건 연동 해제)";
+    else if (p.caseNo) head = "■ 대상 물건: " + p.caseNo + (name ? " · " + name : "");
+    else if (name || addr) head = "■ 대상 물건: " + (name || addr);
     else head = "■ 대상 물건";
     L.push(head);
 
-    if (state.useProp && p.addr)
-      L.push("   " + p.addr + (p.price ? " · " + p.price : ""));
+    if (state.useProp && addr && addr !== name)
+      L.push("   " + addr + (p.price ? " · " + p.price : ""));
+    else if (state.useProp && name && p.price && !p.caseNo)
+      L.push("   " + p.price);
 
     var area = oneLine(state.area);
     var basic = oneLine(state.basic);
@@ -579,6 +600,7 @@
 
   function applyProperty(json) {
     state.prop = json;
+    state.report = null; /* 공공데이터로 새로 불러왔으니 예전 물건분석 결과는 버린다 */
     state.propState = "ok";
     state.propNote = "";
     if (json.case && json.case.caseNo) setText("propQuery", json.case.caseNo);
