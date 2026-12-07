@@ -369,8 +369,65 @@
     });
     if (mx.farm) mx.farm.addEventListener("change", refresh);
 
+    var sampleIdx = -1;
+    function parseKoreanWon(str) {
+      if (!str) return 0;
+      var s = String(str).replace(/,/g, "").trim();
+      var total = 0;
+      var mEok = s.match(/([\d.]+)\s*억/);
+      if (mEok) total += parseFloat(mEok[1]) * 100000000;
+      var rest = s.replace(/[\d.]+\s*억/, "");
+      var mMan = rest.match(/([\d.]+)\s*만/);
+      if (mMan) total += parseFloat(mMan[1]) * 10000;
+      else if (mEok) {
+        var mNum = rest.match(/([\d.]+)/);
+        if (mNum) total += parseFloat(mNum[1]) * 10000;
+      }
+      return Math.round(total);
+    }
+    function fmtWon(n) {
+      return n ? Math.round(n).toLocaleString("ko-KR") : "0";
+    }
     var sample = $("#calcSample");
     if (sample) sample.addEventListener("click", function () {
+      var list = (window.ZLBU_AUCTIONS && window.ZLBU_AUCTIONS.items) ? window.ZLBU_AUCTIONS.items : [];
+      if (list.length) {
+        sampleIdx = (sampleIdx + 1) % list.length;
+        var it = list[sampleIdx];
+        var minWon = (Number(it.minValue) || 0) * 10000;
+        var appWon = parseKoreanWon(it.appraisal) || minWon;
+        // 최근 실거래가: note/trade의 마지막 억/만 금액 또는 감정가 활용
+        var tradeMatches = (it.trade || "").match(/[\d.]+\s*억(?:\s*[\d,]+\s*만)?|[\d,]+\s*만/g);
+        var avgWon = tradeMatches ? parseKoreanWon(tradeMatches[tradeMatches.length - 1]) : appWon;
+        if (!avgWon || avgWon < minWon * 0.5) avgWon = appWon;
+        var bidWon = Math.round(minWon * 1.03 / 10000) * 10000;
+        var mArea = (it.area || "").match(/([\d.]+)\s*㎡/);
+        var areaNum = mArea ? parseFloat(mArea[1]) : 59.9;
+        var unpaidMatch = (it.note || "").match(/미납관리비\s*([\d,]+\s*만)/);
+        var unpaidWon = unpaidMatch ? parseKoreanWon(unpaidMatch[1]) : 0;
+
+        mx.avg.value = fmtWon(avgWon);
+        mx.bidMode.value = "direct";
+        mx.bid.value = fmtWon(bidWon);
+        mx.min.value = fmtWon(minWon);
+        mx.bidRate.value = minWon ? String(Math.round((bidWon / minWon) * 100)) : "103";
+        mx.acqKind.value = "house";
+        mx.acqRate.value = areaNum > 85 ? "1.3" : "1.1";
+        mx.farm.checked = areaNum > 85;
+        mx.legal.value = fmtWon(Math.max(900000, Math.round(bidWon * 0.006 / 10000) * 10000));
+        mx.interior.value = fmtWon(Math.round(areaNum * 150000 / 100000) * 100000);
+        mx.evict.value = "2,500,000";
+        mx.unpaid.value = fmtWon(unpaidWon);
+        mx.interest.value = fmtWon(Math.round(bidWon * 0.7 * 0.045 * 0.5 / 10000) * 10000);
+        mx.broker.value = fmtWon(Math.round(avgWon * 0.004 / 10000) * 10000);
+        mx.loan.value = fmtWon(Math.round(bidWon * 0.7 / 100000) * 100000);
+        mx.taxMode.value = "business";
+        mx.hold.value = "over2";
+        mx.depend.value = "1";
+        sample.textContent = "예시값 넣기 (" + (it.name || it.caseNo) + ")";
+        refresh();
+        return;
+      }
       mx.avg.value = "320,000,000";
       mx.bidMode.value = "direct";
       mx.bid.value = "244,800,000";

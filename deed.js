@@ -1532,9 +1532,42 @@
       bondNo: "4350-10-0180-0000"
     }
   };
+  var deedSampleIdx = -1;
+  function normalizeCourtFull(c) {
+    if (!c) return "서울중앙지방법원";
+    return c.replace(/지법(\s|$)/, "지방법원$1");
+  }
   var sampleBtn = $("#deedSample");
   if (sampleBtn) sampleBtn.addEventListener("click", function () {
-    var d = SAMPLE[TYPE] || SAMPLE.sale;
+    var d = Object.assign({}, SAMPLE[TYPE] || SAMPLE.sale);
+    var list = (window.ZLBU_AUCTIONS && window.ZLBU_AUCTIONS.items) ? window.ZLBU_AUCTIONS.items : [];
+    if (list.length && TYPE !== "gongmae") {
+      deedSampleIdx = (deedSampleIdx + 1) % list.length;
+      var it = list[deedSampleIdx];
+      var mArea = (it.area || "").match(/([\d.]+)\s*㎡/);
+      var areaStr = mArea ? mArea[1] : d.area;
+      var minWon = (Number(it.minValue) || 0) * 10000;
+      d.addr = [it.region, it.name, it.dong].filter(Boolean).join(" ");
+      d.area = areaStr;
+      d.display = "1. 건물\n  철근콘크리트조 " + areaStr + "㎡\n2. 토지\n  대지권 미상(등기부 표제부 확인)";
+      if (minWon) {
+        d.amount = minWon.toLocaleString("ko-KR");
+        d.std = (Math.round(minWon * 0.7 / 1000000) * 1000000).toLocaleString("ko-KR");
+      }
+      if (TYPE === "auction") {
+        d.court = normalizeCourtFull(it.court);
+        d.caseNo = it.caseNo || d.caseNo;
+        d.date1 = it.date || d.date1;
+      } else if (TYPE === "sale" && minWon) {
+        var p1 = Math.round(minWon * 0.1);
+        var p2 = Math.round(minWon * 0.4);
+        var p3 = minWon - p1 - p2;
+        d.pay1Amt = p1.toLocaleString("ko-KR");
+        d.pay2Amt = p2.toLocaleString("ko-KR");
+        d.pay3Amt = p3.toLocaleString("ko-KR");
+      }
+      sampleBtn.textContent = "예시값 넣기 (" + (it.name || it.caseNo) + ")";
+    }
     Object.keys(d).forEach(function (k) {
       var el = $(F[k]);
       if (!el) return;
