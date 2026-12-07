@@ -1,18 +1,15 @@
 /* ============================================================
-   즐부 허브 — 대출상담 조건 입력 (물건분석 탭 아래)
+   즐부 허브 — 대출상담 서식 만들기 (물건분석 탭 아래)
    ------------------------------------------------------------
-   1) 입력 6가지
-      · 가구당 주택 보유수 / 소득금액증명원 금액 / 원천징수 영수 금액
-      · 신용대출 금액 / 담보대출 실행 금액 / 주택 외 자산 보유금
-      · 금액은 원·만원 단위를 골라 입력하고 콤마를 자동으로 넣습니다.
-      · 입력값은 localStorage 에만 저장하고 서버로 보내지 않습니다.
-   2) 물건 연동
-      · analyze.js 가 paint() 때 보내는 'zlbu:analyze' 이벤트로 대상 물건을 받아
-        타경번호·물건명·주소·감정가/최저가를 서식에 넣습니다(체크로 뺄 수 있음).
-      · 물건분석을 하지 않아도 조건만 단독으로 내보낼 수 있습니다.
-   3) 공유
-      · navigator.share 지원 → 시스템 공유 시트
-      · WebView·미지원 → 클립보드 복사 + 토스트
+   1) 신청인
+      · 이름 / 생년월일 / 결혼 연차 — 직접 입력, 이 기기에만 저장(localStorage)
+   2) 대상 물건
+      · 타경번호 또는 주소를 넣고 [공공데이터 불러오기]
+        → /api/property (국토부 실거래 + KB부동산 KB시세 + 대법원 경매정보)
+      · 면적 / 기본 부동산 표시 / 최근 3개월 실거래 / KB시세 는 자동으로 채우되 수정 가능
+      · 물건분석 탭에서 타경번호를 분석하면 그 결과(zlbu:analyze)도 자동으로 들어옵니다
+   3) 대출 조건 6가지 (가구 주택수 · 소득금액증명 · 원천징수 · 신용대출 · 담보대출 · 주택 외 자산)
+   4) 미리보기 / 공유 / 복사
    ============================================================ */
 (function () {
   "use strict";
@@ -20,9 +17,10 @@
   var root = document.getElementById("loanCard");
   if (!root) return;
 
+  var API_BASE = String(window.ZLBU_ANALYZE_API || "").replace(/\/+$/, "");
   var STORE_KEY = "zlbu_loan_consult_v1";
-  var SHARE_TITLE = "대출상담 조건 문의 — 즐부";
   var MONEY = ["income", "withholding", "credit", "mortgage", "asset"];
+  var TEXT_FIELDS = ["name", "birth", "marriage", "area", "basic", "trades3m", "kb"];
 
   var LABEL = {
     income: "소득금액증명원 금액",
@@ -40,6 +38,18 @@
   };
 
   var el = {
+    name: document.getElementById("loanName"),
+    birth: document.getElementById("loanBirth"),
+    birthEcho: document.getElementById("loanBirthEcho"),
+    marriage: document.getElementById("loanMarriage"),
+    area: document.getElementById("loanArea"),
+    areaEcho: document.getElementById("loanAreaEcho"),
+    basic: document.getElementById("loanBasic"),
+    trades3m: document.getElementById("loanTrades3m"),
+    kb: document.getElementById("loanKb"),
+    propQuery: document.getElementById("loanPropQuery"),
+    propLoad: document.getElementById("loanPropLoad"),
+    propMsg: document.getElementById("loanPropMsg"),
     homes: document.getElementById("loanHomes"),
     homesChips: document.getElementById("loanHomesChips"),
     homesEcho: document.getElementById("loanHomesEcho"),
@@ -66,12 +76,23 @@
   });
 
   var state = {
+    name: "",
+    birth: "",
+    marriage: "",
+    area: "",
+    basic: "",
+    trades3m: "",
+    kb: "",
+    propQuery: "",
     homes: "",
     vals: { income: null, withholding: null, credit: null, mortgage: null, asset: null },
     memo: "",
     unit: "won",
     useProp: true,
-    report: null
+    report: null,
+    prop: null,
+    propState: "idle",
+    propNote: ""
   };
 
   /* ------------------------------------------------------------
@@ -97,7 +118,7 @@
     t.style.color = ok === false ? "#ffd9c6" : "#dcf7e8";
     t.classList.add("is-on");
     clearTimeout(toast.__t);
-    toast.__t = setTimeout(function () { t.classList.remove("is-on"); }, 2600);
+    toast.__t = setTimeout(function () { t.classList.remove("is-on"); }, 2800);
   }
 
   function copyText(text) {
@@ -138,13 +159,21 @@
     return String(s == null ? "" : s).replace(/[^\d]/g, "");
   }
 
+  function pyeong(m2) {
+    var n = Number(m2);
+    return Number.isFinite(n) && n > 0 ? (n / 3.305785).toFixed(2) : "";
+  }
+
+  function oneLine(v) {
+    return String(v == null ? "" : v).replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
+  }
+
   /* ------------------------------------------------------------
      금액 — 원/만원 단위, 콤마 자동
      ------------------------------------------------------------ */
   function unitLabel() { return state.unit === "man" ? "만원" : "원"; }
   function maxDigits() { return state.unit === "man" ? 11 : 15; }
 
-  /* 입력칸 글자 → 원 단위 정수 (빈칸은 null) */
   function parseMoney(str) {
     var d = digitsOnly(str);
     if (!d) return null;
@@ -153,14 +182,12 @@
     return state.unit === "man" ? n * 10000 : n;
   }
 
-  /* 원 단위 정수 → 입력칸 글자 */
   function moneyInput(won) {
     if (won == null) return "";
     var v = state.unit === "man" ? Math.round(won / 10000) : won;
     return v ? v.toLocaleString("ko-KR") : "0";
   }
 
-  /* 원 단위 정수 → 읽는 말 (4,200만 원 / 1억 5,000만 원) */
   function krwKo(n) {
     n = Math.round(n || 0);
     if (!n) return "0원";
@@ -181,7 +208,6 @@
     return /원$/.test(v) ? v : v + " 원";
   }
 
-  /* 콤마 넣기 — 커서 위치를 숫자 개수로 기억해 되돌립니다 */
   function formatMoneyInput(input) {
     var raw = input.value;
     var caret = input.selectionStart == null ? raw.length : input.selectionStart;
@@ -203,11 +229,43 @@
   }
 
   /* ------------------------------------------------------------
+     생년월일 — 810228 / 1981.2.28 / 1981-02-28 → 1981-02-28
+     ------------------------------------------------------------ */
+  function normalizeBirth(raw) {
+    var d = digitsOnly(raw);
+    if (!d) return "";
+    if (d.length === 6) {
+      var yy = parseInt(d.slice(0, 2), 10);
+      return (yy > 30 ? 1900 + yy : 2000 + yy) + "-" + d.slice(2, 4) + "-" + d.slice(4, 6);
+    }
+    if (d.length === 8) return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8);
+    return String(raw).trim();
+  }
+
+  function ageText(birth) {
+    var m = String(birth || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return "";
+    var now = new Date();
+    var age = now.getFullYear() - Number(m[1]);
+    var md = now.getMonth() + 1;
+    if (md < Number(m[2]) || (md === Number(m[2]) && now.getDate() < Number(m[3]))) age--;
+    return age > 0 && age < 120 ? "만 " + age + "세" : "";
+  }
+
+  /* ------------------------------------------------------------
      저장
      ------------------------------------------------------------ */
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
+        name: state.name,
+        birth: state.birth,
+        marriage: state.marriage,
+        area: state.area,
+        basic: state.basic,
+        trades3m: state.trades3m,
+        kb: state.kb,
+        propQuery: state.propQuery,
         homes: state.homes,
         vals: state.vals,
         memo: state.memo,
@@ -225,6 +283,9 @@
     try { d = JSON.parse(raw); } catch (e) { return; }
     if (!d || typeof d !== "object") return;
 
+    TEXT_FIELDS.concat(["propQuery"]).forEach(function (k) {
+      if (typeof d[k] === "string") state[k] = d[k].slice(0, 300);
+    });
     if (typeof d.homes === "string" && /^\d{0,2}$/.test(d.homes)) state.homes = d.homes;
     if (d.unit === "man" || d.unit === "won") state.unit = d.unit;
     if (typeof d.memo === "string") state.memo = d.memo.slice(0, 80);
@@ -256,99 +317,147 @@
     return v == null ? "미입력" : krwKo(v);
   }
 
+  /* 물건 요약 — /api/property 응답(state.prop) 또는 물건분석 결과(state.report) */
   function propertyInfo() {
+    var p = state.prop;
     var r = state.report;
-    if (!r) return { caseNo: "", name: "", addr: "", price: "" };
-    var name = (r.name || "") + (r.dong ? " " + r.dong : "");
-    var addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
-    /* API 주소에 단지명·동호수가 이미 들어 있으면 제목과 겹치므로 그 앞까지만 */
-    var nm = String(r.name || "").trim();
-    if (nm && addr.indexOf(nm) > 0) {
-      var cut = addr.slice(0, addr.indexOf(nm)).replace(/[\s,]+$/, "");
-      if (cut) addr = cut;
+    var out = { caseNo: "", name: "", addr: "", price: "", has: false };
+
+    if (r && (r.caseNo || r.name)) {
+      out.caseNo = r.caseNo || "";
+      out.name = ((r.name || "") + (r.dong ? " " + r.dong : "")).trim();
+      out.addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
+      var ap = r.appraisal || {};
+      var price = [];
+      if (ap.value) price.push("감정가 " + withWon(ap.value));
+      if (ap.minPrice) price.push("최저가 " + withWon(ap.minPrice));
+      out.price = price.join(" / ");
     }
-    var ap = r.appraisal || {};
-    var price = [];
-    if (ap.value) price.push("감정가 " + withWon(ap.value));
-    if (ap.minPrice) price.push("최저가 " + withWon(ap.minPrice));
-    return {
-      caseNo: r.caseNo || "",
-      name: name.trim(),
-      addr: String(addr).trim(),
-      price: price.join(" / ")
-    };
+    if (p && p.ok) {
+      if (p.case) {
+        out.caseNo = p.case.caseNo || out.caseNo;
+        out.name = p.case.name || out.name;
+        if (!out.addr) out.addr = (p.case.address && (p.case.address.lot || p.case.address.road)) || "";
+      } else if (!out.name && p.property) {
+        out.name = p.property.name || "";
+        out.addr = (p.property.address && p.property.address.lot) || "";
+      }
+    }
+    out.has = !!(out.caseNo || out.name || out.addr);
+    return out;
   }
 
   function propertyLines() {
     var p = propertyInfo();
-    var has = !!(p.name || p.addr);
-    if (!p.caseNo && !has) return ["■ 대상 물건: 미지정"];
-    if (!state.useProp) return ["■ 대상 물건: 미지정 (물건분석 연동 해제)"];
+    var hasInfo = !!(state.area || state.basic || state.trades3m || state.kb);
+    if (!p.has && !hasInfo) return ["■ 대상 물건: 미지정"];
 
-    var head = "■ 대상 물건: " + (p.caseNo || "타경번호 미확인");
-    if (p.name) head += " · " + p.name;
-    var out = [head];
+    var L = [];
+    var head = "■ 대상 물건: ";
+    if (!state.useProp) head += "미지정 (물건 연동 해제)";
+    else if (p.caseNo) head += p.caseNo + (p.name ? " · " + p.name : "");
+    else if (p.name) head += p.name;
+    else head = "■ 대상 물건";
+    L.push(head);
 
-    if (has) {
-      var sub = [p.addr, p.price].filter(Boolean).join(" · ");
-      if (sub) out.push("   " + sub);
-    } else {
-      out[0] += " · 물건명·주소 미확인";
-    }
-    return out;
+    if (state.useProp && p.addr)
+      L.push("   " + p.addr + (p.price ? " · " + p.price : ""));
+
+    var area = oneLine(state.area);
+    var basic = oneLine(state.basic);
+    var t3 = oneLine(state.trades3m);
+    var kb = oneLine(state.kb);
+
+    if (area) L.push("■ 면적: " + area);
+    if (basic) L.push("■ 기본 부동산 표시: " + basic);
+    L.push("■ 최근 3개월 실거래: " + (t3 || "미확인"));
+    L.push("■ KB시세: " + (kb || "미확인"));
+    return L;
   }
 
   function formText() {
-    var L = ["[대출상담 조건 문의 — 즐부]"];
+    var who = state.name ? " — " + state.name : "";
+    var L = ["[대출상담 조건 문의" + who + "]"];
+    L.push("");
+    L.push("■ 신청인: " + (oneLine(state.name) || "미입력"));
+    var birth = oneLine(state.birth);
+    L.push("■ 생년월일: " + (birth ? birth + (ageText(birth) ? " (" + ageText(birth) + ")" : "") : "미입력"));
+    L.push("■ 결혼 연차: " + (oneLine(state.marriage) || "미입력"));
+    L.push("");
     L = L.concat(propertyLines());
+    L.push("");
     L.push("■ 가구당 주택 보유수: " + homesLabel());
     MONEY.forEach(function (k) {
       L.push("■ " + LABEL[k] + ": " + moneyLabel(k));
     });
     var memo = String(state.memo || "").trim();
     if (memo) L.push("■ 메모: " + memo);
+    L.push("");
+    L.push("※ 위 금액은 신청인이 적어 준 값입니다. 실제 한도·금리는 확인이 필요합니다.");
     return L.join("\n");
   }
 
   function filledCount() {
-    var n = state.homes === "" ? 0 : 1;
+    var n = 0;
+    ["name", "birth", "marriage"].forEach(function (k) { if (oneLine(state[k])) n++; });
+    if (state.homes !== "") n++;
     MONEY.forEach(function (k) { if (state.vals[k] != null) n++; });
     return n;
   }
 
+  var TOTAL_FIELDS = 9;
+
   function isBlank() {
-    return filledCount() === 0 && !String(state.memo || "").trim();
+    return filledCount() === 0 && !String(state.memo || "").trim() &&
+      !state.area && !state.basic && !state.propQuery;
   }
 
   /* ------------------------------------------------------------
-     화면
+     물건 요약 카드
      ------------------------------------------------------------ */
   function paintProp() {
     if (!el.prop) return;
-    var p = propertyInfo();
-    var has = !!(p.name || p.addr);
+    var p = state.prop;
+    var report = propertyInfo();
+    var tag = "물건 미지정";
+    var body = "타경번호나 주소를 넣고 [공공데이터 불러오기]를 누르면 면적·실거래·KB시세가 채워집니다.";
+    var linked = false;
 
-    if (!p.caseNo) {
-      el.prop.classList.remove("is-linked", "is-off");
-      if (el.propTag) el.propTag.textContent = "물건 미지정";
-      if (el.propBody) el.propBody.textContent = "위에서 타경번호를 분석하면 대상 물건·감정가가 서식에 자동으로 들어갑니다.";
-      if (el.usePropWrap) el.usePropWrap.hidden = true;
-      return;
+    if (state.propState === "loading") {
+      tag = "공공데이터 조회 중";
+      body = "국토부 실거래·KB시세를 불러오고 있습니다. 잠시만 기다려 주세요.";
+      linked = true;
+    } else if (p && p.ok) {
+      linked = true;
+      tag = p.source === "case" ? "경매 물건 · 공공데이터 불러옴" : "주소로 · 공공데이터 불러옴";
+      var head = p.case
+        ? (p.case.caseNo || "") + (p.case.name ? " · " + p.case.name : "")
+        : (p.property && p.property.name) || state.propQuery;
+      var sub = [];
+      if (p.display && p.display.basic) sub.push(p.display.basic);
+      if (p.display && p.display.kb) sub.push("KB " + p.display.kb);
+      body = head + (sub.length ? "\n" + sub.join("\n") : "");
+    } else if (state.report && (state.report.caseNo || state.report.name)) {
+      linked = true;
+      tag = "물건분석 연동됨";
+      var r = state.report;
+      body = (r.caseNo || "") + (r.name ? " · " + r.name : "") +
+        (r.address && (r.address.lot || r.address.road) ? "\n" + (r.address.lot || r.address.road) : "");
+    } else if (state.propState === "fail") {
+      tag = "불러오지 못했습니다";
+      body = state.propNote || "타경번호·주소를 확인해 주세요.";
     }
 
-    el.prop.classList.add("is-linked");
-    el.prop.classList.toggle("is-off", !state.useProp);
-    if (el.propTag) {
-      el.propTag.textContent = has
-        ? (state.useProp ? "분석한 물건 연동됨" : "물건 연동 해제")
-        : "타경번호만 확인됨";
-    }
+    el.prop.classList.toggle("is-linked", linked);
+    el.prop.classList.toggle("is-off", !state.useProp && linked);
+    if (el.propTag) el.propTag.textContent = tag;
     if (el.propBody) {
-      var head = p.caseNo + (p.name ? " · " + p.name : " · 물건명·주소 미확인");
-      var sub = [p.addr, p.price].filter(Boolean).join(" · ");
-      el.propBody.innerHTML = "<b>" + esc(head) + "</b>" + (sub ? "<br>" + esc(sub) : "");
+      el.propBody.innerHTML = body
+        .split("\n")
+        .map(function (line, i) { return i === 0 ? "<b>" + esc(line) + "</b>" : esc(line); })
+        .join("<br>");
     }
-    if (el.usePropWrap) el.usePropWrap.hidden = false;
+    if (el.usePropWrap) el.usePropWrap.hidden = !linked;
     if (el.useProp) el.useProp.checked = state.useProp;
   }
 
@@ -394,11 +503,29 @@
     Array.prototype.forEach.call(root.querySelectorAll("[data-unit-suffix]"), function (s) {
       s.textContent = unitLabel();
     });
+
+    if (el.birthEcho) {
+      var birth = oneLine(state.birth);
+      var age = ageText(birth);
+      el.birthEcho.textContent = age ? age + " · " + birth : "6자리만 넣어도 됩니다 (810228)";
+      el.birthEcho.classList.toggle("is-filled", !!age);
+    }
+
+    if (el.areaEcho) {
+      var note = (state.prop && state.prop.display && state.prop.display.areaNote) || "";
+      if (state.area) {
+        el.areaEcho.textContent = note || "필요하면 직접 고쳐 주세요.";
+        el.areaEcho.classList.add("is-filled");
+      } else {
+        el.areaEcho.textContent = "불러오면 전용·공급 면적이 자동으로 들어갑니다.";
+        el.areaEcho.classList.remove("is-filled");
+      }
+    }
   }
 
   function paintPreview() {
     if (el.preview) el.preview.textContent = formText();
-    if (el.progress) el.progress.textContent = filledCount() + "/6 입력";
+    if (el.progress) el.progress.textContent = filledCount() + "/" + TOTAL_FIELDS + " 입력";
   }
 
   function render() {
@@ -408,8 +535,242 @@
   }
 
   /* ------------------------------------------------------------
+     입력 필드 동기화
+     ------------------------------------------------------------ */
+  function setText(key, value) {
+    state[key] = value;
+    if (el[key] && el[key].value !== value) el[key].value = value;
+  }
+
+  function bindText(key, max) {
+    var node = el[key];
+    if (!node) return;
+    node.addEventListener("input", function () {
+      state[key] = String(node.value || "").slice(0, max || 300);
+      save();
+      paintEchoes();
+      paintPreview();
+    });
+  }
+
+  /* ------------------------------------------------------------
+     공공데이터 불러오기 — /api/property
+     ------------------------------------------------------------ */
+  function courtValue() {
+    var sel = document.querySelector("#anCourt");
+    var v = sel && sel.value ? String(sel.value).trim() : "";
+    if (v) return v;
+    var items = (window.ZLBU_AUCTIONS && window.ZLBU_AUCTIONS.items) || [];
+    var q = String(state.propQuery || "");
+    var digits = digitsOnly(q);
+    if (!digits) return "";
+    for (var i = 0; i < items.length; i++) {
+      if (digitsOnly(items[i].caseNo) === digits) return items[i].court || "";
+    }
+    return "";
+  }
+
+  function setPropMsg(text, isError) {
+    if (!el.propMsg) return;
+    el.propMsg.textContent = text;
+    el.propMsg.classList.toggle("is-filled", !isError && !!text);
+    el.propMsg.style.color = isError ? "#ffd9c6" : "";
+  }
+
+  function applyProperty(json) {
+    state.prop = json;
+    state.propState = "ok";
+    state.propNote = "";
+    if (json.case && json.case.caseNo) setText("propQuery", json.case.caseNo);
+    else setText("propQuery", json.query || state.propQuery);
+
+    if (json.display) {
+      if (json.display.area) setText("area", json.display.area);
+      if (json.display.basic) setText("basic", json.display.basic);
+      if (json.display.trades3m) setText("trades3m", json.display.trades3m);
+      setText("kb", json.display.kb || (json.property && json.property.kbNote) || "");
+    }
+    state.useProp = true;
+    if (el.useProp) el.useProp.checked = true;
+    save();
+    render();
+  }
+
+  function loadProperty() {
+    var q = String(state.propQuery || "").trim();
+    if (!q) {
+      setPropMsg("타경번호나 주소를 먼저 넣어 주세요.", true);
+      if (el.propQuery) el.propQuery.focus();
+      return;
+    }
+    if (!API_BASE) {
+      setPropMsg("공공데이터 서버 주소가 설정되지 않았습니다.", true);
+      return;
+    }
+
+    var court = courtValue();
+    var url = API_BASE + "/api/property?q=" + encodeURIComponent(q) + (court ? "&court=" + encodeURIComponent(court) : "");
+
+    state.propState = "loading";
+    setPropMsg("국토부 실거래·KB시세 조회 중… (5~10초 걸립니다)");
+    if (el.propLoad) {
+      el.propLoad.disabled = true;
+      el.propLoad.textContent = "조회 중…";
+    }
+    paintProp();
+    track("loan_property_load", { kind: /타\s*경/.test(q) || /^\d{4}\D*\d+$/.test(q) ? "case" : "address" });
+
+    var ctrl = null;
+    var timer = 0;
+    var opts = { headers: { Accept: "application/json" }, cache: "no-store" };
+    if (typeof AbortController === "function") {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000);
+    }
+
+    fetch(url, opts)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        clearTimeout(timer);
+        if (json && json.ok) {
+          applyProperty(json);
+          var warn = (json.meta && json.meta.warnings) || [];
+          if (json.property && !json.property.kb) {
+            setPropMsg("불러왔습니다. KB시세는 " + (json.property.kbNote || "제공되지 않습니다") + " (직접 적을 수 있습니다)");
+          } else {
+            setPropMsg("불러왔습니다. 면적·기본 표시·3개월 실거래·KB시세를 채웠습니다 — 틀린 값은 고쳐 주세요.");
+          }
+          toast("공공데이터로 물건 정보를 채웠습니다");
+          if (warn.length) track("loan_property_warn", { n: warn.length });
+        } else {
+          var code = (json && json.code) || "";
+          var msg = (json && json.message) || "물건 정보를 찾지 못했습니다.";
+          if (code === "COURT_REQUIRED") {
+            msg = "타경번호는 법원을 함께 골라야 조회됩니다. 위 물건분석 탭에서 법원을 고르거나, 주소로 불러와 주세요.";
+          }
+          state.propState = "fail";
+          state.propNote = msg;
+          setPropMsg(msg, true);
+          paintProp();
+          toast(msg, false);
+        }
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        state.propState = "fail";
+        state.propNote = "응답이 지연되고 있습니다. 잠시 뒤 다시 눌러 주세요.";
+        setPropMsg(state.propNote, true);
+        paintProp();
+        toast("공공데이터 응답이 지연됩니다 — 잠시 뒤 다시 시도해 주세요", false);
+      })
+      .then(function () {
+        if (el.propLoad) {
+          el.propLoad.disabled = false;
+          el.propLoad.textContent = "공공데이터 불러오기";
+        }
+      });
+  }
+
+  /* ------------------------------------------------------------
+     물건분석(zlbu:analyze) 결과 반영
+     ------------------------------------------------------------ */
+  function applyReport(r) {
+    if (!r) return;
+    var known = !!(r.caseNo || r.name || (r.address && (r.address.lot || r.address.road)));
+    if (!known) return;
+    state.report = r;
+    if (r.caseNo) setText("propQuery", r.caseNo);
+
+    var kb = r.kbPrice || null;
+
+    var area = "";
+    if (kb && kb.areaM2) {
+      area = "전용 " + Number(kb.areaM2).toFixed(2) + "㎡ (" + pyeong(kb.areaM2) + "평)";
+      if (kb.supplyM2) area += " · 공급 " + Number(kb.supplyM2).toFixed(2) + "㎡ (" + pyeong(kb.supplyM2) + "평)";
+    } else if (r.address && r.address.area) {
+      area = r.address.area;
+    }
+    if (area) setText("area", area);
+
+    var basic = [];
+    var lot = String((r.address && (r.address.lot || r.address.road)) || "").trim();
+    if (lot) basic.push(lot);
+    var nm = String(r.name || "").trim();
+    if (nm && lot.replace(/\s/g, "").indexOf(nm.replace(/\s/g, "")) === -1) {
+      basic.push(nm + (r.dong ? " " + r.dong : ""));
+    }
+    if (kb && kb.buildYear) basic.push(kb.buildYear + "년 준공");
+    if (kb && kb.totalHouseholds) basic.push(Number(kb.totalHouseholds).toLocaleString("ko-KR") + "세대");
+    if (r.appraisal && r.appraisal.value) basic.push("감정가 " + withWon(r.appraisal.value));
+    if (r.appraisal && r.appraisal.minPrice) basic.push("최저가 " + withWon(r.appraisal.minPrice));
+    if (basic.length) setText("basic", basic.join(" · "));
+
+    var t3 = r.trades3m;
+    if (t3) {
+      setText(
+        "trades3m",
+        t3.count
+          ? t3.count + "건 · " + t3.min + " ~ " + t3.max + " (평균 " + t3.avg + ") · " + t3.from + "~" + t3.to
+          : "최근 3개월(" + t3.from + "~" + t3.to + ") 국토부 실거래 없음"
+      );
+    }
+
+    setText("kb", (kb && kb.text) || r.kbNote || "");
+    save();
+    render();
+  }
+
+  /* ------------------------------------------------------------
      이벤트
      ------------------------------------------------------------ */
+  bindText("name", 20);
+  bindText("marriage", 20);
+  bindText("area", 80);
+  bindText("basic", 300);
+  bindText("trades3m", 300);
+  bindText("kb", 300);
+
+  if (el.birth) {
+    el.birth.addEventListener("input", function () {
+      var v = String(el.birth.value || "").slice(0, 10);
+      if (el.birth.value !== v) el.birth.value = v;
+      state.birth = v;
+      save();
+      paintEchoes();
+      paintPreview();
+    });
+    el.birth.addEventListener("blur", function () {
+      var norm = normalizeBirth(el.birth.value);
+      if (norm && norm !== el.birth.value) {
+        el.birth.value = norm;
+        state.birth = norm;
+        save();
+        paintEchoes();
+        paintPreview();
+      }
+    });
+  }
+
+  if (el.propQuery) {
+    el.propQuery.addEventListener("input", function () {
+      state.propQuery = String(el.propQuery.value || "").slice(0, 120);
+      save();
+      paintPreview();
+    });
+    el.propQuery.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        loadProperty();
+      }
+    });
+  }
+
+  if (el.propLoad) el.propLoad.addEventListener("click", loadProperty);
+
   if (el.homes) {
     el.homes.addEventListener("input", function () {
       var d = digitsOnly(el.homes.value).slice(0, 2);
@@ -455,7 +816,6 @@
     b.addEventListener("click", function () {
       var u = b.getAttribute("data-unit");
       if (!u || u === state.unit) return;
-      /* 지금까지 적은 금액은 원 단위로 남기고 보이는 단위만 바꿉니다 */
       state.unit = u;
       MONEY.forEach(function (k) {
         if (inputs[k]) inputs[k].value = moneyInput(state.vals[k]);
@@ -499,13 +859,13 @@
   if (el.share) {
     el.share.addEventListener("click", function () {
       if (isBlank()) {
-        toast("조건을 입력하면 서식이 완성됩니다.", false);
-        if (el.homes) el.homes.focus();
+        toast("이름이나 조건을 입력하면 서식이 완성됩니다.", false);
+        if (el.name) el.name.focus();
         return;
       }
       var text = formText();
       if (navigator.share) {
-        navigator.share({ title: SHARE_TITLE, text: text }).then(function () {
+        navigator.share({ title: state.name ? "대출상담 조건 문의 — " + state.name : "대출상담 조건 문의", text: text }).then(function () {
           track("loan_share", { method: "sheet" });
         }, function (err) {
           if (err && err.name === "AbortError") return;
@@ -520,8 +880,8 @@
   if (el.copy) {
     el.copy.addEventListener("click", function () {
       if (isBlank()) {
-        toast("조건을 입력하면 서식이 완성됩니다.", false);
-        if (el.homes) el.homes.focus();
+        toast("이름이나 조건을 입력하면 서식이 완성됩니다.", false);
+        if (el.name) el.name.focus();
         return;
       }
       copyText(formText()).then(function (ok) {
@@ -542,15 +902,23 @@
         return;
       }
       var ok = true;
-      try { ok = window.confirm("입력한 대출상담 조건을 모두 지울까요?"); } catch (e) { ok = true; }
+      try { ok = window.confirm("입력한 신청인·물건·조건을 모두 지울까요?"); } catch (e) { ok = true; }
       if (!ok) return;
 
+      ["name", "birth", "marriage", "area", "basic", "trades3m", "kb", "propQuery"].forEach(function (k) {
+        state[k] = "";
+        if (el[k]) el[k].value = "";
+      });
       state.homes = "";
       state.memo = "";
+      state.prop = null;
+      state.report = null;
+      state.propState = "idle";
       MONEY.forEach(function (k) { state.vals[k] = null; });
       if (el.homes) el.homes.value = "";
       if (el.memo) el.memo.value = "";
       MONEY.forEach(function (k) { if (inputs[k]) inputs[k].value = ""; });
+      setPropMsg("타경번호는 물건분석 탭에서 고른 법원을 함께 씁니다.");
       try { localStorage.removeItem(STORE_KEY); } catch (e) {}
       render();
       toast("입력값을 지웠습니다");
@@ -561,11 +929,10 @@
   /* 물건분석 결과 — analyze.js 가 paint() 마다 보냅니다 */
   document.addEventListener("zlbu:analyze", function (ev) {
     var d = (ev && ev.detail) || {};
+    if (d.loading) return;
     var r = d.report || null;
-    var known = !!(r && (r.name || (r.address && (r.address.lot || r.address.road)) || r.caseNo));
-    state.report = known ? r : null;
-    paintProp();
-    paintPreview();
+    if (!r || d.unknown) return;
+    applyReport(r);
   });
 
   /* ------------------------------------------------------------
@@ -573,6 +940,14 @@
      ------------------------------------------------------------ */
   load();
 
+  if (el.name) el.name.value = state.name;
+  if (el.birth) el.birth.value = state.birth;
+  if (el.marriage) el.marriage.value = state.marriage;
+  if (el.area) el.area.value = state.area;
+  if (el.basic) el.basic.value = state.basic;
+  if (el.trades3m) el.trades3m.value = state.trades3m;
+  if (el.kb) el.kb.value = state.kb;
+  if (el.propQuery) el.propQuery.value = state.propQuery;
   if (el.homes) el.homes.value = state.homes;
   if (el.memo) el.memo.value = state.memo;
   MONEY.forEach(function (k) {
@@ -585,6 +960,7 @@
   /* 앱 곳곳에서 확인할 수 있게 */
   window.ZLBU_LOAN = {
     getText: function () { return formText(); },
-    getState: function () { return state; }
+    getState: function () { return state; },
+    load: loadProperty
   };
 })();

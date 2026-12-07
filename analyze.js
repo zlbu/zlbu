@@ -656,6 +656,10 @@
     if (Object.prototype.toString.call(a.registry) === "[object Array]" && a.registry.length) {
       rep.registry = a.registry;
     }
+    /* 대출상담 서식이 함께 쓰는 값 — 최근 3개월 실거래 · KB시세 */
+    if (a.trades3m) rep.trades3m = a.trades3m;
+    if (a.kbPrice) rep.kbPrice = a.kbPrice;
+    if (typeof a.kbNote === "string") rep.kbNote = a.kbNote;
 
     /* status 한 줄에 들어온 매각기일을 날짜·시간으로 떼어 냅니다 */
     if (rep.status) {
