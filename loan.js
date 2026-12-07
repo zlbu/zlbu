@@ -91,6 +91,8 @@
     useProp: true,
     report: null,
     prop: null,
+    propInfo: null,
+    areaNote: "",
     propState: "idle",
     propNote: ""
   };
@@ -270,7 +272,9 @@
         vals: state.vals,
         memo: state.memo,
         unit: state.unit,
-        useProp: state.useProp
+        useProp: state.useProp,
+        areaNote: state.areaNote,
+        propInfo: propertyInfo()
       }));
     } catch (e) {}
   }
@@ -288,6 +292,8 @@
     });
     if (typeof d.homes === "string" && /^\d{0,2}$/.test(d.homes)) state.homes = d.homes;
     if (d.unit === "man" || d.unit === "won") state.unit = d.unit;
+    if (typeof d.areaNote === "string") state.areaNote = d.areaNote.slice(0, 200);
+    if (d.propInfo && typeof d.propInfo === "object") state.propInfo = d.propInfo;
     if (typeof d.memo === "string") state.memo = d.memo.slice(0, 80);
     if (typeof d.useProp === "boolean") state.useProp = d.useProp;
     if (d.vals && typeof d.vals === "object") {
@@ -353,6 +359,7 @@
       out.price = rprice.join(" / ");
     }
     out.has = !!(out.caseNo || out.name || out.addr);
+    if (!out.has && state.propInfo && state.propInfo.has) return state.propInfo;
     return out;
   }
 
@@ -464,6 +471,12 @@
       var r = state.report;
       body = (r.caseNo || "") + (r.name ? " · " + r.name : "") +
         (r.address && (r.address.lot || r.address.road) ? "\n" + (r.address.lot || r.address.road) : "");
+    } else if (state.propInfo && state.propInfo.has) {
+      linked = true;
+      tag = "저장된 물건";
+      body = (state.propInfo.caseNo ? state.propInfo.caseNo + " · " : "") +
+        (state.propInfo.name || state.propInfo.addr || "") +
+        (state.propInfo.addr && state.propInfo.addr !== state.propInfo.name ? "\n" + state.propInfo.addr : "");
     } else if (state.propState === "fail") {
       tag = "불러오지 못했습니다";
       body = state.propNote || "타경번호·주소를 확인해 주세요.";
@@ -533,7 +546,7 @@
     }
 
     if (el.areaEcho) {
-      var note = (state.prop && state.prop.display && state.prop.display.areaNote) || "";
+      var note = (state.prop && state.prop.display && state.prop.display.areaNote) || state.areaNote || "";
       if (state.area) {
         el.areaEcho.textContent = note || "필요하면 직접 고쳐 주세요.";
         el.areaEcho.classList.add("is-filled");
@@ -611,7 +624,9 @@
       if (json.display.basic) setText("basic", json.display.basic);
       if (json.display.trades3m) setText("trades3m", json.display.trades3m);
       setText("kb", json.display.kb || (json.property && json.property.kbNote) || "");
+      state.areaNote = json.display.areaNote || "";
     }
+    state.propInfo = propertyInfo();
     state.useProp = true;
     if (el.useProp) el.useProp.checked = true;
     save();
@@ -705,6 +720,8 @@
     var known = !!(r.caseNo || r.name || (r.address && (r.address.lot || r.address.road)));
     if (!known) return;
     state.report = r;
+    state.prop = null; /* 새로 분석한 사건이 현재 물건 */
+    state.propState = "ok";
     if (r.caseNo) setText("propQuery", r.caseNo);
 
     var kb = r.kbPrice || null;
@@ -742,6 +759,7 @@
     }
 
     setText("kb", (kb && kb.text) || r.kbNote || "");
+    state.propInfo = propertyInfo();
     save();
     render();
   }
