@@ -1132,6 +1132,21 @@ a.tool--live:hover { border-color: var(--line); }
 .installModal__box p { margin: 0 0 14px; font-size: 12.8px; line-height: 1.7; color: #c3d0e0; }
 .installModal__box p b { color: #8ee6b8; font-weight: 700; }
 .installModal__box .btn { width: 100%; }
+.installModal__box .btn + .btn { margin-top: 8px; }
+.installModal__box .btn[hidden] { display: none; }
+/* base .btn had no fill of its own, so the modal's buttons fell back to the
+   browser's grey default — give each one a skin */
+#installGuideClose {
+  color: #241a06;
+  background: linear-gradient(150deg, #f6e1ad, var(--gold) 60%, #c69a45);
+  box-shadow: 0 12px 26px -14px rgba(217, 178, 95, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+#installGuideCopy {
+  color: var(--gold-light);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(217, 178, 95, 0.42);
+}
+#installGuideCopy:hover { background: rgba(217, 178, 95, 0.12); }
 
 /* ---------- 히어로 : 초대 링크 복사 ---------- */
 .hero__share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

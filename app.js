@@ -156,7 +156,9 @@
   });
 
   function promptInstall() {
-    if (!deferredPrompt) return;
+    /* 안드로이드 크롬처럼 설치 팝업이 있는 브라우저는 팝업을 띄우고,
+       아이폰·인앱 브라우저·팝업이 없는 브라우저는 안내 모달로 이어집니다. */
+    if (!deferredPrompt) { openGuide(); return; }
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then(function (choice) {
       if (choice && choice.outcome === "accepted") showInstallButtons(false);
@@ -172,15 +174,24 @@
     showInstallButtons(false);
   });
 
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var standalone = window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
+  /* 카카오톡·인스타그램·네이버 등 앱 안의 브라우저 — 사파리/크롬으로 넘겨야 설치됩니다 */
+  var inAppBrowser = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeapp|Snapchat|Twitter/i.test(navigator.userAgent);
+
+  /* 아이폰엔 beforeinstallprompt가 없어 설치 버튼이 영영 숨겨졌습니다.
+     설치가 될 수 있는 화면이면 버튼을 띄우고, 누르면 안내 모달로 이어집니다. */
+  if (!IS_APP && !standalone) showInstallButtons(true);
 
   /* ---------- 공유 링크 위 ‘홈 화면에 설치’ 버튼 (항상 노출) ---------- */
   var btnAnchor = document.getElementById("installTop");
   var anchorLabel = document.getElementById("installTopLabel");
   var guide = document.getElementById("installGuide");
   var guideBody = document.getElementById("installGuideBody");
+  var guideTitle = document.getElementById("installGuideTitle");
+  var guideCopy = document.getElementById("installGuideCopy");
   var guideClose = document.getElementById("installGuideClose");
 
   function closeGuide() { if (guide) guide.hidden = true; }
@@ -188,18 +199,46 @@
   function openGuide() {
     if (!guideBody) return;
     var ua = navigator.userAgent;
-    var msg;
+    var msg, title = "홈 화면에 설치하기", showCopy = false;
     if (standalone) {
+      title = "이미 설치되어 있어요";
       msg = "이미 <b>홈 화면에 설치되어</b> 앱처럼 열리고 있습니다. 주소창 없이 전체 화면으로 쓰시면 됩니다.";
+    } else if (inAppBrowser && /iPhone|iPad|iPod/i.test(ua)) {
+      title = "Safari로 먼저 열어 주세요";
+      msg = "지금은 <b>카카오톡·인스타그램 같은 앱 안의 브라우저</b>입니다. 아이폰은 <b>사파리에서만</b> 홈 화면에 추가할 수 있어요.<br><br>" +
+        "① 오른쪽 위 <b>⋯</b>(또는 공유 아이콘)를 누릅니다.<br>" +
+        "② <b>‘Safari로 열기’</b>를 누릅니다.<br>" +
+        "③ 사파리에서 하단 <b>공유(□↑)</b> → <b>‘홈 화면에 추가’</b> → <b>‘추가’</b>를 누릅니다.";
+      showCopy = true;
     } else if (/iPhone|iPad|iPod/i.test(ua)) {
-      msg = "사파리 하단의 <b>공유 버튼</b>을 누른 뒤 <b>‘홈 화면에 추가’</b>를 선택하면 앱처럼 열립니다.";
+      title = "아이폰은 공유(□↑)로 설치해요";
+      msg = "사파리 하단의 <b>공유 아이콘(□↑)</b>을 누른 뒤 목록에서 <b>‘홈 화면에 추가’</b>를 고르고, 오른쪽 위 <b>‘추가’</b>를 누르면 앱처럼 열립니다.";
+      showCopy = true;
+    } else if (inAppBrowser) {
+      title = "Chrome으로 먼저 열어 주세요";
+      msg = "지금은 <b>앱 안의 브라우저</b>입니다. 안드로이드도 앱 안에서는 설치가 막히니 크롬으로 넘겨 주세요.<br><br>" +
+        "① 오른쪽 위 <b>⋯</b> → <b>‘다른 브라우저로 열기’</b>(Chrome)<br>" +
+        "② 크롬 오른쪽 위 <b>⋮</b> → <b>‘홈 화면에 추가’</b>(또는 ‘앱 설치’)<br>" +
+        "③ <b>‘추가’ / ‘설치’</b>를 누릅니다.";
+      showCopy = true;
     } else if (/Android/i.test(ua)) {
       msg = "크롬 오른쪽 위 <b>⋮ 메뉴</b>를 누른 뒤 <b>‘홈 화면에 추가’</b>(또는 ‘앱 설치’)를 선택하면 앱처럼 열립니다.<br><br>안드로이드 크롬에서는 설치 팝업이 자동으로 뜨기도 합니다. 잠시 뒤 다시 눌러 보세요.";
     } else {
       msg = "주소창 오른쪽의 <b>설치 아이콘</b>이나 브라우저 메뉴의 <b>‘설치’ / ‘홈 화면에 추가’</b>를 선택하면 앱처럼 열립니다.";
     }
     guideBody.innerHTML = msg;
+    if (guideTitle) guideTitle.textContent = title;
+    if (guideCopy) guideCopy.hidden = !showCopy;
     if (guide) guide.hidden = false;
+  }
+
+  if (guideCopy) {
+    guideCopy.addEventListener("click", function () {
+      copyText(SHARE_URL).then(function (ok) {
+        if (ok) showToast("링크가 복사되었어요! 사파리 주소창에 붙여넣어 주세요.", true);
+        else showToast("복사가 막혔어요. 주소를 길게 눌러 직접 복사해 주세요.", false);
+      });
+    });
   }
 
   if (btnAnchor) {

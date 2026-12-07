@@ -29,10 +29,12 @@
 </script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="즐부">
+<meta name="application-name" content="즐부">
 <meta property="og:type" content="website">
 <meta property="og:title" content="즐부 — 경매·임대·셀프등기 무료 실전 도구함">
 <meta property="og:description" content="낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기, 유튜브 무료강의 150편, 저서 4권. 회원가입 없이 바로 쓰는 무료 실전 포털.">
@@ -41,7 +43,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=259">
+<link rel="stylesheet" href="styles.css?v=260">
 <link rel="stylesheet" href="deed.css?v=231">
 </head>
 <body>
@@ -1436,6 +1438,7 @@
   <div class="installModal__box" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
     <h3 id="installGuideTitle">홈 화면에 설치하기</h3>
     <p id="installGuideBody">브라우저 메뉴에서 ‘홈 화면에 추가’를 선택하세요.</p>
+    <button class="btn btn--small" id="installGuideCopy" type="button" hidden>링크 복사</button>
     <button class="btn btn--small" id="installGuideClose" type="button">확인</button>
   </div>
 </div>
@@ -1447,7 +1450,7 @@
 <script src="analyze.js?v=7" defer></script>
 <script src="loan.js?v=2" defer></script>
 <script src="auction.js?v=251" defer></script>
-<script src="app.js?v=255" defer></script>
+<script src="app.js?v=256" defer></script>
 <script src="tools.js?v=253" defer></script>
 <script src="deed.js?v=231" defer></script>
 <script src="stats.js?v=3" defer></script>
