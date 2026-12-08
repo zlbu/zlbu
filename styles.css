@@ -2145,6 +2145,37 @@ body.is-panel { overflow: hidden; }
 }
 .an-go { min-height: 48px; flex: 0 0 auto; padding: 0 18px; white-space: nowrap; }
 .an-hint { margin: 8px 0 16px; font-size: 10.8px; line-height: 1.6; color: var(--muted-2); }
+.an-hint + .an-label, .an-itemfield + .an-hint + .an-label { margin-top: 0; }
+.an-opt {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(217, 178, 95, 0.16);
+  color: var(--gold-light);
+  font-size: 9.6px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.an-itemfield { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.an-itemfield input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(6, 12, 22, 0.62);
+  color: #f2f6fc;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: border-color .15s, box-shadow .15s;
+}
+.an-itemfield input::placeholder { color: #55647c; font-size: 13px; font-weight: 500; }
+.an-itemfield input:focus {
+  outline: none;
+  border-color: rgba(217, 178, 95, 0.55);
+  box-shadow: 0 0 0 3px rgba(217, 178, 95, 0.12);
+}
 .an-form select {
   width: 100%;
   height: 46px;
@@ -2203,6 +2234,38 @@ body.is-panel { overflow: hidden; }
   background: rgba(217, 178, 95, 0.12);
 }
 .an-chip.is-active b { color: var(--gold-light); }
+
+/* 물건번호 선택 칩 (한 사건에 물건이 여러 개일 때) */
+.an-items { margin: 0 0 10px; }
+.an-items__t {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c3cede;
+  letter-spacing: -0.01em;
+}
+.an-items__t b { color: var(--gold-light); }
+.an-items__row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.an-items__row::-webkit-scrollbar { display: none; }
+.an-item { min-width: 108px; max-width: 190px; }
+.an-item span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9.8px;
+  font-weight: 600;
+  color: var(--muted-2);
+}
+.an-item.is-active span { color: var(--gold-light); }
 
 /* 결과 카드 */
 .an-result { margin-top: 6px; }

@@ -52,7 +52,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=268">
+<link rel="stylesheet" href="styles.css?v=269">
 <link rel="stylesheet" href="deed.css?v=233">
 </head>
 <body>
@@ -146,7 +146,11 @@
             <input id="anCaseNo" name="caseNo" type="text" placeholder="예: 2025타경6271" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
             <button class="btn btn--primary an-go" type="submit">분석하기</button>
           </div>
-          <p class="an-hint">‘타경’을 빼고 숫자만 넣어도 됩니다 — 2025타경6271 · 2025-6271 · 2025타 6271 · 6271</p>
+          <p class="an-hint">‘타경’을 빼고 숫자만 넣어도 됩니다 — 2025타경6271 · 2025-6271 · 2025타 6271 · 6271<br>물건이 여러 개인 사건은 뒤에 물건번호를 붙여도 됩니다 — 2024타경6934-2 · 2024타경6934 물건2</p>
+          <label class="an-label" for="anItemNo">물건번호 <span class="an-opt">선택</span></label>
+          <div class="an-itemfield">
+            <input id="anItemNo" name="itemNo" type="text" inputmode="numeric" placeholder="비우면 1번 물건 · 예: 2" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          </div>
           <label class="an-label" for="anCourt">법원</label>
           <select id="anCourt" name="court">
             <option value="">자동 검색 (전체)</option>
@@ -156,6 +160,8 @@
 
         <h2 class="section-title" id="anQuickTitle">추천경매 빠른 분석</h2>
         <div class="an-chips" id="anChips" aria-labelledby="anQuickTitle"></div>
+
+        <div class="an-items" id="anItems" hidden></div>
 
         <div id="anResult" class="an-result" aria-live="polite"></div>
 
@@ -1360,7 +1366,7 @@
 <script src="auctions.js?v=257" defer></script>
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
-<script src="analyze.js?v=8" defer></script>
+<script src="analyze.js?v=9" defer></script>
 <script src="loan.js?v=15" defer></script>
 <script src="interior.js?v=2" defer></script>
 <script src="auction.js?v=251" defer></script>

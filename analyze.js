@@ -298,13 +298,15 @@
   if (!view || !form) return;
 
   var input = document.getElementById("anCaseNo");
+  var itemNoInput = document.getElementById("anItemNo");
   var courtSel = document.getElementById("anCourt");
   var msgEl = document.getElementById("anMsg");
   var chipsEl = document.getElementById("anChips");
+  var itemsEl = document.getElementById("anItems");
   var resultEl = document.getElementById("anResult");
   var toastEl = document.getElementById("toast");
 
-  var state = { report: null, text: "", apiPending: false, apiState: "off", meta: null };
+  var state = { report: null, text: "", apiPending: false, apiState: "off", meta: null, items: [] };
   var API_FAILED = {}; /* 같은 사건을 반복 조회하지 않도록 */
 
   /* ------------------------------------------------------------
@@ -408,8 +410,28 @@
   /* ------------------------------------------------------------
      타경번호 정규화
      ------------------------------------------------------------ */
-  function parseCaseNo(raw) {
+  /* "2024타경6934-2" · "2024타경6934 물건2" 처럼 뒤에 붙은 물건번호를 떼어 냅니다. */
+  function splitItemSuffix(raw) {
     var s = String(raw == null ? "" : raw)
+      .replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); })
+      .trim();
+    if (!s) return { base: s, itemNo: 0 };
+    var m = s.match(/^(.*?)\s*물건\s*(\d{1,3})\s*번?$/);
+    if (m) return { base: m[1], itemNo: parseInt(m[2], 10) || 0 };
+    m = s.match(/^(.*?[\d타경])\s*[-–_#·]\s*(\d{1,3})\s*번?$/);
+    if (m) {
+      var base = m[1].trim();
+      /* "2025-6271" 의 -6271 을 물건번호로 잘못 떼지 않도록 기준을 둡니다 */
+      if (/타\s*경/.test(base) || base.replace(/\D/g, "").length >= 7) {
+        return { base: base, itemNo: parseInt(m[2], 10) || 0 };
+      }
+    }
+    return { base: s, itemNo: 0 };
+  }
+
+  function parseCaseNo(raw) {
+    var parts = splitItemSuffix(raw);
+    var s = String(parts.base)
       .replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); })
       .replace(/[\s\-_,./\\()]/g, "")
       .replace(/타경|타/g, "타경");
@@ -442,7 +464,8 @@
       year: year,
       num: num,
       canonical: (year ? year + "타경" : "타경") + num,
-      typed: String(raw).trim()
+      typed: String(raw).trim(),
+      itemNo: parts.itemNo || 0
     };
   }
 
@@ -511,6 +534,8 @@
 
     return {
       caseNo: item.caseNo,
+      objNo: 0,
+      itemCount: 0,
       court: item.court || "",
       name: item.name || "",
       dong: item.dong || "",
@@ -563,6 +588,8 @@
   function emptyReport(p, court) {
     return {
       caseNo: p.canonical,
+      objNo: 0,
+      itemCount: 0,
       court: court || "",
       name: "",
       dong: "",
@@ -601,6 +628,8 @@
     if (!a || typeof a !== "object") return rep;
 
     assignIf(rep, a, ["caseNo", "court", "name", "status", "updatedAt"]);
+    if (typeof a.objNo === "number" && a.objNo > 0) rep.objNo = a.objNo;
+    if (typeof a.itemCount === "number" && a.itemCount > 0) rep.itemCount = a.itemCount;
     if (a.households) rep.households = a.households;
 
     if (a.address) assignIf(rep.address, a.address, ["lot", "road", "building", "area"]);
@@ -683,13 +712,14 @@
     return rep;
   }
 
-  function fetchApi(p, court, done) {
+  function fetchApi(p, court, itemNo, done) {
     if (!API_BASE) { done(null, "off", null); return; }
-    var key = p.canonical + "|" + (court || "");
+    var n = Number(itemNo) > 0 ? Math.floor(Number(itemNo)) : 1;
+    var key = p.canonical + "|" + (court || "") + "|" + n;
     if (API_FAILED[key]) { done(null, "failed", null); return; }
 
     var url = API_BASE + "/api/analyze?caseNo=" + encodeURIComponent(p.canonical) +
-      "&court=" + encodeURIComponent(court || "");
+      "&court=" + encodeURIComponent(court || "") + "&itemNo=" + n;
 
     var ctrl = null;
     var timer = 0;
@@ -702,12 +732,13 @@
     }
 
     fetch(url, opts).then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      /* 404 로 오는 ITEM_NOT_FOUND 도 본문을 읽어야 합니다 */
       return res.json();
     }).then(function (json) {
       clearTimeout(timer);
       var meta = (json && json.meta) || null;
-      if (json && json.ok !== false && json.item) done(json.item, "ok", meta);
+      if (json && json.code === "ITEM_NOT_FOUND") { done(null, "itemNotFound", null, json); return; }
+      if (json && json.ok !== false && json.item) done(json.item, "ok", meta, json);
       else { API_FAILED[key] = true; done(null, "empty", meta); }
     }).catch(function () {
       clearTimeout(timer);
@@ -957,6 +988,7 @@
   function cardHtml(r, apiState) {
     var meta = [];
     if (r.court) meta.push(esc(r.court));
+    if (r.itemCount > 1) meta.push("<b>물건 " + esc(r.objNo || 1) + "/" + r.itemCount + "</b>");
     if (r.date) meta.push("매각기일 " + esc(dayLabel(r.date)) + " " + esc(r.time || "") + " (" + esc(dday(r.date)) + ")");
     if (r.households) meta.push(r.households.toLocaleString() + "세대");
 
@@ -987,10 +1019,21 @@
     o = o || {};
     var meta = o.meta || null;
     var ce = meta && meta.courtError;
+    var nf = o.itemNotFound || null;
     var court = courtSel && courtSel.value ? courtSel.value : "";
     var head, lead, hint;
+    var tag = "미등록";
+    var subline = o.crossCourt ? "추천경매에는 다른 법원으로 등록된 사건입니다" : "추천경매 9건에 없는 사건번호입니다";
 
-    if (ce) {
+    if (nf) {
+      tag = "물건번호 확인";
+      subline = "사건은 조회됐고 그 물건번호가 없습니다";
+      head = "물건번호를 다시 골라 주세요";
+      lead = (nf.message || "이 사건에 그 물건번호는 없습니다.") +
+        " 위 ‘물건 1/2/3’ 칩에서 물건을 고르면 바로 다시 조회합니다.";
+      hint = "사건번호 " + BC(p.canonical) + (court ? " · 법원 " + BC(court) : "") +
+        "는 조회됐습니다 — 물건번호만 바꾸면 됩니다.";
+    } else if (ce) {
       head = "사건을 찾지 못했습니다";
       lead = (COURT_ERROR_TEXT[ce.code] || "대법원 경매정보를 조회하지 못했습니다.") +
         (ce.message ? " " + BC(ce.message) : "") +
@@ -1013,10 +1056,9 @@
     return '<article class="an-card an-card--empty">' +
       '<header class="an-card__head">' +
         '<div class="an-card__tags"><span class="an-case">' + esc(p.typed || p.canonical) + "</span>" +
-        '<span class="an-status">미등록</span></div>' +
+        '<span class="an-status">' + esc(tag) + "</span></div>" +
         "<h2>" + head + "</h2>" +
-        '<p class="an-meta">' + esc(court || "법원 미선택") + " · " +
-        (o.crossCourt ? "추천경매에는 다른 법원으로 등록된 사건입니다" : "추천경매 9건에 없는 사건번호입니다") + "</p>" +
+        '<p class="an-meta">' + esc(court || "법원 미선택") + " · " + esc(subline) + "</p>" +
       "</header>" +
       '<p class="an-empty__lead">' + lead + "</p>" +
       '<ul class="an-links">' + LINKS.map(function (l) {
@@ -1037,7 +1079,8 @@
      ------------------------------------------------------------ */
   function reportText(r) {
     var L = [];
-    L.push("[즐부 물건분석] " + r.caseNo + (r.court ? " · " + r.court : ""));
+    var objLabel = r.itemCount > 1 ? " 물건 " + (r.objNo || 1) + "/" + r.itemCount : "";
+    L.push("[즐부 물건분석] " + r.caseNo + objLabel + (r.court ? " · " + r.court : ""));
     if (r.name) L.push(r.name + (r.dong ? " " + r.dong : ""));
     if (r.date) L.push("매각기일 " + dayLabel(r.date) + " " + (r.time || "") + " (" + dday(r.date) + ")" + (r.status ? " · " + r.status : ""));
     L.push("");
@@ -1121,6 +1164,9 @@
       L.push((COURT_ERROR_TEXT[ce.code] || "대법원 경매정보를 조회하지 못했습니다.") +
         (ce.message ? " (" + ce.message + ")" : ""));
       L.push("· 법원과 사건번호를 다시 확인해 주세요.");
+    } else if (o.itemNotFound) {
+      L.push(o.itemNotFound.message || "이 사건에 그 물건번호는 없습니다.");
+      L.push("· 물건번호를 1~" + ((o.itemNotFound.items || []).length || 1) + "번 중에서 다시 골라 주세요.");
     } else if (o.loading) {
       L.push("조회 중입니다. 잠시 후 다시 시도해 주세요.");
     } else if (!court) {
@@ -1137,12 +1183,62 @@
     return L.join("\n");
   }
 
+  /* ------------------------------------------------------------
+     물건 선택 칩 (한 사건에 물건이 여러 개일 때)
+     ------------------------------------------------------------ */
+  function itemChipLabel(it) {
+    var s = String((it && (it.building || it.listType)) || "물건 정보 확인 중");
+    return s.length > 34 ? s.slice(0, 33) + "…" : s;
+  }
+
+  function itemChipTitle(it) {
+    var parts = ["물건 " + it.objNo];
+    if (it.building) parts.push(it.building);
+    if (it.address) parts.push(it.address);
+    if (it.appraisal) parts.push("감정가 " + Number(it.appraisal).toLocaleString() + "원");
+    if (it.minPrice) parts.push("최저가 " + Number(it.minPrice).toLocaleString() + "원");
+    if (it.saleDate) parts.push("매각기일 " + it.saleDate + (it.saleTime ? " " + it.saleTime : ""));
+    return parts.join(" · ");
+  }
+
+  function renderItemChips(items, currentObjNo, keep) {
+    if (!itemsEl) return;
+    items = items || [];
+    if (!items.length) {
+      if (keep) return; /* 조회 중에는 보던 칩을 그대로 둡니다 */
+      state.items = [];
+      itemsEl.hidden = true;
+      itemsEl.innerHTML = "";
+      return;
+    }
+    state.items = items;
+    if (items.length < 2) {
+      /* 물건이 하나면 보여 줄 선택지가 없습니다 */
+      itemsEl.hidden = true;
+      itemsEl.innerHTML = "";
+      return;
+    }
+    var html = '<p class="an-items__t">이 사건에는 물건이 ' + items.length +
+      "개 있습니다 — 눌러서 바꿔 보세요</p>" +
+      '<div class="an-items__row" role="group" aria-label="물건 선택">';
+    items.forEach(function (it) {
+      var on = Number(it.objNo) === Number(currentObjNo);
+      html += '<button type="button" class="an-chip an-item' + (on ? " is-active" : "") +
+        '" data-obj-no="' + it.objNo + '" title="' + esc(itemChipTitle(it)) + '">' +
+        "<b>물건 " + it.objNo + "</b><span>" + esc(itemChipLabel(it)) + "</span></button>";
+    });
+    html += "</div>";
+    itemsEl.innerHTML = html;
+    itemsEl.hidden = false;
+  }
+
   function paint(r, p, o) {
     o = o || {};
     state.report = r;
     state.meta = o.meta || null;
     state.apiState = o.apiState || "off";
     state.text = o.unknown ? unknownText(p, o) : reportText(r);
+    renderItemChips(o.items, o.itemNo || r.objNo, !!o.loading);
 
     var html = "";
     if (o.loading) {
@@ -1162,13 +1258,26 @@
     } catch (e) {}
   }
 
+  function itemNoFromField() {
+    if (!itemNoInput) return 0;
+    var v = String(itemNoInput.value || "").replace(/[^0-9]/g, "");
+    var n = parseInt(v, 10);
+    return n > 0 ? Math.floor(n) : 0;
+  }
+
   function run(raw, opts) {
+    opts = opts || {};
     var p = parseCaseNo(raw);
     if (!p) {
       msg("타경번호를 확인해 주세요. 예: 2025타경6271");
       return;
     }
     msg("");
+
+    /* 물건번호: 칩에서 고른 값 > 입력칸 > 사건번호 뒤 '-2' > 기본 1번 */
+    var itemNo = Number(opts.itemNo) > 0
+      ? Math.floor(Number(opts.itemNo))
+      : (itemNoFromField() || p.itemNo || 1);
 
     var court = courtSel ? courtSel.value : "";
     var hits = matchItems(p);
@@ -1182,9 +1291,9 @@
       msg("");
     }
 
-    track("analyze_run", { case_no: p.canonical, registered: !!item });
+    track("analyze_run", { case_no: p.canonical, item_no: itemNo, registered: !!item });
 
-    var key = p.canonical + "|" + (court || "");
+    var key = p.canonical + "|" + (court || "") + "|" + itemNo;
     /* 법원 없이는 대법원 경매정보를 조회할 수 없습니다 — 안내를 띄우고 호출은 건너뜁니다 */
     var useApi = !!API_BASE && !API_FAILED[key] && (!!court || !!item);
     var base = item && !crossCourt ? buildReport(item) : emptyReport(p, court);
@@ -1193,6 +1302,7 @@
       unknown: !item || crossCourt,
       crossCourt: crossCourt,
       loading: useApi,
+      itemNo: itemNo,
       apiState: useApi ? "loading" : (API_BASE ? "idle" : "off"),
       meta: null
     });
@@ -1200,17 +1310,33 @@
 
     if (!useApi) return;
 
-    fetchApi(p, court, function (apiItem, status, meta) {
+    fetchApi(p, court, itemNo, function (apiItem, status, meta, extra) {
+      if (status === "itemNotFound") {
+        var none = emptyReport(p, court);
+        paint(none, p, {
+          unknown: true,
+          crossCourt: false,
+          loading: false,
+          itemNo: itemNo,
+          itemNotFound: extra || null,
+          items: (extra && extra.items) || [],
+          apiState: "fail",
+          meta: null
+        });
+        return;
+      }
       var merged = item && !crossCourt ? buildReport(item) : emptyReport(p, court);
       if (apiItem) mergeApi(merged, apiItem);
       paint(merged, p, {
         unknown: (!item || crossCourt) && !merged.name,
         crossCourt: crossCourt,
         loading: false,
+        itemNo: itemNo,
+        items: (extra && extra.items) || [],
         apiState: status === "ok" ? "ok" : "fail",
         meta: meta
       });
-      track(apiItem ? "analyze_api_ok" : "analyze_api_fail", { case_no: p.canonical });
+      track(apiItem ? "analyze_api_ok" : "analyze_api_fail", { case_no: p.canonical, item_no: itemNo });
       if (typeof opts === "object" && opts && typeof opts.onDone === "function") opts.onDone();
     });
   }
@@ -1277,6 +1403,7 @@
       btn.innerHTML = "<b>" + esc(it.name) + "</b><span>" + esc(it.caseNo) + "</span>";
       btn.addEventListener("click", function () {
         if (input) input.value = it.caseNo;
+        if (itemNoInput) itemNoInput.value = "";
         if (courtSel) courtSel.value = it.court || "";
         Array.prototype.forEach.call(chipsEl.children, function (c) {
           c.classList.toggle("is-active", c === btn);
@@ -1312,9 +1439,38 @@
   if (input) {
     input.addEventListener("input", function () {
       msg("");
+      /* 사건번호를 새로 쓰면 앞서 고른 물건번호는 지웁니다 — 딸린 물건번호가 남아 엉뚱한 물건을 조회하지 않도록 */
+      if (itemNoInput && itemNoInput.value) itemNoInput.value = "";
       if (chipsEl) {
         Array.prototype.forEach.call(chipsEl.children, function (c) { c.classList.remove("is-active"); });
       }
+    });
+  }
+
+  if (itemNoInput) {
+    itemNoInput.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        if (input && String(input.value || "").trim()) run(input.value);
+      }
+    });
+  }
+
+  /* 물건 선택 칩 — 같은 사건의 다른 물건으로 바로 바꿔 봅니다 */
+  if (itemsEl) {
+    itemsEl.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== itemsEl && !(t.getAttribute && t.getAttribute("data-obj-no"))) t = t.parentNode;
+      if (!t || t === itemsEl) return;
+      var n = parseInt(t.getAttribute("data-obj-no"), 10);
+      if (!(n > 0)) return;
+      Array.prototype.forEach.call(itemsEl.querySelectorAll("[data-obj-no]"), function (c) {
+        c.classList.toggle("is-active", c === t);
+      });
+      if (itemNoInput) itemNoInput.value = String(n);
+      var caseNo = input ? input.value : "";
+      if (!String(caseNo || "").trim()) return;
+      run(caseNo, { itemNo: n });
     });
   }
 
@@ -1343,6 +1499,7 @@
       document.querySelector('[data-tab="analyze"]');
     if (tabBtn) tabBtn.click();
     if (input) input.value = caseNo;
+    if (itemNoInput) itemNoInput.value = "";
     var it = matchItems(parseCaseNo(caseNo))[0];
     if (it && courtSel && it.court) courtSel.value = it.court;
     setTimeout(function () { run(caseNo); }, 60);
