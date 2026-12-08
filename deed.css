@@ -442,6 +442,11 @@
     border-right: 0 !important;
     border-top: 0 !important;
   }
+  .dg-sec__t, .dg-sec__t i, .dg-step__body h4, .dg-docgroup > h4, .dg-cost__top b,
+  .dg-notes__t, .dg-total span, .dg-head h2 { color: #111 !important; }
+  .dg-sec__t i { background: #fff !important; border: 1px solid #888 !important; }
+  .dg-cost__top span.is-zero { color: #555 !important; }
+  .dg-docs b { color: #111 !important; }
   .dg-head__kicker { color: #8a6a1f !important; }
   .dg-head h2 { color: #111 !important; font-size: 14pt; }
   .dg-head__tag, .dg-route, .dg-step__body > p, .dg-docs b, .dg-cost__basis { color: #222 !important; }
