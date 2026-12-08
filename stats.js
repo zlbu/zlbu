@@ -309,17 +309,19 @@
       s: "취득세·명도비·세후 수익"
     });
 
-    /* 셀프등기 생성기 */
+    /* 셀프등기 안내 */
     var types = 0;
     ["sale", "auction", "gongmae"].forEach(function (t) {
-      if (document.querySelector('.type-card[data-type="' + t + '"]')) types += 1;
+      if (document.querySelector('.dg-tab[data-guide-type="' + t + '"]')) types += 1;
     });
-    var deedOk = types === 3 && !!document.getElementById("deedForm") && !!document.getElementById("deedDocs");
+    var guide = document.getElementById("deedGuide");
+    var steps = guide ? guide.querySelectorAll(".dg-step").length : 0;
+    var deedOk = types === 3 && steps > 0;
     rows.push({
       ok: deedOk,
-      l: "셀프등기 서류 생성기",
+      l: "셀프등기 안내",
       v: deedOk ? "정상" : "확인 필요",
-      s: "일반매매·경매·공매 " + types + "/3"
+      s: "경매·공매·일반매매 " + types + "/3 · 단계 " + steps
     });
 
     /* 무료 강의 */
