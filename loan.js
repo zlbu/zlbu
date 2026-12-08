@@ -920,6 +920,7 @@
   function agentWhyText(cur) {
     var n = cur.pool.length;
     if (cur.overridden) return "지역을 직접 골랐습니다 — " + cur.region + " 담당 " + n + "명";
+    if (cur.manual && cur.auto) return cur.auto.from + " \u2018" + cur.auto.hit + "\u2019 → " + cur.region + " 담당 " + n + "명 중 고른 상담사";
     if (cur.auto) return cur.auto.from + " \u2018" + cur.auto.hit + "\u2019 → " + cur.region + " 담당 " + n + "명 중 1순위";
     return "물건지에서 지역을 찾지 못해 " + cur.region + " 1순위로 두었습니다 — [상담사 바꾸기]에서 고를 수 있습니다.";
   }
@@ -927,7 +928,9 @@
   function paintAgent() { if (!el.agentCard) return;
     var cur = currentAgent();
     if (el.agentRegion) {
-      el.agentRegion.textContent = cur.region + (REGION_HINT[cur.region] ? " · " + REGION_HINT[cur.region] : "");
+      var hint = REGION_HINT[cur.region] || "";
+      el.agentRegion.innerHTML = esc(cur.region) +
+        (hint ? '<span class="loan__agent-region-hint"> · ' + esc(hint) + '</span>' : "");
     }
     if (el.agentWhy) el.agentWhy.textContent = agentWhyText(cur);
 
