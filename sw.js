@@ -1,9 +1,10 @@
 /* 즐부 허브 서비스 워커 — 셸은 캐시, 문서는 네트워크 우선 */
-const VERSION = "zlbu-hub-v2.5.51";
+const VERSION = "zlbu-hub-v2.5.52";
 
 const SHELL = [
   "./",
   "./index.html",
+  "./books.html",
   "./support.html",
   "./styles.css?v=262",
   "./app.js",
@@ -23,6 +24,10 @@ const SHELL = [
   "./assets/book-1eok.jpg",
   "./assets/book-am.jpg",
   "./assets/book-imdae.jpg?v=7",
+  "./assets/book-gs.jpg",
+  "./assets/book-oral.jpg",
+  "./assets/book-csat-en.jpg",
+  "./assets/book-csat-ko.jpg",
   "./assets/classu-thumb.jpg",
   "./assets/classu-cover.jpg",
   "./assets/auction/lgmetro.png",

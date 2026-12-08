@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google 애널리틱스 4 (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GEZ2Y9KWJ4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-GEZ2Y9KWJ4');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>즐부 책 PDF 직접 구매 — 경매근육·임대근육·아무것도 아닌 암 | 즐부</title>
+<meta name="description" content="즐부가 쓴 책을 PDF로 직접 받으세요. 『경매근육』 10,000원 · 『임대근육』 12,000원 · 2부작 세트 16,900원 · 『아무것도 아닌 암(앎)』 10,000원. 카카오뱅크 계좌이체, 입금 확인 후 메일로 PDF 발송. 카드결제는 페이앱 연결 준비 중.">
+<meta name="theme-color" content="#070d17">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="즐부 책 PDF 직접 구매">
+<meta property="og:description" content="경매근육·임대근육·아무것도 아닌 암을 PDF로 바로. 계좌이체 후 메일로 받습니다.">
+<meta property="og:image" content="https://zlbu.github.io/zlbu/assets/og-cover.jpg">
+<meta property="og:url" content="https://zlbu.github.io/zlbu/books.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://zlbu.github.io/zlbu/books.html">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<script>
+  /* 앱(안드로이드 WebView·설치형 PWA) 안에서 열렸는지 먼저 판별합니다.
+     앱 안에서는 디지털 상품 직접 결제(계좌이체·카드)를 그리지 않습니다 — 구글 인앱결제 정책.
+     도서 소개와 외부 서점(교보eBook·알라딘·예스24) 링크만 보입니다. */
+  (function () {
+    try {
+      var ua = navigator.userAgent || "";
+      var standalone = false;
+      try { standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) {}
+      var isApp = /; wv\b/i.test(ua) || standalone || /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+      if (isApp) document.documentElement.className += " is-app";
+    } catch (e) {}
+  })();
+</script>
+<style>
+:root{
+  --navy-950:#070d17; --navy-900:#0a1220; --navy-850:#0d1729; --navy-800:#101d32;
+  --card:#111d31; --card-2:#16243a;
+  --line:rgba(214,178,106,.18); --line-soft:rgba(255,255,255,.07);
+  --gold:#d9b25f; --gold-light:#f3dda6; --gold-deep:#a77f39;
+  --orange:#ff7a3c; --green:#5fd0a0;
+  --text:#eef3fa; --muted:#9aa9bf; --muted-2:#7b8aa2;
+  --radius:20px; --radius-sm:14px;
+  --font:"Pretendard","Noto Sans KR","Noto Sans CJK KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;font-family:var(--font);color:var(--text);line-height:1.65;letter-spacing:-.01em;
+  word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(120% 55% at 50% -8%, rgba(217,178,106,.14), transparent 62%),
+    radial-gradient(90% 45% at 100% 102%, rgba(255,122,60,.07), transparent 62%),
+    var(--navy-950);
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));
+}
+body.is-locked{overflow:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
+h1,h2,h3{margin:0;line-height:1.32;letter-spacing:-.03em}
+h1{font-size:29px;font-weight:900;letter-spacing:-.04em}
+h2{font-size:21px;font-weight:800}
+h3{font-size:15.5px;font-weight:800}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+.eyebrow::before{content:"";width:18px;height:1px;background:var(--gold);display:block}
+.gold{color:var(--gold-light)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- 상단 ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(7,13,23,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
+.top__in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px;max-width:760px;margin:0 auto;padding:0 20px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}
+.brand__mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#1b2c49,#0d1729);border:1px solid rgba(217,178,95,.45);color:var(--gold-light);font-size:13px;font-weight:800}
+.brand small{display:block;font-size:10px;color:var(--muted-2);font-weight:600}
+.top__back{font-size:12.5px;font-weight:700;color:var(--gold-light);border:1px solid var(--line);border-radius:999px;padding:7px 13px;white-space:nowrap}
+.top__back:hover{background:rgba(217,178,106,.08)}
+
+/* ---------- 히어로 ---------- */
+.hero{padding:34px 0 10px}
+.hero h1 em{font-style:normal;color:var(--gold-light)}
+.hero__desc{margin-top:14px;font-size:14.5px;color:var(--muted);line-height:1.78}
+.hero__desc b{color:#fff;font-weight:700}
+.hero__stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.hero__stat{flex:1 1 0;min-width:92px;border:1px solid var(--line-soft);background:rgba(255,255,255,.022);border-radius:var(--radius-sm);padding:11px 10px;text-align:center}
+.hero__stat b{display:block;font-size:16.5px;font-weight:900;color:var(--gold-light);letter-spacing:-.02em}
+.hero__stat span{display:block;margin-top:2px;font-size:11px;color:var(--muted-2);font-weight:600}
+.appNote{margin-top:16px;border:1px solid rgba(217,178,106,.3);border-radius:var(--radius-sm);background:rgba(217,178,106,.08);padding:14px 15px;font-size:12.8px;line-height:1.72;color:#f0e3c4}
+.appNote b{color:#fff}
+
+/* ---------- 공통 ---------- */
+.card{margin-top:14px;background:linear-gradient(180deg,rgba(22,36,58,.92),rgba(17,29,49,.94));border:1px solid var(--line-soft);border-radius:var(--radius);padding:20px 18px;box-shadow:0 18px 42px -26px rgba(0,0,0,.9)}
+.card--gold{border-color:rgba(217,178,106,.34)}
+.sec{margin-top:34px}
+.sec__sub{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.72}
+.sec__sub b{color:#fff;font-weight:700}
+
+/* 단계 */
+.steps3{display:grid;gap:10px;margin-top:14px}
+.step3{display:grid;grid-template-columns:auto 1fr;gap:12px;background:rgba(255,255,255,.024);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:14px 15px}
+.step3__no{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(217,178,106,.16);color:var(--gold-light);font-size:11.5px;font-weight:900}
+.step3 b{display:block;font-size:14px;color:#fff;margin-bottom:3px}
+.step3 span{font-size:12.6px;color:var(--muted);line-height:1.65}
+
+/* ---------- 필터 ---------- */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 2px}
+.chip{border:1px solid var(--line-soft);background:rgba(255,255,255,.025);color:var(--muted);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-light);background:rgba(217,178,106,.12)}
+
+/* ---------- 책 카드 ---------- */
+.books{display:grid;gap:14px;margin-top:16px}
+.bk{position:relative;display:grid;grid-template-columns:92px 1fr;gap:14px;background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px}
+.bk[data-selected="1"]{border-color:rgba(217,178,106,.62);box-shadow:0 0 0 1px rgba(217,178,106,.18) inset}
+.bk--best{background:linear-gradient(180deg,#1a2740,#101a2c);border-color:rgba(217,178,106,.42)}
+.bk__cover{width:92px;border-radius:9px;overflow:hidden;align-self:start;border:1px solid rgba(255,255,255,.09);box-shadow:0 12px 24px -14px rgba(0,0,0,.95);background:#0d1729}
+.bk__cover img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4.25}
+.cover--set{aspect-ratio:3/4.25;display:flex;flex-direction:column;justify-content:space-between;padding:10px 9px;background:linear-gradient(150deg,#1d3050,#0c1626 62%)}
+.cover--set b{font-size:13px;font-weight:900;color:var(--gold-light);line-height:1.25;letter-spacing:-.03em}
+.cover--set u{text-decoration:none;font-size:8px;letter-spacing:.12em;color:rgba(217,178,106,.72)}
+.bk__body{min-width:0}
+.bk__head{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.badge{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2.5px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.badge--on{color:var(--green);background:rgba(95,208,160,.1);border-color:rgba(95,208,160,.3)}
+.badge--set{color:#0a1220;background:linear-gradient(180deg,var(--gold-light),var(--gold));border-color:transparent}
+.badge--soon{color:var(--orange);background:rgba(255,122,60,.1);border-color:rgba(255,122,60,.3)}
+.badge--out{color:var(--muted);background:rgba(255,255,255,.05);border-color:var(--line-soft)}
+.bk__body h3{font-size:16px;font-weight:800;letter-spacing:-.03em}
+.bk__sub{font-size:12.4px;color:var(--muted);margin-top:3px;line-height:1.55}
+.bk__meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--muted-2)}
+.bk__meta b{color:#cfd9e7;font-weight:700}
+.bk__buy{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+.bk__price{display:flex;align-items:baseline;gap:6px;margin-right:auto}
+.bk__price b{font-size:19px;font-weight:900;letter-spacing:-.03em}
+.bk__price s{font-size:11.5px;color:#8d9ab0}
+.bk__price em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--green);background:rgba(95,208,160,.1);padding:1.5px 6px;border-radius:999px}
+.bk__price span{font-size:12px;color:var(--muted-2);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:10px 14px;font-size:12.8px;font-weight:800;border:1px solid transparent;text-align:center;transition:transform .12s,filter .16s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn--primary{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#0a1220}
+.btn--primary:hover{filter:brightness(1.04)}
+.btn--ghost{background:rgba(255,255,255,.04);border-color:var(--line-soft);color:var(--text)}
+.btn--ghost:hover{border-color:rgba(217,178,106,.35)}
+.btn--line{background:transparent;border-color:var(--line);color:var(--gold-light)}
+.btn--kakao{background:#fee500;color:#3c1e1e}
+.btn--sm{padding:8px 11px;font-size:11.8px;border-radius:10px}
+.btn[aria-pressed="true"]{background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#0a1220;border-color:transparent}
+.bk__store{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.bk__store a{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line-soft);border-radius:999px;padding:4px 10px}
+.bk__store a:hover{color:var(--gold-light);border-color:rgba(217,178,106,.35)}
+.bk__soonNote{margin-top:8px;font-size:11.8px;color:var(--muted-2);line-height:1.6}
+
+/* ---------- 계좌 ---------- */
+.bank{display:flex;flex-direction:column;gap:12px}
+.bank__row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px dashed rgba(255,255,255,.09)}
+.bank__row:last-of-type{border-bottom:0;padding-bottom:0}
+.bank__k{font-size:12px;color:var(--muted-2);font-weight:700}
+.bank__v{font-size:13.5px;font-weight:800;text-align:right}
+.bank__num{display:block;font-family:var(--mono);font-size:19px;font-weight:800;color:var(--gold-light);word-break:break-all}
+.bank__warn{margin-top:2px;padding:11px 13px;border-radius:12px;background:rgba(255,122,60,.08);border:1px solid rgba(255,122,60,.24);font-size:12.2px;color:#ffcbb3;line-height:1.62}
+
+/* ---------- 안내(환불·약관) ---------- */
+.policy{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:14px}
+.policy:first-of-type{border-top:0;padding-top:0}
+.policy h3{margin-bottom:7px}
+.policy p,.policy li{font-size:12.6px;color:var(--muted);line-height:1.78}
+.policy ul{margin:6px 0 0;padding-left:17px}
+.policy li{margin-top:4px}
+.policy b{color:var(--text);font-weight:700}
+
+/* ---------- 푸터 ---------- */
+.foot{margin-top:40px;padding:24px 0 8px;border-top:1px solid var(--line-soft);background:rgba(7,13,23,.55)}
+.foot__brand{font-size:15px;font-weight:900}
+.foot__brand span{font-size:11.5px;font-weight:700;color:var(--gold);margin-left:6px}
+.foot__biz{display:grid;grid-template-columns:1fr;gap:5px;margin:14px 0 0;font-size:11.8px;color:var(--muted-2)}
+.foot__biz div{display:flex;gap:8px}
+.foot__biz dt{flex:0 0 104px;color:var(--muted-2)}
+.foot__biz dd{margin:0;color:var(--muted);word-break:break-all}
+.foot__links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:12px;font-weight:700;color:var(--gold-light)}
+.foot__note{margin-top:14px;font-size:11.5px;color:var(--muted-2);line-height:1.7}
+
+/* ---------- 하단 고정 바 ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(7,13,23,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(217,178,106,.22);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .2s ease}
+.dock.is-on{transform:translateY(0)}
+.dock__in{max-width:760px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px}
+.dock__sum{flex:1 1 auto;min-width:0;line-height:1.25}
+.dock__sum b{display:block;font-size:15.5px;font-weight:900;color:var(--gold-light)}
+.dock__sum small{display:block;font-size:10.5px;color:var(--muted-2);font-weight:600}
+.dock .btn{flex:0 0 auto;padding:12px 18px}
+
+/* ---------- 주문서(바텀시트) ---------- */
+.sheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.sheet__back{position:absolute;inset:0;background:rgba(3,7,13,.72);backdrop-filter:blur(3px)}
+.sheet__box{position:relative;width:100%;max-width:760px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#142137,#0b1524);border:1px solid rgba(217,178,106,.26);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 50px -20px rgba(0,0,0,.9)}
+.sheet__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sheet__head h3{font-size:17px;font-weight:900}
+.sheet__x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);font-size:16px;line-height:1;display:grid;place-items:center;color:var(--muted)}
+.sheet__x:hover{color:#fff}
+.olist{display:flex;flex-direction:column;gap:7px}
+.olist__row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:13px;color:#d5dfec}
+.olist__row span{min-width:0}
+.olist__row b{font-weight:800;white-space:nowrap}
+.olist__row--off{color:var(--green)}
+.olist__row--off b{color:var(--green)}
+.osum{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:13px;background:rgba(217,178,106,.1);border:1px solid rgba(217,178,106,.26)}
+.osum span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.osum b{font-size:18px;font-weight:900;color:var(--gold-light)}
+.form{display:flex;flex-direction:column;gap:11px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field > span{font-size:12px;font-weight:700;color:var(--muted)}
+.field > span em{font-style:normal;color:var(--muted-2);font-weight:600}
+.field input{width:100%;background:rgba(7,13,23,.75);border:1px solid var(--line-soft);border-radius:12px;padding:12px 13px;color:var(--text);font-size:15px;font-family:inherit}
+.field input:focus{outline:none;border-color:var(--gold)}
+.agree{display:flex;gap:9px;align-items:flex-start;margin-top:4px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line-soft);font-size:12.2px;color:var(--muted);line-height:1.6}
+.agree input{margin:2px 0 0;width:18px;height:18px;flex:0 0 18px;accent-color:#d9b25f}
+.agree b{color:#e8eef7;font-weight:700}
+.form__btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.form__btns .btn--wide{grid-column:1 / -1}
+.form__note{font-size:11.6px;color:var(--muted-2);line-height:1.68}
+.sheet__bank{margin-top:14px;padding:13px 14px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid var(--line-soft)}
+.sheet__bank b{display:block;font-family:var(--mono);font-size:17px;color:var(--gold-light);letter-spacing:.01em;word-break:break-all}
+.sheet__bank span{font-size:11.5px;color:var(--muted-2)}
+.pg__btns{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.pgbtn{padding:11px 6px;border-radius:11px;border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.02);color:var(--muted-2);font-size:11.5px;font-weight:800;cursor:not-allowed}
+.pgbtn small{display:block;font-size:9.5px;font-weight:700;margin-top:2px;opacity:.8}
+.pg__note{margin-top:10px;font-size:11.5px;color:var(--muted-2);line-height:1.65}
+
+/* ---------- 토스트 ---------- */
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:120;max-width:calc(100% - 32px);padding:12px 16px;border-radius:999px;background:rgba(10,18,32,.97);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+.toast[data-bad="1"]{border-color:rgba(255,122,60,.55);color:#ffd9c6}
+
+@media (min-width:560px){
+  h1{font-size:35px}
+  .form__btns{grid-template-columns:1fr 1fr 1fr}
+  .form__btns .btn--wide{grid-column:auto}
+  .foot__biz{grid-template-columns:1fr 1fr}
+  .steps3{grid-template-columns:repeat(3,1fr)}
+  .card{padding:24px 22px}
+}
+@media (min-width:760px){
+  .books{grid-template-columns:1fr}
+  .bk{grid-template-columns:112px 1fr;padding:20px}
+  .bk__cover{width:112px}
+  body{padding-bottom:40px}
+  .dock{display:none}
+  .toast{bottom:28px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="./">
+      <span class="brand__mark" aria-hidden="true">즐</span>
+      <span>즐부 <small>즐기는 부자들</small></span>
+    </a>
+    <a class="top__back" href="./">도구함으로</a>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- ================= 히어로 ================= -->
+  <section class="hero">
+    <p class="eyebrow">즐부 책 · PDF 직접 구매</p>
+    <h1>책은 여기서,<br><em>PDF로 바로</em> 받습니다</h1>
+    <p class="hero__desc">
+      서점을 거치지 않고 즐부가 직접 보냅니다. <b>계좌로 보내시고, 주문서를 카톡이나 메일로 보내 주세요.</b>
+      입금자명과 주문번호가 맞으면 확인하는 대로 PDF를 메일로 보내드립니다.
+    </p>
+    <div class="hero__stats" role="list">
+      <div class="hero__stat" role="listitem"><b id="statOn">4종</b><span>바로 구매</span></div>
+      <div class="hero__stat" role="listitem"><b id="statSoon">4종</b><span>출간 준비</span></div>
+      <div class="hero__stat" role="listitem"><b>계좌이체</b><span>카드 결제 준비 중</span></div>
+    </div>
+    <div class="appNote" id="appNote" hidden>
+      지금은 <b>즐부 앱 안</b>에서 열렸습니다. 앱에서는 전자책 직접 결제를 제공하지 않습니다(구글 인앱결제 정책).
+      휴대폰 브라우저(크롬·사파리)에서 <b>zlbu.github.io/zlbu/books.html</b>을 열면 계좌이체로 바로 살 수 있습니다.
+      교보eBook·알라딘·예스24 링크는 앱에서도 그대로 열립니다.
+    </div>
+  </section>
+
+  <!-- ================= 진행 순서 ================= -->
+  <section class="sec" data-web-only>
+    <h2>세 단계면 끝납니다</h2>
+    <p class="sec__sub">담기로 여러 권을 한 번에 주문할 수 있습니다. 『경매근육』과 『임대근육』을 같이 담으면 <b>세트가 16,900원</b>이 자동으로 적용됩니다.</p>
+    <div class="steps3">
+      <div class="step3"><span class="step3__no">1</span><div><b>책 고르기</b><span>카드에서 [담기] 또는 [바로 구매]. 두 권을 담으면 세트 할인이 붙습니다.</span></div></div>
+      <div class="step3"><span class="step3__no">2</span><div><b>송금하고 주문서 보내기</b><span>입금자명·받을 메일을 적고 [계좌번호와 금액 복사]로 송금한 뒤, [카톡으로 주문 보내기]나 [메일로 주문하기].</span></div></div>
+      <div class="step3"><span class="step3__no">3</span><div><b>PDF 받기</b><span>입금과 주문서가 확인되면 PDF를 메일로 보내드립니다. 받은 파일은 계속 보관하실 수 있습니다.</span></div></div>
+    </div>
+  </section>
+
+  <!-- ================= 책 목록 ================= -->
+  <section class="sec" id="list">
+    <h2>즐부 책 전체</h2>
+    <p class="sec__sub">가격은 전자책(PDF) 기준입니다. 종이책은 교보문고·알라딘·예스24에서 따로 판매합니다.</p>
+    <div class="chips" id="chips" role="group" aria-label="분류">
+      <button class="chip" type="button" data-cat="all" aria-pressed="true">전체</button>
+      <button class="chip" type="button" data-cat="realty" aria-pressed="false">부동산·근육</button>
+      <button class="chip" type="button" data-cat="exam" aria-pressed="false">입시·수능</button>
+      <button class="chip" type="button" data-cat="essay" aria-pressed="false">에세이</button>
+      <button class="chip" type="button" data-cat="store" aria-pressed="false">서점 판매</button>
+    </div>
+    <div class="books" id="books"></div>
+    <noscript>
+      <div class="card">
+        <h3>책과 가격</h3>
+        <p class="sec__sub">
+          『경매근육』 PDF 10,000원(261쪽) · 『임대근육』 PDF 12,000원(244쪽) · 근육 2부작 세트 16,900원 ·
+          『아무것도 아닌 암(앎)』 PDF 10,000원(361쪽) · 『1억 근육』은 쏭북스 종이책으로 서점 판매.<br>
+          카카오뱅크 3333-01-1016753 (박성찬)로 보내시고, 카카오톡 채널(pf.kakao.com/_IxfqeX/chat)이나 iuuime@naver.com으로
+          책 이름·입금자명·받을 메일을 알려 주세요.
+        </p>
+      </div>
+    </noscript>
+  </section>
+
+  <!-- ================= 계좌 ================= -->
+  <section class="sec" id="pay" data-web-only>
+    <h2>계좌로 보내기</h2>
+    <p class="sec__sub">카카오뱅크 개인사업자통장입니다. 주문서를 열면 금액까지 함께 복사됩니다.</p>
+    <div class="card card--gold">
+      <div class="bank">
+        <div class="bank__row"><span class="bank__k">은행</span><span class="bank__v">카카오뱅크</span></div>
+        <div class="bank__row"><span class="bank__k">계좌번호</span><span class="bank__v"><span class="bank__num" id="acctNo">3333-01-1016753</span></span></div>
+        <div class="bank__row"><span class="bank__k">예금주</span><span class="bank__v">박성찬(주식회사 즐부)</span></div>
+        <p class="bank__warn">다른 은행에서 보내실 때도 <b>카카오뱅크 3333-01-1016753</b>으로 보내시면 됩니다. 받는 분 표시가 ‘박성찬’으로 뜨지 않으면 송금을 멈추고 카카오톡 채널로 알려 주세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 안내 ================= -->
+  <section class="sec" id="policy">
+    <h2>결제·환불 안내</h2>
+    <div class="card">
+      <div class="policy">
+        <h3>결제 방법</h3>
+        <p>지금은 <b>계좌이체</b>만 됩니다. 카드·카카오페이·네이버페이는 <b>페이앱 가맹 연결</b>을 준비하고 있고, 열리면 이 화면의 주문서에 버튼이 그대로 생깁니다. 교보eBook·알라딘·예스24에서 카드로 사시는 길은 지금도 열려 있습니다(그쪽은 각 서점 계정으로 읽는 방식입니다).</p>
+      </div>
+      <div class="policy">
+        <h3>PDF를 받은 뒤의 환불</h3>
+        <p>전자책(PDF)은 내용을 확인한 뒤에는 되돌릴 수 없어, 파일을 받으신 뒤에는 <b>청약철회가 제한</b>됩니다(전자상거래법 제17조 제2항). 대신 아래 경우에는 <b>전액 환불</b>해 드립니다.</p>
+        <ul>
+          <li>입금했지만 파일을 아직 받지 못한 경우</li>
+          <li>파일이 열리지 않거나, 다른 책이 오거나, 일부가 빠진 경우</li>
+          <li>금액을 잘못 보내셨거나 같은 주문이 두 번 입금된 경우</li>
+        </ul>
+        <p style="margin-top:8px">환불은 확인 후 영업일 기준 3일 안에 보내신 계좌로 돌려드립니다.</p>
+      </div>
+      <div class="policy">
+        <h3>파일과 저작권</h3>
+        <p>PDF는 <b>사는 분 한 사람이 읽는 것</b>을 기준으로 드립니다. 복제·재판매·단체 배포는 안 됩니다. 책에 담긴 내용은 교육·정보 제공을 위한 것이고, 법률·세무 자문이나 투자 권유가 아닙니다. 경매·임대는 원금 손실과 세금이 발생할 수 있습니다.</p>
+      </div>
+      <div class="policy">
+        <h3>증빙</h3>
+        <p>현금영수증·세금계산서가 필요하시면 주문서에 적어 주세요. 확인해서 처리해 드립니다.</p>
+      </div>
+      <div class="policy" id="privacy">
+        <h3>개인정보 처리</h3>
+        <p>주문서에 적은 입금자명·메일·연락처는 <b>이 페이지 서버에 저장하지 않습니다.</b> 브라우저 안에서 카톡·메일 전달 문구를 만드는 데만 쓰고, 화면을 닫으면 남지 않습니다. 실제 입금 기록과 주문서(카톡·메일)는 PDF 발송과 환불 응대 목적으로만 봅니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 다시 ================= -->
+  <section class="sec">
+    <div class="card" style="text-align:center">
+      <h2>책에 담은 순서는 도구에도 그대로 있습니다</h2>
+      <p class="sec__sub" style="margin-bottom:14px">계산기·물건분석·셀프등기 서류는 회원가입 없이 무료입니다.</p>
+      <a class="btn btn--ghost" href="./">즐부 도구함 열기</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot__brand">즐부 <span>즐기는 부자들</span></p>
+    <dl class="foot__biz">
+      <div><dt>상호</dt><dd>주식회사 즐부</dd></div>
+      <div><dt>대표자</dt><dd>박성찬</dd></div>
+      <div><dt>사업자등록번호</dt><dd>385-42-00556</dd></div>
+      <div><dt>통신판매업신고</dt><dd>제2026-서울송파-0903호</dd></div>
+      <div><dt>사업장 주소</dt><dd>서울특별시 송파구 가락로 71, 4층 403호(석촌동)</dd></div>
+      <div><dt>고객센터</dt><dd>카카오톡 채널 @즐부 · <a href="mailto:iuuime@naver.com">iuuime@naver.com</a></dd></div>
+    </dl>
+    <nav class="foot__links" aria-label="약관·홍보 채널">
+      <a href="#policy">결제·환불 안내</a>
+      <a href="#privacy">개인정보 처리</a>
+      <a href="./">도구함</a>
+      <a href="book.html">근육 2부작 안내</a>
+      <a href="support.html">즐부 응원하기</a>
+    </nav>
+    <p class="foot__note">© 2026 주식회사 즐부. 이 페이지의 가격은 전자책(PDF) 기준이며, 종이책 가격은 서점 기준입니다.</p>
+  </div>
+</footer>
+
+<!-- 하단 고정 바 -->
+<div class="dock" id="dock" data-web-only>
+  <div class="dock__in">
+    <div class="dock__sum">
+      <b id="dockTotal">0원</b>
+      <small id="dockCount">담은 책 없음</small>
+    </div>
+    <button class="btn btn--primary" id="dockOrder" type="button">주문하기</button>
+  </div>
+</div>
+
+<!-- 주문서 -->
+<div class="sheet" id="sheet" hidden data-web-only>
+  <div class="sheet__back" id="sheetBack"></div>
+  <div class="sheet__box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet__head">
+      <h3 id="sheetTitle">주문서</h3>
+      <button class="sheet__x" id="sheetX" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="olist" id="olist"></div>
+    <div class="osum"><span>보낼 금액</span><b id="osumTotal">0원</b></div>
+
+    <form class="form" id="orderForm" novalidate>
+      <label class="field">
+        <span>입금자명 <em>(송금할 때 쓰는 이름)</em></span>
+        <input id="buyer" type="text" maxlength="20" autocomplete="name" placeholder="예: 홍길동">
+      </label>
+      <label class="field">
+        <span>PDF 받을 메일 <em>(필수)</em></span>
+        <input id="email" type="email" maxlength="80" autocomplete="email" inputmode="email" placeholder="예: hong@example.com">
+      </label>
+      <label class="field">
+        <span>연락처 <em>(선택 · 카톡 아이디도 됩니다)</em></span>
+        <input id="phone" type="text" maxlength="40" autocomplete="tel" placeholder="예: 010-0000-0000">
+      </label>
+      <label class="agree">
+        <input id="agree" type="checkbox">
+        <span>전자책(PDF)이라 <b>파일을 받은 뒤에는 환불이 제한</b>되는 것을 확인했습니다.</span>
+      </label>
+      <div class="form__btns">
+        <button class="btn btn--primary btn--wide" id="copyAcctAmount" type="button" data-ga="copy_account_amount">계좌번호와 금액 복사</button>
+        <button class="btn btn--kakao" id="sendKakao" type="button" data-ga="send_kakao">카톡으로 주문</button>
+        <button class="btn btn--ghost" id="sendMail" type="button" data-ga="send_mail">메일로 주문</button>
+      </div>
+      <p class="form__note">‘카톡으로 주문’은 주문서를 복사한 뒤 즐부 카카오톡 채널을 열어 드립니다. 채팅창에 붙여넣고 보내 주세요. ‘메일로 주문’은 메일 앱에 내용을 채워 엽니다. 보내기는 직접 눌러 주세요. 이 페이지는 입력한 내용을 서버에 저장하지 않습니다.</p>
+    </form>
+
+    <div class="sheet__bank">
+      <b id="sheetAcct">3333-01-1016753</b>
+      <span>카카오뱅크 · 예금주 박성찬(주식회사 즐부)</span>
+    </div>
+
+    <div class="pg__btns">
+      <button class="pgbtn" type="button" disabled aria-disabled="true">카드 결제<small>준비 중</small></button>
+      <button class="pgbtn" type="button" disabled aria-disabled="true">카카오페이<small>준비 중</small></button>
+      <button class="pgbtn" type="button" disabled aria-disabled="true">네이버페이<small>준비 중</small></button>
+    </div>
+    <p class="pg__note">페이앱 가맹 연결을 준비하고 있습니다. 연결이 끝나면 이 자리에 결제 버튼이 그대로 들어갑니다. 지금은 계좌이체만 됩니다.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var IS_APP = document.documentElement.classList.contains("is-app");
+  var ACCT = "3333-01-1016753";
+  var HOLDER = "박성찬(주식회사 즐부)";
+  var KAKAO = "http://pf.kakao.com/_IxfqeX/chat";
+  var MAIL = "iuuime@naver.com";
+
+  /* =========================================================
+     상품 목록 — 가격·상태는 여기 한 곳만 고치면 됩니다.
+     state: "on"   = 바로 구매(계좌이체)
+            "soon" = 출간 준비(가격 미정, 문의)
+            "store"= 외부 출판사·서점 판매(직접 판매 안 함)
+     ========================================================= */
+  var PRODUCTS = [
+    { id: "gyeongmae", cat: "realty", state: "on", price: 10000,
+      title: "경매근육", sub: "소유부터 임대까지 — 내 집 마련과 임대수익을 위한 기본기",
+      meta: ["261쪽", "7부", "실전 도구 14개"], cover: "assets/book-gyeongmae.jpg",
+      badge: "판매 중", badgeType: "on" },
+
+    { id: "imdae", cat: "realty", state: "on", price: 12000,
+      title: "임대근육", sub: "낙찰은 끝이 아닙니다. 월세가 들어와야 수익입니다",
+      meta: ["244쪽", "7부 34장", "수익률 계산표"], cover: "assets/book-imdae.jpg?v=7",
+      badge: "판매 중", badgeType: "on" },
+
+    { id: "set", cat: "realty", state: "on", price: 16900, listPrice: 22000, best: true,
+      title: "근육 2부작 세트", sub: "『경매근육』 + 『임대근육』 + 보너스 도구 3종",
+      meta: ["PDF 2권", "보너스 3종"], badge: "세트", badgeType: "set" },
+
+    { id: "am", cat: "essay", state: "on", price: 10000,
+      title: "아무것도 아닌 암(앎)", sub: "삶의 벼랑 끝에서 다시 일어서는 회복 서사",
+      meta: ["361쪽", "공저 리원"], cover: "assets/book-am.jpg",
+      badge: "판매 중", badgeType: "on" },
+
+    { id: "gs", cat: "exam", state: "soon",
+      title: "GS AI시대의 학생부와 대학입시", sub: "수능시험의 종말 — 생기부 기록을 만드는 질문·답변 연습",
+      meta: ["346쪽", "생기부 1주 → 질문 3단 → 90초 답변"], cover: "assets/book-gs.jpg",
+      badge: "출간 준비", badgeType: "soon" },
+
+    { id: "oral", cat: "exam", state: "soon",
+      title: "AI시대 면접 구술 대비", sub: "지필평가는 부정행위, 모든 시험은 구술로",
+      meta: ["117쪽", "의대·KAIST·상위 15개 대학"], cover: "assets/book-oral.jpg",
+      badge: "출간 준비", badgeType: "soon" },
+
+    { id: "csat-en", cat: "exam", state: "soon",
+      title: "수능영어 29~40번 작살내기", sub: "단기간에 4등급을 2등급으로 만든 반복 심화 학습법",
+      meta: ["202쪽", "최근 10년 360문항"], cover: "assets/book-csat-en.jpg",
+      badge: "출간 준비", badgeType: "soon" },
+
+    { id: "csat-ko", cat: "exam", state: "soon",
+      title: "수능국어 10년치 고전문학 문제지", sub: "고전시가·고전산문 66세트 · 296문항",
+      meta: ["129쪽", "2018~2027학년도 30회차"], cover: "assets/book-csat-ko.jpg",
+      badge: "출간 준비", badgeType: "soon" },
+
+    { id: "1eok", cat: "store", state: "store",
+      title: "1억 근육", sub: "그 어떤 상황에서도 다시 일어설 수 있는 부의 기초 체력",
+      meta: ["296쪽", "쏭북스", "종이책 19,800원"], cover: "assets/book-1eok.jpg",
+      badge: "외부 출판", badgeType: "out",
+      stores: [
+        ["교보문고", "https://product.kyobobook.co.kr/detail/S000216210464"],
+        ["알라딘", "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644"],
+        ["예스24", "https://www.yes24.com/product/goods/144484222"]
+      ] }
+  ];
+
+  function byId(id) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i]; return null; }
+  function won(n) { return Number(n).toLocaleString("ko-KR") + "원"; }
+  function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
+
+  /* ---------- 상태 ---------- */
+  var selected = {};           // id -> true
+  var filter = "all";
+
+  /* ---------- 토스트 ---------- */
+  var toastEl = document.getElementById("toast"), toastTimer = 0;
+  function showToast(msg, bad) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    if (bad) toastEl.setAttribute("data-bad", "1"); else toastEl.removeAttribute("data-bad");
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2800);
+  }
+
+  /* ---------- 복사 ---------- */
+  function legacyCopy(text) {
+    var ok = false, ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "-9999px";
+    ta.style.fontSize = "16px"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    try {
+      ta.contentEditable = "true"; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+    } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  /* ---------- 금액 계산 (세트 자동 할인) ---------- */
+  function selection() {
+    return PRODUCTS.filter(function (p) { return selected[p.id] && p.state === "on"; });
+  }
+  function calc(items) {
+    var sum = 0, i;
+    for (i = 0; i < items.length; i++) sum += items[i].price;
+    var ids = {};
+    for (i = 0; i < items.length; i++) ids[items[i].id] = true;
+    var discount = 0;
+    if (ids.gyeongmae && ids.imdae && !ids.set) {
+      discount = 16900 - (10000 + 12000);  // -5,100
+    }
+    return { sum: sum, discount: discount, total: sum + discount };
+  }
+
+  /* ---------- 카드 그리기 ---------- */
+  var booksEl = document.getElementById("books");
+
+  function coverHTML(p) {
+    if (p.id === "set") {
+      return '<div class="bk__cover"><div class="cover--set"><u>2부작 세트</u><b>경매근육<br>임대근육</b><u>PDF 2권</u></div></div>';
+    }
+    return '<div class="bk__cover"><img src="' + p.cover + '" alt="『' + p.title + '』 표지" loading="lazy"></div>';
+  }
+
+  function buyHTML(p) {
+    if (p.state === "store") {
+      var s = '<div class="bk__store">';
+      for (var i = 0; i < (p.stores || []).length; i++) {
+        s += '<a href="' + p.stores[i][1] + '" target="_blank" rel="noopener" data-ga="store_' + p.id + '">' + p.stores[i][0] + '</a>';
+      }
+      return s + '</div>';
+    }
+    if (p.state === "soon") {
+      return '<div class="bk__buy"><div class="bk__price"><span>가격 확정 중</span></div>' +
+             '<a class="btn btn--ghost btn--sm" href="' + KAKAO + '" target="_blank" rel="noopener" data-ga="ask_' + p.id + '">출간 알림 받기</a></div>' +
+             '<p class="bk__soonNote">원고와 PDF는 완성돼 있습니다. 가격과 판매 조건을 정리하고 있고, 정해지면 이 자리에서 바로 살 수 있게 열어 둡니다.</p>';
+    }
+    var price = '<div class="bk__price"><b>' + won(p.price) + '</b>' +
+      (p.listPrice ? '<s>' + won(p.listPrice) + '</s><em>23% 할인</em>' : '') + '</div>';
+    if (IS_APP) {
+      return '<div class="bk__buy">' + price + '<span class="bk__soonNote" style="margin:0">앱에서는 결제할 수 없습니다</span></div>';
+    }
+    return '<div class="bk__buy">' + price +
+      '<button class="btn btn--ghost btn--sm" type="button" data-add="' + p.id + '" aria-pressed="false">담기</button>' +
+      '<button class="btn btn--primary btn--sm" type="button" data-buy="' + p.id + '">바로 구매</button></div>';
+  }
+
+  function render() {
+    var html = "";
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      var p = PRODUCTS[i];
+      var meta = "";
+      for (var j = 0; j < p.meta.length; j++) meta += '<span>' + p.meta[j] + '</span>';
+      html +=
+        '<article class="bk' + (p.best ? ' bk--best' : '') + '" data-id="' + p.id + '" data-cat="' + p.cat + '" data-selected="0">' +
+          coverHTML(p) +
+          '<div class="bk__body">' +
+            '<div class="bk__head"><span class="badge badge--' + p.badgeType + '">' + p.badge + '</span></div>' +
+            '<h3>' + p.title + '</h3>' +
+            '<p class="bk__sub">' + p.sub + '</p>' +
+            '<div class="bk__meta">' + meta + '</div>' +
+            buyHTML(p) +
+          '</div>' +
+        '</article>';
+    }
+    booksEl.innerHTML = html;
+    applyFilter();
+    paintSelection();
+  }
+
+  function applyFilter() {
+    var cards = booksEl.querySelectorAll(".bk");
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      c.hidden = !(filter === "all" || c.getAttribute("data-cat") === filter);
+    }
+  }
+
+  function paintSelection() {
+    var cards = booksEl.querySelectorAll(".bk");
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], id = c.getAttribute("data-id");
+      var btn = c.querySelector('[data-add]');
+      var on = !!selected[id];
+      c.setAttribute("data-selected", on ? "1" : "0");
+      if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.textContent = on ? "담음" : "담기"; }
+    }
+    var items = selection(), c = calc(items);
+    var dock = document.getElementById("dock");
+    document.getElementById("dockTotal").textContent = won(c.total);
+    document.getElementById("dockCount").textContent = items.length
+      ? (items.length + "권 담음" + (c.discount ? " · 세트 할인 적용" : ""))
+      : "담은 책 없음";
+    if (dock) {
+      if (items.length && !IS_APP) dock.classList.add("is-on");
+      else dock.classList.remove("is-on");
+    }
+  }
+
+  /* ---------- 담기 / 바로 구매 ---------- */
+  booksEl.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var add = t.closest ? t.closest("[data-add]") : null;
+    var buy = t.closest ? t.closest("[data-buy]") : null;
+    if (add) {
+      var id = add.getAttribute("data-add");
+      if (selected[id]) delete selected[id]; else selected[id] = true;
+      track("books_select", { id: id, on: !!selected[id] });
+      paintSelection();
+      return;
+    }
+    if (buy) {
+      var bid = buy.getAttribute("data-buy");
+      selected = {}; selected[bid] = true;
+      track("books_buy_now", { id: bid });
+      paintSelection();
+      openSheet();
+      return;
+    }
+  });
+
+  /* ---------- 필터 ---------- */
+  document.getElementById("chips").addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest(".chip") : null;
+    if (!b) return;
+    filter = b.getAttribute("data-cat");
+    var chips = this.querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", chips[i] === b ? "true" : "false");
+    applyFilter();
+  });
+
+  /* ---------- 주문서 ---------- */
+  var sheet = document.getElementById("sheet");
+  var buyer = document.getElementById("buyer");
+  var email = document.getElementById("email");
+  var phone = document.getElementById("phone");
+  var agree = document.getElementById("agree");
+  var lastFocus = null;
+
+  function orderNo() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return "ZB-" + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function openSheet() {
+    var items = selection();
+    if (!items.length) { showToast("먼저 책을 담아 주세요"); return; }
+    var c = calc(items), html = "", i;
+    for (i = 0; i < items.length; i++) {
+      html += '<div class="olist__row"><span>' + items[i].title + ' PDF</span><b>' + won(items[i].price) + '</b></div>';
+    }
+    if (c.discount) {
+      html += '<div class="olist__row olist__row--off"><span>2부작 세트 할인</span><b>' + won(c.discount) + '</b></div>';
+    }
+    document.getElementById("olist").innerHTML = html;
+    document.getElementById("osumTotal").textContent = won(c.total);
+    lastFocus = document.activeElement;
+    sheet.hidden = false;
+    document.body.classList.add("is-locked");
+    track("books_sheet_open", { n: items.length, total: c.total });
+    setTimeout(function () { if (buyer) buyer.focus(); }, 60);
+  }
+  function closeSheet() {
+    sheet.hidden = true;
+    document.body.classList.remove("is-locked");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.getElementById("dockOrder").addEventListener("click", openSheet);
+  document.getElementById("sheetX").addEventListener("click", closeSheet);
+  document.getElementById("sheetBack").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
+
+  /* ---------- 주문서 문구 ---------- */
+  function composed() {
+    var items = selection(), c = calc(items), lines = [], i;
+    lines.push("[즐부 전자책 주문]");
+    lines.push("주문번호: " + orderNo());
+    for (i = 0; i < items.length; i++) {
+      lines.push("· " + items[i].title + " PDF (" + items[i].meta[0] + ") " + won(items[i].price));
+    }
+    if (c.discount) lines.push("· 2부작 세트 할인 " + won(c.discount));
+    lines.push("합계: " + won(c.total));
+    lines.push("");
+    lines.push("입금자명: " + ((buyer && buyer.value.trim()) || "(적지 않음)"));
+    lines.push("받을 메일: " + ((email && email.value.trim()) || "(적지 않음)"));
+    if (phone && phone.value.trim()) lines.push("연락처: " + phone.value.trim());
+    lines.push("동의: 전자책 환불 제한 안내 확인 " + (agree && agree.checked ? "예" : "아니오"));
+    lines.push("");
+    lines.push("입금: 카카오뱅크 " + ACCT + " (" + HOLDER + ")");
+    return lines.join("\n");
+  }
+
+  function validate(silent) {
+    if (!selection().length) { if (!silent) showToast("먼저 책을 담아 주세요"); return false; }
+    if (!buyer.value.trim()) { if (!silent) { showToast("입금자명을 적어 주세요"); buyer.focus(); } return false; }
+    var e = email.value.trim();
+    if (!e || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { if (!silent) { showToast("PDF 받을 메일을 정확히 적어 주세요"); email.focus(); } return false; }
+    if (!agree.checked) { if (!silent) showToast("환불 제한 안내 확인에 체크해 주세요"); agree.focus(); return false; }
+    return true;
+  }
+
+  /* ---------- 계좌 복사 ---------- */
+  function copyAccount(withAmount) {
+    var c = calc(selection());
+    var text = withAmount && c.total
+      ? "카카오뱅크 " + ACCT + " / " + HOLDER + " / " + won(c.total)
+      : ACCT;
+    copyText(text).then(function (ok) {
+      track("books_copy_account", { ok: ok, total: c.total || null });
+      if (ok) showToast(withAmount && c.total ? ("계좌번호와 " + won(c.total) + "을 복사했어요") : "계좌번호가 복사되었어요");
+      else showToast("복사가 막혔어요. 계좌번호를 길게 눌러 직접 복사해 주세요.", true);
+    });
+  }
+  document.getElementById("copyAcctAmount").addEventListener("click", function () {
+    if (!selection().length) { showToast("먼저 책을 담아 주세요"); return; }
+    copyAccount(true);
+  });
+
+  /* ---------- 카톡·메일 주문 ---------- */
+  document.getElementById("sendKakao").addEventListener("click", function () {
+    if (!validate()) return;
+    var text = composed();
+    copyText(text).then(function (ok) {
+      track("books_send_kakao", { ok: ok, total: calc(selection()).total });
+      if (ok) showToast("주문서를 복사했어요. 채팅창에 붙여넣어 주세요");
+      window.open(KAKAO, "_blank", "noopener");
+    });
+  });
+
+  document.getElementById("sendMail").addEventListener("click", function () {
+    if (!validate()) return;
+    var subject = "[즐부 전자책 주문] " + orderNo() + " · " + selection().map(function (p) { return p.title; }).join(", ");
+    track("books_send_mail", { total: calc(selection()).total });
+    window.location.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(composed());
+  });
+
+  /* ---------- 앱(WebView) 안 분기 ---------- */
+  if (IS_APP) {
+    var webOnly = document.querySelectorAll("[data-web-only]");
+    for (var i = 0; i < webOnly.length; i++) webOnly[i].hidden = true;
+    document.getElementById("appNote").hidden = false;
+  }
+
+  /* ---------- 시작 ---------- */
+  render();
+  document.getElementById("statOn").textContent = PRODUCTS.filter(function (p) { return p.state === "on"; }).length + "종";
+  document.getElementById("statSoon").textContent = PRODUCTS.filter(function (p) { return p.state === "soon"; }).length + "종";
+
+  track("books_open", {
+    in_app: IS_APP,
+    referrer: document.referrer ? document.referrer.replace(/^https?:\/\//, "").split("/")[0] : "direct"
+  });
+})();
+</script>
+</body>
+</html>
