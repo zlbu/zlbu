@@ -164,10 +164,20 @@ p{margin:0}
 .uses span{font-size:12px;color:var(--muted);line-height:1.6}
 .uses i{font-style:normal;font-size:16px;line-height:1.2}
 
-/* ---------- 카드결제 자리 ---------- */
-.pg__btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+/* ---------- 카드결제 ---------- */
+.pg__btns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
 .pgbtn{padding:13px 8px;border-radius:12px;border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.02);color:var(--muted-2);font-size:12px;font-weight:800;cursor:not-allowed}
 .pgbtn small{display:block;font-size:10px;font-weight:700;margin-top:3px;color:var(--muted-2);opacity:.75}
+.pgbtn--on{border:1px solid rgba(217,178,106,.5);background:linear-gradient(180deg,rgba(243,221,166,.16),rgba(217,178,106,.06));color:var(--gold-light);cursor:pointer}
+.pgbtn--on small{color:rgba(243,221,166,.82);opacity:1}
+.pgbtn--on:hover{background:linear-gradient(180deg,rgba(243,221,166,.24),rgba(217,178,106,.1))}
+.pgbtn[aria-busy="true"]{opacity:.65}
+.pgbtn[data-soon]{cursor:help}
+.pg__form{margin-top:0}
+.pg__form label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:7px}
+.pg__form input{width:100%;background:rgba(7,13,23,.72);border:1px solid var(--line-soft);border-radius:12px;padding:13px 14px;color:var(--text);font-size:16px;font-weight:700;font-family:var(--mono);letter-spacing:.02em}
+.pg__form input:focus{outline:none;border-color:var(--gold)}
+.pg__hint{margin-top:11px;font-size:11.8px;color:var(--muted-2);line-height:1.65}
 .pg__note{margin-top:12px;font-size:12px;color:var(--muted-2);line-height:1.65}
 
 /* ---------- 안내(환불·약관) ---------- */
@@ -350,31 +360,29 @@ p{margin:0}
     </ul>
   </section>
 
-  <!-- ================= 카드·간편결제 자리 ================= -->
+  <!-- ================= 카드·간편결제 ================= -->
   <section class="sec" id="pg-sec" data-web-only aria-labelledby="pgTitle">
     <h2 id="pgTitle">카드·카카오페이·네이버페이</h2>
-    <p class="sec__sub">전자결제 가맹점 심사를 준비하고 있습니다. 심사가 끝나면 이 자리에 결제 버튼이 그대로 들어갑니다. 지금은 계좌 송금만 됩니다.</p>
+    <p class="sec__sub">카드, 휴대폰, 계좌이체, PAYCO·애플페이로 바로 결제됩니다. 페이앱(PayApp)을 거쳐 결제창이 열리고, 결제가 끝나면 매출전표를 보여 드립니다. 카카오페이·네이버페이는 페이앱 판매자 설정이 끝나는 대로 같은 자리에서 열립니다.</p>
     <div class="card">
-      <div class="pg__btns">
-        <button class="pgbtn" type="button" disabled aria-disabled="true">카드 결제<small>준비 중</small></button>
-        <button class="pgbtn" type="button" disabled aria-disabled="true">카카오페이<small>준비 중</small></button>
-        <button class="pgbtn" type="button" disabled aria-disabled="true">네이버페이<small>준비 중</small></button>
+      <div class="pg__form">
+        <label for="payPhone">결제 알림 받을 휴대폰 번호</label>
+        <input id="payPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel">
       </div>
-      <p class="pg__note">결제가 열리면 카카오톡 채널에서 가장 먼저 알려 드립니다. <a class="gold" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener" data-ga="pg_notify">카카오톡 채널 열기</a></p>
+      <div class="pg__btns">
+        <button class="pgbtn pgbtn--on" type="button" data-pg="card">카드 결제<small>신용·체크카드</small></button>
+        <button class="pgbtn pgbtn--on" type="button" data-pg="etc">기타 간편·휴대폰·계좌<small>PAYCO·애플페이·계좌이체</small></button>
+        <button class="pgbtn" type="button" data-pg="kakaopay" data-soon="1">카카오페이<small>판매자 설정 후 지원</small></button>
+        <button class="pgbtn" type="button" data-pg="naverpay" data-soon="1">네이버페이<small>판매자 설정 후 지원</small></button>
+      </div>
+      <p class="pg__hint">위에서 고른 금액 그대로 청구됩니다. 결제대행은 페이앱(주)이 맡고, 카드 정보는 즐부 서버에 남지 않습니다. '기타 간편·휴대폰·계좌'는 다음 화면에서 수단을 고르실 수 있습니다.</p>
+      <p class="pg__note">결제가 막히면 카카오톡 채널로 알려 주세요. 계좌 송금은 위쪽 계좌번호를 그대로 쓰시면 됩니다. <a class="gold" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener" data-ga="pg_notify">카카오톡 채널 열기</a></p>
     </div>
     <!--
-      [PG 연결 자리] 토스페이먼츠·포트원 심사 통과 후 여기에 결제 버튼을 연결합니다.
-      1) <script src="https://cdn.portone.io/v2/bundle.js"></script>
-      2) window.PortOne.requestPayment({
-           storeId: "store-…", channelKey: "channel-key-…",
-           paymentId: "zlbu-" + Date.now(),
-           orderName: "즐부 콘텐츠 응원 패스", totalAmount: 선택금액,
-           currency: "CURRENCY_KRW", payMethod: "CARD",
-           customer: { fullName: 닉네임 }
-         })
-      3) .pgbtn 의 disabled 를 풀고 data-pg 핸들러를 붙입니다.
-      가맹점 심사에서 ‘후원’이라는 이름은 반려 사유가 되기 쉽습니다. 결제가 열릴 때는
-      ‘즐부 콘텐츠·도구 응원 패스(대가성 디지털 상품)’로 상품명을 바꿔 노출합니다.
+      [페이앱 연결] 카드 버튼 → POST https://zlbu-auction-api.vercel.app/api/payapp → 응답의 payurl 로 이동.
+      상품명은 PG 심사 기준에 맞춰 ‘즐부 콘텐츠·도구 응원 패스’로 보냅니다.
+      카카오페이·네이버페이는 페이앱 판매자 사이트 [설정 > 결제 설정]에서 켠 뒤
+      아래 스크립트의 PAY_METHODS 에서 해당 값을 true 로 바꾸면 같은 버튼이 살아납니다.
     -->
   </section>
 
@@ -394,7 +402,7 @@ p{margin:0}
           <li>같은 날 두 번 이상 보내진 경우(중복 입금)</li>
           <li>보낼 의사가 없었는데 실수로 보내신 경우</li>
         </ul>
-        <p style="margin-top:8px">환불은 확인 후 영업일 기준 3일 이내에 <b>보내신 계좌로</b> 돌려드립니다. 카드·간편결제가 열린 뒤에는 결제 취소로 처리하며, 결제대행사 정책에 따른 취소 수수료가 발생할 수 있습니다.</p>
+        <p style="margin-top:8px">환불은 확인 후 영업일 기준 3일 이내에 <b>보내신 계좌로</b> 돌려드립니다. 카드 결제는 승인 취소로 처리하며, 결제대행사 정책에 따른 취소 수수료가 발생할 수 있습니다.</p>
       </div>
       <div class="policy">
         <h3>증빙</h3>
@@ -584,6 +592,135 @@ p{margin:0}
       if (dockAmount) dockAmount.textContent = d ? won(Number(d)) : "직접 입력";
       if (sumAmount) sumAmount.textContent = d ? won(Number(d)) : "직접 입력";
     });
+  }
+
+  /* ---------- 카드·간편결제 (페이앱) ---------- */
+  var PAYAPP_API = "https://zlbu-auction-api.vercel.app/api/payapp";
+  var PAY_GOODNAME = "즐부 콘텐츠·도구 응원 패스";
+  /* 페이앱 판매자 사이트 [설정 > 결제 설정]에서 켜면 그 값을 true 로 바꾸면 버튼이 바로 살아납니다. */
+  var PAY_METHODS = { card: true, etc: true, kakaopay: false, naverpay: false };
+  var PAY_LABEL = { card: "카드 결제", etc: "기타 간편·휴대폰·계좌 결제", kakaopay: "카카오페이", naverpay: "네이버페이" };
+
+  var payPhone = document.getElementById("payPhone");
+  var payBtns = Array.prototype.slice.call(document.querySelectorAll(".pgbtn[data-pg]"));
+
+  try {
+    var savedPhone = window.localStorage.getItem("zlbu_pay_phone");
+    if (savedPhone && payPhone && !payPhone.value) payPhone.value = savedPhone;
+  } catch (e) {}
+
+  function fmtPhone(d) {
+    if (d.length < 4) return d;
+    if (d.length < 8) return d.slice(0, 3) + "-" + d.slice(3);
+    return d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(d.length - 4);
+  }
+
+  function payPhoneValue() {
+    var d = onlyDigits(payPhone && payPhone.value);
+    return /^01[016789]\d{7,8}$/.test(d) ? d : "";
+  }
+
+  if (payPhone) {
+    payPhone.addEventListener("input", function () {
+      var d = onlyDigits(payPhone.value).slice(0, 11);
+      payPhone.value = fmtPhone(d);
+    });
+  }
+
+  function payAmountValue() {
+    var d = isCustom() ? onlyDigits(customInput && customInput.value) : String(amount || "");
+    return Number(d || 0);
+  }
+
+  function payMemoValue() {
+    var m = message ? message.value.trim() : "";
+    return m.slice(0, 80);
+  }
+
+  function payEmailValue() {
+    var c = contact ? contact.value.trim() : "";
+    return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c) ? c : "";
+  }
+
+  payBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var method = btn.getAttribute("data-pg");
+
+      if (!PAY_METHODS[method]) {
+        showToast((PAY_LABEL[method] || "이 결제") + "는 페이앱 판매자 설정이 끝나면 열립니다. 지금은 카드 결제나 계좌 송금을 써 주세요.");
+        track("support_pay_blocked", { method: method });
+        return;
+      }
+
+      var price = payAmountValue();
+      if (!price || price < 1000) {
+        showToast("1,000원부터 결제할 수 있어요. 금액을 골라 주세요");
+        if (isCustom() && customInput) customInput.focus();
+        return;
+      }
+      if (price > 1000000) {
+        showToast("한 번에 100만 원까지만 결제할 수 있어요");
+        return;
+      }
+
+      var phone = payPhoneValue();
+      if (!phone) {
+        showToast("결제 알림 받을 휴대폰 번호를 적어 주세요");
+        if (payPhone) payPhone.focus();
+        return;
+      }
+
+      try { window.localStorage.setItem("zlbu_pay_phone", payPhone.value); } catch (e) {}
+
+      var payload = {
+        goodname: PAY_GOODNAME,
+        price: price,
+        phone: phone,
+        method: method === "etc" ? "" : method,
+        source: "support",
+        memo: payMemoValue(),
+        email: payEmailValue(),
+        ret: "https://zlbu.github.io/zlbu/support.html?paid=1"
+      };
+
+      var small = btn.querySelector("small");
+      var prevSmall = small ? small.textContent : "";
+      btn.setAttribute("aria-busy", "true");
+      if (small) small.textContent = "결제창 여는 중…";
+      track("support_pay_start", { method: method, price: price });
+
+      function reset() {
+        btn.removeAttribute("aria-busy");
+        if (small) small.textContent = prevSmall;
+      }
+
+      fetch(PAYAPP_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, data: j || {} }; });
+      }).then(function (out) {
+        if (out.data && out.data.ok && out.data.payurl) {
+          track("support_pay_redirect", { method: method, price: price, mul_no: out.data.mul_no });
+          window.location.href = out.data.payurl;
+          return;
+        }
+        reset();
+        showToast((out.data && out.data.message) || "결제창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.", true);
+        track("support_pay_fail", { method: method, price: price, code: (out.data && out.data.code) || out.status });
+      }).catch(function () {
+        reset();
+        showToast("결제 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.", true);
+        track("support_pay_fail", { method: method, price: price, code: "NETWORK" });
+      });
+    });
+  });
+
+  /* 결제하고 돌아온 경우 */
+  if (/[?&]paid=1(?:&|$)/.test(window.location.search)) {
+    showToast("응원해 주셔서 고맙습니다. 결제 내역은 페이앱 매출전표에서 확인하실 수 있어요");
+    track("support_pay_return", {});
   }
 
   /* ---------- 계좌 복사 ---------- */
