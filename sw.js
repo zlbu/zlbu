@@ -13,7 +13,7 @@ const SHELL = [
   "./auction.js",
   "./analyze.js?v=8",
   "./loan.js?v=14",
-  "./billing.js?v=1",
+  "./billing.js?v=2",
   "./support-comments.js?v=2",
   "./support-comments.css?v=1",
   "./tools.js?v=254",
