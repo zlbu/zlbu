@@ -147,10 +147,11 @@ p{margin:0}
 .bk__meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--muted-2)}
 .bk__meta b{color:#cfd9e7;font-weight:700}
 .bk__buy{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
-.bk__price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-right:auto}
+.bk__price{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-right:auto}
+.bk__was{display:inline-flex;align-items:baseline;gap:5px}
 .bk__price b{font-size:19px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
-.bk__price s{font-size:11.5px;color:#8d9ab0;white-space:nowrap}
-.bk__price em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--green);background:rgba(95,208,160,.1);padding:1.5px 6px;border-radius:999px;white-space:nowrap}
+.bk__price s{font-size:11px;color:#8d9ab0;white-space:nowrap}
+.bk__price em{font-style:normal;font-size:10px;font-weight:800;color:var(--green);background:rgba(95,208,160,.1);padding:1.5px 5px;border-radius:999px;white-space:nowrap}
 .bk__price span{font-size:12px;color:var(--muted-2);font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:10px 14px;font-size:12.8px;font-weight:800;border:1px solid transparent;text-align:center;transition:transform .12s,filter .16s;white-space:nowrap}
 .btn:active{transform:translateY(1px)}
@@ -700,7 +701,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     var offPct = p.listPrice ? Math.round((1 - p.price / p.listPrice) * 100) : 0;
     var price = '<div class="bk__price">' +
       (p.listPrice
-        ? '<s>' + (p.listSrc ? p.listSrc + ' ' : '') + won(p.listPrice) + '</s><em>' + offPct + '% 할인</em>'
+        ? '<span class="bk__was"><s>' + (p.listSrc ? p.listSrc + ' ' : '') + won(p.listPrice) + '</s><em>' + offPct + '% 할인</em></span>'
         : '') +
       '<b>' + won(p.price) + '</b></div>';
     if (IS_APP) return inAppBuyHTML(p, price);
