@@ -32,7 +32,8 @@
     { productId: "zlbu_pdf_gyeongmae", id: "gyeongmae", won: 7000, title: "경매근육" },
     { productId: "zlbu_pdf_imdae", id: "imdae", won: 7000, title: "임대근육" },
     { productId: "zlbu_pdf_set", id: "set", won: 11000, title: "근육 2부작 세트" },
-    { productId: "zlbu_pdf_am", id: "am", won: 7000, title: "아무것도 아닌 암(앎)" }
+    { productId: "zlbu_pdf_am", id: "am", won: 7000, title: "아무것도 아닌 암(앎)" },
+    { productId: "zlbu_pdf_1eok", id: "1eok", won: 7000, title: "1억 근육" }
   ];
 
   /* 세트를 사면 두 권이 함께 열립니다. */
