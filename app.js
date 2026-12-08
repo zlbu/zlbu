@@ -286,6 +286,8 @@
       track("kakao_click", { link_text: (el.textContent || "").trim().slice(0, 40) });
     } else if (href.indexOf("book.html") !== -1) {
       track("book_click", { link_text: (el.textContent || "").trim().slice(0, 40) });
+    } else if (href.indexOf("support.html") !== -1) {
+      track("support_click", { link_text: (el.textContent || "").trim().slice(0, 40), place: IS_APP ? "app" : "web" });
     }
   }, true);
 
