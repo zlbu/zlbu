@@ -2950,3 +2950,27 @@ body.is-panel { overflow: hidden; }
   .loan__share { flex: 0 0 260px; }
   .loan__actions { justify-content: flex-end; }
 }
+
+/* ============================================================
+   인테리어 문의 (interior.js) — 대출상담 카드와 같은 결, 입력은 한 줄로
+   ============================================================ */
+.interior .loan__eyebrow { color: #9fd8c4; }
+.interior__trades { gap: 6px; }
+.interior__trades .loan__chip { padding: 6px 9px; font-size: 11px; }
+.interior__vendor-addr {
+  margin: 4px 0 2px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #9fb0c6;
+  word-break: break-word;
+}
+.interior .loan__agent-name { font-size: 14.5px; }
+.interior .loan__agent-badge { background: rgba(111, 206, 158, 0.18); color: #b8f0d6; }
+.interior .loan__share { background: linear-gradient(180deg, #2f9c74, #1f7a58); }
+
+.interior .loan__body { display: block; }
+@media (min-width: 820px) {
+  .interior .loan__body { display: block; padding: 16px 20px 18px; }
+  .interior .loan__actions { justify-content: stretch; }
+  .interior .loan__share { flex: 1 1 auto; }
+}

@@ -1296,6 +1296,7 @@
   window.ZLBU_LOAN = {
     getText: function () { return formText(); },
     getState: function () { return state; },
+    getProperty: function () { return propertyInfo(); },
     load: loadProperty,
     getAgent: function () {
       return {
