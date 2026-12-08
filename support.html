@@ -244,6 +244,7 @@ p{margin:0}
   .toast{bottom:28px}
 }
 </style>
+<link rel="stylesheet" href="support-comments.css?v=1">
 </head>
 <body>
 
@@ -374,6 +375,52 @@ p{margin:0}
         </div>
         <p class="form__note">이 페이지는 입력한 내용을 <b>서버에 저장하지 않습니다</b>. ‘카카오톡으로 보내기’는 내용을 복사한 뒤 즐부 카카오톡 채널을 열어 드리고, ‘메일로 보내기’는 메일 앱에 내용을 채워 엽니다. 보내기는 직접 눌러 주세요.</p>
       </form>
+    </div>
+  </section>
+
+  <!-- ================= 4. 응원 댓글 ================= -->
+  <section class="sec" id="cheer-sec" aria-labelledby="cheerTitle">
+    <h2 id="cheerTitle">응원 댓글</h2>
+    <p class="sec__sub">한 줄 남겨 주세요. 보내주신 응원과 함께 이 자리에 쌓입니다. 남기신 분의 닉네임·후원 금액 표시·한 마디가 그대로 공개됩니다.</p>
+    <div class="card cheer">
+      <p class="cheer__admin" id="cheerAdmin" hidden>관리자 모드입니다. 각 댓글 아래 ‘삭제 (관리자)’ 버튼이 보입니다.</p>
+      <form class="cheer__form" id="cheerForm" novalidate>
+        <label class="field">
+          <span>닉네임 <em>(선택)</em></span>
+          <input id="cheerName" type="text" maxlength="20" placeholder="비우면 ‘익명의 응원자’로 남습니다" autocomplete="nickname">
+        </label>
+        <div class="field">
+          <span>후원 금액 <em>(선택)</em></span>
+          <div class="cheer__amounts" id="cheerAmounts" role="group" aria-label="응원 댓글에 표시할 후원 금액">
+            <button class="chip" type="button" data-amount="0" aria-pressed="false">응원만</button>
+            <button class="chip" type="button" data-amount="1000" aria-pressed="false">1,000원</button>
+            <button class="chip" type="button" data-amount="5000" aria-pressed="false">5,000원</button>
+            <button class="chip" type="button" data-amount="10000" aria-pressed="true">10,000원</button>
+            <button class="chip" type="button" data-amount="30000" aria-pressed="false">30,000원</button>
+            <button class="chip" type="button" data-amount="custom" aria-pressed="false">직접 입력</button>
+          </div>
+          <div class="cheer__custom" id="cheerCustomWrap" hidden>
+            <label class="sr" for="cheerCustom">직접 입력할 후원 금액</label>
+            <input id="cheerCustom" type="text" inputmode="numeric" maxlength="9" placeholder="예: 20,000" autocomplete="off">
+            <i>원</i>
+          </div>
+        </div>
+        <label class="field">
+          <span>응원 한 마디</span>
+          <textarea id="cheerMessage" maxlength="300" placeholder="예: 낙찰가 계산기 덕분에 무리하지 않고 들어갔습니다. 계속 열어 주세요."></textarea>
+          <span class="field__count" id="cheerCount">0 / 300</span>
+        </label>
+        <input class="cheer__hp" id="cheerHp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form__btns">
+          <button class="btn btn--primary cheer__submit" id="cheerSubmit" type="submit">응원 댓글 남기기</button>
+        </div>
+        <p class="cheer__status" id="cheerStatus" role="status" aria-live="polite"></p>
+        <p class="form__note">연락처는 받지 않습니다. 후원 금액은 남기신 분이 고른 표시이며, 입금 확인과는 별개입니다. 광고·비방·개인정보가 담긴 글은 미리 알리지 않고 지울 수 있습니다.</p>
+      </form>
+      <div class="cheer__list" id="cheerList" aria-live="polite">
+        <p class="cheer__empty" id="cheerEmpty">응원 댓글을 불러오는 중…</p>
+      </div>
+      <button class="cheer__more" id="cheerMore" type="button" hidden>이전 응원 더 보기</button>
     </div>
   </section>
 
@@ -957,5 +1004,6 @@ p{margin:0}
   paintAmount();
 })();
 </script>
+<script src="support-comments.js?v=1" defer></script>
 </body>
 </html>
