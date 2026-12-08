@@ -43,7 +43,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=264">
+<link rel="stylesheet" href="styles.css?v=266">
 <link rel="stylesheet" href="deed.css?v=231">
 </head>
 <body>
@@ -300,12 +300,7 @@
               </div>
               <p class="loan__agent-why" id="loanAgentWhy" role="status">물건지(주소)를 넣으면 그 지역 담당 상담사가 자동으로 배치됩니다.</p>
               <div class="loan__agent-card" id="loanAgentCard"></div>
-              <button type="button" class="loan__agent-toggle" id="loanAgentToggle" aria-expanded="false" aria-controls="loanAgentPanel">상담사 바꾸기</button>
-              <div class="loan__agent-panel" id="loanAgentPanel" hidden>
-                <div class="loan__agent-chips" id="loanAgentChips" role="group" aria-label="지역 선택"></div>
-                <input class="loan__input loan__agent-search" id="loanAgentSearch" type="search" autocomplete="off" placeholder="이름으로 찾기 (전국)">
-                <div class="loan__agent-list" id="loanAgentList"></div>
-              </div>
+              <button type="button" class="loan__agent-toggle" id="loanAgentToggle" hidden>상담사 바꾸기</button>
             </div>
 
             <div class="loan__actions">
@@ -1571,8 +1566,7 @@
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="analyze.js?v=8" defer></script>
-<script src="loan-agents.js?v=1" defer></script>
-<script src="loan.js?v=13" defer></script>
+<script src="loan.js?v=14" defer></script>
 <script src="auction.js?v=251" defer></script>
 <script src="app.js?v=257" defer></script>
 <script src="tools.js?v=254" defer></script>

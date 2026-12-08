@@ -66,10 +66,6 @@
     agentWhy: document.getElementById("loanAgentWhy"),
     agentCard: document.getElementById("loanAgentCard"),
     agentToggle: document.getElementById("loanAgentToggle"),
-    agentPanel: document.getElementById("loanAgentPanel"),
-    agentChips: document.getElementById("loanAgentChips"),
-    agentSearch: document.getElementById("loanAgentSearch"),
-    agentList: document.getElementById("loanAgentList"),
     reset: document.getElementById("loanReset"),
     prop: document.getElementById("loanProp"),
     propTag: document.getElementById("loanPropTag"),
@@ -104,10 +100,7 @@
     propInfo: null,
     areaNote: "",
     propState: "idle",
-    propNote: "",
-    agentRegion: "",      /* 사용자가 직접 고른 지역 (물건지 지역이 바뀌면 자동 배치로 돌아감) */
-    agentPicks: {},       /* 지역별로 마지막에 고른 상담사 전화번호 */
-    agentAutoKey: ""      /* 직전에 물건지에서 읽힌 지역 */
+    propNote: ""
   };
 
   /* ------------------------------------------------------------
@@ -287,9 +280,7 @@
         unit: state.unit,
         useProp: state.useProp,
         areaNote: state.areaNote,
-        propInfo: propertyInfo(),
-        agentRegion: state.agentRegion,
-        agentPicks: state.agentPicks
+        propInfo: propertyInfo()
       }));
     } catch (e) {}
   }
@@ -311,13 +302,6 @@
     if (d.propInfo && typeof d.propInfo === "object") state.propInfo = d.propInfo;
     if (typeof d.memo === "string") state.memo = d.memo.slice(0, 80);
     if (typeof d.useProp === "boolean") state.useProp = d.useProp;
-    if (typeof d.agentRegion === "string" && /^[\uAC00-\uD7A3()\/·\s]{1,20}$/.test(d.agentRegion)) state.agentRegion = d.agentRegion;
-    if (d.agentPicks && typeof d.agentPicks === "object") {
-      Object.keys(d.agentPicks).slice(0, 20).forEach(function (k) {
-        var p = d.agentPicks[k];
-        if (typeof p === "string" && /^\d{9,11}$/.test(p)) state.agentPicks[k] = p;
-      });
-    }
     if (d.vals && typeof d.vals === "object") {
       MONEY.forEach(function (k) {
         var v = d.vals[k];
@@ -592,7 +576,6 @@
   }
 
   function render() {
-    noteAutoRegion();
     paintProp();
     paintEchoes();
     paintPreview();
@@ -633,7 +616,6 @@
       save();
       paintEchoes();
       paintPreview();
-      noteAutoRegion();
       paintAgent();
     });
   }
@@ -817,12 +799,11 @@
   }
 
   /* ------------------------------------------------------------
-     담당 대출상담사 — loan-agents.js 명단에서 물건지 지역으로 자동 배치
-     (배포용 엑셀: 서울/수도권 · 부천/인천 · 성남 · 의정부 · 여주/이천/광주
-      · 대전 · 충청도 · 강원도(춘천) · 부산/경남 · 경북 · 전라도)
+     담당 대출상담사 — 서버(/api/loan-agent)가 물건지 지역의 상담사 1명만 내려 준다.
+     명단은 서버에만 있고, 브라우저에는 지금 고른 한 명만 남는다.
+     '상담사 바꾸기'는 같은 지역 안에서 다음 순번으로 한 명씩 넘긴다.
      ------------------------------------------------------------ */
-  var AGENT_DATA = window.ZLBU_LOAN_AGENTS || null;
-  var AGENTS = (AGENT_DATA && Array.isArray(AGENT_DATA.list)) ? AGENT_DATA.list : [];
+  var AGENT_API = (window.ZLBU_LOAN_API || "https://zlbu-auction-api.vercel.app") + "/api/loan-agent";
   var FALLBACK_REGION = "서울/수도권";
 
   var REGION_HINT = {
@@ -880,116 +861,108 @@
     return null;
   }
 
-  function poolFor(region) {
-    var out = [];
-    for (var i = 0; i < AGENTS.length; i++) if (AGENTS[i].r === region) out.push(AGENTS[i]);
-    return out;
+  /* 화면에 걸린 상담사 1명 — 서버 응답만 들고 있는다 */
+  var agent = { region: "", total: 0, index: 0, one: null, loading: false, error: "", seq: 0 };
+
+  function agentWhyText(auto) {
+    var region = agent.region || FALLBACK_REGION;
+    if (agent.error) return agent.error;
+    if (agent.loading && !agent.one) return "담당 상담사를 불러오는 중…";
+    var head = auto
+      ? auto.from + " \u2018" + auto.hit + "\u2019 \u2192 " + region
+      : "물건지(주소)를 넣으면 그 지역 담당으로 바뀝니다 \u2014 지금은 " + region;
+    if (agent.total > 1) return head + " 담당 " + agent.total + "명 중 " + (agent.index + 1) + "번째";
+    if (agent.total === 1) return head + " 담당 1명";
+    return head;
   }
 
-  function agentByPhone(phone) {
-    for (var i = 0; i < AGENTS.length; i++) if (AGENTS[i].p === phone) return AGENTS[i];
-    return null;
-  }
-
-  function currentAgent() {
+  function paintAgentCard() {
+    if (!el.agentCard) return;
     var auto = autoRegion();
-    var region = state.agentRegion || (auto && auto.region) || FALLBACK_REGION;
-    var pool = poolFor(region);
-    if (!pool.length) { region = FALLBACK_REGION; pool = poolFor(region); }
-    var chosen = null;
-    var picked = state.agentPicks[region];
-    if (picked) {
-      for (var i = 0; i < pool.length; i++) if (pool[i].p === picked) { chosen = pool[i]; break; }
-    }
-    var manual = !!chosen;
-    if (!chosen) chosen = pool[0] || null;
-    return { region: region, pool: pool, agent: chosen, manual: manual, auto: auto, overridden: !!state.agentRegion };
-  }
+    var region = agent.region || (auto && auto.region) || FALLBACK_REGION;
 
-  /* 물건지 지역이 다른 지역으로 바뀌면 직접 고른 지역은 풀고 자동 배치로 돌아감 */
-  function noteAutoRegion() {
-    var auto = autoRegion();
-    var key = auto ? auto.region : "";
-    if (!state.agentAutoKey) { state.agentAutoKey = key; return; }
-    if (key && key !== state.agentAutoKey && state.agentRegion) {
-      state.agentRegion = "";
-    }
-    if (key) state.agentAutoKey = key;
-  }
-
-  function agentWhyText(cur) {
-    var n = cur.pool.length;
-    if (cur.overridden) return "지역을 직접 골랐습니다 — " + cur.region + " 담당 " + n + "명";
-    if (cur.manual && cur.auto) return cur.auto.from + " \u2018" + cur.auto.hit + "\u2019 → " + cur.region + " 담당 " + n + "명 중 고른 상담사";
-    if (cur.auto) return cur.auto.from + " \u2018" + cur.auto.hit + "\u2019 → " + cur.region + " 담당 " + n + "명 중 1순위";
-    return "물건지에서 지역을 찾지 못해 " + cur.region + " 1순위로 두었습니다 — [상담사 바꾸기]에서 고를 수 있습니다.";
-  }
-
-  function paintAgent() { if (!el.agentCard) return;
-    var cur = currentAgent();
     if (el.agentRegion) {
-      var hint = REGION_HINT[cur.region] || "";
-      el.agentRegion.innerHTML = esc(cur.region) +
-        (hint ? '<span class="loan__agent-region-hint"> · ' + esc(hint) + '</span>' : "");
+      var hint = REGION_HINT[region] || "";
+      el.agentRegion.innerHTML = esc(region) +
+        (hint ? '<span class="loan__agent-region-hint"> \u00b7 ' + esc(hint) + '</span>' : "");
     }
-    if (el.agentWhy) el.agentWhy.textContent = agentWhyText(cur);
+    if (el.agentWhy) el.agentWhy.textContent = agentWhyText(auto);
 
-    var a = cur.agent;
-    if (!a) {
-      el.agentCard.innerHTML = '<p class="loan__agent-empty">담당 상담사 명단이 아직 불려오지 않았습니다.</p>';
-      return;
+    var a = agent.one;
+    if (a) {
+      el.agentCard.innerHTML =
+        '<div class="loan__agent-name">' + esc(a.name) +
+          (agent.total > 1
+            ? '<span class="loan__agent-badge">' + (agent.index === 0 ? "추천 1순위" : (agent.index + 1) + "번째") + '</span>'
+            : '') +
+          (a.note ? '<span class="loan__agent-note">' + esc(a.note) + '</span>' : '') +
+        '</div>' +
+        '<div class="loan__agent-row">' +
+          '<a class="loan__agent-tel" href="tel:' + esc(a.phone) + '">' + esc(a.display) + '</a>' +
+          '<button type="button" class="loan__agent-copy" data-copy-phone="' + esc(a.display) + '">번호 복사</button>' +
+        '</div>';
+    } else if (agent.error) {
+      el.agentCard.innerHTML = '<p class="loan__agent-empty">' + esc(agent.error) +
+        ' <button type="button" class="loan__agent-retry" data-agent-retry>다시 불러오기</button></p>';
+    } else {
+      el.agentCard.innerHTML = '<p class="loan__agent-empty">담당 상담사를 불러오는 중…</p>';
     }
-    el.agentCard.innerHTML =
-      '<div class="loan__agent-name">' + esc(a.n) +
-        (cur.manual ? '' : '<span class="loan__agent-badge">추천 1순위</span>') +
-        (a.note ? '<span class="loan__agent-note">' + esc(a.note) + '</span>' : '') +
-      '</div>' +
-      '<div class="loan__agent-row">' +
-        '<a class="loan__agent-tel" href="tel:' + esc(a.p) + '">' + esc(a.d) + '</a>' +
-        '<button type="button" class="loan__agent-copy" data-copy-phone="' + esc(a.d) + '">번호 복사</button>' +
-      '</div>';
 
-    if (el.agentPanel && !el.agentPanel.hidden) paintAgentList();
+    if (el.agentToggle) {
+      var many = agent.total > 1;
+      el.agentToggle.hidden = !many;
+      el.agentToggle.style.display = many ? "" : "none";
+      el.agentToggle.disabled = agent.loading;
+      el.agentToggle.textContent = agent.loading ? "바꾸는 중…" : "상담사 바꾸기";
+    }
   }
 
-  function paintAgentChips(cur) {
-    if (!el.agentChips) return;
-    var keys = (AGENT_DATA && AGENT_DATA.regions ? AGENT_DATA.regions.map(function (r) { return r.key; }) : []);
-    el.agentChips.innerHTML = keys.map(function (k) {
-      var n = poolFor(k).length;
-      return '<button type="button" class="loan__agent-chip' + (k === cur.region ? ' is-on' : '') + '" data-region="' + esc(k) + '">' +
-        esc(k) + '<em>' + n + '</em></button>';
-    }).join("");
+  function loadAgent(region, index) {
+    var seq = ++agent.seq;
+    agent.region = region;
+    agent.loading = true;
+    agent.error = "";
+    agent.one = null;
+    agent.total = 0;
+    paintAgentCard();
+
+    var url = AGENT_API + "?region=" + encodeURIComponent(region) + "&index=" + encodeURIComponent(index || 0);
+    fetch(url, { cache: "no-store", headers: { Accept: "application/json" } })
+      .then(function (res) {
+        return res.json().catch(function () { return null; })
+          .then(function (body) { return { ok: res.ok, body: body }; });
+      })
+      .then(function (r) {
+        if (seq !== agent.seq) return;
+        var j = r.body;
+        if (!r.ok || !j || !j.ok) {
+          agent.loading = false;
+          agent.error = (j && j.message) || "담당 상담사를 불러오지 못했습니다.";
+          paintAgentCard();
+          return;
+        }
+        agent.loading = false;
+        agent.total = Number(j.total) || 0;
+        agent.index = Number(j.index) || 0;
+        agent.region = j.region || region;
+        agent.one = j.agent || null;
+        paintAgentCard();
+      })
+      .catch(function () {
+        if (seq !== agent.seq) return;
+        agent.loading = false;
+        agent.error = "네트워크 때문에 담당 상담사를 불러오지 못했습니다.";
+        paintAgentCard();
+      });
   }
 
-  function paintAgentList() {
-    if (!el.agentList) return;
-    var cur = currentAgent();
-    var q = String((el.agentSearch && el.agentSearch.value) || "").replace(/\s+/g, "").trim();
-    var items = q ? AGENTS.filter(function (a) { return a.n.replace(/\s+/g, "").indexOf(q) >= 0; }) : cur.pool;
-    paintAgentChips(cur);
-
-    if (!items.length) {
-      el.agentList.innerHTML = '<p class="loan__agent-empty">' + (q ? "\u2018" + esc(q) + "\u2019 이름이 명단에 없습니다." : "이 지역 담당자가 없습니다.") + '</p>';
-      return;
-    }
-    el.agentList.innerHTML = items.map(function (a) {
-      var on = cur.agent && a.p === cur.agent.p;
-      return '<button type="button" class="loan__agent-item' + (on ? ' is-on' : '') + '" data-phone="' + esc(a.p) + '" data-region="' + esc(a.r) + '">' +
-        '<b>' + esc(a.n) + '</b>' +
-        (q ? '<span class="loan__agent-item-region">' + esc(a.r) + '</span>' : '') +
-        (a.note ? '<span class="loan__agent-item-note">' + esc(a.note) + '</span>' : '') +
-        '<span class="loan__agent-item-tel">' + esc(a.d) + '</span>' +
-        '</button>';
-    }).join("");
-  }
-
-  function setAgentPanel(open) {
-    if (!el.agentPanel || !el.agentToggle) return;
-    el.agentPanel.hidden = !open;
-    el.agentToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    el.agentToggle.textContent = open ? "상담사 목록 닫기" : "상담사 바꾸기";
-    if (open) paintAgentList();
+  /* 물건지 지역이 바뀌면 그 지역 1순위를 다시 받아 온다 */
+  function paintAgent() {
+    if (!el.agentCard) return;
+    var auto = autoRegion();
+    var want = (auto && auto.region) || FALLBACK_REGION;
+    if (want !== agent.region) loadAgent(want, 0);
+    else paintAgentCard();
   }
 
   /* ------------------------------------------------------------
@@ -1057,7 +1030,6 @@
       state.propQuery = String(el.propQuery.value || "").slice(0, 120);
       save();
       paintPreview();
-      noteAutoRegion();
       paintAgent();
     });
     el.propQuery.addEventListener("keydown", function (ev) {
@@ -1156,17 +1128,18 @@
   if (el.sms) {
     el.sms.addEventListener("click", function () {
       if (!readyToSend()) return;
-      var cur = currentAgent();
-      if (!cur.agent) {
-        toast("담당 상담사를 먼저 골라 주세요.", false);
-        setAgentPanel(true);
+      var a = agent.one;
+      if (!a) {
+        toast(agent.loading
+          ? "담당 상담사를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요."
+          : "담당 상담사를 불러와야 보낼 수 있습니다. [다시 불러오기]를 눌러 주세요.", false);
         return;
       }
       var text = formText();
       copyText(text); /* 문자 앱이 안 열릴 때 바로 붙여넣을 수 있게 복사해 둔다 */
-      track("loan_sms", { region: cur.region, manual: cur.manual });
-      openSms(smsLink(cur.agent.p, text));
-      toast(cur.agent.n + " 상담사(" + cur.agent.d + ")에게 문자를 엽니다. 앱이 안 열리면 [문자 내용 복사]를 눌러 주세요.");
+      track("loan_sms", { region: agent.region, order: agent.index + 1 });
+      openSms(smsLink(a.phone, text));
+      toast(a.name + " 상담사(" + a.display + ")에게 문자를 엽니다. 앱이 안 열리면 [문자 내용 복사]를 눌러 주세요.");
     });
   }
 
@@ -1195,53 +1168,25 @@
     });
   }
 
-  /* 상담사 — 바꾸기 · 지역 칩 · 목록 · 번호 복사 */
+  /* 상담사 — 바꾸기(같은 지역 다음 순번) · 번호 복사 · 다시 불러오기 */
   if (el.agentToggle) {
     el.agentToggle.addEventListener("click", function () {
-      setAgentPanel(!!(el.agentPanel && el.agentPanel.hidden));
+      if (agent.loading || agent.total < 2) return;
+      var next = (agent.index + 1) % agent.total;
+      track("loan_agent_next", { region: agent.region, index: next });
+      loadAgent(agent.region, next);
     });
-  }
-
-  if (el.agentChips) {
-    el.agentChips.addEventListener("click", function (ev) {
-      var t = ev.target;
-      while (t && t !== el.agentChips && !(t.getAttribute && t.getAttribute("data-region"))) t = t.parentNode;
-      if (!t || t === el.agentChips) return;
-      state.agentRegion = t.getAttribute("data-region");
-      save();
-      paintAgent();
-      paintAgentList();
-    });
-  }
-
-  if (el.agentList) {
-    el.agentList.addEventListener("click", function (ev) {
-      var t = ev.target;
-      while (t && t !== el.agentList && !(t.getAttribute && t.getAttribute("data-phone"))) t = t.parentNode;
-      if (!t || t === el.agentList) return;
-      var phone = t.getAttribute("data-phone");
-      var region = t.getAttribute("data-region") || "";
-      var a = agentByPhone(phone);
-      if (!a) return;
-      state.agentRegion = region || a.r;
-      state.agentPicks[region || a.r] = a.p;
-      save();
-      paintAgent();
-      paintAgentList();
-      toast(a.n + " 상담사(" + a.d + ")로 정했습니다.");
-      track("loan_agent_pick", { region: a.r });
-    });
-  }
-
-  if (el.agentSearch) {
-    el.agentSearch.addEventListener("input", paintAgentList);
   }
 
   if (el.agentCard) {
     el.agentCard.addEventListener("click", function (ev) {
       var t = ev.target;
-      while (t && t !== el.agentCard && !(t.getAttribute && t.getAttribute("data-copy-phone"))) t = t.parentNode;
+      while (t && t !== el.agentCard && !(t.getAttribute && (t.getAttribute("data-copy-phone") || t.hasAttribute("data-agent-retry")))) t = t.parentNode;
       if (!t || t === el.agentCard) return;
+      if (t.hasAttribute && t.hasAttribute("data-agent-retry")) {
+        loadAgent(agent.region || FALLBACK_REGION, agent.index);
+        return;
+      }
       var v = t.getAttribute("data-copy-phone") || "";
       copyText(v).then(function (ok) {
         toast(ok ? "상담사 번호 " + v + "를 복사했습니다." : "번호 복사가 막혔어요.", ok);
@@ -1288,9 +1233,11 @@
       state.propInfo = null;
       state.areaNote = "";
       state.propState = "idle";
-      state.agentRegion = "";
-      state.agentAutoKey = "";
-      setAgentPanel(false);
+      agent.seq++;
+      agent.region = "";
+      agent.one = null;
+      agent.total = 0;
+      agent.error = "";
       MONEY.forEach(function (k) { state.vals[k] = null; });
       if (el.homes) el.homes.value = "";
       if (el.memo) el.memo.value = "";
@@ -1351,19 +1298,19 @@
     getState: function () { return state; },
     load: loadProperty,
     getAgent: function () {
-      var c = currentAgent();
       return {
-        region: c.region,
-        name: c.agent ? c.agent.n : "",
-        phone: c.agent ? c.agent.d : "",
-        manual: c.manual,
-        pool: c.pool.length,
+        region: agent.region,
+        name: agent.one ? agent.one.name : "",
+        phone: agent.one ? agent.one.phone : "",
+        order: agent.total ? agent.index + 1 : 0,
+        pool: agent.total,
+        loading: agent.loading,
+        error: agent.error,
         why: el.agentWhy ? el.agentWhy.textContent : ""
       };
     },
     smsHref: function () {
-      var c = currentAgent();
-      return c.agent ? smsLink(c.agent.p, formText()) : "";
+      return agent.one ? smsLink(agent.one.phone, formText()) : "";
     }
   };
 })();

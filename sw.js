@@ -1,19 +1,18 @@
 /* 즐부 허브 서비스 워커 — 셸은 캐시, 문서는 네트워크 우선 */
-const VERSION = "zlbu-hub-v2.5.58";
+const VERSION = "zlbu-hub-v2.5.59";
 
 const SHELL = [
   "./",
   "./index.html",
   "./books.html",
   "./support.html",
-  "./styles.css?v=264",
+  "./styles.css?v=266",
   "./app.js",
   "./videos.js",
   "./auctions.js",
   "./auction.js",
   "./analyze.js?v=8",
-  "./loan-agents.js?v=1",
-  "./loan.js?v=13",
+  "./loan.js?v=14",
   "./tools.js?v=254",
   "./deed.js?v=232",
   "./stats.js?v=3",
