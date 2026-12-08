@@ -1,0 +1,37 @@
+/* 즐부 응원 페이지 — 응원 댓글(방명록) 스타일
+   support.html 의 다크 네이비·골드 토큰(--navy/card/gold/muted…)을 그대로 씁니다. */
+
+.cheer{margin-top:14px}
+.cheer__form{display:flex;flex-direction:column;gap:12px}
+.cheer__amounts{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line-soft);background:rgba(255,255,255,.035);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;padding:8px 12px;border-radius:999px;transition:border-color .16s,background .16s,color .16s}
+.chip:hover{border-color:rgba(217,178,106,.34)}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:#221806;background:linear-gradient(180deg,var(--gold-light),var(--gold));box-shadow:0 1px 0 rgba(255,255,255,.35) inset}
+.cheer__custom{display:flex;align-items:center;gap:8px;margin-top:2px}
+.cheer__custom input{flex:1 1 auto;min-width:0;background:rgba(7,13,23,.72);border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;color:var(--text);font-size:15px;font-weight:800;font-family:var(--mono)}
+.cheer__custom input:focus{outline:none;border-color:var(--gold)}
+.cheer__custom i{font-style:normal;color:var(--muted);font-weight:700;font-size:13px}
+/* 허니팟 — 사람에게는 보이지 않는 칸 */
+.cheer__hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.cheer__submit{grid-column:1 / -1}
+.cheer__submit[aria-busy="true"]{opacity:.62}
+.cheer__status{margin-top:-2px;font-size:12px;line-height:1.6;color:var(--muted-2);min-height:16px}
+.cheer__status[data-bad="1"]{color:#ffb59a}
+.cheer__status[data-good="1"]{color:var(--gold-light)}
+
+.cheer__list{margin-top:6px;border-top:1px solid var(--line-soft);padding-top:14px;display:flex;flex-direction:column;gap:9px}
+.cheer__empty{margin:0;padding:14px 0;text-align:center;font-size:12.5px;color:var(--muted-2)}
+.cheer-item{border:1px solid var(--line-soft);background:rgba(255,255,255,.024);border-radius:13px;padding:12px 13px}
+.cheer-item--new{border-color:rgba(217,178,106,.5);background:linear-gradient(180deg,rgba(243,221,166,.1),rgba(217,178,106,.04))}
+.cheer-item__head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cheer-item__name{font-size:13px;font-weight:800;color:var(--text);letter-spacing:-.01em}
+.cheer-badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px 4px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:-.01em;color:#241a07;background:linear-gradient(180deg,var(--gold-light),var(--gold));box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
+.cheer-badge--cheer{color:var(--gold-light);background:rgba(217,178,106,.13);border:1px solid rgba(217,178,106,.32);box-shadow:none;font-weight:800}
+.cheer-item__date{font-size:11px;color:var(--muted-2);font-variant-numeric:tabular-nums;margin-left:auto}
+.cheer-item__msg{margin:7px 0 0;font-size:13.2px;color:var(--muted);line-height:1.72;white-space:pre-wrap;word-break:break-word}
+.cheer-item__del{appearance:none;border:1px solid rgba(255,122,60,.36);background:rgba(255,122,60,.08);color:#ffcbb3;font-family:inherit;font-size:11px;font-weight:800;padding:4px 9px;border-radius:9px;margin-top:9px}
+.cheer-item__del:hover{background:rgba(255,122,60,.16)}
+.cheer__more{appearance:none;margin-top:4px;padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--gold-light);font-family:inherit;font-size:12.5px;font-weight:800}
+.cheer__more[hidden]{display:none}
+.cheer__admin{margin:0 0 2px;font-size:11.5px;color:var(--gold);font-weight:800}
+.cheer__admin[hidden]{display:none}
