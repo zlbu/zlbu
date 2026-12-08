@@ -157,9 +157,14 @@
   loadOwned();
   loadBadges();
   if (hasBridge) {
-    /* 다리는 이미 붙어 있지만 첫 연결에 시간이 걸립니다. 조회를 한 번 당깁니다. */
-    setTimeout(sync, 60);
-    setTimeout(sync, 1200);
+    /* 앱 연결은 페이지가 뜨기 전에 끝나 있을 수 있어 첫 응답을 놓칠 수 있습니다.
+       그래서 잠깐 동안 몇 번 더 물어봅니다(상품 조회는 값싼 호출입니다). */
+    var tries = 0;
+    (function ping() {
+      sync();
+      if (++tries < 6) setTimeout(ping, 700);
+    })();
+    window.addEventListener("load", function () { setTimeout(sync, 200); });
   }
 
   window.ZlbuPay = {
