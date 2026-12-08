@@ -6,7 +6,8 @@
  *   window.ZlbuBilling.syncProducts()        상품 목록·가격 다시 조회
  * 네이티브 → 웹 콜백 (window.ZlbuBillingReceive):
  *   onStoreReady(productsJson)   [{"id":"zlbu_pdf_gyeongmae","price":"₩10,000","title":"경매근육 PDF"}, ...]
- *   onPurchase(sku, state)       state = "consumed"(후원) | "owned"(전자책)
+ *   onPurchase(sku, state, purchaseToken)  state = "consumed"(후원) | "owned"(전자책)
+ *                                          purchaseToken 은 앱이 넘겨줄 때만 있다(서버 구매 확인용)
  *   onPurchaseFailed(sku, message)
  *   onRestore(ownedJson)         ["zlbu_pdf_gyeongmae", ...]
  *
@@ -137,11 +138,11 @@
       }
       emit("ready", { catalog: catalog });
     },
-    onPurchase: function (sku, state) {
+    onPurchase: function (sku, state, purchaseToken) {
       pending = null;
       markOwned(sku);
       markSupport(sku);
-      emit("purchase", { productId: sku, state: state || "owned" });
+      emit("purchase", { productId: sku, state: state || "owned", token: purchaseToken || "" });
     },
     onPurchaseFailed: function (sku, message) {
       pending = null;

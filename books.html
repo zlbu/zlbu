@@ -11,13 +11,13 @@
   gtag('config', 'G-GEZ2Y9KWJ4');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>즐부 책 PDF 직접 구매 — 경매근육·임대근육·아무것도 아닌 암 | 즐부</title>
-<meta name="description" content="즐부가 쓴 책을 PDF로 직접 받으세요. 『경매근육』 10,000원 · 『임대근육』 12,000원 · 2부작 세트 16,900원 · 『아무것도 아닌 암(앎)』 10,000원. 카카오뱅크 계좌이체, 입금 확인 후 메일로 PDF 발송. 카드결제는 페이앱 연결 준비 중.">
+<title>즐부 책 PDF 직접 구매 — 경매근육·임대근육·1억 근육 | 즐부</title>
+<meta name="description" content="즐부가 쓴 책을 PDF로 직접 받으세요. 카드·간편결제는 결제가 끝나면 그 자리에서 바로 내려받습니다. 『경매근육』 10,000원 · 『임대근육』 12,000원 · 2부작 세트 16,900원 · 『아무것도 아닌 암(앎)』 10,000원 · 『1억 근육』 12,000원.">
 <meta name="theme-color" content="#070d17">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="즐부 책 PDF 직접 구매">
-<meta property="og:description" content="경매근육·임대근육·아무것도 아닌 암을 PDF로 바로. 계좌이체 후 메일로 받습니다.">
+<meta property="og:description" content="경매근육·임대근육·1억 근육·아무것도 아닌 암을 PDF로 바로. 카드로 결제하면 그 자리에서 내려받습니다.">
 <meta property="og:image" content="https://zlbu.github.io/zlbu/assets/og-cover.jpg">
 <meta property="og:url" content="https://zlbu.github.io/zlbu/books.html">
 <meta property="og:locale" content="ko_KR">
@@ -248,6 +248,16 @@ p{margin:0}
 .paidNote span{color:#b9d9cb}
 .paidNote__btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 
+/* 결제 직후 내려받기 */
+.dl{display:grid;gap:8px;margin-top:12px}
+.dl__list{display:grid;gap:8px}
+.dl__item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid rgba(217,178,106,.42);background:linear-gradient(160deg,rgba(217,178,106,.16),rgba(255,255,255,.03));text-decoration:none}
+.dl__item:hover{border-color:rgba(243,221,166,.7)}
+.dl__t{font-size:14px;font-weight:800;color:#fff}
+.dl__m{grid-column:1;font-size:11.5px;color:var(--muted)}
+.dl__go{grid-column:2;grid-row:1 / span 2;font-size:12.5px;font-weight:900;color:#0a1220;background:var(--gold-light);border-radius:999px;padding:9px 15px;white-space:nowrap}
+.dl__note{margin-top:2px;font-size:12px;color:var(--muted);line-height:1.7}
+
 /* ---------- 토스트 ---------- */
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:120;max-width:calc(100% - 32px);padding:12px 16px;border-radius:999px;background:rgba(10,18,32,.97);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)}
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
@@ -295,7 +305,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     <p class="eyebrow">즐부 책 · PDF 직접 구매</p>
     <h1>책은 여기서,<br><em>PDF로 바로</em> 받습니다</h1>
     <p class="hero__desc">
-      서점을 거치지 않고 즐부가 직접 보냅니다. <b>카드·간편결제(페이앱)</b>는 주문서에서 바로 결제하고, <b>계좌이체</b>는 보내고 나서 주문서를 카톡·메일로 주세요. 확인하는 대로 PDF를 메일로 보내드립니다.
+      서점을 거치지 않고 즐부가 직접 보냅니다. <b>카드·간편결제(페이앱)</b>로 결제하면 <b>그 자리에서 바로 PDF를 내려받습니다.</b> <b>계좌이체</b>는 보내고 나서 주문서를 카톡·메일로 주시면 확인하는 대로 보내드립니다.
     </p>
     <div class="hero__stats" role="list">
       <div class="hero__stat" role="listitem"><b id="statOn">4종</b><span>바로 구매</span></div>
@@ -303,23 +313,34 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       <div class="hero__stat" role="listitem"><b>계좌이체 · 카드</b><span>페이앱 간편결제</span></div>
     </div>
     <div class="appNote" id="appNote" hidden>
-      지금은 <b>즐부 앱 안</b>에서 열렸습니다. 앱에서는 <b>구글 플레이 인앱결제</b>로 바로 사고,
-      결제가 끝나면 결제하신 <b>구글 계정 메일</b>로 PDF를 보내 드립니다.
+      지금은 <b>즐부 앱 안</b>에서 열렸습니다. 앱에서는 <b>구글 플레이 인앱결제</b>로 삽니다.
+      결제가 끝나면 PDF를 보내 드리고, 앱이 새 버전이면 이 화면에서 <b>바로 내려받을 수도</b> 있습니다.
       <span id="appNoteUpdate" hidden>이 앱 버전에서는 결제가 열리지 않습니다. 앱을 <b>최신 버전(1.0.2 이상)</b>으로 업데이트해 주세요.</span>
       교보eBook·알라딘·예스24 링크는 앱에서도 그대로 열립니다.
     </div>
   </section>
 
-  <!-- ================= 결제 완료 후 ================= -->
+  <!-- ================= 결제 완료 후 : 바로 내려받기 ================= -->
   <section class="sec" id="paid" hidden>
     <div class="paidNote" id="paidNote">
-      <b>결제를 마치고 돌아오셨습니다.</b>
-      <span>페이앱 결제 내역으로 확인하고, 적어 주신 메일로 PDF를 보내드립니다. 메일이 오지 않으면 카카오톡 채널이나 iuuime@naver.com으로 알려 주세요.</span>
+      <b id="paidTitle">결제를 마치고 돌아오셨습니다.</b>
+      <span id="paidText">페이앱 결제 내역으로 확인하고, 적어 주신 메일로 PDF를 보내드립니다. 메일이 오지 않으면 카카오톡 채널이나 iuuime@naver.com으로 알려 주세요.</span>
+      <div class="dl" id="dlBox" hidden>
+        <div class="dl__list" id="dlList"></div>
+        <p class="dl__note">내려받기가 저절로 시작되지 않으면 위 버튼을 눌러 주세요. 이 링크는 결제한 브라우저에 30일 동안 남아, 나중에 다시 받을 수도 있습니다.</p>
+      </div>
       <div class="paidNote__btns">
-        <a class="btn btn--kakao btn--sm" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 주문 확인</a>
+        <a class="btn btn--kakao btn--sm" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 문의</a>
         <a class="btn btn--ghost btn--sm" href="books.html">책 목록으로</a>
       </div>
     </div>
+  </section>
+
+  <!-- ================= 이미 산 PDF 다시 받기 ================= -->
+  <section class="sec" id="myBooks" hidden>
+    <h2>구매한 PDF 다시 받기</h2>
+    <p class="sec__sub">결제할 때 만들어진 내려받기 링크입니다. 30일 동안 이 브라우저에서 다시 쓸 수 있습니다.</p>
+    <div class="dl__list" id="myDl"></div>
   </section>
 
   <!-- ================= 구글 플레이 결제 완료 (앱) ================= -->
@@ -327,8 +348,11 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     <div class="paidNote" id="playDoneNote">
       <b>결제가 끝났습니다.</b>
       <span id="playDoneText">결제 내용을 확인하고 PDF를 보내 드립니다.</span>
+      <div class="dl" id="playDlBox" hidden>
+        <div class="dl__list" id="playDl"></div>
+      </div>
       <div class="paidNote__btns">
-        <a class="btn btn--kakao btn--sm" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 주문 확인</a>
+        <a class="btn btn--kakao btn--sm" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener">카톡으로 문의</a>
         <a class="btn btn--ghost btn--sm" href="books.html">책 목록으로</a>
       </div>
     </div>
@@ -337,11 +361,11 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   <!-- ================= 진행 순서 ================= -->
   <section class="sec" data-web-only>
     <h2>세 단계면 끝납니다</h2>
-    <p class="sec__sub">담기로 여러 권을 한 번에 주문할 수 있습니다. 『경매근육』과 『임대근육』을 같이 담으면 <b>세트가 16,900원</b>이 자동으로 적용됩니다.</p>
+    <p class="sec__sub">담기로 여러 권을 한 번에 주문할 수 있습니다. 『경매근육』과 『임대근육』을 같이 담으면 <b>세트가 16,900원</b>이 자동으로 적용됩니다. 카드·간편결제는 <b>결제가 끝나는 순간 바로 PDF가 내려받아집니다.</b></p>
     <div class="steps3">
       <div class="step3"><span class="step3__no">1</span><div><b>책 고르기</b><span>카드에서 [담기] 또는 [바로 구매]. 두 권을 담으면 세트 할인이 붙습니다.</span></div></div>
       <div class="step3"><span class="step3__no">2</span><div><b>결제하고 주문서 보내기</b><span>카드·간편결제는 주문서에서 바로 결제. 계좌이체는 [계좌번호와 금액 복사]로 송금한 뒤 [카톡으로 주문 보내기]나 [메일로 주문하기].</span></div></div>
-      <div class="step3"><span class="step3__no">3</span><div><b>PDF 받기</b><span>입금과 주문서가 확인되면 PDF를 메일로 보내드립니다. 받은 파일은 계속 보관하실 수 있습니다.</span></div></div>
+      <div class="step3"><span class="step3__no">3</span><div><b>PDF 받기</b><span>카드·간편결제는 결제 직후 이 화면에서 바로 내려받습니다(30일 동안 다시 받을 수 있습니다). 계좌이체는 주문서를 확인한 뒤 보내 드립니다.</span></div></div>
     </div>
   </section>
 
@@ -496,7 +520,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
           <button class="btn btn--primary" id="payCard" type="button" data-ga="pay_card">카드로 결제</button>
           <button class="btn btn--ghost" id="payEtc" type="button" data-ga="pay_etc">휴대폰·계좌이체·PAYCO</button>
         </div>
-        <p class="pg__note">결제창은 페이앱으로 열립니다. 결제를 마치면 매출전표가 뜨고, 확인하는 대로 PDF를 메일로 보내드립니다. 카카오페이·네이버페이는 판매자 설정 뒤에 열립니다.</p>
+        <p class="pg__note">결제창은 페이앱으로 열립니다. 결제가 끝나면 이 화면으로 돌아와 <b>바로 PDF를 내려받습니다.</b> 링크는 30일 동안 남습니다. 카카오페이·네이버페이는 판매자 설정 뒤에 열립니다.</p>
       </div>
 
       <p class="ordiv"><span>또는 계좌이체</span></p>
@@ -565,6 +589,16 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       meta: ["361쪽", "공저 리원"], cover: "assets/book-am.jpg",
       badge: "판매 중", badgeType: "on" },
 
+    { id: "1eok", cat: "realty", state: "on", price: 12000,
+      title: "1억 근육", sub: "그 어떤 상황에서도 다시 일어설 수 있는 부의 기초 체력 — 쏭북스 출간본 PDF",
+      meta: ["296쪽", "PDF", "쏭북스 출간"], cover: "assets/book-1eok.jpg",
+      badge: "판매 중", badgeType: "on",
+      stores: [
+        ["교보문고", "https://product.kyobobook.co.kr/detail/S000216210464"],
+        ["알라딘", "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644"],
+        ["예스24", "https://www.yes24.com/product/goods/144484222"]
+      ] },
+
     { id: "gs", cat: "exam", state: "soon",
       title: "GS AI시대의 학생부와 대학입시", sub: "수능시험의 종말 — 생기부 기록을 만드는 질문·답변 연습",
       meta: ["346쪽", "생기부 1주 → 질문 3단 → 90초 답변"], cover: "assets/book-gs.jpg",
@@ -583,17 +617,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     { id: "csat-ko", cat: "exam", state: "soon",
       title: "수능국어 10년치 고전문학 문제지", sub: "고전시가·고전산문 66세트 · 296문항",
       meta: ["129쪽", "2018~2027학년도 30회차"], cover: "assets/book-csat-ko.jpg",
-      badge: "출간 준비", badgeType: "soon" },
-
-    { id: "1eok", cat: "store", state: "store",
-      title: "1억 근육", sub: "그 어떤 상황에서도 다시 일어설 수 있는 부의 기초 체력",
-      meta: ["296쪽", "쏭북스", "종이책 19,800원"], cover: "assets/book-1eok.jpg",
-      badge: "외부 출판", badgeType: "out",
-      stores: [
-        ["교보문고", "https://product.kyobobook.co.kr/detail/S000216210464"],
-        ["알라딘", "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644"],
-        ["예스24", "https://www.yes24.com/product/goods/144484222"]
-      ] }
+      badge: "출간 준비", badgeType: "soon" }
   ];
 
   function byId(id) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i]; return null; }
@@ -663,13 +687,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   }
 
   function buyHTML(p) {
-    if (p.state === "store") {
-      var s = '<div class="bk__store">';
-      for (var i = 0; i < (p.stores || []).length; i++) {
-        s += '<a href="' + p.stores[i][1] + '" target="_blank" rel="noopener" data-ga="store_' + p.id + '">' + p.stores[i][0] + '</a>';
-      }
-      return s + '</div>';
-    }
+    if (p.state === "store") return storeHTML(p, '');
     if (p.state === "soon") {
       return '<div class="bk__buy"><div class="bk__price"><span>가격 확정 중</span></div>' +
              '<a class="btn btn--ghost btn--sm" href="' + KAKAO + '" target="_blank" rel="noopener" data-ga="ask_' + p.id + '">출간 알림 받기</a></div>' +
@@ -680,7 +698,17 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     if (IS_APP) return inAppBuyHTML(p, price);
     return '<div class="bk__buy">' + price +
       '<button class="btn btn--ghost btn--sm" type="button" data-add="' + p.id + '" aria-pressed="false">담기</button>' +
-      '<button class="btn btn--primary btn--sm" type="button" data-buy="' + p.id + '">바로 구매</button></div>';
+      '<button class="btn btn--primary btn--sm" type="button" data-buy="' + p.id + '">바로 구매</button></div>' +
+      (p.stores && p.stores.length ? storeHTML(p, '종이책') : '');
+  }
+
+  /* 종이책은 서점에서도 살 수 있다 — PDF 를 바로 사는 카드 아래에 작게 붙인다. */
+  function storeHTML(p, label) {
+    var s = '<div class="bk__store">' + (label ? '<span style="font-size:11px;color:var(--muted-2);align-self:center">' + label + '</span>' : '');
+    for (var i = 0; i < (p.stores || []).length; i++) {
+      s += '<a href="' + p.stores[i][1] + '" target="_blank" rel="noopener" data-ga="store_' + p.id + '">' + p.stores[i][0] + '</a>';
+    }
+    return s + '</div>';
   }
 
   /* 앱 안 — 구글 플레이 인앱결제. 상품이 아직 Play Console 에 없으면 안내만 보입니다. */
@@ -696,7 +724,8 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
         '구글 플레이로 구매 · ' + PAY.priceText(pid) + '</button></div>'; }
     if (PAY && PAY.hasBridge()) {
       return '<div class="bk__buy">' + price +
-        '<span class="bk__soonNote" style="margin:0">앱 결제 준비 중입니다</span></div>';
+        '<span class="bk__soonNote" style="margin:0">' + (p.stores && p.stores.length ? '앱 결제 준비 중 — 종이책은 서점에서' : '앱 결제 준비 중입니다') + '</span></div>' +
+        (p.stores && p.stores.length ? storeHTML(p, '') : '');
     }
     return '<div class="bk__buy">' + price +
       '<a class="btn btn--ghost btn--sm" href="' + PLAY_APP_URL + '" target="_blank" rel="noopener">앱 업데이트하고 사기</a></div>';
@@ -920,6 +949,9 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     var btn = method === "card" ? payCard : payEtc;
     var label = btn.textContent;
     var payload = {
+      /* 금액과 돌아올 주소는 서버가 다시 계산해 정한다(브라우저 값을 믿지 않는다).
+         items 를 보내면 결제 확인 뒤 바로 PDF 내려받기 링크가 만들어진다. */
+      items: items.map(function (p) { return p.id; }),
       goodname: payGoodname(),
       price: c.total,
       phone: digitsPhone,
@@ -929,8 +961,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       method: method,
       openpaytype: method,
       memo: ("입금자명 " + buyer.value.trim()).slice(0, 80),
-      source: "books",
-      ret: location.origin + location.pathname + "?paid=1"
+      source: "books"
     };
     payBusy = true;
     payCard.disabled = true; payEtc.disabled = true;
@@ -983,11 +1014,37 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     var p = PRODUCTS.filter(function (x) { return PLAY_PIDS[x.id] === productId; })[0];
     var name = p ? ("『" + p.title + "』 ") : "";
     if (txt) {
-      txt.innerHTML = name + "결제가 끝났습니다. <b>결제하신 구글 계정의 메일</b>로 PDF를 1영업일 안에 보내 드립니다." +
+      txt.innerHTML = name + "결제가 끝났습니다. <b>결제하신 구글 계정의 메일</b>로 PDF를 보내 드리고," +
+        " 앱이 새 버전이면 이 화면에서 바로 내려받을 수도 있습니다." +
         " 다른 메일로 받으시려면 카카오톡 채널로 알려 주세요. 영수증과 환불은 Google Play 구매 내역에서 처리됩니다.";
     }
     sec.hidden = false;
     try { sec.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+  }
+
+  /* 앱 구매 — 앱이 구매 토큰까지 넘겨주는 새 버전이면 서버가 구글 플레이에 확인하고
+     바로 내려받기 링크를 만들어 준다. 토큰을 주지 않는 버전이면 메일 발송 안내로 가는다. */
+  var GRANT_API = "https://zlbu-auction-api.vercel.app/api/book-grant";
+  function tryAppGrant(detail) {
+    if (!detail || !detail.token) return;
+    var book = null;
+    for (var i = 0; i < PRODUCTS.length; i++) if (PLAY_PIDS[PRODUCTS[i].id] === detail.productId) book = PRODUCTS[i];
+    if (!book) return;
+    fetch(GRANT_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sku: detail.productId, token: detail.token })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.t) return;
+      var ids = j.books && j.books.length ? j.books : [book.id];
+      var n = renderDl(document.getElementById("playDl"), ids, j.t);
+      if (!n) return;
+      rememberOrder(j.t, ids);
+      document.getElementById("playDlBox").hidden = false;
+      var txt = document.getElementById("playDoneText");
+      if (txt) txt.innerHTML = "결제가 끝났습니다 — <b>아래에서 바로 내려받으세요.</b> 영수증과 환불은 Google Play 구매 내역에서 처리됩니다.";
+      setTimeout(autoDownload, 700);
+    }).catch(function () {});
   }
 
   if (PAY) {
@@ -995,9 +1052,10 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     window.addEventListener("zlbu:purchase", function (ev) {
       var d = ev.detail || {};
       track("books_play_ok", { product: d.productId || "" });
-      showToast("결제가 끝났습니다 — PDF를 보내 드립니다", false);
+      showToast("결제가 끝났습니다", false);
       render();
       showPlayDone(d.productId);
+      tryAppGrant(d);
     });
     window.addEventListener("zlbu:error", function (ev) {
       var d = ev.detail || {};
@@ -1006,6 +1064,106 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       render();
     });
     PAY.restore();
+  }
+
+  /* ---------- 결제 완료 → 바로 내려받기 ----------
+     페이앱이 결제를 승인하면 /api/book-return 이 결제를 확인하고 다운로드 토큰을 달아
+     books.html?paid=1&t=<토큰>&b=<책,책> 으로 돌려보낸다. 그 토큰으로만 PDF 를 받는다.
+     토큰은 30일짜리라 브라우저에 남겨 두면 나중에 다시 받을 수 있다. */
+  var DL_API = "https://zlbu-auction-api.vercel.app/api/book-download";
+  var ORDER_KEY = "zlbu.bookOrder";
+
+  function dlHref(token, id) {
+    return DL_API + "?t=" + encodeURIComponent(token) + "&i=" + encodeURIComponent(id);
+  }
+
+  function renderDl(box, ids, token) {
+    if (!box) return 0;
+    var html = "", n = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var p = byId(ids[i]);
+      if (!p) continue;
+      n++;
+      html += '<a class="dl__item" href="' + dlHref(token, ids[i]) + '" data-dl="' + ids[i] + '">' +
+        '<span class="dl__t">『' + p.title + '』</span>' +
+        '<span class="dl__m">PDF · ' + (p.meta[0] || "") + '</span>' +
+        '<span class="dl__go">내려받기</span></a>';
+    }
+    box.innerHTML = html;
+    return n;
+  }
+
+  function rememberOrder(token, ids) {
+    try { localStorage.setItem(ORDER_KEY, JSON.stringify({ t: token, b: ids, at: Date.now() })); } catch (e) {}
+  }
+  function recallOrder() {
+    try {
+      var o = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+      if (o && o.t && o.b && o.b.length) return o;
+    } catch (e) {}
+    return null;
+  }
+
+  function autoDownload() {
+    var a = document.querySelector('#dlList a[data-dl]');
+    if (!a) return;
+    try { a.click(); } catch (e) {}
+    showToast("PDF 내려받기를 시작했습니다");
+  }
+
+  var PAYFAIL = {
+    verify: "결제 정보를 확인하지 못했습니다",
+    price: "결제 금액이 주문과 달라 확인이 필요합니다",
+    "8": "결제가 취소되었습니다",
+    "9": "결제가 취소되었습니다",
+    "32": "결제가 취소되었습니다",
+    "64": "결제가 취소되었습니다",
+    "70": "부분 취소된 결제입니다",
+    "71": "부분 취소된 결제입니다"
+  };
+
+  function showPaid() {
+    var sec = document.getElementById("paid");
+    if (!sec) return;
+    var q = {};
+    try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+    var titleEl = document.getElementById("paidTitle");
+    var textEl = document.getElementById("paidText");
+    var box = document.getElementById("dlBox");
+    var token = q.t || "";
+    var ids = (q.b || "").split(",").filter(Boolean);
+
+    if (q.payfail) {
+      titleEl.textContent = "결제를 마치지 못했습니다";
+      textEl.textContent = (PAYFAIL[q.payfail] || "결제 상태를 확인하지 못했습니다") +
+        ". 돈이 나갔는데 이 화면이 보이면 카카오톡 채널로 알려 주세요 — 확인해서 바로 보내 드립니다.";
+      track("books_paid_fail", { reason: q.payfail });
+    } else if (q.vbank === "1") {
+      titleEl.textContent = "입금을 기다리고 있습니다";
+      textEl.textContent = "가상계좌로 주문하셨습니다. 입금이 확인되면 페이앱이 알려 주고, 그때 PDF 내려받기가 열립니다. 급하시면 카카오톡 채널로 알려 주세요.";
+    } else if (q.check === "1") {
+      titleEl.textContent = "결제를 확인하고 있습니다";
+      textEl.textContent = "결제 정보를 받지 못했습니다. 1~2분 뒤 페이앱 알림이 도착하면 카카오톡으로 내려받기 링크를 보내 드립니다. 돈이 나갔는데 아무 연락이 없으면 채널로 알려 주세요.";
+      track("books_paid_check", { order: q.o || "" });
+    } else if (token) {
+      var n = renderDl(document.getElementById("dlList"), ids, token);
+      if (n) {
+        rememberOrder(token, ids);
+        titleEl.textContent = "결제가 끝났습니다 — 바로 내려받으세요";
+        textEl.textContent = "아래에서 PDF를 내려받으실 수 있습니다. 결제 영수증은 페이앱에서 보내 드린 문자·메일로 확인하실 수 있습니다.";
+        box.hidden = false;
+        track("books_paid_done", { n: n, order: q.o || "" });
+        setTimeout(autoDownload, 900);
+      } else {
+        titleEl.textContent = "결제는 확인되었습니다";
+        textEl.textContent = "책 정보를 읽지 못했습니다. 카카오톡 채널로 알려 주시면 바로 보내 드립니다.";
+      }
+    } else {
+      titleEl.textContent = "결제를 마치고 돌아오셨습니다";
+      textEl.textContent = "결제 내역을 확인하고 있습니다. 잠시 뒤에도 내려받기 버튼이 보이지 않으면 카카오톡 채널이나 iuuime@naver.com으로 알려 주세요.";
+    }
+    sec.hidden = false;
+    try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
   }
 
   /* ---------- 앱(WebView) 안 분기 ---------- */
@@ -1022,11 +1180,18 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   document.getElementById("statOn").textContent = PRODUCTS.filter(function (p) { return p.state === "on"; }).length + "종";
   document.getElementById("statSoon").textContent = PRODUCTS.filter(function (p) { return p.state === "soon"; }).length + "종";
 
-  /* 페이앱 결제를 마치고 returnurl(?paid=1)로 돌아온 경우 */
+  /* 페이앱 결제를 마치고 돌아온 경우 (?paid=1[&t=…]) */
   if (/[?&]paid=1(?:&|$)/.test(location.search)) {
-    var paidSec = document.getElementById("paid");
-    if (paidSec) paidSec.hidden = false;
+    showPaid();
     track("books_paid_return", {});
+  } else {
+    /* 예전에 결제한 PDF 가 이 브라우저에 남아 있으면 다시 받을 길을 열어 둔다. */
+    var prev = recallOrder();
+    if (prev) {
+      var box = document.getElementById("myDl");
+      var cnt = renderDl(box, prev.b, prev.t);
+      if (cnt) document.getElementById("myBooks").hidden = false;
+    }
   }
 
   track("books_open", {
