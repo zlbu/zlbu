@@ -783,19 +783,35 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   }
 
   /* ---------- 담기 / 바로 구매 ---------- */
+  /* 세트와 낱권이 겹치지 않게 — 서버도 '세트'를 두 권으로 풀어 계산하므로 화면도 같게 맞춘다. */
+  var SET_MEMBERS = { gyeongmae: 1, imdae: 1 };
+  function addItem(id) {
+    if (selected[id]) { delete selected[id]; return; }
+    selected[id] = true;
+    if (id === "set") {
+      delete selected.gyeongmae; delete selected.imdae;
+      showToast("세트로 담았습니다 — 경매근육·임대근육 두 권이 함께 옵니다");
+    } else if (SET_MEMBERS[id] && selected.set) {
+      delete selected.set;
+      showToast("낱권으로 바꿔 담았습니다");
+    }
+  }
+
   booksEl.addEventListener("click", function (ev) {
     var t = ev.target;
     var add = t.closest ? t.closest("[data-add]") : null;
     var buy = t.closest ? t.closest("[data-buy]") : null;
     if (add) {
       var id = add.getAttribute("data-add");
-      if (selected[id]) delete selected[id]; else selected[id] = true;
+      addItem(id);
       track("books_select", { id: id, on: !!selected[id] });
       paintSelection();
       return;
     }
     if (buy) {
       var bid = buy.getAttribute("data-buy");
+      if (bid === "set") { delete selected.gyeongmae; delete selected.imdae; }
+      else if (SET_MEMBERS[bid]) delete selected.set;
       selected[bid] = true;
       track("books_buy_now", { id: bid });
       paintSelection();
