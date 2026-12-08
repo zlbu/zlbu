@@ -308,7 +308,7 @@
   var COPIED_LABEL = IS_APP ? "앱 다운로드 링크가 복사되었어요!" : "초대 링크가 복사되었어요!";
   var SHARE_NOTE = "친구·수강생에게 보내면 이 도구함이 그대로 열립니다";
   var SHARE_TITLE = "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
-  var SHARE_TEXT = "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 서류 생성기 — 회원가입 없이 무료";
+  var SHARE_TEXT = "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 준비서류·비용 안내 — 회원가입 없이 무료";
 
   var toastEl = document.getElementById("toast");
   var toastTimer = 0;
