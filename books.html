@@ -252,9 +252,11 @@ p{margin:0}
   .books{grid-template-columns:1fr}
   .bk{grid-template-columns:112px 1fr;padding:20px}
   .bk__cover{width:112px}
-  body{padding-bottom:40px}
-  .dock{display:none}
-  .toast{bottom:28px}
+  body{padding-bottom:110px}
+  .dock{left:50%;right:auto;bottom:20px;max-width:560px;border-radius:999px;border:1px solid rgba(217,178,106,.3);box-shadow:0 22px 44px -20px rgba(0,0,0,.95);transform:translate(-50%,150%)}
+  .dock.is-on{transform:translate(-50%,0)}
+  .dock__in{padding:0 12px}
+  .toast{bottom:110px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
@@ -694,7 +696,7 @@ p{margin:0}
     }
     if (buy) {
       var bid = buy.getAttribute("data-buy");
-      selected = {}; selected[bid] = true;
+      selected[bid] = true;
       track("books_buy_now", { id: bid });
       paintSelection();
       openSheet();
