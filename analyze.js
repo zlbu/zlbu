@@ -845,7 +845,8 @@
     if (building && r.address.lot && r.address.lot.indexOf(building) !== -1) building = "";
     var addrValue = '<b>' + esc(r.address.lot || "주소 확인 필요") + "</b>" +
       (building ? ' <span class="an-dim">' + esc(building) + "</span>" : "");
-    var addrSub = (r.address.area ? "면적 " + esc(r.address.area) + "<br>" : "") +
+    var areaHasSize = r.address.area && String(r.address.area).indexOf("㎡") !== -1;
+    var addrSub = (areaHasSize ? "면적 " + esc(r.address.area) + "<br>" : "") +
       "도로명 " + (r.address.road
         ? esc(r.address.road)
         : pendingHtml("확인 중 · 매각물건명세서 표시 기준"));
@@ -1089,7 +1090,7 @@
     var building = r.address.building || "";
     if (building && r.address.lot && r.address.lot.indexOf(building) !== -1) building = "";
     L.push(" · " + (r.address.lot || "확인 필요") + (building ? " " + building : ""));
-    if (r.address.area) L.push(" · 면적 " + r.address.area);
+    if (r.address.area && String(r.address.area).indexOf("㎡") !== -1) L.push(" · 면적 " + r.address.area);
     L.push(" · 도로명 " + (r.address.road || "확인 중(매각물건명세서)"));
 
     L.push("2. 최선순위권리 · 보증금");
@@ -1327,8 +1328,10 @@
       }
       var merged = item && !crossCourt ? buildReport(item) : emptyReport(p, court);
       if (apiItem) mergeApi(merged, apiItem);
+      /* 건물명이 없는 토지 물건은 이름이 비어도 주소를 받아 왔으면 카드로 보여 줍니다 */
+      var gotApi = merged.source === "api";
       paint(merged, p, {
-        unknown: (!item || crossCourt) && !merged.name,
+        unknown: (!item || crossCourt) && !gotApi,
         crossCourt: crossCourt,
         loading: false,
         itemNo: itemNo,
