@@ -266,6 +266,10 @@
   if (standalone && btnAnchor) {
     btnAnchor.classList.add("is-installed");
     if (anchorLabel) anchorLabel.textContent = "홈 화면에 설치됨";
+    /* 홈 화면에서 연 PWA 는 브라우저입니다 — 설치는 이미 된 상태라 카드를 접습니다. */
+    showInstallButtons(false);
+    var installCardSa = document.getElementById("installCard");
+    if (installCardSa) installCardSa.hidden = true;
   }
 
   if (isIOS && !standalone) {

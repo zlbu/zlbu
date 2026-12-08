@@ -16,14 +16,23 @@
 <meta name="theme-color" content="#0A1220">
 <meta name="color-scheme" content="dark">
 <script>
-  /* 앱(안드로이드 WebView·설치형 PWA) 안에서 열렸는지 먼저 판별해 설치 안내를 숨깁니다 */
+  /* 앱 판별 — 구글 플레이 앱(안드로이드 WebView·결제 다리 ZlbuBilling)일 때만 is-app.
+     홈 화면에 추가해 연 PWA(크롬·사파리 standalone)는 브라우저이므로 is-standalone 으로만 표시합니다.
+     (예전엔 standalone 을 앱으로 봐서 크롬에서도 앱 안내가 떴습니다.) */
   (function () {
     try {
       var ua = navigator.userAgent || "";
+      var el = document.documentElement;
+      var forced = /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+      var bridge = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function");
+      var playApp = bridge || /; wv\b/i.test(ua) || /ZlbuHub\//i.test(ua) || forced;
       var standalone = false;
-      try { standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) {}
-      var isApp = /; wv\b/i.test(ua) || standalone || /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
-      if (isApp) document.documentElement.className += " is-app";
+      try {
+        standalone = window.matchMedia("(display-mode: standalone)").matches ||
+          window.matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+      } catch (e) {}
+      if (playApp) el.className += " is-app";
+      else if (standalone) el.className += " is-standalone";
     } catch (e) {}
   })();
 </script>
@@ -1568,7 +1577,7 @@
 <script src="analyze.js?v=8" defer></script>
 <script src="loan.js?v=14" defer></script>
 <script src="auction.js?v=251" defer></script>
-<script src="app.js?v=257" defer></script>
+<script src="app.js?v=258" defer></script>
 <script src="tools.js?v=254" defer></script>
 <script src="deed.js?v=232" defer></script>
 <script src="stats.js?v=3" defer></script>
