@@ -12,7 +12,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>즐부 책 PDF 직접 구매 — 경매근육·임대근육·1억 근육 | 즐부</title>
-<meta name="description" content="즐부가 쓴 책을 PDF로 직접 받으세요. 카드·간편결제는 결제가 끝나면 그 자리에서 바로 내려받습니다. 『경매근육』 6,000원 · 『임대근육』 6,000원 · 2부작 세트 9,000원 · 『아무것도 아닌 암(앎)』 6,000원 · 『1억 근육』 6,000원.">
+<meta name="description" content="즐부가 쓴 책을 PDF로 직접 받으세요. 카드·간편결제는 결제가 끝나면 그 자리에서 바로 내려받습니다. 『경매근육』 7,000원(교보 eBook 10,000원) · 『임대근육』 7,000원(교보 eBook 12,000원) · 2부작 세트 11,000원(교보 합 22,000원) · 『아무것도 아닌 암(앎)』 7,000원 · 『1억 근육』 7,000원.">
 <meta name="theme-color" content="#070d17">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
@@ -147,10 +147,10 @@ p{margin:0}
 .bk__meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--muted-2)}
 .bk__meta b{color:#cfd9e7;font-weight:700}
 .bk__buy{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
-.bk__price{display:flex;align-items:baseline;gap:6px;margin-right:auto}
-.bk__price b{font-size:19px;font-weight:900;letter-spacing:-.03em}
-.bk__price s{font-size:11.5px;color:#8d9ab0}
-.bk__price em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--green);background:rgba(95,208,160,.1);padding:1.5px 6px;border-radius:999px}
+.bk__price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-right:auto}
+.bk__price b{font-size:19px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.bk__price s{font-size:11.5px;color:#8d9ab0;white-space:nowrap}
+.bk__price em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--green);background:rgba(95,208,160,.1);padding:1.5px 6px;border-radius:999px;white-space:nowrap}
 .bk__price span{font-size:12px;color:var(--muted-2);font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:10px 14px;font-size:12.8px;font-weight:800;border:1px solid transparent;text-align:center;transition:transform .12s,filter .16s;white-space:nowrap}
 .btn:active{transform:translateY(1px)}
@@ -219,6 +219,8 @@ p{margin:0}
 .olist__row b{font-weight:800;white-space:nowrap}
 .olist__row--off{color:var(--green)}
 .olist__row--off b{color:var(--green)}
+.olist__amt{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}
+.olist__amt s{font-size:11.5px;color:#8d9ab0}
 .osum{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:13px;background:rgba(217,178,106,.1);border:1px solid rgba(217,178,106,.26)}
 .osum span{font-size:12.5px;font-weight:700;color:var(--muted)}
 .osum b{font-size:18px;font-weight:900;color:var(--gold-light)}
@@ -361,7 +363,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   <!-- ================= 진행 순서 ================= -->
   <section class="sec" data-web-only>
     <h2>세 단계면 끝납니다</h2>
-    <p class="sec__sub">담기로 여러 권을 한 번에 주문할 수 있습니다. 『경매근육』과 『임대근육』을 같이 담으면 <b>세트가 9,000원</b>이 자동으로 적용됩니다. 카드·간편결제는 <b>결제가 끝나는 순간 바로 PDF가 내려받아집니다.</b></p>
+    <p class="sec__sub">담기로 여러 권을 한 번에 주문할 수 있습니다. 『경매근육』과 『임대근육』을 같이 담으면 <b>세트가 11,000원</b>이 자동으로 적용됩니다. 카드·간편결제는 <b>결제가 끝나는 순간 바로 PDF가 내려받아집니다.</b></p>
     <div class="steps3">
       <div class="step3"><span class="step3__no">1</span><div><b>책 고르기</b><span>카드에서 [담기] 또는 [바로 구매]. 두 권을 담으면 세트 할인이 붙습니다.</span></div></div>
       <div class="step3"><span class="step3__no">2</span><div><b>결제하고 주문서 보내기</b><span>카드·간편결제는 주문서에서 바로 결제. 계좌이체는 [계좌번호와 금액 복사]로 송금한 뒤 [카톡으로 주문 보내기]나 [메일로 주문하기].</span></div></div>
@@ -372,7 +374,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   <!-- ================= 책 목록 ================= -->
   <section class="sec" id="list">
     <h2>즐부 책 전체</h2>
-    <p class="sec__sub">가격은 전자책(PDF) 기준입니다. 종이책은 교보문고·알라딘·예스24에서 따로 판매합니다.</p>
+    <p class="sec__sub">가격은 전자책(PDF) 기준입니다. 취소선 정가는 <b>교보문고에서 실제로 파는 값</b>(eBook 소장가, eBook이 없는 책은 종이책 판매가)이고, 여기서는 그보다 싸게 드립니다. 종이책은 교보문고·알라딘·예스24에서 따로 판매합니다.</p>
     <div class="chips" id="chips" role="group" aria-label="분류">
       <button class="chip" type="button" data-cat="all" aria-pressed="true">전체</button>
       <button class="chip" type="button" data-cat="realty" aria-pressed="false">부동산·근육</button>
@@ -384,8 +386,8 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       <div class="card">
         <h3>책과 가격</h3>
         <p class="sec__sub">
-          『경매근육』 PDF 6,000원(261쪽) · 『임대근육』 PDF 6,000원(244쪽) · 근육 2부작 세트 9,000원 ·
-          『아무것도 아닌 암(앎)』 PDF 6,000원(361쪽) · 『1억 근육』 PDF 6,000원(296쪽).<br>
+          『경매근육』 PDF 7,000원(261쪽 · 교보 eBook 10,000원) · 『임대근육』 PDF 7,000원(244쪽 · 교보 eBook 12,000원) · 근육 2부작 세트 11,000원(교보 합 22,000원) ·
+          『아무것도 아닌 암(앎)』 PDF 7,000원(361쪽 · 교보 eBook 10,000원) · 『1억 근육』 PDF 7,000원(296쪽 · 교보 종이책 19,800원).<br>
           카카오뱅크 3333-01-1016753 (박성찬)로 보내시고, 카카오톡 채널(pf.kakao.com/_IxfqeX/chat)이나 iuuime@naver.com으로
           책 이름·입금자명·받을 메일을 알려 주세요.
         </p>
@@ -564,31 +566,34 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
 
   /* =========================================================
      상품 목록 — 가격·상태는 여기 한 곳만 고치면 됩니다.
+     price    : 허브 판매가(서버 /api/payapp 과 같은 금액)
+     listPrice: 취소선 정가 — 교보문고에서 실제로 파는 값(eBook 소장가, 없으면 종이책 판매가)
+     listSrc  : 그 정가의 출처 표기
      state: "on"   = 바로 구매(계좌이체)
             "soon" = 출간 준비(가격 미정, 문의)
             "store"= 외부 출판사·서점 판매(직접 판매 안 함)
      ========================================================= */
   var PRODUCTS = [
-    { id: "gyeongmae", cat: "realty", state: "on", price: 6000,
+    { id: "gyeongmae", cat: "realty", state: "on", price: 7000, listPrice: 10000, listSrc: "교보 eBook",
       title: "경매근육", sub: "소유부터 임대까지 — 내 집 마련과 임대수익을 위한 기본기",
       meta: ["261쪽", "7부", "실전 도구 14개"], cover: "assets/book-gyeongmae.jpg",
       badge: "판매 중", badgeType: "on" },
 
-    { id: "imdae", cat: "realty", state: "on", price: 6000,
+    { id: "imdae", cat: "realty", state: "on", price: 7000, listPrice: 12000, listSrc: "교보 eBook",
       title: "임대근육", sub: "낙찰은 끝이 아닙니다. 월세가 들어와야 수익입니다",
       meta: ["244쪽", "7부 34장", "수익률 계산표"], cover: "assets/book-imdae.jpg?v=7",
       badge: "판매 중", badgeType: "on" },
 
-    { id: "set", cat: "realty", state: "on", price: 9000, listPrice: 12000, best: true,
+    { id: "set", cat: "realty", state: "on", price: 11000, listPrice: 22000, listSrc: "교보 eBook 2권 합", best: true,
       title: "근육 2부작 세트", sub: "『경매근육』 + 『임대근육』 + 보너스 도구 3종",
       meta: ["PDF 2권", "보너스 3종"], badge: "세트", badgeType: "set" },
 
-    { id: "am", cat: "essay", state: "on", price: 6000,
+    { id: "am", cat: "essay", state: "on", price: 7000, listPrice: 10000, listSrc: "교보 eBook",
       title: "아무것도 아닌 암(앎)", sub: "삶의 벼랑 끝에서 다시 일어서는 회복 서사",
       meta: ["361쪽", "공저 리원"], cover: "assets/book-am.jpg",
       badge: "판매 중", badgeType: "on" },
 
-    { id: "1eok", cat: "realty", state: "on", price: 6000,
+    { id: "1eok", cat: "realty", state: "on", price: 7000, listPrice: 19800, listSrc: "교보 종이책",
       title: "1억 근육", sub: "그 어떤 상황에서도 다시 일어설 수 있는 부의 기초 체력 — 쏭북스 출간본 PDF",
       meta: ["296쪽", "PDF", "쏭북스 출간"], cover: "assets/book-1eok.jpg",
       badge: "판매 중", badgeType: "on",
@@ -670,7 +675,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     for (i = 0; i < items.length; i++) ids[items[i].id] = true;
     var discount = 0;
     if (ids.gyeongmae && ids.imdae && !ids.set) {
-      discount = 9000 - (6000 + 6000);  // -3,000
+      discount = 11000 - (7000 + 7000);  // -3,000
     }
     return { sum: sum, discount: discount, total: sum + discount };
   }
@@ -693,8 +698,11 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
              '<p class="bk__soonNote">원고와 PDF는 완성돼 있습니다. 가격과 판매 조건을 정리하고 있고, 정해지면 이 자리에서 바로 살 수 있게 열어 둡니다.</p>';
     }
     var offPct = p.listPrice ? Math.round((1 - p.price / p.listPrice) * 100) : 0;
-    var price = '<div class="bk__price"><b>' + won(p.price) + '</b>' +
-      (p.listPrice ? '<s>' + won(p.listPrice) + '</s><em>' + offPct + '% 할인</em>' : '') + '</div>';
+    var price = '<div class="bk__price">' +
+      (p.listPrice
+        ? '<s>' + (p.listSrc ? p.listSrc + ' ' : '') + won(p.listPrice) + '</s><em>' + offPct + '% 할인</em>'
+        : '') +
+      '<b>' + won(p.price) + '</b></div>';
     if (IS_APP) return inAppBuyHTML(p, price);
     return '<div class="bk__buy">' + price +
       '<button class="btn btn--ghost btn--sm" type="button" data-add="' + p.id + '" aria-pressed="false">담기</button>' +
@@ -850,7 +858,9 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     if (!items.length) { showToast("먼저 책을 담아 주세요"); return; }
     var c = calc(items), html = "", i;
     for (i = 0; i < items.length; i++) {
-      html += '<div class="olist__row"><span>' + items[i].title + ' PDF</span><b>' + won(items[i].price) + '</b></div>';
+      html += '<div class="olist__row"><span>' + items[i].title + ' PDF</span>' +
+        '<span class="olist__amt">' + (items[i].listPrice ? '<s>' + won(items[i].listPrice) + '</s>' : '') +
+        '<b>' + won(items[i].price) + '</b></span></div>';
     }
     if (c.discount) {
       html += '<div class="olist__row olist__row--off"><span>2부작 세트 할인</span><b>' + won(c.discount) + '</b></div>';
