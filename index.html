@@ -43,7 +43,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=262">
+<link rel="stylesheet" href="styles.css?v=263">
 <link rel="stylesheet" href="deed.css?v=231">
 </head>
 <body>
@@ -288,15 +288,31 @@
             <div class="loan__preview">
               <div class="loan__preview-head">
                 <span>서식 미리보기</span>
-                <span class="loan__progress" id="loanProgress">0/6 입력</span>
+                <span class="loan__progress" id="loanProgress">0/9 입력</span>
               </div>
               <pre class="loan__preview-body" id="loanPreview" aria-live="polite"></pre>
             </div>
 
-            <div class="loan__actions">
-              <button type="button" class="loan__share" id="loanShare">대출상담 서식 공유하기</button>
-              <button type="button" class="loan__copy" id="loanCopy">서식 텍스트 복사</button>
+            <div class="loan__agent" id="loanAgent">
+              <div class="loan__agent-head">
+                <p class="loan__agent-title">담당 대출상담사</p>
+                <span class="loan__agent-region" id="loanAgentRegion">지역 미지정</span>
+              </div>
+              <p class="loan__agent-why" id="loanAgentWhy" role="status">물건지(주소)를 넣으면 그 지역 담당 상담사가 자동으로 배치됩니다.</p>
+              <div class="loan__agent-card" id="loanAgentCard"></div>
+              <button type="button" class="loan__agent-toggle" id="loanAgentToggle" aria-expanded="false" aria-controls="loanAgentPanel">상담사 바꾸기</button>
+              <div class="loan__agent-panel" id="loanAgentPanel" hidden>
+                <div class="loan__agent-chips" id="loanAgentChips" role="group" aria-label="지역 선택"></div>
+                <input class="loan__input loan__agent-search" id="loanAgentSearch" type="search" autocomplete="off" placeholder="이름으로 찾기 (전국)">
+                <div class="loan__agent-list" id="loanAgentList"></div>
+              </div>
             </div>
+
+            <div class="loan__actions">
+              <button type="button" class="loan__share" id="loanSms">대출상담사에게 문자로 보내기</button>
+              <button type="button" class="loan__copy" id="loanShare">공유</button>
+            </div>
+            <button type="button" class="loan__assist" id="loanCopy">문자 내용 복사</button>
             <button type="button" class="loan__reset" id="loanReset">입력 지우기</button>
             <p class="loan__foot">입력값은 이 브라우저에만 저장됩니다. 대출 가능 금액·금리는 상담사 확인이 필요합니다.</p>
           </div>
@@ -1555,7 +1571,8 @@
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="analyze.js?v=8" defer></script>
-<script src="loan.js?v=10" defer></script>
+<script src="loan-agents.js?v=1" defer></script>
+<script src="loan.js?v=11" defer></script>
 <script src="auction.js?v=251" defer></script>
 <script src="app.js?v=257" defer></script>
 <script src="tools.js?v=254" defer></script>

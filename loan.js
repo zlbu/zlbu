@@ -58,8 +58,18 @@
     unitHint: document.getElementById("loanUnitHint"),
     preview: document.getElementById("loanPreview"),
     progress: document.getElementById("loanProgress"),
+    sms: document.getElementById("loanSms"),
     share: document.getElementById("loanShare"),
     copy: document.getElementById("loanCopy"),
+    agent: document.getElementById("loanAgent"),
+    agentRegion: document.getElementById("loanAgentRegion"),
+    agentWhy: document.getElementById("loanAgentWhy"),
+    agentCard: document.getElementById("loanAgentCard"),
+    agentToggle: document.getElementById("loanAgentToggle"),
+    agentPanel: document.getElementById("loanAgentPanel"),
+    agentChips: document.getElementById("loanAgentChips"),
+    agentSearch: document.getElementById("loanAgentSearch"),
+    agentList: document.getElementById("loanAgentList"),
     reset: document.getElementById("loanReset"),
     prop: document.getElementById("loanProp"),
     propTag: document.getElementById("loanPropTag"),
@@ -94,7 +104,10 @@
     propInfo: null,
     areaNote: "",
     propState: "idle",
-    propNote: ""
+    propNote: "",
+    agentRegion: "",      /* 사용자가 직접 고른 지역 (물건지 지역이 바뀌면 자동 배치로 돌아감) */
+    agentPicks: {},       /* 지역별로 마지막에 고른 상담사 전화번호 */
+    agentAutoKey: ""      /* 직전에 물건지에서 읽힌 지역 */
   };
 
   /* ------------------------------------------------------------
@@ -274,7 +287,9 @@
         unit: state.unit,
         useProp: state.useProp,
         areaNote: state.areaNote,
-        propInfo: propertyInfo()
+        propInfo: propertyInfo(),
+        agentRegion: state.agentRegion,
+        agentPicks: state.agentPicks
       }));
     } catch (e) {}
   }
@@ -296,6 +311,13 @@
     if (d.propInfo && typeof d.propInfo === "object") state.propInfo = d.propInfo;
     if (typeof d.memo === "string") state.memo = d.memo.slice(0, 80);
     if (typeof d.useProp === "boolean") state.useProp = d.useProp;
+    if (typeof d.agentRegion === "string" && /^[\uAC00-\uD7A3()\/·\s]{1,20}$/.test(d.agentRegion)) state.agentRegion = d.agentRegion;
+    if (d.agentPicks && typeof d.agentPicks === "object") {
+      Object.keys(d.agentPicks).slice(0, 20).forEach(function (k) {
+        var p = d.agentPicks[k];
+        if (typeof p === "string" && /^\d{9,11}$/.test(p)) state.agentPicks[k] = p;
+      });
+    }
     if (d.vals && typeof d.vals === "object") {
       MONEY.forEach(function (k) {
         var v = d.vals[k];
@@ -570,9 +592,11 @@
   }
 
   function render() {
+    noteAutoRegion();
     paintProp();
     paintEchoes();
     paintPreview();
+    paintAgent();
     growAll();
   }
 
@@ -791,6 +815,208 @@
   }
 
   /* ------------------------------------------------------------
+     담당 대출상담사 — loan-agents.js 명단에서 물건지 지역으로 자동 배치
+     (배포용 엑셀: 서울/수도권 · 부천/인천 · 성남 · 의정부 · 여주/이천/광주
+      · 대전 · 충청도 · 강원도(춘천) · 부산/경남 · 경북 · 전라도)
+     ------------------------------------------------------------ */
+  var AGENT_DATA = window.ZLBU_LOAN_AGENTS || null;
+  var AGENTS = (AGENT_DATA && Array.isArray(AGENT_DATA.list)) ? AGENT_DATA.list : [];
+  var FALLBACK_REGION = "서울/수도권";
+
+  var REGION_HINT = {
+    "서울/수도권": "서울 · 경기(성남·부천·의정부·여주·이천·광주 제외)",
+    "부천/인천": "인천 · 부천",
+    "성남": "경기 성남",
+    "의정부": "경기 의정부",
+    "여주/이천/광주": "경기 여주·이천·광주",
+    "대전": "대전",
+    "충청도": "세종 · 충북 · 충남",
+    "강원도(춘천)": "강원",
+    "부산/경남": "부산 · 울산 · 경남",
+    "경북": "대구 · 경북",
+    "전라도": "광주 · 전북 · 전남"
+  };
+
+  /* 지역 판독 — 좁은 지역(시·군)을 먼저 보고, 마지막에 광역(서울·경기)을 본다 */
+  var REGION_RULES = [
+    { r: "부천/인천", re: /(인천|부천)/ },
+    { r: "성남", re: /성남/ },
+    { r: "의정부", re: /의정부/ },
+    { r: "여주/이천/광주", re: /(여주|이천|경기[^\n]{0,14}광주)/ },
+    { r: "대전", re: /대전/ },
+    { r: "충청도", re: /(세종(?:특별자치시|시)|충청|충북|충남|청주|천안|아산|공주시|논산|보령|서산|당진|제천|충주|음성|진천|옥천|영동|괴산|단양|증평|홍성|예산|태안|금산|부여|서천|청양)/ },
+    { r: "강원도(춘천)", re: /(강원|춘천|원주|강릉|속초|동해|태백|삼척|홍천|횡성|영월|평창|정선|철원|화천|양구|인제|양양)/ },
+    { r: "경북", re: /((?:^|[\s(])대구(?:광역시)?|경북|포항|구미|안동|경주|김천|영주|영천|상주|문경|칠곡|성주|고령|군위|의성|청송|영양|영덕|봉화|울진|울릉|예천)/ },
+    { r: "부산/경남", re: /(부산|울산|경남|창원|진주|통영|사천|김해|밀양|거제|양산|의령|함안|창녕|남해|하동|산청|함양|거창|합천)/ },
+    { r: "전라도", re: /(광주|전라|전북|전남|전주|군산|익산|정읍|남원|김제|완주|진안|무주|장수|임실|순창|고창|부안|목포|여수|순천|나주|광양|담양|곡성|구례|고흥|보성|화순|장흥|강진|해남|영암|무안|함평|영광|장성|완도|진도|신안)/ },
+    { r: "서울/수도권", re: /(서울|경기|수원|용인|고양|화성|평택|안산|안양|김포|광명|군포|오산|시흥|하남|파주|구리|남양주|양주|동두천|과천|포천|연천|가평|양평)/ }
+  ];
+
+  function findRegion(text) {
+    var s = String(text || "").replace(/[\s,·ㆍ]+/g, " ").trim();
+    if (!s) return null;
+    for (var i = 0; i < REGION_RULES.length; i++) {
+      var m = s.match(REGION_RULES[i].re);
+      if (m) return { region: REGION_RULES[i].r, hit: m[0] };
+    }
+    return null;
+  }
+
+  /* 물건지 — 공공데이터/물건분석으로 채워진 주소를 먼저, 그다음 입력한 물건지 */
+  function autoRegion() {
+    var p = propertyInfo();
+    var tries = [
+      { t: p.addr, from: "물건지" },
+      { t: state.propQuery, from: "입력한 물건지" },
+      { t: state.basic, from: "기본 부동산 표시" }
+    ];
+    for (var i = 0; i < tries.length; i++) {
+      if (!String(tries[i].t || "").trim()) continue;
+      var f = findRegion(tries[i].t);
+      if (f) return { region: f.region, hit: f.hit, from: tries[i].from };
+    }
+    return null;
+  }
+
+  function poolFor(region) {
+    var out = [];
+    for (var i = 0; i < AGENTS.length; i++) if (AGENTS[i].r === region) out.push(AGENTS[i]);
+    return out;
+  }
+
+  function agentByPhone(phone) {
+    for (var i = 0; i < AGENTS.length; i++) if (AGENTS[i].p === phone) return AGENTS[i];
+    return null;
+  }
+
+  function currentAgent() {
+    var auto = autoRegion();
+    var region = state.agentRegion || (auto && auto.region) || FALLBACK_REGION;
+    var pool = poolFor(region);
+    if (!pool.length) { region = FALLBACK_REGION; pool = poolFor(region); }
+    var chosen = null;
+    var picked = state.agentPicks[region];
+    if (picked) {
+      for (var i = 0; i < pool.length; i++) if (pool[i].p === picked) { chosen = pool[i]; break; }
+    }
+    var manual = !!chosen;
+    if (!chosen) chosen = pool[0] || null;
+    return { region: region, pool: pool, agent: chosen, manual: manual, auto: auto, overridden: !!state.agentRegion };
+  }
+
+  /* 물건지 지역이 다른 지역으로 바뀌면 직접 고른 지역은 풀고 자동 배치로 돌아감 */
+  function noteAutoRegion() {
+    var auto = autoRegion();
+    var key = auto ? auto.region : "";
+    if (!state.agentAutoKey) { state.agentAutoKey = key; return; }
+    if (key && key !== state.agentAutoKey && state.agentRegion) {
+      state.agentRegion = "";
+    }
+    if (key) state.agentAutoKey = key;
+  }
+
+  function agentWhyText(cur) {
+    var n = cur.pool.length;
+    if (cur.overridden) return "지역을 직접 골랐습니다 — " + cur.region + " 담당 " + n + "명";
+    if (cur.auto) return cur.auto.from + " \u2018" + cur.auto.hit + "\u2019 → " + cur.region + " 담당 " + n + "명 중 1순위";
+    return "물건지에서 지역을 찾지 못해 " + cur.region + " 1순위로 두었습니다 — [상담사 바꾸기]에서 고를 수 있습니다.";
+  }
+
+  function paintAgent() { if (!el.agentCard) return;
+    var cur = currentAgent();
+    if (el.agentRegion) {
+      el.agentRegion.textContent = cur.region + (REGION_HINT[cur.region] ? " · " + REGION_HINT[cur.region] : "");
+    }
+    if (el.agentWhy) el.agentWhy.textContent = agentWhyText(cur);
+
+    var a = cur.agent;
+    if (!a) {
+      el.agentCard.innerHTML = '<p class="loan__agent-empty">담당 상담사 명단이 아직 불려오지 않았습니다.</p>';
+      return;
+    }
+    el.agentCard.innerHTML =
+      '<div class="loan__agent-name">' + esc(a.n) +
+        (cur.manual ? '' : '<span class="loan__agent-badge">추천 1순위</span>') +
+        (a.note ? '<span class="loan__agent-note">' + esc(a.note) + '</span>' : '') +
+      '</div>' +
+      '<div class="loan__agent-row">' +
+        '<a class="loan__agent-tel" href="tel:' + esc(a.p) + '">' + esc(a.d) + '</a>' +
+        '<button type="button" class="loan__agent-copy" data-copy-phone="' + esc(a.d) + '">번호 복사</button>' +
+      '</div>';
+
+    if (el.agentPanel && !el.agentPanel.hidden) paintAgentList();
+  }
+
+  function paintAgentChips(cur) {
+    if (!el.agentChips) return;
+    var keys = (AGENT_DATA && AGENT_DATA.regions ? AGENT_DATA.regions.map(function (r) { return r.key; }) : []);
+    el.agentChips.innerHTML = keys.map(function (k) {
+      var n = poolFor(k).length;
+      return '<button type="button" class="loan__agent-chip' + (k === cur.region ? ' is-on' : '') + '" data-region="' + esc(k) + '">' +
+        esc(k) + '<em>' + n + '</em></button>';
+    }).join("");
+  }
+
+  function paintAgentList() {
+    if (!el.agentList) return;
+    var cur = currentAgent();
+    var q = String((el.agentSearch && el.agentSearch.value) || "").replace(/\s+/g, "").trim();
+    var items = q ? AGENTS.filter(function (a) { return a.n.replace(/\s+/g, "").indexOf(q) >= 0; }) : cur.pool;
+    paintAgentChips(cur);
+
+    if (!items.length) {
+      el.agentList.innerHTML = '<p class="loan__agent-empty">' + (q ? "\u2018" + esc(q) + "\u2019 이름이 명단에 없습니다." : "이 지역 담당자가 없습니다.") + '</p>';
+      return;
+    }
+    el.agentList.innerHTML = items.map(function (a) {
+      var on = cur.agent && a.p === cur.agent.p;
+      return '<button type="button" class="loan__agent-item' + (on ? ' is-on' : '') + '" data-phone="' + esc(a.p) + '" data-region="' + esc(a.r) + '">' +
+        '<b>' + esc(a.n) + '</b>' +
+        (q ? '<span class="loan__agent-item-region">' + esc(a.r) + '</span>' : '') +
+        (a.note ? '<span class="loan__agent-item-note">' + esc(a.note) + '</span>' : '') +
+        '<span class="loan__agent-item-tel">' + esc(a.d) + '</span>' +
+        '</button>';
+    }).join("");
+  }
+
+  function setAgentPanel(open) {
+    if (!el.agentPanel || !el.agentToggle) return;
+    el.agentPanel.hidden = !open;
+    el.agentToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    el.agentToggle.textContent = open ? "상담사 목록 닫기" : "상담사 바꾸기";
+    if (open) paintAgentList();
+  }
+
+  /* ------------------------------------------------------------
+     문자 보내기 — sms:{전화번호}?body=... (iOS는 &body=)
+     ------------------------------------------------------------ */
+  function isIOS() {
+    var ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function smsLink(phone, body) {
+    var num = digitsOnly(phone);
+    return "sms:" + num + (isIOS() ? "&body=" : "?body=") + encodeURIComponent(String(body || ""));
+  }
+
+  /* 문자 앱 열기 — 앵커 클릭이 iOS·Android 모두에서 가장 잘 열린다 */
+  function openSms(href) {
+    try {
+      var a = document.createElement("a");
+      a.href = href;
+      a.setAttribute("aria-hidden", "true");
+      a.style.position = "fixed";
+      a.style.left = "-9999px";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+    } catch (e) {
+      try { window.location.href = href; } catch (e2) {}
+    }
+  }
+
+  /* ------------------------------------------------------------
      이벤트
      ------------------------------------------------------------ */
   bindText("name", 20);
@@ -910,36 +1136,109 @@
     });
   }
 
-  function copyForm(text) {
-    copyText(text).then(function (ok) {
-      if (ok) {
-        toast("대출상담 서식이 복사되었습니다. 붙여넣기 해 주세요.");
-        track("loan_share", { method: "copy", ok: true });
-      } else {
-        toast("복사가 막혔어요. 미리보기를 길게 눌러 복사해 주세요.", false);
-        track("loan_share", { method: "copy", ok: false });
-      }
-    });
+  function readyToSend() {
+    if (isBlank()) {
+      toast("이름이나 조건을 입력하면 서식이 완성됩니다.", false);
+      if (el.name) el.name.focus();
+      return false;
+    }
+    return true;
   }
 
-  if (el.share) {
-    el.share.addEventListener("click", function () {
-      if (isBlank()) {
-        toast("이름이나 조건을 입력하면 서식이 완성됩니다.", false);
-        if (el.name) el.name.focus();
+  /* 메인 — 담당 상담사에게 문자로 보내기 (sms:) */
+  if (el.sms) {
+    el.sms.addEventListener("click", function () {
+      if (!readyToSend()) return;
+      var cur = currentAgent();
+      if (!cur.agent) {
+        toast("담당 상담사를 먼저 골라 주세요.", false);
+        setAgentPanel(true);
         return;
       }
       var text = formText();
+      copyText(text); /* 문자 앱이 안 열릴 때 바로 붙여넣을 수 있게 복사해 둔다 */
+      track("loan_sms", { region: cur.region, manual: cur.manual });
+      openSms(smsLink(cur.agent.p, text));
+      toast(cur.agent.n + " 상담사(" + cur.agent.d + ")에게 문자를 엽니다. 앱이 안 열리면 [문자 내용 복사]를 눌러 주세요.");
+    });
+  }
+
+  /* 보조 — 공유 (복사 후 공유 시트: 카카오톡 등) */
+  if (el.share) {
+    el.share.addEventListener("click", function () {
+      if (!readyToSend()) return;
+      var text = formText();
+      var title = state.name ? "대출상담 조건 문의 — " + state.name : "대출상담 조건 문의";
       if (navigator.share) {
-        navigator.share({ title: state.name ? "대출상담 조건 문의 — " + state.name : "대출상담 조건 문의", text: text }).then(function () {
+        copyText(text); /* 공유를 취소해도 붙여넣을 수 있게 함께 복사 */
+        navigator.share({ title: title, text: text }).then(function () {
           track("loan_share", { method: "sheet" });
         }, function (err) {
           if (err && err.name === "AbortError") return;
-          copyForm(text);
+          toast("공유 창을 열지 못했습니다. 내용은 복사해 뒀습니다 — 카카오톡에 붙여넣어 주세요.");
         });
         return;
       }
-      copyForm(text);
+      copyText(text).then(function (ok) {
+        toast(ok
+          ? "자료를 복사했습니다. 카카오톡 대화창에 붙여넣어 주세요."
+          : "복사가 막혔어요. 미리보기를 길게 눌러 복사해 주세요.", ok);
+        track("loan_share", { method: "copy", ok: !!ok });
+      });
+    });
+  }
+
+  /* 상담사 — 바꾸기 · 지역 칩 · 목록 · 번호 복사 */
+  if (el.agentToggle) {
+    el.agentToggle.addEventListener("click", function () {
+      setAgentPanel(!!(el.agentPanel && el.agentPanel.hidden));
+    });
+  }
+
+  if (el.agentChips) {
+    el.agentChips.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== el.agentChips && !(t.getAttribute && t.getAttribute("data-region"))) t = t.parentNode;
+      if (!t || t === el.agentChips) return;
+      state.agentRegion = t.getAttribute("data-region");
+      save();
+      paintAgent();
+      paintAgentList();
+    });
+  }
+
+  if (el.agentList) {
+    el.agentList.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== el.agentList && !(t.getAttribute && t.getAttribute("data-phone"))) t = t.parentNode;
+      if (!t || t === el.agentList) return;
+      var phone = t.getAttribute("data-phone");
+      var region = t.getAttribute("data-region") || "";
+      var a = agentByPhone(phone);
+      if (!a) return;
+      state.agentRegion = region || a.r;
+      state.agentPicks[region || a.r] = a.p;
+      save();
+      paintAgent();
+      paintAgentList();
+      toast(a.n + " 상담사(" + a.d + ")로 정했습니다.");
+      track("loan_agent_pick", { region: a.r });
+    });
+  }
+
+  if (el.agentSearch) {
+    el.agentSearch.addEventListener("input", paintAgentList);
+  }
+
+  if (el.agentCard) {
+    el.agentCard.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== el.agentCard && !(t.getAttribute && t.getAttribute("data-copy-phone"))) t = t.parentNode;
+      if (!t || t === el.agentCard) return;
+      var v = t.getAttribute("data-copy-phone") || "";
+      copyText(v).then(function (ok) {
+        toast(ok ? "상담사 번호 " + v + "를 복사했습니다." : "번호 복사가 막혔어요.", ok);
+      });
     });
   }
 
@@ -952,7 +1251,7 @@
       }
       copyText(formText()).then(function (ok) {
         if (ok) {
-          toast("서식 텍스트가 복사되었습니다");
+          toast("문자로 보낼 내용을 복사했습니다");
           track("loan_copy", { ok: true });
         } else {
           toast("복사가 막혔어요. 미리보기를 길게 눌러 복사해 주세요.", false);
@@ -982,6 +1281,9 @@
       state.propInfo = null;
       state.areaNote = "";
       state.propState = "idle";
+      state.agentRegion = "";
+      state.agentAutoKey = "";
+      setAgentPanel(false);
       MONEY.forEach(function (k) { state.vals[k] = null; });
       if (el.homes) el.homes.value = "";
       if (el.memo) el.memo.value = "";
@@ -1040,6 +1342,21 @@
   window.ZLBU_LOAN = {
     getText: function () { return formText(); },
     getState: function () { return state; },
-    load: loadProperty
+    load: loadProperty,
+    getAgent: function () {
+      var c = currentAgent();
+      return {
+        region: c.region,
+        name: c.agent ? c.agent.n : "",
+        phone: c.agent ? c.agent.d : "",
+        manual: c.manual,
+        pool: c.pool.length,
+        why: el.agentWhy ? el.agentWhy.textContent : ""
+      };
+    },
+    smsHref: function () {
+      var c = currentAgent();
+      return c.agent ? smsLink(c.agent.p, formText()) : "";
+    }
   };
 })();

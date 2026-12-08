@@ -2806,18 +2806,20 @@ body.is-panel { overflow: hidden; }
 /* 버튼 */
 .loan__actions { display: flex; gap: 8px; }
 .loan__share {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 0;
   border-radius: 13px;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 800;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
   color: #241a06;
   background: linear-gradient(150deg, #f6e1ad, var(--gold) 60%, #c69a45);
   box-shadow: 0 12px 26px -16px rgba(217, 178, 95, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.5);
@@ -2827,17 +2829,124 @@ body.is-panel { overflow: hidden; }
 .loan__copy {
   flex: 0 0 auto;
   min-height: 48px;
-  padding: 0 13px;
+  padding: 0 16px;
   border-radius: 13px;
   border: 1px solid rgba(217, 178, 95, 0.38);
   background: rgba(255, 255, 255, 0.03);
   color: var(--gold-light);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 800;
   cursor: pointer;
 }
 .loan__copy:active { transform: translateY(1px); }
+.loan__assist {
+  display: block;
+  margin: 10px auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* 담당 대출상담사 */
+.loan__agent {
+  margin: 2px 0 14px;
+  padding: 11px 12px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(217, 178, 95, 0.28);
+  background: rgba(217, 178, 95, 0.055);
+}
+.loan__agent-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.loan__agent-title { margin: 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); }
+.loan__agent-region { flex: 0 1 auto; text-align: right; font-size: 10px; font-weight: 700; line-height: 1.4; color: var(--gold-light); }
+.loan__agent-why { margin: 5px 0 9px; font-size: 10.5px; line-height: 1.6; color: var(--muted); word-break: break-word; }
+.loan__agent-card {
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(6, 12, 22, 0.55);
+}
+.loan__agent-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+.loan__agent-badge { padding: 2px 7px; border-radius: 999px; background: rgba(217, 178, 95, 0.2); color: var(--gold-light); font-size: 9.5px; font-weight: 800; letter-spacing: 0; }
+.loan__agent-note { font-size: 10px; font-weight: 700; color: #ffd9c6; letter-spacing: 0; }
+.loan__agent-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.loan__agent-tel { font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--gold-light); text-decoration: none; }
+.loan__agent-copy {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #a9b7ca;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.loan__agent-toggle {
+  margin-top: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.loan__agent-panel { margin-top: 9px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.loan__agent-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.loan__agent-chip {
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.03);
+  color: #c3cede;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.loan__agent-chip em { font-style: normal; margin-left: 4px; font-size: 9px; color: var(--muted-2); }
+.loan__agent-chip.is-on { border-color: rgba(217, 178, 95, 0.62); background: rgba(217, 178, 95, 0.16); color: var(--gold-light); }
+.loan__agent-chip.is-on em { color: var(--gold-light); }
+.loan__agent-search { height: 40px; margin-bottom: 8px; font-size: 13px; }
+.loan__agent-list {
+  display: grid;
+  gap: 5px;
+  max-height: 216px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.loan__agent-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.025);
+  color: #e3eaf5;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.loan__agent-item b { font-size: 12.5px; font-weight: 800; color: #fff; }
+.loan__agent-item.is-on { border-color: rgba(217, 178, 95, 0.55); background: rgba(217, 178, 95, 0.12); }
+.loan__agent-item-region { font-size: 9.5px; font-weight: 700; color: var(--muted-2); }
+.loan__agent-item-note { font-size: 9.5px; font-weight: 700; color: #ffd9c6; }
+.loan__agent-item-tel { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--gold-light); }
+.loan__agent-empty { margin: 0; font-size: 11px; color: var(--muted-2); }
 .loan__reset {
   display: block;
   margin: 12px auto 0;
@@ -2869,7 +2978,9 @@ body.is-panel { overflow: hidden; }
   .loan__body > .loan__field:first-child,
   .loan__body > .loan__unit,
   .loan__body > .loan__preview,
+  .loan__body > .loan__agent,
   .loan__body > .loan__actions,
+  .loan__body > .loan__assist,
   .loan__body > .loan__reset,
   .loan__body > .loan__foot { grid-column: 1 / -1; }
   .loan__preview-body { font-size: 12.5px; }
