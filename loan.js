@@ -633,6 +633,8 @@
       save();
       paintEchoes();
       paintPreview();
+      noteAutoRegion();
+      paintAgent();
     });
   }
 
@@ -866,8 +868,8 @@
   function autoRegion() {
     var p = propertyInfo();
     var tries = [
-      { t: p.addr, from: "물건지" },
       { t: state.propQuery, from: "입력한 물건지" },
+      { t: p.addr, from: "물건지" },
       { t: state.basic, from: "기본 부동산 표시" }
     ];
     for (var i = 0; i < tries.length; i++) {
@@ -1052,6 +1054,8 @@
       state.propQuery = String(el.propQuery.value || "").slice(0, 120);
       save();
       paintPreview();
+      noteAutoRegion();
+      paintAgent();
     });
     el.propQuery.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter") {
