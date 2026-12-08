@@ -731,7 +731,8 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     if (PAY && pid && PAY.available(pid)) {
       return '<div class="bk__buy">' + price +
         '<button class="btn btn--primary btn--sm" type="button" data-gplay="' + pid + '">' +
-        '구글 플레이로 구매 · ' + PAY.priceText(pid) + '</button></div>'; }
+        '구글 플레이로 구매 · ' + PAY.priceText(pid) + '</button></div>' +
+        (p.stores && p.stores.length ? storeHTML(p, '종이책') : ''); }
     if (PAY && PAY.hasBridge()) {
       return '<div class="bk__buy">' + price +
         '<span class="bk__soonNote" style="margin:0">' + (p.stores && p.stores.length ? '앱 결제 준비 중 — 종이책은 서점에서' : '앱 결제 준비 중입니다') + '</span></div>' +
