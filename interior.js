@@ -456,7 +456,9 @@
     if (!el.workChips) return;
     var nodes = el.workChips.querySelectorAll("[data-work]");
     for (var i = 0; i < nodes.length; i++) {
-      nodes[i].classList.toggle("is-on", nodes[i].getAttribute("data-work") === state.work);
+      var on = nodes[i].getAttribute("data-work") === state.work;
+      nodes[i].classList.toggle("is-on", on);
+      nodes[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
   }
 
@@ -464,7 +466,9 @@
     if (!el.whenChips) return;
     var nodes = el.whenChips.querySelectorAll("[data-when]");
     for (var i = 0; i < nodes.length; i++) {
-      nodes[i].classList.toggle("is-on", nodes[i].getAttribute("data-when") === state.when);
+      var on = nodes[i].getAttribute("data-when") === state.when;
+      nodes[i].classList.toggle("is-on", on);
+      nodes[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
   }
 
