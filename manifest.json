@@ -61,6 +61,11 @@
       "url": "./index.html#deed"
     },
     {
+      "name": "쇄책 PDF 구매",
+      "short_name": "책 구매",
+      "url": "./books.html"
+    },
+    {
       "name": "물건검색 챌린지",
       "short_name": "챌린지",
       "url": "./index.html#challenge"
