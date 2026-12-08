@@ -160,7 +160,8 @@
       var yy = got.year || "";
       var now = new Date();
       var thisYear = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric" }).format(now);
-      var head = String(yy) === String(thisYear) ? "" : yy + ".";
+      thisYear = String(thisYear).replace(/[^\d]/g, "");
+      var head = String(yy) === thisYear ? "" : yy + ".";
       return head + got.month + "." + got.day + " " + got.hour + ":" + got.minute;
     } catch (e) {
       return "";
