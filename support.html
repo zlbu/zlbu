@@ -168,21 +168,30 @@ p{margin:0}
 .uses span{font-size:12px;color:var(--muted);line-height:1.6}
 .uses i{font-style:normal;font-size:16px;line-height:1.2}
 
-/* ---------- 카드결제 ---------- */
-.pg__btns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
-.pgbtn{padding:13px 8px;border-radius:12px;border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.02);color:var(--muted-2);font-size:12px;font-weight:800;cursor:not-allowed}
-.pgbtn small{display:block;font-size:10px;font-weight:700;margin-top:3px;color:var(--muted-2);opacity:.75}
-.pgbtn--on{border:1px solid rgba(217,178,106,.5);background:linear-gradient(180deg,rgba(243,221,166,.16),rgba(217,178,106,.06));color:var(--gold-light);cursor:pointer}
-.pgbtn--on small{color:rgba(243,221,166,.82);opacity:1}
-.pgbtn--on:hover{background:linear-gradient(180deg,rgba(243,221,166,.24),rgba(217,178,106,.1))}
-.pgbtn[aria-busy="true"]{opacity:.65}
-.pgbtn[data-soon]{cursor:help}
-.pg__form{margin-top:0}
-.pg__form label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:7px}
-.pg__form input{width:100%;background:rgba(7,13,23,.72);border:1px solid var(--line-soft);border-radius:12px;padding:13px 14px;color:var(--text);font-size:16px;font-weight:700;font-family:var(--mono);letter-spacing:.02em}
-.pg__form input:focus{outline:none;border-color:var(--gold)}
-.pg__hint{margin-top:11px;font-size:11.8px;color:var(--muted-2);line-height:1.65}
-.pg__note{margin-top:12px;font-size:12px;color:var(--muted-2);line-height:1.65}
+/* ---------- 바로 결제 ---------- */
+.payInline{flex:0 0 auto;border:0;border-radius:12px;padding:13px 14px;background:linear-gradient(180deg,var(--gold-light),var(--gold));color:#0a1220;font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;transition:transform .12s,filter .16s}
+.payInline:active{transform:translateY(1px)}
+.payInline:hover{filter:brightness(1.04)}
+.payInline[aria-busy="true"]{opacity:.65}
+.payAlt{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.payMini{appearance:none;border:1px solid rgba(217,178,106,.42);background:rgba(217,178,106,.08);color:var(--gold-light);font-family:inherit;font-size:12px;font-weight:800;padding:8px 11px;border-radius:10px}
+.payMini:hover{background:rgba(217,178,106,.16)}
+.payMini[aria-busy="true"]{opacity:.65}
+.payAlt__t{font-size:11.5px;color:var(--muted-2)}
+.payPhoneOpt{margin-top:8px;font-size:11.5px;color:var(--muted-2)}
+.payPhoneOpt summary{cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--muted);list-style:none}
+.payPhoneOpt summary::-webkit-details-marker{display:none}
+.payPhoneOpt summary::before{content:"+";font-weight:900;color:var(--gold)}
+.payPhoneOpt[open] summary::before{content:"\2212"}
+.payPhoneOpt summary em{font-style:normal;color:var(--muted-2);font-weight:600}
+.payPhoneOpt input{display:block;width:100%;margin-top:8px;background:rgba(7,13,23,.72);border:1px solid var(--line-soft);border-radius:11px;padding:11px 12px;color:var(--text);font-size:15px;font-weight:700;font-family:var(--mono);letter-spacing:.02em}
+.payPhoneOpt input:focus{outline:none;border-color:var(--gold)}
+.payPhoneOpt__note{margin-top:6px;font-size:11px;color:var(--muted-2);line-height:1.6}
+
+/* ---------- 응원 댓글 블록 (결제와 같은 카드) ---------- */
+.cheerBlock{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}
+/* 앱에서는 위 금액·결제 영역이 숨어 댓글만 남으므로 구분선도 뺀다 */
+.is-app .cheerBlock{margin-top:0;padding-top:0;border-top:0}
 
 /* ---------- 안내(환불·약관) ---------- */
 .policy{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:14px}
@@ -211,7 +220,7 @@ p{margin:0}
 .foot__note{margin-top:14px;font-size:11.5px;color:var(--muted-2);line-height:1.7}
 
 /* ---------- 토스트 ---------- */
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:80;max-width:calc(100% - 32px);padding:12px 16px;border-radius:999px;background:rgba(10,18,32,.96);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:80;max-width:calc(100% - 32px);width:max-content;padding:12px 16px;border-radius:16px;background:rgba(10,18,32,.96);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;line-height:1.55;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)}
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
 .toast[data-bad="1"]{border-color:rgba(255,122,60,.55);color:#ffd9c6}
 
@@ -225,7 +234,6 @@ p{margin:0}
 
 @media (min-width:560px){
   h1{font-size:36px}
-  .pg__btns{grid-template-columns:repeat(3,1fr)}
   .amounts{grid-template-columns:repeat(4,1fr)}
   .amount--wide{grid-column:1 / -1}
   .foot__biz{grid-template-columns:1fr 1fr}
@@ -274,25 +282,63 @@ p{margin:0}
     </div>
   </section>
 
-  <!-- ================= 1. 금액 선택 ================= -->
-  <section class="sec" id="amount-sec" data-web-only aria-labelledby="amountTitle">
-    <h2 id="amountTitle">1. 얼마를 보낼까요</h2>
-    <p class="sec__sub">금액을 고르면 <b>그 금액 그대로</b> 카드·간편결제 창이 열립니다. 아래에 직접 적어도 됩니다.</p>
+  <!-- ================= 응원하기 — 금액·결제·응원 댓글을 한 카드에 ================= -->
+  <section class="sec" id="amount-sec" aria-labelledby="amountTitle">
+    <h2 id="amountTitle">응원하기</h2>
+    <p class="sec__sub" data-web-only>금액을 고르고 <b>카드결제</b>를 누르면 그 금액 그대로 결제창이 열립니다. 금액 없이 응원 한 마디만 남겨도 됩니다.</p>
     <div class="card">
+      <!-- 웹 전용: 금액 선택과 카드결제 (앱에서는 구글 플레이 인앱결제 섹션이 그 역할을 한다) -->
+      <div class="amountPay" data-web-only>
       <div class="amounts" id="amounts" role="group" aria-label="응원 금액 선택">
         <button class="amount" type="button" data-amount="5000" aria-pressed="false"><b>5,000원</b><span>커피 한 잔</span></button>
         <button class="amount" type="button" data-amount="10000" aria-pressed="true"><b>10,000원</b><span>응원 한 마디</span></button>
         <button class="amount" type="button" data-amount="30000" aria-pressed="false"><b>30,000원</b><span>든든한 후원</span></button>
         <button class="amount" type="button" data-amount="50000" aria-pressed="false"><b>50,000원</b><span>오래 쓰는 도구</span></button>
       </div>
-      <!-- 직접 입력 — 정액을 고르지 않고 원하는 금액을 적는 칸. 늘 보이게 둔다. -->
+      <!-- 직접 입력 + 바로 결제 — 한 줄에 둔다. 정액을 골라도 이 버튼으로 그 금액이 결제된다. -->
       <div class="amount__custom" id="customWrap">
         <label class="amount__customLabel" for="customAmount">직접 입력</label>
         <input id="customAmount" type="text" inputmode="numeric" placeholder="예: 20,000" autocomplete="off" maxlength="9" aria-describedby="customNote">
         <i>원</i>
+        <button class="payInline" id="payCard" type="button" data-pg="card">카드결제</button>
       </div>
-      <p class="amount__note" id="customNote">정해진 금액이 아니어도 됩니다. 숫자만 적으면 <b>결제할 금액</b>·아래 응원 댓글 금액까지 한 번에 맞춰집니다.</p>
-      <p class="amount__note">응원금은 대가를 받고 파는 상품이 아니라, 지금 하는 일을 계속하라는 뜻으로 받습니다.</p>
+      <p class="amount__note" id="customNote">고르거나 적은 금액 그대로 청구됩니다.</p>
+      <div class="payAlt">
+        <button class="payMini" type="button" data-pg="etc">간편결제·휴대폰</button>
+        <span class="payAlt__t">휴대폰 번호 없이 결제됩니다</span>
+      </div>
+      <details class="payPhoneOpt">
+        <summary>번호 남기기 <em>(선택)</em></summary>
+        <input id="payPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel" aria-label="휴대폰 번호(선택)">
+        <p class="payPhoneOpt__note">적지 않아도 결제됩니다. 카카오페이·네이버페이는 판매자 설정 후 열립니다.</p>
+      </details>
+      </div><!-- /.amountPay -->
+
+      <!-- 응원 댓글 — 결제와 같은 카드 안에서 바로 -->
+      <div class="cheerBlock">
+        <p class="cheer__admin" id="cheerAdmin" hidden>관리자 모드입니다. 각 댓글 아래 ‘삭제 (관리자)’ 버튼이 보입니다.</p>
+        <form class="cheer__form" id="cheerForm" novalidate>
+          <label class="field">
+            <span>닉네임 <em>(선택)</em></span>
+            <input id="cheerName" type="text" maxlength="20" placeholder="비우면 ‘익명의 응원자’로 남습니다" autocomplete="nickname">
+          </label>
+          <label class="field">
+            <span>응원 한 마디</span>
+            <textarea id="cheerMessage" maxlength="300" placeholder="예: 낙찰가 계산기 덕분에 무리하지 않고 들어갔습니다. 계속 열어 주세요."></textarea>
+            <span class="field__count" id="cheerCount">0 / 300</span>
+          </label>
+          <input class="cheer__hp" id="cheerHp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="form__btns">
+            <button class="btn btn--primary cheer__submit" id="cheerSubmit" type="submit">응원 댓글 남기기</button>
+          </div>
+          <p class="cheer__status" id="cheerStatus" role="status" aria-live="polite"></p>
+          <p class="form__note">응원 댓글만 남기면 금액 표시 없이 이름과 한 마디만 보입니다. 카드결제와 함께 남기면 그 금액이 같이 보입니다. 연락처는 받지 않습니다.</p>
+        </form>
+        <div class="cheer__list" id="cheerList" aria-live="polite">
+          <p class="cheer__empty" id="cheerEmpty">응원 댓글을 불러오는 중…</p>
+        </div>
+        <button class="cheer__more" id="cheerMore" type="button" hidden>이전 응원 더 보기</button>
+      </div>
     </div>
   </section>
 
@@ -312,52 +358,6 @@ p{margin:0}
     </div>
   </section>
 
-  <!-- ================= 2. 응원 댓글 ================= -->
-  <section class="sec" id="cheer-sec" aria-labelledby="cheerTitle">
-    <h2 id="cheerTitle"><span data-web-only>2.</span> 응원 댓글</h2>
-    <p class="sec__sub">한 줄 남겨 주세요. 보내주신 응원과 함께 이 자리에 쌓입니다. 남기신 분의 닉네임·후원 금액 표시·한 마디가 그대로 공개됩니다.</p>
-    <div class="card cheer">
-      <p class="cheer__admin" id="cheerAdmin" hidden>관리자 모드입니다. 각 댓글 아래 ‘삭제 (관리자)’ 버튼이 보입니다.</p>
-      <form class="cheer__form" id="cheerForm" novalidate>
-        <label class="field">
-          <span>닉네임 <em>(선택)</em></span>
-          <input id="cheerName" type="text" maxlength="20" placeholder="비우면 ‘익명의 응원자’로 남습니다" autocomplete="nickname">
-        </label>
-        <div class="field">
-          <span>후원 금액 <em>(선택)</em></span>
-          <div class="cheer__amounts" id="cheerAmounts" role="group" aria-label="응원 댓글에 표시할 후원 금액">
-            <button class="chip" type="button" data-amount="0" aria-pressed="false">응원만</button>
-            <button class="chip" type="button" data-amount="1000" aria-pressed="false">1,000원</button>
-            <button class="chip" type="button" data-amount="5000" aria-pressed="false">5,000원</button>
-            <button class="chip" type="button" data-amount="10000" aria-pressed="true">10,000원</button>
-            <button class="chip" type="button" data-amount="30000" aria-pressed="false">30,000원</button>
-            <button class="chip" type="button" data-amount="custom" aria-pressed="false">직접 입력</button>
-          </div>
-          <div class="cheer__custom" id="cheerCustomWrap" hidden>
-            <label class="sr" for="cheerCustom">직접 입력할 후원 금액</label>
-            <input id="cheerCustom" type="text" inputmode="numeric" maxlength="9" placeholder="예: 20,000" autocomplete="off">
-            <i>원</i>
-          </div>
-        </div>
-        <label class="field">
-          <span>응원 한 마디</span>
-          <textarea id="cheerMessage" maxlength="300" placeholder="예: 낙찰가 계산기 덕분에 무리하지 않고 들어갔습니다. 계속 열어 주세요."></textarea>
-          <span class="field__count" id="cheerCount">0 / 300</span>
-        </label>
-        <input class="cheer__hp" id="cheerHp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="form__btns">
-          <button class="btn btn--primary cheer__submit" id="cheerSubmit" type="submit">응원 댓글 남기기</button>
-        </div>
-        <p class="cheer__status" id="cheerStatus" role="status" aria-live="polite"></p>
-        <p class="form__note">연락처는 받지 않습니다. 후원 금액은 남기신 분이 고른 표시이며, 결제 확인과는 별개입니다. 광고·비방·개인정보가 담긴 글은 미리 알리지 않고 지울 수 있습니다.</p>
-      </form>
-      <div class="cheer__list" id="cheerList" aria-live="polite">
-        <p class="cheer__empty" id="cheerEmpty">응원 댓글을 불러오는 중…</p>
-      </div>
-      <button class="cheer__more" id="cheerMore" type="button" hidden>이전 응원 더 보기</button>
-    </div>
-  </section>
-
   <!-- ================= 사용처 ================= -->
   <section class="sec" aria-labelledby="usesTitle">
     <h2 id="usesTitle">응원금은 이렇게 씁니다</h2>
@@ -366,32 +366,6 @@ p{margin:0}
       <li><i aria-hidden="true">📊</i><div><b>경매 자료 갱신</b><span>추천경매 물건은 매주 확인해서 고칩니다. 숫자가 틀리면 도구가 아니라 함정이 되니까요.</span></div></li>
       <li><i aria-hidden="true">🎬</i><div><b>강의 촬영·편집</b><span>유튜브 150편은 한 편씩 직접 찍고 자릅니다. 응원금은 다음 편을 만드는 시간으로 갑니다.</span></div></li>
     </ul>
-  </section>
-
-  <!-- ================= 카드·간편결제 ================= -->
-  <section class="sec" id="pg-sec" data-web-only aria-labelledby="pgTitle">
-    <h2 id="pgTitle">카드·카카오페이·네이버페이</h2>
-    <p class="sec__sub">카드, 휴대폰, PAYCO·애플페이로 바로 결제됩니다. 페이앱(PayApp)을 거쳐 결제창이 열리고, 결제가 끝나면 매출전표를 보여 드립니다. 카카오페이·네이버페이는 페이앱 판매자 설정이 끝나는 대로 같은 자리에서 열립니다.</p>
-    <div class="card">
-      <div class="pg__form">
-        <label for="payPhone">결제 알림 받을 휴대폰 번호</label>
-        <input id="payPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel">
-      </div>
-      <div class="pg__btns">
-        <button class="pgbtn pgbtn--on" type="button" data-pg="card">카드 결제<small>신용·체크카드</small></button>
-        <button class="pgbtn pgbtn--on" type="button" data-pg="etc">간편결제·휴대폰<small>PAYCO·애플페이</small></button>
-        <button class="pgbtn" type="button" data-pg="kakaopay" data-soon="1">카카오페이<small>판매자 설정 후 지원</small></button>
-        <button class="pgbtn" type="button" data-pg="naverpay" data-soon="1">네이버페이<small>판매자 설정 후 지원</small></button>
-      </div>
-      <p class="pg__hint">위에서 고른 금액 그대로 청구됩니다. 결제대행은 페이앱(주)이 맡고, 카드 정보는 즐부 서버에 남지 않습니다. '간편결제·휴대폰'은 다음 화면에서 수단을 고르실 수 있습니다.</p>
-      <p class="pg__note">결제가 막히면 카카오톡 채널로 알려 주세요. <a class="gold" href="http://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener" data-ga="pg_notify">카카오톡 채널 열기</a></p>
-    </div>
-    <!--
-      [페이앱 연결] 카드 버튼 → POST https://zlbu-auction-api.vercel.app/api/payapp → 응답의 payurl 로 이동.
-      상품명은 PG 심사 기준에 맞춰 ‘즐부 콘텐츠·도구 응원 패스’로 보냅니다.
-      카카오페이·네이버페이는 페이앱 판매자 사이트 [설정 > 결제 설정]에서 켠 뒤
-      아래 스크립트의 PAY_METHODS 에서 해당 값을 true 로 바꾸면 같은 버튼이 살아납니다.
-    -->
   </section>
 
   <!-- ================= 환불·이용 안내 ================= -->
@@ -576,7 +550,9 @@ p{margin:0}
   var PAY_LABEL = { card: "카드 결제", etc: "간편결제·휴대폰 결제", kakaopay: "카카오페이", naverpay: "네이버페이" };
 
   var payPhone = document.getElementById("payPhone");
-  var payBtns = Array.prototype.slice.call(document.querySelectorAll(".pgbtn[data-pg]"));
+  var payBtns = Array.prototype.slice.call(document.querySelectorAll("[data-pg]"));
+  /* 결제를 마치고 돌아왔을 때 응원 댓글에 그대로 이어 붙일 값 — 결제 시작 시점에 적어 둔다. */
+  var CHEER_DRAFT_KEY = "zlbu_pay_cheer";
 
   try {
     var savedPhone = window.localStorage.getItem("zlbu_pay_phone");
@@ -625,14 +601,21 @@ p{margin:0}
         return;
       }
 
+      /* 휴대폰 번호는 선택 — 비워 두면 서버가 자리표시 번호로 결제창을 연다(페이앱은 recvphone 필수). */
       var phone = payPhoneValue();
-      if (!phone) {
-        showToast("결제 알림 받을 휴대폰 번호를 적어 주세요");
-        if (payPhone) { payPhone.focus(); try { payPhone.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }
-        return;
-      }
+      try { if (phone) window.localStorage.setItem("zlbu_pay_phone", payPhone.value); } catch (e) {}
 
-      try { window.localStorage.setItem("zlbu_pay_phone", payPhone.value); } catch (e) {}
+      /* 결제 뒤 돌아오면 이 금액·닉네임·한 마디가 응원 댓글에 그대로 이어지도록 남긴다. */
+      try {
+        var nameEl = document.getElementById("cheerName");
+        var msgEl = document.getElementById("cheerMessage");
+        window.localStorage.setItem(CHEER_DRAFT_KEY, JSON.stringify({
+          amount: price,
+          name: nameEl ? nameEl.value.trim().slice(0, 20) : "",
+          message: msgEl ? msgEl.value.trim().slice(0, 300) : "",
+          at: Date.now()
+        }));
+      } catch (e) {}
 
       var payload = {
         goodname: PAY_GOODNAME,
@@ -683,7 +666,7 @@ p{margin:0}
   var dockPay = document.getElementById("dockPay");
   if (dockPay) dockPay.addEventListener("click", function () { startPay("card", null); });
 
-  /* 결제하고 돌아온 경우 */
+  /* 결제하고 돌아온 경우 — 고맙다는 안내만 하고, 금액·한 마디는 support-comments.js 가 이어받는다. */
   if (/[?&]paid=1(?:&|$)/.test(window.location.search)) {
     showToast("응원해 주셔서 고맙습니다. 결제 내역은 페이앱 매출전표에서 확인하실 수 있어요");
     track("support_pay_return", {});
@@ -788,7 +771,7 @@ p{margin:0}
   paintAmount();
 })();
 </script>
-<script src="support-comments.js?v=3" defer></script>
+<script src="support-comments.js?v=4" defer></script>
 <script src="subpage.js?v=3" defer></script>
 </body>
 </html>

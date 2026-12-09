@@ -1,7 +1,8 @@
 /* 즐부 응원 페이지 — 응원 댓글(방명록)
  *
- * support.html 의 금액 선택(#amounts)과는 DOM 으로만 연결합니다(결제 로직은 건드리지 않음).
- * 위에서 고른 금액이 있으면 댓글 폼의 금액 칩에 그대로 반영되고, 칩을 바꾸면 그 값으로 등록됩니다.
+ * 금액 선택은 support.html 의 '응원하기' 카드 안(#amounts·#customAmount)에서 한다.
+ * 응원 댓글만 남기면 금액 없이 이름·한 마디만 저장되고,
+ * 카드결제를 마치고 돌아온 경우(?paid=1)에만 결제한 금액이 함께 붙는다(zlbu_pay_cheer).
  *
  * API: https://zlbu-auction-api.vercel.app/api/support-comments
  *   GET    목록   POST   작성   DELETE 관리자(?admin=zlbu 화면에서만 노출)
@@ -23,9 +24,6 @@
   var nameEl = document.getElementById("cheerName");
   var msgEl = document.getElementById("cheerMessage");
   var countEl = document.getElementById("cheerCount");
-  var amountBox = document.getElementById("cheerAmounts");
-  var customWrap = document.getElementById("cheerCustomWrap");
-  var customEl = document.getElementById("cheerCustom");
   var hpEl = document.getElementById("cheerHp");
   var submitBtn = document.getElementById("cheerSubmit");
   var statusEl = document.getElementById("cheerStatus");
@@ -40,7 +38,6 @@
   var total = 0;
   var busy = false;
 
-  function digits(s) { return String(s == null ? "" : s).replace(/[^\d]/g, ""); }
   function won(n) { return Number(n).toLocaleString("ko-KR") + "원"; }
 
   function track(name, data) {
@@ -57,91 +54,32 @@
     else statusEl.removeAttribute("data-good");
   }
 
-  /* ---------- 금액 ---------- */
-  function chipOf(value) {
-    if (!amountBox) return null;
-    var best = null;
-    Array.prototype.forEach.call(amountBox.querySelectorAll(".chip"), function (b) {
-      if (b.getAttribute("data-amount") === String(value)) best = b;
-    });
-    return best;
-  }
+  /* ---------- 금액 (결제를 마치고 돌아왔을 때만 붙는다) ---------- */
+  var CHEER_DRAFT_KEY = "zlbu_pay_cheer";
+  var paidAmount = 0;
 
-  function selectChip(btn) {
-    if (!amountBox) return;
-    Array.prototype.forEach.call(amountBox.querySelectorAll(".chip"), function (b) {
-      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-    });
-    if (customWrap) customWrap.hidden = !(btn && btn.getAttribute("data-amount") === "custom");
-  }
+  function takePaidDraft() {
+    if (!/[?&]paid=1(?:&|$)/.test(window.location.search)) return;
+    var raw = null;
+    try { raw = window.localStorage.getItem(CHEER_DRAFT_KEY); } catch (e) {}
+    if (!raw) return;
+    try { window.localStorage.removeItem(CHEER_DRAFT_KEY); } catch (e) {}
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e) { return; }
+    if (!d || !d.at) return;
+    /* 오래된 초안(6시간)은 다른 사람용이거나 이미 지난 결제라 붙이지 않는다. */
+    if (Date.now() - Number(d.at) > 6 * 60 * 60 * 1000) return;
 
-  function selectedChip() {
-    return amountBox ? amountBox.querySelector('.chip[aria-pressed="true"]') : null;
-  }
-
-  function amountValue() {
-    var btn = selectedChip();
-    if (!btn) return 0;
-    if (btn.getAttribute("data-amount") === "custom") {
-      var d = digits(customEl && customEl.value);
-      return d ? Number(d) : 0;
+    var v = Number(d.amount) || 0;
+    paidAmount = v > 0 && v <= 1000000 ? v : 0;
+    if (d.name && nameEl && !nameEl.value) nameEl.value = String(d.name).slice(0, NAME_MAX);
+    if (d.message && msgEl && !msgEl.value) {
+      msgEl.value = String(d.message).slice(0, MSG_MAX);
+      updateCount();
     }
-    return Number(btn.getAttribute("data-amount")) || 0;
-  }
-
-  function showValue(value) {
-    if (!amountBox) return;
-    var v = Number(value) || 0;
-    if (v <= 0) { selectChip(chipOf(0)); return; }
-    var chip = chipOf(v);
-    if (chip) { selectChip(chip); return; }
-    if (customEl) customEl.value = Number(v).toLocaleString("ko-KR");
-    selectChip(chipOf("custom"));
-  }
-
-  /* 위쪽 '얼마를 보낼까요' 선택과 연동 — 직접 입력 칸에 숫자가 있으면 그 값을 쓴다. */
-  function topAmount() {
-    var typed = digits(document.getElementById("customAmount") && document.getElementById("customAmount").value);
-    if (typed) return Number(typed) || null;
-    var btn = document.querySelector('#amounts .amount[aria-pressed="true"]');
-    if (!btn) return null;
-    var raw = btn.getAttribute("data-amount");
-    if (raw === "custom") return null;
-    return Number(raw) || null;
-  }
-
-  function syncFromTop() {
-    var v = topAmount();
-    if (v == null) return;
-    if (amountValue() === v) return;
-    showValue(v);
-  }
-
-  if (amountBox) {
-    amountBox.addEventListener("click", function (ev) {
-      var btn = ev.target.closest ? ev.target.closest(".chip") : null;
-      if (!btn) return;
-      selectChip(btn);
-      if (btn.getAttribute("data-amount") === "custom" && customEl) {
-        setTimeout(function () { customEl.focus(); }, 30);
-      }
-    });
-  }
-
-  if (customEl) {
-    customEl.addEventListener("input", function () {
-      var d = digits(customEl.value).slice(0, 7);
-      customEl.value = d ? Number(d).toLocaleString("ko-KR") : "";
-    });
-  }
-
-  var amountsTop = document.getElementById("amounts");
-  if (amountsTop) {
-    amountsTop.addEventListener("click", function () { setTimeout(syncFromTop, 0); });
-  }
-  var customTop = document.getElementById("customAmount");
-  if (customTop) {
-    customTop.addEventListener("input", function () { syncFromTop(); });
+    if (paidAmount > 0) {
+      say(won(paidAmount) + " 결제가 확인됐습니다. 한 마디를 남기면 그 금액이 함께 보입니다.", "good");
+    }
   }
 
   /* ---------- 날짜 ---------- */
@@ -181,11 +119,14 @@
     name.textContent = c.name || "익명의 응원자";
     head.appendChild(name);
 
+    /* 금액 없이 남긴 응원은 금액 표시를 달지 않는다 — 이름과 한 마디만 보인다. */
     var amt = Number(c.amount) || 0;
-    var badge = document.createElement("span");
-    badge.className = "cheer-badge" + (amt > 0 ? "" : " cheer-badge--cheer");
-    badge.textContent = amt > 0 ? won(amt) + " 후원" : "응원";
-    head.appendChild(badge);
+    if (amt > 0) {
+      var badge = document.createElement("span");
+      badge.className = "cheer-badge";
+      badge.textContent = won(amt) + " 후원";
+      head.appendChild(badge);
+    }
 
     var when = document.createElement("span");
     when.className = "cheer-item__date";
@@ -293,11 +234,7 @@
     }
 
     var name = nameEl ? nameEl.value.trim().slice(0, NAME_MAX) : "";
-    var amount = amountValue();
-    if (amount > 1000000) {
-      say("후원 금액은 100만 원까지 적을 수 있어요.", "bad");
-      return;
-    }
+    var amount = paidAmount;   /* 결제 없이 남기는 응원은 0 — 금액 표시 없이 저장된다. */
 
     busy = true;
     if (submitBtn) {
@@ -340,7 +277,8 @@
         updateCount();
         if (hpEl) hpEl.value = "";
         try { if (name) window.localStorage.setItem(NAME_KEY, name); } catch (e) {}
-        say("응원 댓글을 남겼습니다. 고맙습니다.", "good");
+        say(amount > 0 ? won(amount) + " 응원과 한 마디를 남겼습니다. 고맙습니다." : "응원 한 마디를 남겼습니다. 고맙습니다.", "good");
+        paidAmount = 0;
         track("support_comment_post", { amount: amount, has_name: !!name });
         if (listBox) {
           try { listBox.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
@@ -398,7 +336,7 @@
   }
 
   /* ---------- 시작 ---------- */
-  syncFromTop();
+  takePaidDraft();
   load(false);
   track("support_cheer_view", { admin: ADMIN });
 })();
