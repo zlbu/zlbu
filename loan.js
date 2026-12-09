@@ -90,6 +90,9 @@
     trades3m: "",
     kb: "",
     propQuery: "",
+    propItemNo: 0,
+    propItemCount: 0,
+    propCaseNo: "",
     homes: "",
     vals: { income: null, withholding: null, credit: null, mortgage: null, asset: null },
     memo: "",
@@ -274,6 +277,9 @@
         trades3m: state.trades3m,
         kb: state.kb,
         propQuery: state.propQuery,
+        propItemNo: state.propItemNo,
+        propItemCount: state.propItemCount,
+        propCaseNo: state.propCaseNo,
         homes: state.homes,
         vals: state.vals,
         memo: state.memo,
@@ -299,6 +305,11 @@
     if (typeof d.homes === "string" && /^\d{0,2}$/.test(d.homes)) state.homes = d.homes;
     if (d.unit === "man" || d.unit === "won") state.unit = d.unit;
     if (typeof d.areaNote === "string") state.areaNote = d.areaNote.slice(0, 200);
+    if (typeof d.propCaseNo === "string") state.propCaseNo = d.propCaseNo.slice(0, 40);
+    var nItem = parseInt(d.propItemNo, 10);
+    var nCount = parseInt(d.propItemCount, 10);
+    state.propItemNo = nItem > 0 ? Math.floor(nItem) : 0;
+    state.propItemCount = nCount > 0 ? Math.floor(nCount) : 0;
     if (d.propInfo && typeof d.propInfo === "object") state.propInfo = d.propInfo;
     if (typeof d.memo === "string") state.memo = d.memo.slice(0, 80);
     if (typeof d.useProp === "boolean") state.useProp = d.useProp;
@@ -337,11 +348,13 @@
   function propertyInfo() {
     var p = state.prop;
     var r = p && p.ok ? null : state.report; /* 공공데이터로 불러온 물건이 있으면 그게 우선 */
-    var out = { caseNo: "", name: "", addr: "", price: "", has: false };
+    var out = { caseNo: "", name: "", addr: "", price: "", objNo: 0, itemCount: 0, has: false };
 
     if (p && p.ok) {
       if (p.case) {
         out.caseNo = p.case.caseNo || "";
+        out.objNo = Number(p.case.objNo) > 0 ? Number(p.case.objNo) : 0;
+        out.itemCount = Number(p.case.itemCount) > 0 ? Number(p.case.itemCount) : 0;
         out.name = p.case.name || "";
         out.addr = (p.case.address && (p.case.address.lot || p.case.address.road)) || "";
         var ap = p.case.appraisal || {};
@@ -356,6 +369,8 @@
       }
     } else if (r && (r.caseNo || r.name)) {
       out.caseNo = r.caseNo || "";
+      out.objNo = Number(r.objNo) > 0 ? Number(r.objNo) : 0;
+      out.itemCount = Number(r.itemCount) > 0 ? Number(r.itemCount) : 0;
       out.name = ((r.name || "") + (r.dong ? " " + r.dong : "")).trim();
       out.addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
       var rap = r.appraisal || {};
@@ -390,8 +405,9 @@
     var head = "";
     var sub = "";
     if (p.caseNo) {
-      /* 경매 물건 — 제목은 사건번호(·단지명), 주소는 다음 줄 */
-      head = "■ 대상 물건: " + p.caseNo + (name && !samePlace ? " · " + name : "");
+      /* 경매 물건 — 제목은 사건번호(·물건번호·단지명), 주소는 다음 줄 */
+      var itemNote = p.itemCount > 1 && p.objNo ? " 물건 " + p.objNo + "/" + p.itemCount : "";
+      head = "■ 대상 물건: " + p.caseNo + itemNote + (name && !samePlace ? " · " + name : "");
       sub = addr;
     } else if (samePlace) {
       /* 주소에 단지명이 이미 들어 있으면 한 줄로 */
@@ -470,7 +486,12 @@
       linked = true;
     } else if (p && p.ok) {
       linked = true;
-      tag = p.source === "case" ? "경매 물건 · 공공데이터 불러옴" : "주소로 · 공공데이터 불러옴";
+      var pItem = Number(p.case && p.case.itemCount) > 1
+        ? "물건 " + (Number(p.case.objNo) || 1) + "/" + p.case.itemCount
+        : "";
+      tag = p.source === "case"
+        ? "경매 물건" + (pItem ? " " + pItem : "") + " · 공공데이터 불러옴"
+        : "주소로 · 공공데이터 불러옴";
       var head = p.case
         ? (p.case.caseNo || "") + (p.case.name ? " · " + p.case.name : "")
         : (p.property && p.property.name) || state.propQuery;
@@ -480,8 +501,9 @@
       body = head + (sub.length ? "\n" + sub.join("\n") : "");
     } else if (state.report && (state.report.caseNo || state.report.name)) {
       linked = true;
-      tag = "물건분석 연동됨";
       var r = state.report;
+      tag = "물건분석 연동됨" +
+        (Number(r.itemCount) > 1 ? " · 물건 " + (Number(r.objNo) || 1) + "/" + r.itemCount : "");
       body = (r.caseNo || "") + (r.name ? " · " + r.name : "") +
         (r.address && (r.address.lot || r.address.road) ? "\n" + (r.address.lot || r.address.road) : "");
     } else if (state.propInfo && state.propInfo.has) {
@@ -637,6 +659,26 @@
     return "";
   }
 
+  /* "2024타경6934" · "2024타경6934-2" → "2024타경6934" (사건번호만) */
+  function caseKey(raw) {
+    var s = String(raw == null ? "" : raw).replace(/[０-９]/g, function (d) {
+      return String.fromCharCode(d.charCodeAt(0) - 0xFEE0);
+    });
+    var m = s.match(/(\d{2,4})?타경(\d{1,8})/);
+    if (!m) return "";
+    var y = m[1] || "";
+    if (y.length === 2) y = (parseInt(y, 10) > 50 ? "19" : "20") + y;
+    return (y || "") + "타경" + String(Number(m[2]));
+  }
+
+  /* 이 사건·물건이 지금 서식에 실린 물건인지 — 물건번호를 쓸지 판단합니다 */
+  function currentItemNo(q) {
+    var qKey = caseKey(q);
+    if (!qKey || !(state.propItemNo > 0)) return 0;
+    if (!state.propCaseNo || caseKey(state.propCaseNo) !== qKey) return 0;
+    return state.propItemNo;
+  }
+
   function setPropMsg(text, isError) {
     if (!el.propMsg) return;
     el.propMsg.textContent = text;
@@ -645,10 +687,15 @@
   }
 
   function applyProperty(json) {
+    var c = json.case || null;
     state.prop = json;
     state.report = null; /* 공공데이터로 새로 불러왔으니 예전 물건분석 결과는 버린다 */
     state.propState = "ok";
     state.propNote = "";
+    /* 어느 사건의 몇 번 물건을 불러왔는지 같이 보관 — 다시 누를 때 그 물건으로 조회한다 */
+    state.propCaseNo = (c && c.caseNo) || "";
+    state.propItemNo = c && Number(c.objNo) > 0 ? Math.floor(Number(c.objNo)) : 0;
+    state.propItemCount = c && Number(c.itemCount) > 0 ? Math.floor(Number(c.itemCount)) : 0;
     if (json.case && json.case.caseNo) setText("propQuery", json.case.caseNo);
     else setText("propQuery", json.query || state.propQuery);
 
@@ -679,7 +726,10 @@
     }
 
     var court = courtValue();
-    var url = API_BASE + "/api/property?q=" + encodeURIComponent(q) + (court ? "&court=" + encodeURIComponent(court) : "");
+    /* 같은 사건을 조회할 때만 물건번호를 실어 보냅니다 — 새 사건번호를 적었으면 1번부터 */
+    var itemNo = currentItemNo(q);
+    var url = API_BASE + "/api/property?q=" + encodeURIComponent(q) + (court ? "&court=" + encodeURIComponent(court) : "") +
+      (itemNo ? "&itemNo=" + itemNo : "");
 
     state.propState = "loading";
     setPropMsg("국토부 실거래·KB시세 조회 중… (5~10초 걸립니다)");
@@ -709,18 +759,32 @@
         if (json && json.ok) {
           applyProperty(json);
           var warn = (json.meta && json.meta.warnings) || [];
+          var itemTag = state.propItemCount > 1 && state.propItemNo
+            ? "물건 " + state.propItemNo + "/" + state.propItemCount + " · "
+            : "";
           if (json.property && !json.property.kb) {
-            setPropMsg("불러왔습니다. KB시세는 " + (json.property.kbNote || "제공되지 않습니다") + " (직접 적을 수 있습니다)");
+            setPropMsg(itemTag + "불러왔습니다. KB시세는 " + (json.property.kbNote || "제공되지 않습니다") + " (직접 적을 수 있습니다)");
           } else {
-            setPropMsg("불러왔습니다. 면적·기본 표시·3개월 실거래·KB시세를 채웠습니다 — 틀린 값은 고쳐 주세요.");
+            setPropMsg(itemTag + "불러왔습니다. 면적·기본 표시·3개월 실거래·KB시세를 채웠습니다 — 틀린 값은 고쳐 주세요.");
           }
-          toast("공공데이터로 물건 정보를 채웠습니다");
+          toast(state.propItemCount > 1
+            ? "공공데이터로 물건 " + state.propItemNo + "/" + state.propItemCount + " 정보를 채웠습니다"
+            : "공공데이터로 물건 정보를 채웠습니다");
           if (warn.length) track("loan_property_warn", { n: warn.length });
         } else {
           var code = (json && json.code) || "";
           var msg = (json && json.message) || "물건 정보를 찾지 못했습니다.";
           if (code === "COURT_REQUIRED") {
             msg = "타경번호는 법원을 함께 골라야 조회됩니다. 위 물건분석 탭에서 법원을 고르거나, 주소로 불러와 주세요.";
+          }
+          if (code === "ITEM_NOT_FOUND") {
+            /* 물건번호가 틀림 — 물건 선택지를 읽어 주고, 다시 1번부터 잡게 비운다 */
+            state.propItemNo = 0;
+            var list = (json.items || []).map(function (it) {
+              return "물건 " + it.objNo + " " + (it.building || it.address || "");
+            }).filter(Boolean).join(" / ");
+            if (list) msg += " (" + list + ")";
+            msg += " — 다른 물건은 사건번호 뒤에 -2 처럼 번호를 붙여 주세요.";
           }
           state.propState = "fail";
           state.propNote = msg;
@@ -755,6 +819,10 @@
     state.report = r;
     state.prop = null; /* 새로 분석한 사건이 현재 물건 */
     state.propState = "ok";
+    /* 물건분석에서 고른 물건번호를 서식에도 보관 — 공공데이터 불러오기가 이 물건을 조회한다 */
+    state.propCaseNo = r.caseNo || "";
+    state.propItemNo = Number(r.objNo) > 0 ? Math.floor(Number(r.objNo)) : 0;
+    state.propItemCount = Number(r.itemCount) > 0 ? Math.floor(Number(r.itemCount)) : 0;
     if (r.caseNo) setText("propQuery", r.caseNo);
 
     var kb = r.kbPrice || null;
@@ -1027,7 +1095,14 @@
 
   if (el.propQuery) {
     el.propQuery.addEventListener("input", function () {
-      state.propQuery = String(el.propQuery.value || "").slice(0, 120);
+      var typed = String(el.propQuery.value || "");
+      /* 직접 고쳐 적었으면 다른 물건을 찾는 것 — 엉뚱한 물건번호를 따라가지 않게 비운다 */
+      if (typed !== state.propQuery) {
+        state.propItemNo = 0;
+        state.propItemCount = 0;
+        state.propCaseNo = "";
+      }
+      state.propQuery = typed.slice(0, 120);
       save();
       paintPreview();
       paintAgent();
@@ -1231,6 +1306,9 @@
       state.prop = null;
       state.report = null;
       state.propInfo = null;
+      state.propItemNo = 0;
+      state.propItemCount = 0;
+      state.propCaseNo = "";
       state.areaNote = "";
       state.propState = "idle";
       agent.seq++;
