@@ -33,8 +33,12 @@
       var ua = navigator.userAgent || "";
       var el = document.documentElement;
       var forced = /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+      var webForced = /(?:^|[?&])web=1(?:&|$)/.test(window.location.search);
       var bridge = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function");
-      var playApp = bridge || /; wv\b/i.test(ua) || /ZlbuHub\//i.test(ua) || forced;
+      /* '; wv' 는 카카오톡·인스타·픽클 같은 일반 인앱 브라우저에도 붙는다. 그걸 앱으로 보면
+         웹 화면(금액 선택·직접 입력·계좌)이 통째로 숨어 아무것도 보낼 수 없게 된다.
+         진짜 즐부 앱 = 결제 다리(ZlbuBilling) 또는 UA 의 ZlbuHub/ 표식. */
+      var playApp = !webForced && (bridge || /ZlbuHub\//i.test(ua) || forced);
       var standalone = false;
       try {
         standalone = window.matchMedia("(display-mode: standalone)").matches ||
@@ -127,10 +131,12 @@ p{margin:0}
 .amount[aria-pressed="true"] b{color:var(--gold-light)}
 .amount--wide{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between}
 .amount__custom{display:flex;align-items:center;gap:8px;margin-top:10px}
+.amount__customLabel{flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:-.01em;color:var(--gold-light);white-space:nowrap}
 .amount__custom input{flex:1 1 auto;min-width:0;background:rgba(7,13,23,.72);border:1px solid var(--line-soft);border-radius:12px;padding:13px 14px;color:var(--text);font-size:16px;font-weight:800;letter-spacing:-.01em;font-family:var(--mono)}
 .amount__custom input:focus{outline:none;border-color:var(--gold)}
 .amount__custom i{font-style:normal;color:var(--muted);font-weight:700;font-size:13px}
 .amount__note{margin-top:10px;font-size:12px;color:var(--muted-2)}
+.amount__note a{color:var(--gold-light);border-bottom:1px solid rgba(217,178,106,.45)}
 
 /* ---------- 계좌 ---------- */
 .bank{display:flex;flex-direction:column;gap:14px}
@@ -298,13 +304,14 @@ p{margin:0}
         <button class="amount" type="button" data-amount="10000" aria-pressed="true"><b>10,000원</b><span>응원 한 마디</span></button>
         <button class="amount" type="button" data-amount="30000" aria-pressed="false"><b>30,000원</b><span>든든한 후원</span></button>
         <button class="amount" type="button" data-amount="50000" aria-pressed="false"><b>50,000원</b><span>오래 쓰는 도구</span></button>
-        <button class="amount amount--wide" type="button" data-amount="custom" aria-pressed="false"><b>직접 입력</b><span>원하는 만큼</span></button>
       </div>
-      <div class="amount__custom" id="customWrap" hidden>
-        <label class="sr" for="customAmount">직접 입력 금액</label>
-        <input id="customAmount" type="text" inputmode="numeric" placeholder="예: 20,000" autocomplete="off">
+      <!-- 직접 입력 — 정액을 고르지 않고 원하는 금액을 적는 칸. 늘 보이게 둔다. -->
+      <div class="amount__custom" id="customWrap">
+        <label class="amount__customLabel" for="customAmount">직접 입력</label>
+        <input id="customAmount" type="text" inputmode="numeric" placeholder="예: 20,000" autocomplete="off" maxlength="9" aria-describedby="customNote">
         <i>원</i>
       </div>
+      <p class="amount__note" id="customNote">정해진 금액이 아니어도 됩니다. 숫자만 적으면 <b>보내실 금액</b>·복사하는 계좌 안내·아래 응원 댓글 금액까지 한 번에 맞춰집니다.</p>
       <p class="amount__note">응원금은 대가를 받고 파는 상품이 아니라, 지금 하는 일을 계속하라는 뜻으로 받습니다.</p>
     </div>
   </section>
@@ -317,6 +324,7 @@ p{margin:0}
       <div class="amounts" id="playAmounts" role="group" aria-label="응원 금액 선택"></div>
       <p class="amount__note" id="playSupportNote">응원금은 대가를 받고 파는 상품이 아니라, 지금 하는 일을 계속하라는 뜻으로 받습니다. 보내신 뒤 남기는 응원 한 마디가 더 오래 갑니다.</p>
       <p class="amount__note" id="playSupportAlt" hidden>이 앱 버전에서는 앱 결제가 열리지 않습니다. 앱을 최신 버전(1.0.2 이상)으로 업데이트해 주세요.</p>
+      <p class="amount__note" id="playCustomNote">정해진 금액 말고 직접 정하고 싶으시면 <a href="support.html?web=1">웹 화면(계좌·직접 입력)</a>에서 보내실 수 있습니다.</p>
       <div id="supportBadge" class="badgeBox" hidden>
         <b>즐부 응원 배지</b>
         <span id="supportBadgeText"></span>
@@ -624,30 +632,37 @@ p{margin:0}
   function won(n) { return Number(n).toLocaleString("ko-KR") + "원"; }
   function onlyDigits(s) { return String(s).replace(/[^\d]/g, ""); }
 
-  /* ---------- 금액 선택 ---------- */
-  var amount = 10000;
+  /* ---------- 금액 선택 + 직접 입력 ---------- */
+  var amount = 10000;                 /* 고른 정액 (0 이면 아직 안 고름) */
   var amountsBox = document.getElementById("amounts");
-  var customWrap = document.getElementById("customWrap");
   var customInput = document.getElementById("customAmount");
   var sumAmount = document.getElementById("sumAmount");
   var dockAmount = document.getElementById("dockAmount");
 
-  var customBtn = document.querySelector('.amount[data-amount="custom"]');
+  /* 직접 입력 칸의 숫자만 뽑는다 — 음수·문자·쉼표는 빠지고 앞자리 0 은 지워진다 (최대 9,999,999원) */
+  function customDigits() {
+    var d = onlyDigits(customInput && customInput.value).slice(0, 7);
+    return d.replace(/^0+/, "");
+  }
 
-  function isCustom() {
-    return !!(customBtn && customBtn.getAttribute("aria-pressed") === "true");
+  /* 지금 보낼 금액 — 직접 입력에 숫자가 있으면 그 값, 없으면 고른 정액 */
+  function currentAmount() {
+    var d = customDigits();
+    return d ? Number(d) : (Number(amount) || 0);
+  }
+
+  function isCustom() { return !!customDigits(); }
+
+  function pressAmount(btn) {
+    if (!amountsBox) return;
+    Array.prototype.forEach.call(amountsBox.querySelectorAll(".amount"), function (b) {
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
   }
 
   function paintAmount() {
-    var custom = isCustom();
-    if (customWrap) customWrap.hidden = !custom;
-    var label;
-    if (custom) {
-      var d = onlyDigits(customInput && customInput.value);
-      label = d ? won(Number(d)) : "직접 입력";
-    } else {
-      label = amount ? won(amount) : "직접 입력";
-    }
+    var v = currentAmount();
+    var label = v > 0 ? won(v) : "직접 입력";
     if (sumAmount) sumAmount.textContent = label;
     if (dockAmount) dockAmount.textContent = label;
   }
@@ -656,30 +671,25 @@ p{margin:0}
     amountsBox.addEventListener("click", function (ev) {
       var btn = ev.target.closest ? ev.target.closest(".amount") : null;
       if (!btn) return;
-      var val = btn.getAttribute("data-amount");
-      Array.prototype.forEach.call(amountsBox.querySelectorAll(".amount"), function (b) {
-        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-      });
-      if (val === "custom") {
-        amount = onlyDigits(customInput && customInput.value) ? Number(onlyDigits(customInput.value)) : 0;
-        amount = amount || 0;
-        if (customInput) setTimeout(function () { customInput.focus(); }, 30);
-        track("support_amount_select", { amount: 0, custom: true });
-      } else {
-        amount = Number(val);
-        track("support_amount_select", { amount: amount, custom: false });
-      }
+      pressAmount(btn);
+      amount = Number(btn.getAttribute("data-amount")) || 0;
+      /* 정액을 고르면 직접 입력은 비운다 — 둘 다 남아 있으면 어느 쪽이 보낼 금액인지 헷갈린다 */
+      if (customInput) customInput.value = "";
+      track("support_amount_select", { amount: amount, custom: false });
       paintAmount();
     });
   }
 
   if (customInput) {
     customInput.addEventListener("input", function () {
-      var d = onlyDigits(customInput.value);
+      var d = onlyDigits(customInput.value).slice(0, 7).replace(/^0+/, "");
       customInput.value = d ? Number(d).toLocaleString("ko-KR") : "";
-      amount = d ? Number(d) : 0;
-      if (dockAmount) dockAmount.textContent = d ? won(Number(d)) : "직접 입력";
-      if (sumAmount) sumAmount.textContent = d ? won(Number(d)) : "직접 입력";
+      /* 직접 입력에 숫자가 들어오면 정액 선택을 풀고 위·아래 금액 표시를 이 값으로 맞춘다 */
+      if (d) { pressAmount(null); amount = 0; }
+      paintAmount();
+    });
+    customInput.addEventListener("blur", function () {
+      if (customInput.value) track("support_amount_select", { amount: currentAmount(), custom: true });
     });
   }
 
@@ -717,8 +727,7 @@ p{margin:0}
   }
 
   function payAmountValue() {
-    var d = isCustom() ? onlyDigits(customInput && customInput.value) : String(amount || "");
-    return Number(d || 0);
+    return currentAmount();
   }
 
   function payMemoValue() {
@@ -814,11 +823,8 @@ p{margin:0}
 
   /* ---------- 계좌 복사 ---------- */
   function amountLabel() {
-    if (isCustom()) {
-      var d = onlyDigits(customInput && customInput.value);
-      return d ? won(Number(d)) : "";
-    }
-    return amount ? won(amount) : "";
+    var v = currentAmount();
+    return v > 0 ? won(v) : "";
   }
 
   function copyAccount(withAmount) {
@@ -1016,7 +1022,7 @@ p{margin:0}
   paintAmount();
 })();
 </script>
-<script src="support-comments.js?v=2" defer></script>
+<script src="support-comments.js?v=3" defer></script>
 <script src="subpage.js?v=2" defer></script>
 </body>
 </html>

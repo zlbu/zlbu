@@ -99,15 +99,14 @@
     selectChip(chipOf("custom"));
   }
 
-  /* 위쪽 '얼마를 보낼까요' 선택과 연동 — 금액 칩이 없으면 아무것도 하지 않는다. */
+  /* 위쪽 '얼마를 보낼까요' 선택과 연동 — 직접 입력 칸에 숫자가 있으면 그 값을 쓴다. */
   function topAmount() {
+    var typed = digits(document.getElementById("customAmount") && document.getElementById("customAmount").value);
+    if (typed) return Number(typed) || null;
     var btn = document.querySelector('#amounts .amount[aria-pressed="true"]');
     if (!btn) return null;
     var raw = btn.getAttribute("data-amount");
-    if (raw === "custom") {
-      var d = digits(document.getElementById("customAmount") && document.getElementById("customAmount").value);
-      return d ? Number(d) : null;
-    }
+    if (raw === "custom") return null;
     return Number(raw) || null;
   }
 
