@@ -277,15 +277,25 @@
     if (paidAmount > 0) return;              /* 주소에서 이미 확인된 금액이 있으면 그대로 둔다 */
     if (!d.o) return;                        /* 주문번호 없는 예전 초안은 금액을 쓰지 않는다 */
 
-    fetch(PAID_API + encodeURIComponent(d.o) + "&t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.json().catch(function () { return null; }); })
-      .then(function (res) {
-        if (!res || !res.ok || !res.paid) return;
-        var v = Number(res.amount) || 0;
-        if (!(v > 0)) return;
-        applyPaid(v, String(res.o || d.o), "");
-      })
-      .catch(function () {});
+    /* 웹호이 결제 알림이 잡시 늦을 수 있다 — 대기(PENDING)면 6초에 한 번 더 물어본다. */
+    function askPaid(triesLeft) {
+      fetch(PAID_API + encodeURIComponent(d.o) + "&t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
+        .then(function (res) {
+          if (!res || !res.ok) return;
+          if (res.paid) {
+            var v = Number(res.amount) || 0;
+            if (v > 0) applyPaid(v, String(res.o || d.o), "");
+            return;
+          }
+          if (res.code === "PENDING" && triesLeft > 0) {
+            setTimeout(function () { askPaid(triesLeft - 1); }, 6000);
+          }
+        })
+        .catch(function () {});
+    }
+
+    askPaid(2);
   }
 
   /* ---------- 날짜 ---------- */
