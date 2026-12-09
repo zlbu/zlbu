@@ -146,11 +146,10 @@ p{margin:0}
 .btn--ghost{background:rgba(255,255,255,.04);border-color:var(--line-soft);color:var(--text)}
 .btn--ghost:hover{border-color:rgba(217,178,106,.35)}
 .btn--line{background:transparent;border-color:var(--line);color:var(--gold-light)}
-.btn--kakao{background:#fee500;color:#3c1e1e}
 .btn--sm{padding:10px 13px;font-size:12.5px;border-radius:11px}
 .btn__ico{width:16px;height:16px;display:inline-block;vertical-align:-3px}
 
-/* ---------- 응원 메시지 ---------- */
+/* ---------- 응원 댓글 폼 ---------- */
 .form{display:flex;flex-direction:column;gap:12px;margin-top:4px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field > span{font-size:12px;font-weight:700;color:var(--muted)}
@@ -159,11 +158,7 @@ p{margin:0}
 .field textarea{min-height:96px;resize:vertical}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
 .field__count{align-self:flex-end;font-size:11px;color:var(--muted-2)}
-.form__sum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:12px;background:rgba(217,178,106,.09);border:1px solid rgba(217,178,106,.22)}
-.form__sum span{font-size:12px;color:var(--muted);font-weight:700}
-.form__sum b{font-size:15px;color:var(--gold-light);font-weight:900}
-.form__btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.form__btns .btn--wide{grid-column:1 / -1}
+.form__btns{display:grid;grid-template-columns:1fr;gap:8px}
 .form__note{font-size:11.8px;color:var(--muted-2);line-height:1.65}
 
 /* ---------- 사용처 ---------- */
@@ -230,8 +225,6 @@ p{margin:0}
 
 @media (min-width:560px){
   h1{font-size:36px}
-  .form__btns{grid-template-columns:1fr 1fr 1fr}
-  .form__btns .btn--wide{grid-column:auto}
   .pg__btns{grid-template-columns:repeat(3,1fr)}
   .amounts{grid-template-columns:repeat(4,1fr)}
   .amount--wide{grid-column:1 / -1}
@@ -319,42 +312,9 @@ p{margin:0}
     </div>
   </section>
 
-  <!-- ================= 2. 응원 메시지 ================= -->
-  <section class="sec" id="msg-sec" aria-labelledby="msgTitle">
-    <h2 id="msgTitle"><span data-web-only>2.</span> 응원 메시지 남기기</h2>
-    <p class="sec__sub">돈을 보내지 않으셔도 괜찮습니다. 어떤 도구가 도움이 됐는지 한 줄만 남겨 주셔도 다음 편을 만드는 데 큰 힘이 됩니다.</p>
-    <div class="card">
-      <form class="form" id="msgForm" novalidate>
-        <label class="field">
-          <span>닉네임 <em>(카톡에 보일 이름)</em></span>
-          <input id="nick" type="text" maxlength="20" placeholder="예: 송파에서 경매 시작한 사람" autocomplete="nickname">
-        </label>
-        <label class="field">
-          <span>응원 메시지 <em>(선택)</em></span>
-          <textarea id="message" maxlength="300" placeholder="예: 낙찰가 계산기로 처음 계산해 봤는데 순수익이 생각보다 적어서 놀랐어요. 덕분에 무리하지 않았습니다."></textarea>
-          <span class="field__count" id="msgCount">0 / 300</span>
-        </label>
-        <label class="field">
-          <span>회신받을 연락처 <em>(선택)</em></span>
-          <input id="contact" type="text" maxlength="60" placeholder="카톡 아이디나 메일 주소" autocomplete="email">
-        </label>
-        <div class="form__sum" id="formSum">
-          <span>보내실 금액</span>
-          <b id="sumAmount">10,000원</b>
-        </div>
-        <div class="form__btns">
-          <button class="btn btn--kakao btn--wide" id="sendKakao" type="button" data-ga="send_kakao">카카오톡으로 보내기</button>
-          <button class="btn btn--ghost" id="sendMail" type="button" data-ga="send_mail">메일로 보내기</button>
-          <button class="btn btn--ghost" id="copyMsg" type="button" data-ga="copy_message">내용 복사</button>
-        </div>
-        <p class="form__note">이 페이지는 입력한 내용을 <b>서버에 저장하지 않습니다</b>. ‘카카오톡으로 보내기’는 내용을 복사한 뒤 즐부 카카오톡 채널을 열어 드리고, ‘메일로 보내기’는 메일 앱에 내용을 채워 엽니다. 보내기는 직접 눌러 주세요.</p>
-      </form>
-    </div>
-  </section>
-
-  <!-- ================= 3. 응원 댓글 ================= -->
+  <!-- ================= 2. 응원 댓글 ================= -->
   <section class="sec" id="cheer-sec" aria-labelledby="cheerTitle">
-    <h2 id="cheerTitle"><span data-web-only>3.</span> 응원 댓글</h2>
+    <h2 id="cheerTitle"><span data-web-only>2.</span> 응원 댓글</h2>
     <p class="sec__sub">한 줄 남겨 주세요. 보내주신 응원과 함께 이 자리에 쌓입니다. 남기신 분의 닉네임·후원 금액 표시·한 마디가 그대로 공개됩니다.</p>
     <div class="card cheer">
       <p class="cheer__admin" id="cheerAdmin" hidden>관리자 모드입니다. 각 댓글 아래 ‘삭제 (관리자)’ 버튼이 보입니다.</p>
@@ -463,12 +423,12 @@ p{margin:0}
           <li>즐부 허브의 도구·강의·책에 담긴 내용은 <b>교육과 정보 제공</b>을 위한 것이며, 법률·세무 자문이나 투자 권유가 아닙니다. 경매·임대는 원금 손실과 세금이 발생할 수 있고, 결과에 대한 판단과 책임은 이용자에게 있습니다.</li>
           <li>등기 대행과 소송 대리는 법무사·변호사의 영역이며, 즐부는 이를 대행하지 않습니다.</li>
           <li>페이지에 있는 글·도구·이미지의 저작권은 주식회사 즐부에 있습니다. 출처를 밝히고 인용하는 것은 괜찮지만, 도구를 복제해 파는 것은 안 됩니다.</li>
-          <li>응원 메시지는 보내주신 채널(카카오톡·메일)로만 받고, 소개나 홍보에 쓰기 전에 먼저 여쭙습니다.</li>
+          <li>응원 댓글에 남기신 한 마디는 소개나 홍보에 쓰기 전에 먼저 여쭙습니다.</li>
         </ul>
       </div>
       <div class="policy" id="privacy">
         <h3>개인정보 처리</h3>
-        <p>‘3. 응원 메시지 남기기’에 적은 닉네임·메시지·연락처는 <b>서버에 저장하지 않습니다</b>. 브라우저 안에서 메일·카카오톡으로 전달 문구를 만드는 데만 쓰고, 화면을 닫으면 남지 않습니다. 다만 ‘응원 댓글’에 남기신 닉네임(비우면 ‘익명의 응원자’)·후원 금액 표시·한 마디는 이 페이지에 공개되도록 서버에 저장되고, 지우기를 원하시면 카카오톡 채널로 알려 주세요. 방문 통계는 Google 애널리틱스로 쿠키 없이 페이지 열람·결제 시작 같은 동작만 집계하며, 이름이나 연락처는 수집하지 않습니다. 카드·간편결제 정보는 결제대행사 페이앱(주)이 처리하고, 즐부는 결제 확인과 환불 응대 목적으로만 결제 내역을 봅니다.</p>
+        <p>‘응원 댓글’에 남기신 닉네임(비우면 ‘익명의 응원자’)·후원 금액 표시·한 마디는 이 페이지에 공개되도록 서버에 저장되고, 지우기를 원하시면 카카오톡 채널로 알려 주세요. 방문 통계는 Google 애널리틱스로 쿠키 없이 페이지 열람·결제 시작 같은 동작만 집계하며, 이름이나 연락처는 수집하지 않습니다. 카드·간편결제 정보는 결제대행사 페이앱(주)이 처리하고, 즐부는 결제 확인과 환불 응대 목적으로만 결제 내역을 봅니다.</p>
       </div>
     </div>
   </section>
@@ -529,8 +489,6 @@ p{margin:0}
   "use strict";
 
   var IS_APP = document.documentElement.classList.contains("is-app");
-  var KAKAO = "http://pf.kakao.com/_IxfqeX/chat";
-  var MAIL = "iuuime@naver.com";
   var PAY = window.ZlbuPay || null;
 
   function track(name, params) {
@@ -548,38 +506,6 @@ p{margin:0}
     toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2600);
   }
 
-  function legacyCopy(text) {
-    var ok = false;
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.top = "0";
-    ta.style.left = "-9999px";
-    ta.style.fontSize = "16px";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    try {
-      ta.contentEditable = "true";
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, text.length);
-      ok = document.execCommand("copy");
-    } catch (e) { ok = false; }
-    document.body.removeChild(ta);
-    return ok;
-  }
-
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).then(
-        function () { return true; },
-        function () { return legacyCopy(text); }
-      );
-    }
-    return Promise.resolve(legacyCopy(text));
-  }
-
   function won(n) { return Number(n).toLocaleString("ko-KR") + "원"; }
   function onlyDigits(s) { return String(s).replace(/[^\d]/g, ""); }
 
@@ -587,7 +513,6 @@ p{margin:0}
   var amount = 10000;                 /* 고른 정액 (0 이면 아직 안 고름) */
   var amountsBox = document.getElementById("amounts");
   var customInput = document.getElementById("customAmount");
-  var sumAmount = document.getElementById("sumAmount");
   var dockAmount = document.getElementById("dockAmount");
 
   /* 직접 입력 칸의 숫자만 뽑는다 — 음수·문자·쉼표는 빠지고 앞자리 0 은 지워진다 (최대 9,999,999원) */
@@ -614,7 +539,6 @@ p{margin:0}
   function paintAmount() {
     var v = currentAmount();
     var label = v > 0 ? won(v) : "직접 입력";
-    if (sumAmount) sumAmount.textContent = label;
     if (dockAmount) dockAmount.textContent = label;
   }
 
@@ -681,16 +605,6 @@ p{margin:0}
     return currentAmount();
   }
 
-  function payMemoValue() {
-    var m = message ? message.value.trim() : "";
-    return m.slice(0, 80);
-  }
-
-  function payEmailValue() {
-    var c = contact ? contact.value.trim() : "";
-    return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c) ? c : "";
-  }
-
   /* 카드·간편결제 시작 — 위 결제 버튼과 하단 고정 바가 같은 길을 쓴다.
      btn 이 없으면(고정 바) 버튼 문구는 건드리지 않는다. */
   function startPay(method, btn) {
@@ -726,8 +640,6 @@ p{margin:0}
         phone: phone,
         method: method === "etc" ? "" : method,
         source: "support",
-        memo: payMemoValue(),
-        email: payEmailValue(),
         ret: "https://zlbu.github.io/zlbu/support.html?paid=1"
       };
 
@@ -775,83 +687,6 @@ p{margin:0}
   if (/[?&]paid=1(?:&|$)/.test(window.location.search)) {
     showToast("응원해 주셔서 고맙습니다. 결제 내역은 페이앱 매출전표에서 확인하실 수 있어요");
     track("support_pay_return", {});
-  }
-
-  /* ---------- 응원 메시지(금액 표시) ---------- */
-  function amountLabel() {
-    var v = currentAmount();
-    return v > 0 ? won(v) : "";
-  }
-
-
-  /* ---------- 응원 메시지 ---------- */
-  var nick = document.getElementById("nick");
-  var message = document.getElementById("message");
-  var contact = document.getElementById("contact");
-  var msgCount = document.getElementById("msgCount");
-
-  if (message && msgCount) {
-    message.addEventListener("input", function () {
-      msgCount.textContent = message.value.length + " / 300";
-    });
-  }
-
-  function composed() {
-    var n = nick ? nick.value.trim() : "";
-    var m = message ? message.value.trim() : "";
-    var c = contact ? contact.value.trim() : "";
-    var a = amountLabel();
-    var lines = ["[즐부 응원]"];
-    lines.push("닉네임: " + (n || "(적지 않음)"));
-    if (a) lines.push("금액: " + a);
-    lines.push("메시지: " + (m || "(없음)"));
-    if (c) lines.push("회신: " + c);
-    return lines.join("\n");
-  }
-
-  function needNick() {
-    if (nick && nick.value.trim()) return true;
-    showToast("닉네임을 한 줄 적어 주세요");
-    if (nick) nick.focus();
-    return false;
-  }
-
-  var sendKakao = document.getElementById("sendKakao");
-  var sendMail = document.getElementById("sendMail");
-  var copyMsg = document.getElementById("copyMsg");
-
-  if (sendKakao) {
-    sendKakao.addEventListener("click", function () {
-      if (!needNick()) return;
-      var text = composed();
-      copyText(text).then(function (ok) {
-        track("support_send_kakao", { ok: ok, amount: amountLabel() || null });
-        if (ok) showToast("메시지를 복사했어요. 채팅창에 붙여넣어 주세요");
-        window.open(KAKAO, "_blank", "noopener");
-      });
-    });
-  }
-
-  if (sendMail) {
-    sendMail.addEventListener("click", function () {
-      if (!needNick()) return;
-      var n = nick.value.trim();
-      var subject = "[" + "즐부 응원] " + n + "님 응원 메시지";
-      var body = composed();
-      track("support_send_mail", { amount: amountLabel() || null });
-      window.location.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    });
-  }
-
-  if (copyMsg) {
-    copyMsg.addEventListener("click", function () {
-      if (!needNick()) return;
-      copyText(composed()).then(function (ok) {
-        track("support_copy_message", { ok: ok, amount: amountLabel() || null });
-        if (ok) showToast("응원 메시지를 복사했어요");
-        else showToast("복사가 막혔어요. 직접 입력해 주세요.", true);
-      });
-    });
   }
 
   /* ---------- 앱: 구글 플레이 인앱결제로 응원 ---------- */
@@ -932,8 +767,6 @@ p{margin:0}
     if (appNote) appNote.hidden = false;
     var playSec = document.getElementById("playSupport");
     if (playSec) playSec.hidden = false;
-    var msgTitle = document.getElementById("msgTitle");
-    if (msgTitle) msgTitle.textContent = "응원 메시지 남기기";
     var webTitle = document.querySelector("#amountTitle");
     if (webTitle) webTitle.setAttribute("aria-hidden", "true");
   }
@@ -944,7 +777,6 @@ p{margin:0}
     while (el && el !== document && !(el.getAttribute && el.getAttribute("data-ga"))) el = el.parentNode;
     if (!el || el === document) return;
     var name = el.getAttribute("data-ga");
-    if (name === "send_kakao" || name === "send_mail" || name === "copy_message") return; /* 위에서 따로 기록 */
     track("support_" + name, {});
   }, true);
 
