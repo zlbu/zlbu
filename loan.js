@@ -93,6 +93,7 @@
     propItemNo: 0,
     propItemCount: 0,
     propCaseNo: "",
+    propSeed: null,
     homes: "",
     vals: { income: null, withholding: null, credit: null, mortgage: null, asset: null },
     memo: "",
@@ -280,6 +281,7 @@
         propItemNo: state.propItemNo,
         propItemCount: state.propItemCount,
         propCaseNo: state.propCaseNo,
+        propSeed: state.propSeed,
         homes: state.homes,
         vals: state.vals,
         memo: state.memo,
@@ -310,6 +312,16 @@
     var nCount = parseInt(d.propItemCount, 10);
     state.propItemNo = nItem > 0 ? Math.floor(nItem) : 0;
     state.propItemCount = nCount > 0 ? Math.floor(nCount) : 0;
+    /* 추천경매에서 채운 기본 물건 — 저장된 사건번호와 같을 때만 되살린다 */
+    if (d.propSeed && typeof d.propSeed === "object" && d.propSeed.caseNo &&
+        String(d.propSeed.caseNo) === state.propQuery) {
+      state.propSeed = {
+        caseNo: String(d.propSeed.caseNo),
+        court: String(d.propSeed.court || ""),
+        name: String(d.propSeed.name || ""),
+        dong: String(d.propSeed.dong || "")
+      };
+    }
     if (d.propInfo && typeof d.propInfo === "object") state.propInfo = d.propInfo;
     if (typeof d.memo === "string") state.memo = d.memo.slice(0, 80);
     if (typeof d.useProp === "boolean") state.useProp = d.useProp;
@@ -378,6 +390,10 @@
       if (rap.value) rprice.push("감정가 " + withWon(rap.value));
       if (rap.minPrice) rprice.push("최저가 " + withWon(rap.minPrice));
       out.price = rprice.join(" / ");
+    } else if (state.propSeed && state.propQuery) {
+      /* 추천경매에서 채운 기본 물건 — 조회 전에도 실제 사건번호·단지명을 보여 준다 */
+      out.caseNo = state.propSeed.caseNo || "";
+      out.name = ((state.propSeed.name || "") + (state.propSeed.dong ? " " + state.propSeed.dong : "")).trim();
     }
     out.has = !!(out.caseNo || out.name || out.addr);
     if (!out.has && state.propInfo && state.propInfo.has) return state.propInfo;
@@ -487,7 +503,7 @@
     } else if (p && p.ok) {
       linked = true;
       var pItem = Number(p.case && p.case.itemCount) > 1
-        ? "물건 " + (Number(p.case.objNo) || 1) + "/" + p.case.itemCount
+        ? (Number(p.case.objNo) || 1) + "/" + p.case.itemCount
         : "";
       tag = p.source === "case"
         ? "경매 물건" + (pItem ? " " + pItem : "") + " · 공공데이터 불러옴"
@@ -506,15 +522,22 @@
         (Number(r.itemCount) > 1 ? " · 물건 " + (Number(r.objNo) || 1) + "/" + r.itemCount : "");
       body = (r.caseNo || "") + (r.name ? " · " + r.name : "") +
         (r.address && (r.address.lot || r.address.road) ? "\n" + (r.address.lot || r.address.road) : "");
+    } else if (state.propState === "fail") {
+      tag = "불러오지 못했습니다";
+      body = state.propNote || "타경번호·주소를 확인해 주세요.";
+    } else if (state.propSeed && state.propQuery) {
+      linked = true;
+      tag = "추천경매 물건 · 조회 전";
+      body = state.propSeed.caseNo +
+        (state.propSeed.name ? " · " + state.propSeed.name + (state.propSeed.dong ? " " + state.propSeed.dong : "") : "") +
+        (state.propSeed.court ? "\n" + state.propSeed.court : "") +
+        "\n[공공데이터 불러오기]를 누르면 주소·감정가·KB시세로 채웁니다.";
     } else if (state.propInfo && state.propInfo.has) {
       linked = true;
       tag = "저장된 물건";
       body = (state.propInfo.caseNo ? state.propInfo.caseNo + " · " : "") +
         (state.propInfo.name || state.propInfo.addr || "") +
         (state.propInfo.addr && state.propInfo.addr !== state.propInfo.name ? "\n" + state.propInfo.addr : "");
-    } else if (state.propState === "fail") {
-      tag = "불러오지 못했습니다";
-      body = state.propNote || "타경번호·주소를 확인해 주세요.";
     }
 
     el.prop.classList.toggle("is-linked", linked);
@@ -646,6 +669,9 @@
      공공데이터 불러오기 — /api/property
      ------------------------------------------------------------ */
   function courtValue() {
+    /* 추천경매에 있는 사건이면 그 물건의 법원을 쓴다 — 화면에 다른 법원이 골라져 있어도 엉뚱한 법원으로 조회하지 않게 */
+    var listed = listedCourt(state.propQuery);
+    if (listed) return listed;
     var sel = document.querySelector("#anCourt");
     var v = sel && sel.value ? String(sel.value).trim() : "";
     if (v) return v;
@@ -657,6 +683,67 @@
       if (digitsOnly(items[i].caseNo) === digits) return items[i].court || "";
     }
     return "";
+  }
+
+  /* 추천경매 목록에 있는 사건의 법원 */
+  function listedCourt(q) {
+    var digits = digitsOnly(q);
+    if (!digits || !/타\s*경/.test(String(q || ""))) return "";
+    var items = (window.ZLBU_AUCTIONS && window.ZLBU_AUCTIONS.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (digitsOnly(items[i].caseNo) === digits && items[i].court) return String(items[i].court);
+    }
+    return "";
+  }
+
+  /* ------------------------------------------------------------
+     기본 물건 — 저장된 값이 없거나 옛 테스트 값이면
+     추천경매(ZLBU_AUCTIONS)의 실제 물건으로 채운다
+     ------------------------------------------------------------ */
+  var STALE_RE = /원베일리/; /* 예전 테스트로 저장했던 값 */
+
+  function isStaleTarget(v) {
+    return STALE_RE.test(String(v || ""));
+  }
+
+  /* 테스트 값이 저장되어 있으면 물건 관련 상태에서만 지운다(이름·조건은 그대로) */
+  function cleanStaleProperty() {
+    var info = state.propInfo || null;
+    var stale = isStaleTarget(state.propQuery) ||
+      isStaleTarget(info && (info.addr || info.name || info.caseNo));
+    if (!stale) return false;
+    state.propQuery = "";
+    state.propInfo = null;
+    state.prop = null;
+    state.report = null;
+    state.propSeed = null;
+    state.propItemNo = 0;
+    state.propItemCount = 0;
+    state.propCaseNo = "";
+    state.propState = "idle";
+    state.propNote = "";
+    if (el.propQuery) el.propQuery.value = "";
+    return true;
+  }
+
+  /* 추천경매 물건 하나를 기본값으로 — 비어 있을 때만, 실제로 조회되는 사건번호로 */
+  function seedDefaultProperty() {
+    if (state.propQuery || (state.propInfo && state.propInfo.has)) return false;
+    var list = (window.ZLBU_AUCTIONS && window.ZLBU_AUCTIONS.items) || [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i] || {};
+      if (!it.caseNo || !it.court || !/타\s*경/.test(String(it.caseNo))) continue;
+      state.propSeed = {
+        caseNo: String(it.caseNo),
+        court: String(it.court),
+        name: String(it.name || ""),
+        dong: String(it.dong || "")
+      };
+      state.propQuery = state.propSeed.caseNo;
+      if (el.propQuery) el.propQuery.value = state.propQuery;
+      return true;
+    }
+    return false;
   }
 
   /* "2024타경6934" · "2024타경6934-2" → "2024타경6934" (사건번호만) */
@@ -690,6 +777,7 @@
     var c = json.case || null;
     state.prop = json;
     state.report = null; /* 공공데이터로 새로 불러왔으니 예전 물건분석 결과는 버린다 */
+    state.propSeed = null; /* 추천경매 기본값은 실제 조회값으로 바뀐다 */
     state.propState = "ok";
     state.propNote = "";
     /* 어느 사건의 몇 번 물건을 불러왔는지 같이 보관 — 다시 누를 때 그 물건으로 조회한다 */
@@ -818,6 +906,7 @@
     if (!known) return;
     state.report = r;
     state.prop = null; /* 새로 분석한 사건이 현재 물건 */
+    state.propSeed = null;
     state.propState = "ok";
     /* 물건분석에서 고른 물건번호를 서식에도 보관 — 공공데이터 불러오기가 이 물건을 조회한다 */
     state.propCaseNo = r.caseNo || "";
@@ -1101,6 +1190,7 @@
         state.propItemNo = 0;
         state.propItemCount = 0;
         state.propCaseNo = "";
+        state.propSeed = null;
       }
       state.propQuery = typed.slice(0, 120);
       save();
@@ -1309,6 +1399,7 @@
       state.propItemNo = 0;
       state.propItemCount = 0;
       state.propCaseNo = "";
+      state.propSeed = null;
       state.areaNote = "";
       state.propState = "idle";
       agent.seq++;
@@ -1341,6 +1432,7 @@
      시작
      ------------------------------------------------------------ */
   load();
+  cleanStaleProperty();
 
   if (el.name) el.name.value = state.name;
   if (el.birth) el.birth.value = state.birth;
@@ -1359,6 +1451,20 @@
 
   ["basic", "trades3m", "kb"].forEach(function (k) { autoGrow(el[k]); });
   render();
+
+  /* 기본 물건: 저장된 값이 없거나 옛 테스트 값이었으면 추천경매의 실제 물건으로 채운다.
+     (auctions.js 가 loan.js 뒤에 실려서 목록이 준비된 뒤에 한 번 시도합니다) */
+  var seeded = false;
+  function trySeed() {
+    if (seeded) return;
+    if (!seedDefaultProperty()) return;
+    seeded = true;
+    save();
+    render();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trySeed);
+  else trySeed();
+  window.addEventListener("load", trySeed);
 
   /* 숨겨진 탭에서 로딩되면 높이를 못 재므로 탭이 보일 때·창 크기가 바뀔 때 다시 맞춤다 */
   var anView = document.getElementById("view-analyze");
