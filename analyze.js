@@ -1488,7 +1488,9 @@
     var t = pickTrades(r)[0];
     if (t) bits.push("최근 실거래 " + priceLabel(t.price) + " " + tradeDateLabel(t.date).replace(" 계약", ""));
     if (r.nearby && r.nearby.avg) bits.push("주변 평균 " + priceLabel(r.nearby.avg));
-    if (r.rights && r.rights.deposit && r.rights.deposit !== "없음") bits.push("임차 보증금 " + r.rights.deposit);
+    if (r.rights && r.rights.deposit && r.rights.deposit !== "없음" && r.rights.deposit !== "확인 필요") {
+      bits.push("임차 보증금 " + r.rights.deposit);
+    }
     return bits.join(" · ");
   }
 
@@ -1518,7 +1520,7 @@
       minPrice: r.appraisal.minPrice || "",
       rate: r.appraisal.rate || "",
       bidDeposit: r.bidDeposit || "",
-      deposit: r.rights && r.rights.deposit && r.rights.deposit !== "없음" ? r.rights.deposit : "",
+      deposit: r.rights && r.rights.deposit && r.rights.deposit !== "없음" && r.rights.deposit !== "확인 필요" ? r.rights.deposit : "",
       trades: pickTrades(r).slice(0, 3).map(function (t) {
         return priceLabel(t.price) + " (" + tradeDateLabel(t.date) + (t.area ? " · " + t.area : "") + ")";
       }),

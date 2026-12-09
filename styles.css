@@ -3083,7 +3083,8 @@ body.is-panel { overflow: hidden; }
   text-align: center;
 }
 .an-saved__caret {
-  font-size: 12px;
+  font-size: 15px;
+  line-height: 1;
   color: var(--gold);
   transition: transform 0.18s ease;
 }
