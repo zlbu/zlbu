@@ -670,7 +670,7 @@ footer a{color:var(--muted)}
         </details>
         <details>
           <summary>결제는 어떻게 하나요?</summary>
-          <p>① 이 페이지에서 <b>[결제창 열기]</b>를 누르면 카드·간편결제로 바로 결제하고, 끝나면 그 자리에서 PDF를 내려받습니다. ② 카카오톡 1:1 채널로 '세트'라고 보내주시면 결제 방법을 안내합니다. ③ <a href="books.html#list" style="color:var(--gold-light);text-decoration:underline">책 PDF 구매 페이지</a>에서 여러 권을 함께 담아 결제할 수도 있습니다. 카드결제는 교보eBook에서도 가능합니다.</p>
+          <p>① 이 페이지에서 <b>[결제하고 바로 받기]</b>를 누르면 이름·메일·전화번호를 적지 않고 곧장 페이앱 결제창이 열립니다. 카드·간편결제로 결제하고, 끝나면 그 자리에서 PDF를 내려받습니다. ② 카카오톡 1:1 채널로 '세트'라고 보내주시면 결제 방법을 안내합니다. ③ <a href="books.html#list" style="color:var(--gold-light);text-decoration:underline">책 PDF 구매 페이지</a>에서 여러 권을 함께 담아 결제할 수도 있습니다. 카드결제는 교보eBook에서도 가능합니다.</p>
         </details>
         <details>
           <summary>책은 안 사고 계약서·도구만 살 수 있나요?</summary>
@@ -724,29 +724,6 @@ footer a{color:var(--muted)}
   </div>
 </div>
 
-<!-- 결제 창 — 카드·간편결제(페이앱)로 바로 결제하고 PDF 받기 -->
-<div class="pay" id="payModal" hidden>
-  <div class="pay__bg" data-pay-close></div>
-  <div class="pay__box" role="dialog" aria-modal="true" aria-labelledby="payTitle">
-    <button class="pay__x" type="button" data-pay-close aria-label="닫기">&times;</button>
-    <p class="pay__step">전자책 · 도구 · 카드·간편결제</p>
-    <h3 id="payTitle">근육 2부작 세트</h3>
-    <div class="pay__covers" id="payCovers"></div>
-    <ul class="pay__list" id="payList"></ul>
-    <div class="pay__total"><span>결제 금액</span><b id="payTotal">11,000원</b></div>
-    <div class="pay__f">
-      <label>이름(주문자)<input id="payName" type="text" autocomplete="name" placeholder="이름" maxlength="20"></label>
-      <label>휴대폰 번호<input id="payPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01012345678" maxlength="13"></label>
-      <label>파일 받을 이메일<input id="payEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" maxlength="60"></label>
-    </div>
-    <label class="pay__agree"><input id="payAgree" type="checkbox"> <span>파일(PDF·ZIP)을 받은 뒤에는 환불이 제한된다는 안내를 확인했습니다.</span></label>
-    <div class="pay__app" style="margin-bottom:12px">앱 안에서는 구글 플레이 결제로 열어야 합니다 — <a href="books.html#list" style="color:var(--gold-light);text-decoration:underline">책 구매 페이지에서 바로 사기</a></div>
-    <button class="btn btn--primary" id="payGo" type="button" style="width:100%">결제창 열기 — 11,000원</button>
-    <div class="pay__err" id="payErr" role="alert"></div>
-    <p class="pay__note">페이앱 결제창으로 이동합니다. 결제가 끝나면 파일 내려받기 화면으로 바로 넘어갑니다. 링크는 30일 동안 남습니다.<br>결제가 막히면 카카오톡 채널로 알려 주세요.</p>
-  </div>
-</div>
-
 <script>
 (function(){
   // 주문 클릭 흔적 (GA4 order_click)
@@ -774,142 +751,47 @@ footer a{color:var(--muted)}
 </script>
 <script src="subpage.js?v=4" defer></script>
 <script>
-/* 7,000원 · 11,000원 바로 결제 — 페이앱 결제창을 이 자리에서 연다.
-   금액·상품·돌아올 주소는 서버(/api/payapp)가 다시 정한다. 브라우저는 상품 id 만 보낸다. */
+/* 바로 결제 — 누르는 즉시 페이앱 결제창을 연다.
+   이름·이메일·전화번호를 묻지 않는다. 금액·상품명·돌아올 주소는 서버(/api/payapp)가 정하고,
+   브라우저는 상품 id 만 보낸다. 결제가 끝나면 books.html 이 그 자리에서 PDF 내려받기를 연다. */
 (function(){
   var PAYAPP_API = "https://zlbu-auction-api.vercel.app/api/payapp";
-  var GOODS = {
-    gyeongmae: {
-      title: "『경매근육』 PDF", price: 7000, items: ["gyeongmae"],
-      lines: ["『경매근육』 PDF 261쪽 · 7부", "결제하면 그 자리에서 바로 내려받기"],
-      covers: ["assets/book-gyeongmae.jpg"]
-    },
-    imdae: {
-      title: "『임대근육』 PDF", price: 7000, items: ["imdae"],
-      lines: ["『임대근육』 PDF 244쪽 · 7부 34장", "수익률 계산표 수록", "결제하면 그 자리에서 바로 내려받기"],
-      covers: ["assets/book-imdae.jpg?v=7"]
-    },
-    set: {
-      title: "근육 2부작 세트", price: 11000, items: ["set"],
-      lines: ["『경매근육』 PDF 261쪽", "『임대근육』 PDF 244쪽", "도구 3종 — 셀프등기 체크리스트·경매 임장표 엑셀·90일 워크북 (ZIP)"],
-      covers: ["assets/book-gyeongmae.jpg", "assets/book-imdae.jpg?v=7"]
-    },
-    bonus3: {
-      title: "도구 3종 세트", price: 5000, items: ["bonus3"],
-      lines: ["셀프등기 체크리스트 20항목 (PDF)", "경매 임장표 엑셀 (XLSX)", "2부작 워크북 · 90일 달력 (PDF)", "세 개를 ZIP 한 파일로 — 결제하면 그 자리에서 바로 내려받기"],
-      covers: []
-    },
-    contracts10: {
-      title: "계약서 템플릿 10종 + 작성법", price: 3000, items: ["contracts10"],
-      lines: ["계약서 양식 10종 · 92쪽 PDF (실서식)", "언제 쓰는 계약서인지 · 항목별 작성법 · 특약 40선", "결제하면 그 자리에서 바로 내려받기"],
-      covers: ["assets/book-contracts10.jpg?v=1"]
-    },
-    selfreg3: {
-      title: "셀프등기 자동완성 3종 세트", price: 10000, items: ["selfreg3"],
-      lines: ["공매 · 경매 · 일반매매 엑셀 3개 (ZIP)", "입력창 한 장으로 신청서·취득세·봉투까지", "결제하면 그 자리에서 바로 내려받기"],
-      covers: ["assets/book-selfreg3.jpg?v=1"]
-    },
-    pack: {
-      title: "실행팩 — 29,000원 상당", price: 19000, items: ["pack"],
-      lines: [
-        "『경매근육』 PDF 261쪽 + 『임대근육』 PDF 244쪽",
-        "도구 3종 — 체크리스트·임장표 엑셀·90일 달력 (5,000원)",
-        "계약서 템플릿 10종 + 작성법 92쪽 (3,000원)",
-        "셀프등기 자동완성 3종 엑셀 (10,000원)",
-        "카톡 1:1 질문 1회 — 결제 뒤 카카오톡 채널로 물어보세요"
-      ],
-      covers: ["assets/book-gyeongmae.jpg", "assets/book-imdae.jpg?v=7", "assets/book-contracts10.jpg?v=1", "assets/book-selfreg3.jpg?v=1"]
-    }
-  };
-  var modal = document.getElementById("payModal");
-  if (!modal) return;
-  var elTitle = document.getElementById("payTitle"), elCovers = document.getElementById("payCovers"),
-      elList = document.getElementById("payList"), elTotal = document.getElementById("payTotal"),
-      elName = document.getElementById("payName"), elPhone = document.getElementById("payPhone"),
-      elEmail = document.getElementById("payEmail"), elAgree = document.getElementById("payAgree"),
-      elGo = document.getElementById("payGo"), elErr = document.getElementById("payErr");
-  var current = "set", busy = false;
   var IS_APP = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function") || /ZlbuHub\//i.test(navigator.userAgent || "");
-  if (IS_APP) modal.classList.add("is-app");
+  var busy = false;
 
-  function won(n){ return Number(n).toLocaleString("ko-KR") + "원"; }
   function track(name, params){ try{ if (typeof window.gtag === "function") window.gtag("event", name, params || {}); }catch(e){} }
-  function fail(msg){
-    elErr.textContent = msg; elErr.classList.add("is-on");
-    elGo.disabled = false; busy = false; elGo.textContent = "결제창 열기 — " + won(GOODS[current].price);
-  }
-
-  function paint(id){
-    var g = GOODS[id] || GOODS.set;
-    current = id in GOODS ? id : "set";
-    elTitle.textContent = g.title;
-    elTotal.textContent = won(g.price);
-    elGo.textContent = "결제창 열기 — " + won(g.price);
-    elCovers.innerHTML = g.covers.map(function(src){
-      return '<img src="' + src + '" alt="표지">';
-    }).join("");
-    elList.innerHTML = g.lines.map(function(t){ return '<li>' + t + '</li>'; }).join("");
-    elErr.classList.remove("is-on"); elErr.textContent = "";
-  }
-
-  function openPay(id){
-    paint(id);
-    modal.hidden = false;
-    document.body.style.overflow = "hidden";
-    track("book_pay_open", { product: current, price: GOODS[current].price });
-    try{ setTimeout(function(){ elName.focus(); }, 60); }catch(e){}
-  }
-  function closePay(){
-    modal.hidden = true;
-    document.body.style.overflow = "";
-  }
+  function warn(msg){ try{ if (typeof window.zlbuToast === "function") window.zlbuToast(msg, false); }catch(e){} }
 
   document.addEventListener("click", function(ev){
-    var t = ev.target, btn = null;
-    while (t && t !== document && !(t.getAttribute && (t.getAttribute("data-pay") || t.hasAttribute("data-pay-close")))) t = t.parentNode;
+    var t = ev.target;
+    while (t && t !== document && !(t.getAttribute && t.getAttribute("data-pay"))) t = t.parentNode;
     if (!t || t === document) return;
-    if (t.hasAttribute("data-pay-close")){ closePay(); return; }
-    btn = t; ev.preventDefault();
-    track("order_click", { place: "pay_" + btn.getAttribute("data-pay") });
-    openPay(btn.getAttribute("data-pay"));
-  });
-
-  document.addEventListener("keydown", function(ev){
-    if (ev.key === "Escape" && !modal.hidden) closePay();
-  });
-
-  elGo.addEventListener("click", function(){
+    var id = t.getAttribute("data-pay");
+    if (!id) return;
+    ev.preventDefault();
+    /* 앱(구글 플레이) 안에서는 정책상 외부 결제창을 열지 않는다 — 인앱결제가 있는 책 목록으로 보낸다. */
+    if (IS_APP){ location.href = "books.html#list"; return; }
     if (busy) return;
-    var g = GOODS[current];
-    var digits = (elPhone.value || "").replace(/[^\d]/g, "");
-    var email = (elEmail.value || "").trim();
-    if (!elName.value.trim()){ elErr.textContent = "이름을 적어 주세요"; elErr.classList.add("is-on"); elName.focus(); return; }
-    if (!/^01[016789]\d{7,8}$/.test(digits)){ elErr.textContent = "휴대폰 번호를 01012345678 처럼 적어 주세요"; elErr.classList.add("is-on"); elPhone.focus(); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ elErr.textContent = "파일 받을 이메일을 정확히 적어 주세요"; elErr.classList.add("is-on"); elEmail.focus(); return; }
-    if (!elAgree.checked){ elErr.textContent = "환불 제한 안내를 확인하고 체크해 주세요"; elErr.classList.add("is-on"); elAgree.focus(); return; }
-    elErr.classList.remove("is-on");
-    busy = true; elGo.disabled = true; elGo.textContent = "결제창 여는 중…";
-    track("book_pay_start", { product: current, price: g.price });
+    busy = true;
+    t.setAttribute("data-busy", "1");
+    t.style.opacity = ".6";
+    track("order_click", { place: "pay_" + id });
+    track("book_pay_start", { product: id });
+
     fetch(PAYAPP_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: g.items,
-        phone: digits,
-        recvphone: digits,
-        email: email,
-        recvemail: email,
-        method: "",
-        memo: ("주문자 " + elName.value.trim()).slice(0, 80),
-        source: "book"
-      })
+      body: JSON.stringify({ items: [id], source: "book" })
     }).then(function(r){ return r.json(); }).then(function(j){
       if (!j || !j.ok || !j.payurl) throw new Error((j && j.message) || "결제창을 열지 못했습니다.");
-      track("book_pay_ok", { product: current, price: g.price, order: j.orderId || "" });
-      try{ sessionStorage.setItem("zlbuBookOrder", JSON.stringify({ product: current, at: Date.now() })); }catch(e){}
+      track("book_pay_ok", { product: id, price: j.price || 0, order: j.orderId || "" });
+      try{ sessionStorage.setItem("zlbuBookOrder", JSON.stringify({ product: id, at: Date.now() })); }catch(e){}
       location.href = j.payurl;
     }).catch(function(err){
-      fail((err && err.message) || "결제창을 열지 못했어요. 잠시 뒤 다시 시도하거나 카카오톡 채널로 알려 주세요.");
+      busy = false;
+      t.removeAttribute("data-busy");
+      t.style.opacity = "";
+      warn((err && err.message) || "결제창을 열지 못했어요. 잠시 뒤 다시 시도하거나 카카오톡 채널로 알려 주세요.");
     });
   });
 })();
