@@ -12,7 +12,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>즐부 책 PDF 직접 구매 — 경매근육·임대근육·1억 근육 | 즐부</title>
-<meta name="description" content="즐부가 쓴 책을 PDF로 직접 받으세요. 카드·간편결제는 결제가 끝나면 그 자리에서 바로 내려받습니다. 『경매근육』 7,000원(교보 eBook 10,000원) · 『임대근육』 7,000원(교보 eBook 12,000원) · 2부작 세트 11,000원(교보 합 22,000원) · 『아무것도 아닌 암(앎)』 7,000원 · 『1억 근육』 7,000원.">
+<meta name="description" content="즐부가 쓴 책을 PDF로 직접 받으세요. 카드·간편결제는 결제가 끝나면 그 자리에서 바로 내려받습니다. 『경매근육』 7,000원(교보 eBook 10,000원) · 『임대근육』 7,000원(교보 eBook 12,000원) · 2부작 세트 11,000원(교보 합 22,000원) · 『아무것도 아닌 암(앎)』 7,000원 · 『1억 근육』 7,000원 · 『경매 전과정 실전 30쪽 템플릿』 3,000원.">
 <meta name="theme-color" content="#070d17">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
@@ -400,7 +400,8 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
         <h3>책과 가격</h3>
         <p class="sec__sub">
           『경매근육』 PDF 7,000원(261쪽 · 교보 eBook 10,000원) · 『임대근육』 PDF 7,000원(244쪽 · 교보 eBook 12,000원) · 근육 2부작 세트 11,000원(교보 합 22,000원) ·
-          『아무것도 아닌 암(앎)』 PDF 7,000원(361쪽 · 교보 eBook 10,000원) · 『1억 근육』 PDF 7,000원(296쪽 · 교보 종이책 19,800원).<br>
+          『아무것도 아닌 암(앎)』 PDF 7,000원(361쪽 · 교보 eBook 10,000원) · 『1억 근육』 PDF 7,000원(296쪽 · 교보 종이책 19,800원) ·
+          『경매 전과정 실전 30쪽 템플릿』 PDF 3,000원(표지 포함 30쪽).<br>
           카카오뱅크 3333-01-1016753 (박성찬)로 보내시고, 카카오톡 채널(pf.kakao.com/_IxfqeX/chat)이나 iuuime@naver.com으로
           책 이름·입금자명·받을 메일을 알려 주세요.
         </p>
@@ -602,6 +603,13 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       title: "근육 2부작 세트", sub: "『경매근육』 + 『임대근육』 + 보너스 도구 3종",
       meta: ["PDF 2권", "보너스 3종"], badge: "세트", badgeType: "set" },
 
+    /* 2026-12-08 만든 30쪽 실전 핸드북 — 교보 판매본이 아니라 취소선 정가가 없다. */
+    { id: "auction30", cat: "realty", state: "on", price: 3000,
+      title: "경매 전과정 실전 30쪽 템플릿",
+      sub: "묻고, 보내고, 받아내는 30쪽 — 중개사 대화·낙찰 문자·명도 협상·소장까지 바로 쓰는 실전 대본",
+      meta: ["30쪽", "6개 파트", "대화·문자 템플릿"], cover: "assets/book-auction30.jpg",
+      badge: "실전 템플릿", badgeType: "on" },
+
     { id: "am", cat: "essay", state: "on", price: 7000, listPrice: 10000, listSrc: "교보 eBook",
       title: "아무것도 아닌 암(앎)", sub: "삶의 벼랑 끝에서 다시 일어서는 회복 서사",
       meta: ["361쪽", "공저 리원"], cover: "assets/book-am.jpg",
@@ -747,7 +755,10 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
         (p.stores && p.stores.length ? storeHTML(p, '종이책') : ''); }
     if (PAY && PAY.hasBridge()) {
       return '<div class="bk__buy">' + price +
-        '<span class="bk__soonNote" style="margin:0">' + (p.stores && p.stores.length ? '앱 결제 준비 중 — 종이책은 서점에서' : '앱 결제 준비 중입니다') + '</span></div>' +
+        '<span class="bk__soonNote" style="margin:0">' + (p.stores && p.stores.length
+          ? '앱 결제 준비 중 — 종이책은 서점에서'
+          : (pid ? '앱 결제 준비 중입니다'
+                 : '앱 결제 준비 중 — 브라우저(웹)에서 ' + won(p.price) + '에 바로 살 수 있습니다')) + '</span></div>' +
         (p.stores && p.stores.length ? storeHTML(p, '') : '');
     }
     return '<div class="bk__buy">' + price +
