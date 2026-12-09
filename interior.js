@@ -18,6 +18,11 @@
 
   var API_BASE = String(window.ZLBU_ANALYZE_API || window.ZLBU_LOAN_API || "https://zlbu-auction-api.vercel.app").replace(/\/+$/, "");
   var STORE_KEY = "zlbu_interior_inquiry_v1";
+  var LOAN_KEY = "zlbu_loan_consult_v1";
+  /* 예전 테스트로 저장했던 물건(원베일리101동1001호) — 어느 경로로 들어와도 화면에 다시 뜨지 않게 건다 */
+  var STALE_RE = /원베일리/;
+
+  function isStale(v) { return STALE_RE.test(String(v == null ? "" : v)); }
   var FALLBACK_TRADES = [
     { q: "전체", label: "전체" },
     { q: "철거", label: "철거" },
@@ -172,6 +177,41 @@
       if (typeof s.autoAddress === "boolean") state.autoAddress = s.autoAddress;
       if (typeof s.autoArea === "boolean") state.autoArea = s.autoArea;
       if (!state.trade) state.trade = "전체";
+      /* 옛 테스트 물건이 저장돼 있으면 지우고, 물건분석 주소를 다시 따라가게 되돌린다 */
+      var dropped = false;
+      if (isStale(state.address)) { state.address = ""; dropped = true; }
+      if (isStale(state.area)) { state.area = ""; dropped = true; }
+      if (dropped) { state.autoAddress = true; state.autoArea = true; save(); }
+    } catch (e) {}
+  }
+
+  /* 대출상담 서식에 남은 옛 테스트 물건도 여기서 같이 지운다 — 어느 페이지를 먼저 열어도 되게 */
+  function cleanLoanStale() {
+    try {
+      var raw = localStorage.getItem(LOAN_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== "object") return;
+      var info = d.propInfo || null;
+      var stale = isStale(d.propQuery) || isStale(d.basic) ||
+        (info && (isStale(info.addr) || isStale(info.name) || isStale(info.caseNo)));
+      if (!stale) return;
+      d.propQuery = "";
+      d.propInfo = null;
+      d.prop = null;
+      d.report = null;
+      d.propSeed = null;
+      d.propItemNo = 0;
+      d.propItemCount = 0;
+      d.propCaseNo = "";
+      d.propState = "idle";
+      d.propNote = "";
+      d.area = "";
+      d.basic = "";
+      d.trades3m = "";
+      d.kb = "";
+      d.areaNote = "";
+      localStorage.setItem(LOAN_KEY, JSON.stringify(d));
     } catch (e) {}
   }
 
@@ -181,26 +221,27 @@
   function propertyAddress() {
     try {
       var p = window.ZLBU_LOAN && window.ZLBU_LOAN.getProperty ? window.ZLBU_LOAN.getProperty() : null;
-      if (p && p.addr) return String(p.addr);
+      if (p && p.addr && !isStale(p.addr)) return String(p.addr);
     } catch (e) {}
     /* 독립 페이지(interior.html)에는 loan.js 가 없으니 대출상담 서식에 저장된 물건 주소를 읽는다 */
     var d = storedLoan();
     var info = d && d.propInfo;
-    if (info && info.addr) return String(info.addr);
+    if (info && info.addr && !isStale(info.addr)) return String(info.addr);
     return "";
   }
 
   function loanArea() {
     var node = document.getElementById("loanArea");
-    if (node && node.value) return String(node.value).trim();
+    if (node && node.value && !isStale(node.value)) return String(node.value).trim();
     var d = storedLoan();
-    return d && typeof d.area === "string" ? d.area.trim() : "";
+    var a = d && typeof d.area === "string" ? d.area.trim() : "";
+    return isStale(a) ? "" : a;
   }
 
   /* 대출상담 서식이 저장해 둔 마지막 물건 (독립 페이지에서 이어 쓰기) */
   function storedLoan() {
     try {
-      var raw = localStorage.getItem("zlbu_loan_consult_v1");
+      var raw = localStorage.getItem(LOAN_KEY);
       if (!raw) return null;
       var d = JSON.parse(raw);
       return d && typeof d === "object" ? d : null;
@@ -220,6 +261,8 @@
   function applyUrlParams() {
     var addr = String(urlParam("addr") || urlParam("address") || "").trim();
     var area = String(urlParam("area") || "").trim();
+    if (isStale(addr)) addr = "";
+    if (isStale(area)) area = "";
     var changed = false;
     if (addr && addr !== state.address) {
       state.address = addr;
@@ -641,6 +684,7 @@
   /* ------------------------------------------------------------
      시작
      ------------------------------------------------------------ */
+  cleanLoanStale(); /* 옛 테스트 물건을 먼저 지우고 시작한다 */
   load();
   applyUrlParams(); /* 물건분석에서 넘어온 주소·면적이 저장값보다 우선 */
 

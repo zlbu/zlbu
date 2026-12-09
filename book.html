@@ -58,6 +58,13 @@ p{margin:0}
 .brand__mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#1b2c49,#0d1729);border:1px solid rgba(217,178,95,.45);color:var(--gold-light);font-size:13px;font-weight:800}
 .brand small{display:block;font-size:10px;color:var(--muted-2);font-weight:600;letter-spacing:.02em}
 .top__cta{font-size:12.5px;font-weight:800;color:#0a1220;background:linear-gradient(180deg,var(--gold-light),var(--gold));padding:8px 14px;border-radius:999px;white-space:nowrap}
+/* 상단 공유 버튼 — subpage.js 와 함께 모든 페이지 공통 */
+.top__acts{display:flex;align-items:center;gap:8px}
+.pageShare{display:inline-flex;align-items:center;gap:5px;height:31px;padding:0 11px;border-radius:999px;border:1px solid rgba(217,178,106,.62);background:rgba(217,178,106,.16);color:var(--gold-light);font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pageShare svg{width:13px;height:13px;flex:0 0 13px}
+.pageShare:active{transform:scale(.97)}
+.pageShare.is-copied{border-color:rgba(111,206,158,.7);background:rgba(111,206,158,.16);color:#c9f5e0}
+@media (max-width:380px){.top__in{padding:0 13px;gap:8px}.top__back,.top__cta{padding:7px 10px;font-size:12px}.pageShare{padding:0 9px}.pageShare span{display:none}}
 
 /* ---------- 히어로 ---------- */
 .hero{position:relative;overflow:hidden;padding:44px 0 38px;border-bottom:1px solid var(--line-soft)}
@@ -235,7 +242,12 @@ footer a{color:var(--muted)}
       <span class="brand__mark">즐</span>
       <span>즐부<small>경매 · 임대 · 등기</small></span>
     </a>
-    <a class="top__cta" href="#plans">세트 11,000원</a>
+    <div class="top__acts">
+      <button class="pageShare" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="근육 2부작 — 경매에서 임대까지">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>공유</span>
+      </button>
+      <a class="top__cta" href="#plans">세트 11,000원</a>
+    </div>
   </div>
 </header>
 
@@ -587,5 +599,6 @@ footer a{color:var(--muted)}
   }
 })();
 </script>
+<script src="subpage.js?v=2" defer></script>
 </body>
 </html>

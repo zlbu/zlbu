@@ -1,5 +1,6 @@
 /* ============================================================
-   즐부 허브 — 독립 페이지(대출상담사 연결 · 인테리어 연결) 공통
+   즐부 허브 — 모든 페이지 공통 상단 [공유] 버튼
+   (홈·추천경매·물건분석·무료강의·셀프등기·책·상담 탭과 독립 페이지)
    ------------------------------------------------------------
    1) 상단 [공유] 버튼
       · navigator.share 가 있으면 공유 시트를 연다
@@ -20,7 +21,17 @@
   }
 
   function toastEl() {
-    return document.getElementById("toast");
+    var t = document.getElementById("toast");
+    if (t) return t;
+    /* 토스트 자리가 없는 페이지 — 공유 안내가 묻히지 않게 하나 만들어 둔다 */
+    t = document.createElement("div");
+    t.id = "toast";
+    t.className = "toast";
+    t.setAttribute("role", "status");
+    t.setAttribute("aria-live", "polite");
+    t.style.cssText = "position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:120;max-width:calc(100% - 32px);padding:12px 16px;border-radius:999px;background:rgba(10,18,32,.97);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)";
+    document.body.appendChild(t);
+    return t;
   }
 
   function showToast(msg, ok) {
@@ -30,8 +41,15 @@
     t.style.borderColor = ok === false ? "rgba(255, 122, 60, 0.55)" : "rgba(111, 206, 158, 0.5)";
     t.style.color = ok === false ? "#ffd9c6" : "#dcf7e8";
     t.classList.add("is-on");
+    /* 페이지마다 토스트 CSS 가 달라서 위치·투명도는 여기서 직접 맞춘다 */
+    t.style.opacity = "1";
+    t.style.transform = "translate(-50%,0)";
     clearTimeout(showToast.__t);
-    showToast.__t = setTimeout(function () { t.classList.remove("is-on"); }, 2600);
+    showToast.__t = setTimeout(function () {
+      t.classList.remove("is-on");
+      t.style.opacity = "";
+      t.style.transform = "";
+    }, 2600);
   }
 
   /* 다른 스크립트에서도 쓸 수 있게 */
@@ -71,7 +89,7 @@
     return Promise.resolve(legacyCopy(text));
   }
 
-  /* 이 페이지 주소 — 물건을 함께 보낼 때만 그 값도 붙인다 */
+  /* 이 페이지 주소 — 물건을 함께 보낼 때만 그 값도 붙이고, 홈의 탭(#analyze 등)은 그대로 실어 보낸다 */
   function shareUrl() {
     var url = window.location.origin + window.location.pathname;
     var q = [];
@@ -82,7 +100,10 @@
         if (v) q.push(k + "=" + encodeURIComponent(v));
       });
     } catch (e) {}
-    return q.length ? url + "?" + q.join("&") : url;
+    if (q.length) url += "?" + q.join("&");
+    var hash = String(window.location.hash || "");
+    if (hash && hash !== "#") url += hash;
+    return url;
   }
 
   var btn = document.getElementById("pageShare");
@@ -93,7 +114,7 @@
 
   function flashCopied() {
     btn.classList.add("is-copied");
-    var label = btn.querySelector("b");
+    var label = btn.querySelector("b") || btn.querySelector("span");
     if (label) {
       var was = label.textContent;
       label.textContent = "복사됨";
