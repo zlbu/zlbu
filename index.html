@@ -99,13 +99,15 @@
       <span class="visitstat__row"><span class="visitstat__k">총</span><b class="visitstat__v" id="visitTotal">–</b></span>
     </button>
     <!-- 어느 탭을 열어도 상단에 보이는 공유 버튼 (subpage.js) -->
-    <button class="shareBtn" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="즐부 — 무료 실전 도구함 · 경매·임대·셀프등기">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>공유</b>
-    </button>
-    <!-- 후원 — support.html 로 (상단 공유 바로 옆, 모든 탭 공통) -->
-    <a class="supportBtn" href="support.html" aria-label="즐부 후원하기">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="currentColor" opacity=".3"/><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>후원</b>
-    </a>
+    <div class="topbar__acts">
+      <button class="shareBtn" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="즐부 — 무료 실전 도구함 · 경매·임대·셀프등기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>공유</b>
+      </button>
+      <!-- 후원 — support.html 로 (상단 공유 바로 옆, 모든 탭 공통) -->
+      <a class="supportBtn" href="support.html" aria-label="즐부 후원하기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="currentColor" opacity=".3"/><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>후원</b>
+      </a>
+    </div>
   </header>
 
   <main id="main">
