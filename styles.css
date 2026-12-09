@@ -373,6 +373,16 @@ html.is-standalone .install-card { display: none !important; }
   line-height: 1.7;
 }
 
+/* 디지털 상품 환불 제한 한 줄 고지 — 결제 버튼 바로 아래 */
+.refund-note {
+  margin: 9px 0 0;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+.refund-note--center { text-align: center; }
+
 /* ---------------- 철학 카드 ---------------- */
 .philosophy { margin-top: 20px; position: relative; overflow: hidden; }
 .philosophy::after {
