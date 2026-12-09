@@ -113,6 +113,8 @@
   if (!btn) return;
 
   var baseTitle = btn.getAttribute("data-share-title") || document.title;
+  /* 홈처럼 안내멘트를 따로 둔 페이지는 data-share-text 를 싣고, 없으면 페이지 제목을 쓴다 */
+  var shareText = btn.getAttribute("data-share-text") || baseTitle;
   var timer = 0;
 
   function flashCopied() {
@@ -147,7 +149,7 @@
     if (navigator.share) {
       var data = {
         title: baseTitle,
-        text: baseTitle,
+        text: shareText,
         url: shareUrl()
       };
       navigator.share(data).then(

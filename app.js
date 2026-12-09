@@ -303,8 +303,11 @@
   var SHARE_LABEL = "즐부 허브 링크 복사";
   var COPIED_LABEL = "즐부 허브 링크가 복사되었어요!";
   var SHARE_NOTE = "친구·수강생에게 보내면 이 도구함이 그대로 열립니다";
-  var SHARE_TITLE = "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
-  var SHARE_TEXT = "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 준비서류·비용 안내 — 회원가입 없이 무료";
+  /* 공유·복사에 함께 실리는 안내멘트 — 주소만 붙여도 링크 미리보기(OG)에 같은 문구가 뜹니다 */
+  var SHARE_TITLE = "즐부 — 물건 추천·물건분석 자동화 툴";
+  var SHARE_TEXT = "수익률계산, 대출상담사, 인테리어 자동 연결, 물건 추천·물건분석 자동화 툴입니다. 편하게 쓰세요. 홈 화면에 설치하기 누르시면 됩니다.";
+  /* 복사는 [안내멘트 + 주소] 한 덩어리로 — 카톡에 붙여넣으면 문구와 미리보기가 함께 간다 */
+  var SHARE_CLIP = SHARE_TEXT + "\n" + SHARE_URL;
 
   var toastEl = document.getElementById("toast");
   var toastTimer = 0;
@@ -390,7 +393,7 @@
 
   if (shareBtn) {
     shareBtn.addEventListener("click", function () {
-      copyText(SHARE_URL).then(function (ok) {
+      copyText(SHARE_CLIP).then(function (ok) {
         track("invite_copy", { ok: ok, target: IS_APP ? "app" : "web" });
         if (ok) {
           showToast(COPIED_LABEL, true);
@@ -416,7 +419,7 @@
         return;
       }
       /* WebView 등 공유 시트가 없는 환경: 링크 복사로 대신 */
-      copyText(SHARE_URL).then(function (ok) {
+      copyText(SHARE_CLIP).then(function (ok) {
         track("invite_share", { method: "copy", ok: ok, target: IS_APP ? "app" : "web" });
         if (ok) {
           showToast("링크가 복사되었어요! 카톡·문자에 붙여넣어 주세요.", true);
