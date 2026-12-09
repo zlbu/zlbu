@@ -709,7 +709,7 @@
   /* 테스트 값이 저장되어 있으면 물건 관련 상태에서만 지운다(이름·조건은 그대로) */
   function cleanStaleProperty() {
     var info = state.propInfo || null;
-    var stale = isStaleTarget(state.propQuery) ||
+    var stale = isStaleTarget(state.propQuery) || isStaleTarget(state.basic) ||
       isStaleTarget(info && (info.addr || info.name || info.caseNo));
     if (!stale) return false;
     state.propQuery = "";
@@ -722,7 +722,17 @@
     state.propCaseNo = "";
     state.propState = "idle";
     state.propNote = "";
+    /* 그 테스트 물건으로 채워 둔 면적·기본 표시·실거래·KB 줄도 같이 지운다 */
+    state.area = "";
+    state.basic = "";
+    state.trades3m = "";
+    state.kb = "";
+    state.areaNote = "";
     if (el.propQuery) el.propQuery.value = "";
+    if (el.area) el.area.value = "";
+    if (el.basic) el.basic.value = "";
+    if (el.trades3m) el.trades3m.value = "";
+    if (el.kb) el.kb.value = "";
     return true;
   }
 
