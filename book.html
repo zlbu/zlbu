@@ -83,6 +83,10 @@ p{margin:0}
 .hero h1 em{font-style:normal;color:var(--gold-light);white-space:nowrap}
 .hero__sub{margin-top:18px;font-size:16px;color:#c3cede;line-height:1.72;max-width:520px}
 .hero__sub b{color:#fff;font-weight:700}
+/* 표지 사진 2권 */
+.hero__covers{display:flex;gap:14px;align-items:flex-start;margin-top:26px;max-width:330px}
+.hero__covers figure{flex:1 1 0;min-width:0;margin:0}
+.hero__covers img{width:100%;height:auto;display:block;border-radius:9px;border:1px solid rgba(217,178,106,.3);box-shadow:0 20px 36px -22px #000,inset 0 0 0 1px rgba(255,255,255,.04)}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
 .stat{flex:1 1 96px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
 .stat b{display:block;font-size:19px;font-weight:900;color:var(--gold-light);letter-spacing:-.02em}
@@ -130,13 +134,8 @@ section.tight{padding:40px 0}
 .books{display:grid;gap:16px}
 .book{display:grid;grid-template-columns:92px 1fr;gap:16px;background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
 .book--soon{opacity:.92}
-.book__cover{aspect-ratio:3/4;border-radius:8px;background:linear-gradient(150deg,#1d3050,#0c1626 62%);border:1px solid rgba(217,178,106,.35);display:flex;flex-direction:column;justify-content:space-between;padding:10px 9px;box-shadow:0 12px 24px -14px #000}
-.book__cover b{font-size:15px;font-weight:900;letter-spacing:-.03em;line-height:1.2;color:var(--gold-light)}
-.book__cover i{font-style:normal;font-size:8px;letter-spacing:.14em;color:rgba(217,178,106,.7);writing-mode:vertical-rl;align-self:flex-end}
-.book__cover u{text-decoration:none;font-size:7.5px;letter-spacing:.1em;color:var(--muted-2)}
-.book__cover--2{background:linear-gradient(150deg,#243b2f,#0c1a16 62%);border-color:rgba(95,208,160,.35)}
-.book__cover--2 b{color:#b7e8d3}
-.book__cover--2 i{color:rgba(95,208,160,.65)}
+.book__cover{width:100%;align-self:start;border-radius:9px;overflow:hidden;background:#0d1729;border:1px solid rgba(217,178,106,.3);box-shadow:0 14px 28px -16px #000}
+.book__cover img{width:100%;height:auto;display:block}
 .book__body h3{font-size:17px;font-weight:800;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .book__body h3 span{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted-2)}
 .book__tag{font-size:10.5px;font-weight:800;color:var(--green);background:rgba(95,208,160,.1);border:1px solid rgba(95,208,160,.28);padding:2px 7px;border-radius:999px}
@@ -184,6 +183,39 @@ section.tight{padding:40px 0}
 .plan li::before{content:"✓";color:var(--gold);font-weight:900;font-size:12px}
 .plan li.off{color:var(--muted-2);text-decoration:line-through}
 .plan li.off::before{content:"—";color:var(--muted-2)}
+/* 가격 카드 표지 썸네일 */
+.plan__covers{display:flex;gap:9px;margin-bottom:14px}
+.plan__covers img{width:56px;height:auto;border-radius:5px;border:1px solid rgba(217,178,106,.28);box-shadow:0 10px 18px -12px #000}
+
+/* ---------- 결제 창 ---------- */
+.pay{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.pay[hidden]{display:none}
+.pay__bg{position:absolute;inset:0;background:rgba(4,8,14,.74);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.pay__box{position:relative;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#16243a,#0d1729);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -24px 56px -22px #000}
+.pay__x{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--muted);font-size:17px;line-height:1;display:grid;place-items:center}
+.pay__step{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.pay__box h3{font-size:19px;font-weight:900;letter-spacing:-.03em;padding-right:34px}
+.pay__covers{display:flex;gap:10px;margin:14px 0 2px}
+.pay__covers img{width:52px;height:auto;border-radius:5px;border:1px solid rgba(217,178,106,.28);box-shadow:0 10px 18px -14px #000}
+.pay__list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.pay__list li{font-size:12.5px;color:#c9d4e4;display:flex;gap:8px;line-height:1.5}
+.pay__list li::before{content:"✓";color:var(--gold);font-weight:900;font-size:11px;flex:0 0 auto}
+.pay__total{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 16px;padding-top:13px;border-top:1px dashed var(--line-soft);font-size:12.5px;color:var(--muted)}
+.pay__total b{font-size:22px;font-weight:900;color:var(--text);letter-spacing:-.03em}
+.pay__f{display:grid;gap:10px;margin-bottom:12px}
+.pay__f label{display:grid;gap:5px;font-size:11.5px;font-weight:700;color:var(--muted-2)}
+.pay__f input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:10px;padding:12px 13px;color:var(--text);font-family:inherit;font-size:15px;font-weight:600;letter-spacing:0}
+.pay__f input:focus{outline:none;border-color:rgba(217,178,106,.62);background:rgba(217,178,106,.07)}
+.pay__f input::placeholder{color:#6b7a91;font-weight:500}
+.pay__agree{display:flex;gap:9px;align-items:flex-start;font-size:11.5px;color:var(--muted);line-height:1.55;margin-bottom:14px}
+.pay__agree input{margin-top:2px;width:16px;height:16px;flex:0 0 16px;accent-color:#d9b25f}
+.pay__note{font-size:10.5px;color:var(--muted-2);margin-top:10px;line-height:1.6;text-align:center}
+.pay__err{font-size:11.5px;color:#ffb49a;margin-top:10px;display:none;line-height:1.5}
+.pay__err.is-on{display:block}
+.pay__app{display:none;font-size:12px;color:var(--muted);line-height:1.6;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:12px;padding:12px 13px}
+.pay.is-app .pay__app{display:block}
+.pay.is-app #payGo{display:none}
+@media(min-width:721px){.pay{align-items:center;padding:24px}.pay__box{border-radius:20px}}
 
 /* 사례 */
 .cases{display:grid;gap:10px}
@@ -231,6 +263,7 @@ footer a{color:var(--muted)}
   section{padding:68px 0}
   .books{grid-template-columns:1fr}
   .book{grid-template-columns:120px 1fr;padding:22px}
+  .hero__covers{max-width:380px;gap:18px;margin-top:30px}
   .toc{grid-template-columns:1fr 1fr}
   .plans{grid-template-columns:repeat(3,1fr)}
   .plan--best{transform:translateY(-6px)}
@@ -280,13 +313,17 @@ footer a{color:var(--muted)}
         <div class="stat"><b>110</b><span>경매·공매·명도</span></div>
         <div class="stat"><b>2년</b><span>하루 1건 분석</span></div>
       </div>
+      <div class="hero__covers">
+        <figure><img src="assets/book-gyeongmae.jpg" alt="『경매근육』 표지" width="600" height="851" fetchpriority="high"></figure>
+        <figure><img src="assets/book-imdae.jpg?v=7" alt="『임대근육』 표지" width="440" height="652" fetchpriority="high"></figure>
+      </div>
       <div class="hero__cta">
-        <a class="btn btn--primary" href="#plans">
-          <span>근육 세트 받기 — 11,000원<small>PDF 2권 · 교보 22,000원보다 싸게 · 『경매근육』 바로 발송</small></span>
-        </a>
+        <button class="btn btn--primary" type="button" data-pay="set">
+          <span>근육 세트 받기 — 11,000원<small>PDF 2권 + 보너스 3종 · 교보 22,000원보다 싸게</small></span>
+        </button>
         <a class="btn btn--ghost" href="#books">책부터 볼게요</a>
       </div>
-      <p class="hero__note">결제 후 카카오톡 1:1로 보내드립니다. 『경매근육』과 『임대근육』 PDF 2권을 함께 보내드립니다. 『임대근육』은 교보eBook·교보문고 종이책과 부크크 종이책(각 22,000원)으로도 판매 중입니다.</p>
+      <p class="hero__note">카드·간편결제로 결제하면 그 자리에서 PDF를 바로 내려받습니다. 『경매근육』과 『임대근육』 PDF 2권, 세트는 보너스 도구 3종까지 ZIP으로 함께 받습니다. 『임대근육』은 교보eBook·교보문고 종이책과 부크크 종이책(각 22,000원)으로도 판매 중입니다.</p>
     </div>
   </div>
 
@@ -348,7 +385,7 @@ footer a{color:var(--muted)}
       <div class="books">
 
         <article class="book">
-          <div class="book__cover" aria-hidden="true"><u>경매 · 근육</u><b>경매<br>근육</b><i>ZLBU 01</i></div>
+          <div class="book__cover"><img src="assets/book-gyeongmae.jpg" alt="『경매근육』 표지" width="600" height="851" loading="lazy"></div>
           <div class="book__body">
             <h3>『경매근육』 <span>VOL.01</span> <span class="book__tag">판매 중</span></h3>
             <p class="book__sub">소유부터 임대까지 — 내 집 마련과 임대수익을 위한 기본기</p>
@@ -359,7 +396,7 @@ footer a{color:var(--muted)}
         <article class="book">
           <!-- 임대근육 쪽수: 2026-12-05 최종 확정 — 신국판 내지 244쪽(전자책 PDF는 표지 포함 245쪽).
                쪽수 표기가 바뀌면 아래 .book__meta의 244쪽과 가격표 단품 카드의 'PDF 244쪽' 두 곳만 고치면 됩니다. -->
-          <div class="book__cover book__cover--2" aria-hidden="true"><u>임대 · 근육</u><b>임대<br>근육</b><i>ZLBU 02</i></div>
+          <div class="book__cover"><img src="assets/book-imdae.jpg?v=7" alt="『임대근육』 표지" width="440" height="652" loading="lazy"></div>
           <div class="book__body">
             <h3>『임대근육』 <span>VOL.02</span> <span class="book__tag">교보 eBook·종이책 · 부크크 판매 중</span></h3>
             <p class="book__sub">낙찰은 끝이 아닙니다. 월세가 들어와야 수익입니다 — 임대 형태 선택부터 계약·공실 관리까지</p>
@@ -423,7 +460,7 @@ footer a{color:var(--muted)}
       <div class="sec-head">
         <span class="eyebrow">세트 구매자에게</span>
         <h2>책보다 오래 쓰는 도구 3종</h2>
-        <p>제가 실제로 쓰는 표를 PDF·엑셀로 정리해 함께 드립니다.</p>
+        <p>제가 실제로 쓰는 표를 PDF·엑셀로 정리해 함께 드립니다. <b class="gold">세트를 결제하면 아래 3종이 ZIP 파일 하나로 같이 내려받힙니다.</b></p>
       </div>
       <div class="bonus">
         <div class="bonus__item">
@@ -456,6 +493,10 @@ footer a{color:var(--muted)}
 
         <div class="plan">
           <span class="plan__name">단품</span>
+          <div class="plan__covers">
+            <img src="assets/book-gyeongmae.jpg" alt="『경매근육』 표지" width="600" height="851" loading="lazy">
+            <img src="assets/book-imdae.jpg?v=7" alt="『임대근육』 표지" width="440" height="652" loading="lazy">
+          </div>
           <div class="plan__price"><span class="plan__was"><s>교보 eBook 10,000·12,000원</s><em>30~42% 할인</em></span><b>7,000</b><span>원~</span></div>
           <p class="plan__desc">필요한 한 권만 — 교보 eBook 정가보다 싸게</p>
           <ul>
@@ -463,8 +504,8 @@ footer a{color:var(--muted)}
             <li>『임대근육』 PDF 244쪽 (7,000원)</li>
             <li class="off">보너스 도구 3종</li>
           </ul>
-          <a class="btn btn--primary" href="books.html#list" data-order="single">여기서 PDF 바로 사기 — 7,000원</a>
-          <a class="btn btn--line" href="books.html#list" style="margin-top:8px">『임대근육』 PDF 7,000원</a>
+          <button class="btn btn--primary" type="button" data-pay="gyeongmae">『경매근육』 PDF 바로 사기 — 7,000원</button>
+          <button class="btn btn--line" type="button" data-pay="imdae" style="margin-top:8px">『임대근육』 PDF 바로 사기 — 7,000원</button>
           <a class="btn btn--line" href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013559741" target="_blank" rel="noopener">『경매근육』 교보eBook</a>
           <a class="btn btn--line" href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013914243" target="_blank" rel="noopener">『임대근육』 교보eBook</a>
           <a class="btn btn--line" href="https://product.kyobobook.co.kr/detail/S000222176268" target="_blank" rel="noopener">『임대근육』 교보문고 종이책 22,000원</a>
@@ -474,14 +515,19 @@ footer a{color:var(--muted)}
         <div class="plan plan--best">
           <span class="plan__flag">12월 한정</span>
           <span class="plan__name">근육 2부작 세트</span>
+          <div class="plan__covers">
+            <img src="assets/book-gyeongmae.jpg" alt="『경매근육』 표지" width="600" height="851" loading="lazy">
+            <img src="assets/book-imdae.jpg?v=7" alt="『임대근육』 표지" width="440" height="652" loading="lazy">
+          </div>
           <div class="plan__price"><span class="plan__was"><s>교보 eBook 2권 합 22,000원</s><em>50% 할인</em></span><b>11,000</b></div>
           <p class="plan__desc">경매 → 임대, 순서대로 — 교보에서 두 권을 사면 22,000원</p>
           <ul>
             <li>『경매근육』 PDF</li>
             <li>『임대근육』 PDF 244쪽</li>
-            <li>보너스 도구 3종</li>
+            <li>보너스 도구 3종 (ZIP 다운로드)</li>
           </ul>
-          <a class="btn btn--primary" href="https://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener" data-order="set">카톡으로 주문하기</a>
+          <button class="btn btn--primary" type="button" data-pay="set">세트 바로 결제 — 11,000원</button>
+          <a class="btn btn--line" href="https://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener" data-order="set" style="margin-top:8px">카톡으로 주문하기</a>
         </div>
 
         <div class="plan">
@@ -554,9 +600,10 @@ footer a{color:var(--muted)}
     <div class="wrap">
       <h2>돈을 모으는 일보다<br>순서를 아는 일이 먼저입니다</h2>
       <p>셀프등기 290건, 명도 110건을 겪고 남은 건 결국 체크리스트였습니다.<br>그 체크리스트를 지금 받으세요.</p>
-      <a class="btn btn--primary" href="https://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener" data-order="final">
-        <span>근육 세트 11,000원<small>PDF 2권 + 도구 3종 · 교보 22,000원</small></span>
-      </a>
+      <button class="btn btn--primary" type="button" data-pay="set">
+        <span>근육 세트 11,000원<small>PDF 2권 + 보너스 3종 · 교보 22,000원</small></span>
+      </button>
+      <p class="hero__note" style="margin-top:12px">카톡으로 주문하셔도 됩니다 — <a href="https://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener" data-order="final" style="color:var(--gold-light);text-decoration:underline">즐부 카카오톡 채널</a></p>
       <p class="hero__note">1:1 컨설팅이 필요하면 <a href="https://docs.google.com/forms/d/e/1FAIpQLSfJ6wxm55cJX0zQkpUvkW0kQweoBFYHekkm5fqNrBP9eZocig/viewform" target="_blank" rel="noopener" style="color:var(--gold-light);text-decoration:underline">신청 폼</a>으로.</p>
       <p class="hero__note" style="margin-top:8px">한 권만 필요하시면 <a href="books.html#list" style="color:var(--gold-light);text-decoration:underline">책 PDF 구매 페이지</a>에서 『경매근육』 7,000원 · 『임대근육』 7,000원으로 바로 받으실 수 있습니다.</p>
     </div>
@@ -583,8 +630,31 @@ footer a{color:var(--muted)}
 
 <div class="dock">
   <div class="dock__in">
-    <div class="dock__price"><b>11,000원</b><small>2부작 세트 · 교보 eBook 정가 22,000원</small></div>
-    <a class="btn btn--primary" href="https://pf.kakao.com/_IxfqeX/chat" target="_blank" rel="noopener" data-order="dock">주문하기</a>
+    <div class="dock__price"><b>11,000원</b><small>2부작 세트 + 보너스 3종</small></div>
+    <button class="btn btn--primary" type="button" data-pay="set">주문하기</button>
+  </div>
+</div>
+
+<!-- 결제 창 — 카드·간편결제(페이앱)로 바로 결제하고 PDF 받기 -->
+<div class="pay" id="payModal" hidden>
+  <div class="pay__bg" data-pay-close></div>
+  <div class="pay__box" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <button class="pay__x" type="button" data-pay-close aria-label="닫기">&times;</button>
+    <p class="pay__step">PDF 전자책 · 카드 · 간편결제</p>
+    <h3 id="payTitle">근육 2부작 세트</h3>
+    <div class="pay__covers" id="payCovers"></div>
+    <ul class="pay__list" id="payList"></ul>
+    <div class="pay__total"><span>결제 금액</span><b id="payTotal">11,000원</b></div>
+    <div class="pay__f">
+      <label>이름(주문자)<input id="payName" type="text" autocomplete="name" placeholder="이름" maxlength="20"></label>
+      <label>휴대폰 번호<input id="payPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01012345678" maxlength="13"></label>
+      <label>파일 받을 이메일<input id="payEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" maxlength="60"></label>
+    </div>
+    <label class="pay__agree"><input id="payAgree" type="checkbox"> <span>PDF를 받은 뒤에는 환불이 제한된다는 안내를 확인했습니다.</span></label>
+    <div class="pay__app" style="margin-bottom:12px">앱 안에서는 구글 플레이 결제로 열어야 합니다 — <a href="books.html#list" style="color:var(--gold-light);text-decoration:underline">책 구매 페이지에서 바로 사기</a></div>
+    <button class="btn btn--primary" id="payGo" type="button" style="width:100%">결제창 열기 — 11,000원</button>
+    <div class="pay__err" id="payErr" role="alert"></div>
+    <p class="pay__note">페이앱 결제창으로 이동합니다. 결제가 끝나면 PDF 내려받기 화면으로 바로 넘어갑니다. 링크는 30일 동안 남습니다.<br>결제가 막히면 카카오톡 채널로 알려 주세요.</p>
   </div>
 </div>
 
@@ -614,5 +684,120 @@ footer a{color:var(--muted)}
 })();
 </script>
 <script src="subpage.js?v=4" defer></script>
+<script>
+/* 7,000원 · 11,000원 바로 결제 — 페이앱 결제창을 이 자리에서 연다.
+   금액·상품·돌아올 주소는 서버(/api/payapp)가 다시 정한다. 브라우저는 상품 id 만 보낸다. */
+(function(){
+  var PAYAPP_API = "https://zlbu-auction-api.vercel.app/api/payapp";
+  var GOODS = {
+    gyeongmae: {
+      title: "『경매근육』 PDF", price: 7000, items: ["gyeongmae"],
+      lines: ["『경매근육』 PDF 261쪽 · 7부", "결제하면 그 자리에서 바로 내려받기"],
+      covers: ["assets/book-gyeongmae.jpg"]
+    },
+    imdae: {
+      title: "『임대근육』 PDF", price: 7000, items: ["imdae"],
+      lines: ["『임대근육』 PDF 244쪽 · 7부 34장", "수익률 계산표 수록", "결제하면 그 자리에서 바로 내려받기"],
+      covers: ["assets/book-imdae.jpg?v=7"]
+    },
+    set: {
+      title: "근육 2부작 세트", price: 11000, items: ["set"],
+      lines: ["『경매근육』 PDF 261쪽", "『임대근육』 PDF 244쪽", "보너스 도구 3종 — 셀프등기 체크리스트·경매 임장표 엑셀·90일 워크북 (ZIP)"],
+      covers: ["assets/book-gyeongmae.jpg", "assets/book-imdae.jpg?v=7"]
+    }
+  };
+  var modal = document.getElementById("payModal");
+  if (!modal) return;
+  var elTitle = document.getElementById("payTitle"), elCovers = document.getElementById("payCovers"),
+      elList = document.getElementById("payList"), elTotal = document.getElementById("payTotal"),
+      elName = document.getElementById("payName"), elPhone = document.getElementById("payPhone"),
+      elEmail = document.getElementById("payEmail"), elAgree = document.getElementById("payAgree"),
+      elGo = document.getElementById("payGo"), elErr = document.getElementById("payErr");
+  var current = "set", busy = false;
+  var IS_APP = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function") || /ZlbuHub\//i.test(navigator.userAgent || "");
+  if (IS_APP) modal.classList.add("is-app");
+
+  function won(n){ return Number(n).toLocaleString("ko-KR") + "원"; }
+  function track(name, params){ try{ if (typeof window.gtag === "function") window.gtag("event", name, params || {}); }catch(e){} }
+  function fail(msg){
+    elErr.textContent = msg; elErr.classList.add("is-on");
+    elGo.disabled = false; busy = false; elGo.textContent = "결제창 열기 — " + won(GOODS[current].price);
+  }
+
+  function paint(id){
+    var g = GOODS[id] || GOODS.set;
+    current = id in GOODS ? id : "set";
+    elTitle.textContent = g.title;
+    elTotal.textContent = won(g.price);
+    elGo.textContent = "결제창 열기 — " + won(g.price);
+    elCovers.innerHTML = g.covers.map(function(src){
+      return '<img src="' + src + '" alt="표지">';
+    }).join("");
+    elList.innerHTML = g.lines.map(function(t){ return '<li>' + t + '</li>'; }).join("");
+    elErr.classList.remove("is-on"); elErr.textContent = "";
+  }
+
+  function openPay(id){
+    paint(id);
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    track("book_pay_open", { product: current, price: GOODS[current].price });
+    try{ setTimeout(function(){ elName.focus(); }, 60); }catch(e){}
+  }
+  function closePay(){
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  document.addEventListener("click", function(ev){
+    var t = ev.target, btn = null;
+    while (t && t !== document && !(t.getAttribute && (t.getAttribute("data-pay") || t.hasAttribute("data-pay-close")))) t = t.parentNode;
+    if (!t || t === document) return;
+    if (t.hasAttribute("data-pay-close")){ closePay(); return; }
+    btn = t; ev.preventDefault();
+    track("order_click", { place: "pay_" + btn.getAttribute("data-pay") });
+    openPay(btn.getAttribute("data-pay"));
+  });
+
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !modal.hidden) closePay();
+  });
+
+  elGo.addEventListener("click", function(){
+    if (busy) return;
+    var g = GOODS[current];
+    var digits = (elPhone.value || "").replace(/[^\d]/g, "");
+    var email = (elEmail.value || "").trim();
+    if (!elName.value.trim()){ elErr.textContent = "이름을 적어 주세요"; elErr.classList.add("is-on"); elName.focus(); return; }
+    if (!/^01[016789]\d{7,8}$/.test(digits)){ elErr.textContent = "휴대폰 번호를 01012345678 처럼 적어 주세요"; elErr.classList.add("is-on"); elPhone.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ elErr.textContent = "파일 받을 이메일을 정확히 적어 주세요"; elErr.classList.add("is-on"); elEmail.focus(); return; }
+    if (!elAgree.checked){ elErr.textContent = "환불 제한 안내를 확인하고 체크해 주세요"; elErr.classList.add("is-on"); elAgree.focus(); return; }
+    elErr.classList.remove("is-on");
+    busy = true; elGo.disabled = true; elGo.textContent = "결제창 여는 중…";
+    track("book_pay_start", { product: current, price: g.price });
+    fetch(PAYAPP_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: g.items,
+        phone: digits,
+        recvphone: digits,
+        email: email,
+        recvemail: email,
+        method: "",
+        memo: ("주문자 " + elName.value.trim()).slice(0, 80),
+        source: "book"
+      })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if (!j || !j.ok || !j.payurl) throw new Error((j && j.message) || "결제창을 열지 못했습니다.");
+      track("book_pay_ok", { product: current, price: g.price, order: j.orderId || "" });
+      try{ sessionStorage.setItem("zlbuBookOrder", JSON.stringify({ product: current, at: Date.now() })); }catch(e){}
+      location.href = j.payurl;
+    }).catch(function(err){
+      fail((err && err.message) || "결제창을 열지 못했어요. 잠시 뒤 다시 시도하거나 카카오톡 채널로 알려 주세요.");
+    });
+  });
+})();
+</script>
 </body>
 </html>

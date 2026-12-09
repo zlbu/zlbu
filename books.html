@@ -582,6 +582,11 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       title: "근육 2부작 세트", sub: "『경매근육』 + 『임대근육』 + 보너스 도구 3종",
       meta: ["PDF 2권", "보너스 3종"], badge: "세트", badgeType: "set" },
 
+    /* 세트 보너스 — 따로 팔지 않는다(hidden). 세트 주문이면 서버가 내려받기 목록(b)에 넣어 준다. */
+    { id: "bonus3", cat: "realty", state: "on", price: 0, file: "ZIP", hidden: true,
+      title: "보너스 도구 3종 세트", sub: "셀프등기 체크리스트 · 경매 임장표 엑셀 · 90일 워크북",
+      meta: ["PDF 2", "XLSX 1"], badge: "세트 보너스", badgeType: "set" },
+
     /* 2026-12-08 만든 30쪽 실전 핸드북 — 교보 판매본이 아니라 취소선 정가가 없다. */
     { id: "auction30", cat: "realty", state: "on", price: 3000,
       title: "경매 전과정 실전 30쪽 템플릿",
@@ -762,6 +767,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     var html = "";
     for (var i = 0; i < PRODUCTS.length; i++) {
       var p = PRODUCTS[i];
+      if (p.hidden) continue;   // 보너스 도구 — 목록에는 안 보이고 내려받기 목록에서만 쓴다
       var meta = "";
       for (var j = 0; j < p.meta.length; j++) meta += '<span>' + p.meta[j] + '</span>';
       html +=
