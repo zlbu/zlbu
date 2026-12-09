@@ -235,7 +235,7 @@ p{margin:0}
   .toast{bottom:28px}
 }
 </style>
-<link rel="stylesheet" href="support-comments.css?v=2">
+<link rel="stylesheet" href="support-comments.css?v=3">
 </head>
 <body>
 
@@ -306,7 +306,7 @@ p{margin:0}
 
       <!-- 응원 댓글 — 결제와 같은 카드 안에서 바로 -->
       <div class="cheerBlock">
-        <p class="cheer__admin" id="cheerAdmin" hidden>관리자 모드입니다. 각 댓글에 ‘수정’·‘삭제 (관리자)’ 버튼이 보입니다.</p>
+        <p class="cheer__admin" id="cheerAdmin" hidden>관리자 모드입니다. 각 댓글에 ‘수정’·‘삭제 (관리자)’ 버튼이 보입니다. <button class="cheer__adminOff" id="cheerAdminOff" type="button">관리자 해제</button></p>
         <form class="cheer__form" id="cheerForm" novalidate>
           <label class="field">
             <span>닉네임 <em>(선택)</em></span>
@@ -422,6 +422,17 @@ p{margin:0}
            번호가 확정되면 위 고객센터 dd 끝에 「 · 000-0000-0000」 형태로 한 줄만 추가하면 됩니다.
            공개 번호라 임의로 넣지 않았습니다. -->
     </dl>
+    <!-- 관리자 모드 전환 — 폰에서 주소창에 ?admin=zlbu 를 치지 않고 열쇠만 넣어 켜고 끈다.
+         열쇠는 화면 스크립트가 아니라 서버(응원 댓글 API)가 판단한다. -->
+    <div class="foot__adminRow">
+      <button class="foot__adminBtn" id="cheerAdminBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="cheerAdminBox">관리자</button>
+      <form class="foot__adminBox" id="cheerAdminBox" hidden novalidate>
+        <label class="foot__adminCap" for="cheerAdminKey">관리자 열쇠</label>
+        <input class="foot__adminKey" id="cheerAdminKey" type="password" autocomplete="current-password" maxlength="64" placeholder="열쇠를 입력하세요" aria-describedby="cheerAdminMsg">
+        <button class="foot__adminOk" type="submit">확인</button>
+        <p class="foot__adminMsg" id="cheerAdminMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
     <nav class="foot__links" aria-label="약관·홍보 채널">
       <a href="#terms">이용약관</a>
       <a href="#refund">환불 안내</a>
@@ -737,7 +748,7 @@ p{margin:0}
   });
 })();
 </script>
-<script src="support-comments.js?v=5" defer></script>
+<script src="support-comments.js?v=6" defer></script>
 <script src="subpage.js?v=3" defer></script>
 </body>
 </html>

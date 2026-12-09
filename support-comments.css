@@ -54,3 +54,22 @@
 .cheer__more[hidden]{display:none}
 .cheer__admin{margin:0 0 2px;font-size:11.5px;color:var(--gold);font-weight:800}
 .cheer__admin[hidden]{display:none}
+/* 관리자 모드 안내 옆 [관리자 해제] — 폰에서 바로 일반 화면으로 */
+.cheer__adminOff{appearance:none;margin-left:4px;border:1px solid rgba(217,178,106,.42);background:transparent;color:var(--gold-light);font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.01em;padding:3px 9px 4px;border-radius:999px;line-height:1.2;vertical-align:baseline}
+.cheer__adminOff:hover{background:rgba(217,178,106,.14)}
+
+/* 푸터 [관리자] — 주소창에 ?admin=zlbu 를 치지 않고 열쇠만 넣어 켜고 끈다 */
+.foot__adminRow{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.foot__adminBtn{appearance:none;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted-2);font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;padding:6px 13px 7px;border-radius:999px;line-height:1.2;transition:color .16s,border-color .16s,background .16s}
+.foot__adminBtn:hover{color:var(--gold-light);border-color:rgba(217,178,106,.34)}
+.foot__adminBtn[aria-pressed="true"]{color:#221806;background:linear-gradient(180deg,var(--gold-light),var(--gold));border-color:var(--gold);box-shadow:0 1px 0 rgba(255,255,255,.35) inset}
+.foot__adminBox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 240px;margin:0;min-width:0}
+.foot__adminBox[hidden]{display:none}
+.foot__adminCap{font-size:11.5px;font-weight:800;color:var(--muted-2);letter-spacing:-.01em}
+.foot__adminKey{flex:1 1 120px;min-width:0;background:rgba(7,13,23,.8);border:1px solid var(--line-soft);border-radius:11px;padding:8px 11px;color:var(--text);font-family:inherit;font-size:13px;font-weight:700}
+.foot__adminKey:focus{outline:none;border-color:var(--gold)}
+.foot__adminOk{appearance:none;border:0;border-radius:11px;padding:8px 14px 9px;font-family:inherit;font-size:12px;font-weight:900;letter-spacing:-.01em;color:#221806;background:linear-gradient(180deg,var(--gold-light),var(--gold));box-shadow:0 1px 0 rgba(255,255,255,.3) inset}
+.foot__adminOk[disabled]{opacity:.62}
+.foot__adminMsg{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.55;color:var(--muted-2)}
+.foot__adminMsg[data-bad="1"]{color:#ffb59a}
+.foot__adminMsg:empty{display:none}

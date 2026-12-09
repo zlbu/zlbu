@@ -9,6 +9,10 @@
  *
  * 수정: 댓글을 남길 때 서버가 editToken 을 내려주면 이 브라우저 localStorage 에만 적어 두고,
  *   그 토큰이 있는 댓글 옆에만 [수정] 이 보인다(금액 배지는 위조 방지를 위해 그대로 둔다).
+ *
+ * 관리자: 푸터의 [관리자] 버튼에 열쇠를 넣으면 서버가 확인한 뒤 관리자 모드가 켜진다
+ *   (예전처럼 주소에 ?admin=zlbu 를 붙여도 된다). 켜진 열쇠는 이 브라우저 localStorage
+ *   (zlbu_cheer_admin)에만 남기고, [관리자 해제] 로 언제든 일반 화면으로 돌아간다.
  */
 (function () {
   "use strict";
@@ -35,10 +39,19 @@
   var statusEl = document.getElementById("cheerStatus");
   var adminEl = document.getElementById("cheerAdmin");
   var moreBtn = document.getElementById("cheerMore");
+  var adminBtn = document.getElementById("cheerAdminBtn");
+  var adminBox = document.getElementById("cheerAdminBox");
+  var adminKeyEl = document.getElementById("cheerAdminKey");
+  var adminMsgEl = document.getElementById("cheerAdminMsg");
+  var adminOffBtn = document.getElementById("cheerAdminOff");
 
   var params = new URLSearchParams(window.location.search);
-  var ADMIN = String(params.get("admin") || "").toLowerCase() === "zlbu";
-  var ADMIN_KEY = params.get("key") ? String(params.get("key")) : "zlbu";
+  /* 관리자 모드 — 푸터 [관리자] 버튼(열쇠 확인) 또는 주소의 ?admin=zlbu 로 켜진다.
+     열쇠가 맞는지는 서버가 판단한다(verifyAdmin) — 화면 스크립트에 비밀번호를 두지 않는다. */
+  var ADMIN = false;
+  var ADMIN_KEY = "";
+  var ADMIN_STORE = "zlbu_cheer_admin";
+  var adminBusy = false;
 
   var items = [];
   var total = 0;
@@ -93,6 +106,104 @@
     else statusEl.removeAttribute("data-bad");
     if (kind === "good") statusEl.setAttribute("data-good", "1");
     else statusEl.removeAttribute("data-good");
+  }
+
+  /* ---------- 관리자 모드 켜기·끄기 ---------- */
+  function toast(text) {
+    if (typeof window.zlbuToast === "function") window.zlbuToast(text, true);
+    else say(text, "good");
+  }
+
+  function adminMsg(text, bad) {
+    if (!adminMsgEl) return;
+    adminMsgEl.textContent = text || "";
+    if (bad) adminMsgEl.setAttribute("data-bad", "1");
+    else adminMsgEl.removeAttribute("data-bad");
+  }
+
+  function readAdminKey() {
+    try { return String(window.localStorage.getItem(ADMIN_STORE) || ""); } catch (e) { return ""; }
+  }
+
+  function saveAdminKey(key) {
+    try {
+      if (key) window.localStorage.setItem(ADMIN_STORE, String(key));
+      else window.localStorage.removeItem(ADMIN_STORE);
+    } catch (e) {}
+  }
+
+  /* 열쇠 확인은 서버에서 — id 없이 DELETE 를 보내면 아무것도 지우지 않고 열쇠만 검사한다.
+     맞으면 400(ID_REQUIRED), 틀리면 403(ADMIN_ONLY). 화면 스크립트에는 열쇠를 두지 않는다. */
+  function verifyAdmin(key) {
+    var k = String(key || "").trim();
+    if (!k) return Promise.resolve(false);
+    if (typeof fetch !== "function") {
+      return Promise.reject(new Error("이 브라우저에서는 관리자 모드를 켤 수 없습니다."));
+    }
+    return fetch(API, { method: "DELETE", headers: { "X-Admin-Token": k }, cache: "no-store" })
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (d) {
+          return { status: r.status, data: d };
+        });
+      })
+      .then(function (res) {
+        var code = res.data && res.data.code;
+        if (code === "ID_REQUIRED") return true;
+        if (res.status === 403 || code === "ADMIN_ONLY") return false;
+        throw new Error((res.data && res.data.message) || "관리자 열쇠를 확인하지 못했습니다.");
+      });
+  }
+
+  function paintAdminUi() {
+    if (adminEl) adminEl.hidden = !ADMIN;
+    if (adminBtn) {
+      adminBtn.textContent = ADMIN ? "관리자 해제" : "관리자";
+      adminBtn.setAttribute("aria-pressed", ADMIN ? "true" : "false");
+      if (!ADMIN) adminBtn.setAttribute("aria-expanded", adminBox && !adminBox.hidden ? "true" : "false");
+    }
+    if (adminBox && ADMIN) closeAdminBox();
+  }
+
+  function closeAdminBox() {
+    if (adminBox) adminBox.hidden = true;
+    adminMsg("", false);
+    if (adminBtn) adminBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function setAdmin(on, key) {
+    ADMIN = !!on;
+    ADMIN_KEY = ADMIN ? String(key || "") : "";
+    paintAdminUi();
+    paint();
+  }
+
+  function adminOn(key, quiet) {
+    saveAdminKey(key);
+    setAdmin(true, key);
+    if (!quiet) {
+      toast("관리자 모드입니다. 댓글마다 [수정]·[삭제 (관리자)] 버튼이 보입니다.");
+      try { if (adminEl) adminEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+      track("support_admin_on", {});
+    }
+  }
+
+  function adminOff() {
+    var wasAdmin = ADMIN;
+    saveAdminKey("");
+    setAdmin(false, "");
+    /* 주소에 붙은 ?admin=zlbu 도 떼어 낸다 — 새로 고쳐도 일반 화면. */
+    try {
+      var u = new URL(window.location.href);
+      if (u.searchParams.has("admin") || u.searchParams.has("key")) {
+        u.searchParams.delete("admin");
+        u.searchParams.delete("key");
+        window.history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+      }
+    } catch (e) {}
+    if (wasAdmin) {
+      toast("관리자 모드를 해제했습니다. 일반 화면으로 돌아왔습니다.");
+      track("support_admin_off", {});
+    }
   }
 
   /* ---------- 금액 (결제를 마치고 돌아왔을 때만 붙는다) ---------- */
@@ -567,7 +678,82 @@
     moreBtn.addEventListener("click", function () { load(true); });
   }
 
+  /* ---------- 푸터 [관리자] 버튼 ---------- */
+  if (adminBtn) {
+    adminBtn.addEventListener("click", function () {
+      if (ADMIN) { adminOff(); return; }
+      if (!adminBox) return;
+      adminBox.hidden = false;
+      adminBtn.setAttribute("aria-expanded", "true");
+      adminMsg("", false);
+      try { adminKeyEl.focus(); } catch (e) {}
+    });
+  }
+
+  if (adminOffBtn) {
+    adminOffBtn.addEventListener("click", function () { adminOff(); });
+  }
+
+  if (adminBox) {
+    adminBox.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (adminBusy) return;
+      var key = adminKeyEl ? adminKeyEl.value.trim() : "";
+      if (!key) {
+        adminMsg("관리자 열쇠를 입력해 주세요.", true);
+        try { adminKeyEl.focus(); } catch (e) {}
+        return;
+      }
+      adminBusy = true;
+      var okBtn = adminBox.querySelector(".foot__adminOk");
+      if (okBtn) { okBtn.disabled = true; okBtn.textContent = "확인 중…"; }
+      adminMsg("", false);
+
+      verifyAdmin(key)
+        .then(function (yes) {
+          if (!yes) {
+            adminMsg("관리자 열쇠가 맞지 않습니다.", true);
+            if (adminKeyEl) { try { adminKeyEl.focus(); adminKeyEl.select(); } catch (e) {} }
+            return;
+          }
+          if (adminKeyEl) adminKeyEl.value = "";
+          closeAdminBox();
+          adminOn(key);
+        })
+        .catch(function (err) {
+          adminMsg((err && err.message) || "지금은 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.", true);
+        })
+        .then(function () {
+          adminBusy = false;
+          if (okBtn) { okBtn.disabled = false; okBtn.textContent = "확인"; }
+        });
+    });
+  }
+
+  /* 이 브라우저에 남긴 열쇠(또는 주소의 ?admin=zlbu)로 관리자 모드를 되살린다. */
+  function bootAdmin() {
+    var stored = readAdminKey();
+    var urlKey = "";
+    if (String(params.get("admin") || "").toLowerCase() === "zlbu") {
+      urlKey = params.get("key") ? String(params.get("key")) : "zlbu";
+    }
+    var key = stored || urlKey;
+    if (!key) { paintAdminUi(); return; }
+    setAdmin(true, key);
+    /* 저장된 열쇠가 아직 통하는지 서버에 한 번 묻는다 — 바뀌었으면 일반 화면으로.
+       연결 실패(오프라인)일 때는 열어 둔 채로 둔다. */
+    verifyAdmin(key)
+      .then(function (yes) {
+        if (yes) return;
+        saveAdminKey("");
+        setAdmin(false, "");
+        say("관리자 열쇠가 지금은 통하지 않아 일반 화면으로 열었습니다.", "");
+      })
+      .catch(function () {});
+  }
+
   /* ---------- 시작 ---------- */
+  bootAdmin();
   takePaidDraft();
   load(false);
   track("support_cheer_view", { admin: ADMIN });
