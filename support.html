@@ -71,7 +71,7 @@ body{
     radial-gradient(120% 55% at 50% -8%, rgba(217,178,106,.14), transparent 62%),
     radial-gradient(90% 45% at 100% 102%, rgba(255,122,60,.07), transparent 62%),
     var(--navy-950);
-  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
@@ -220,17 +220,9 @@ p{margin:0}
 .foot__note{margin-top:14px;font-size:11.5px;color:var(--muted-2);line-height:1.7}
 
 /* ---------- 토스트 ---------- */
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:80;max-width:calc(100% - 32px);width:max-content;padding:12px 16px;border-radius:16px;background:rgba(10,18,32,.96);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;line-height:1.55;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:80;max-width:calc(100% - 32px);width:max-content;padding:12px 16px;border-radius:16px;background:rgba(10,18,32,.96);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;line-height:1.55;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)}
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
 .toast[data-bad="1"]{border-color:rgba(255,122,60,.55);color:#ffd9c6}
-
-/* ---------- 하단 고정 바 ---------- */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(7,13,23,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-soft);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
-.dock__in{max-width:720px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px}
-.dock__price{flex:1 1 auto;min-width:0;line-height:1.25}
-.dock__price b{display:block;font-size:15px;font-weight:900;color:var(--gold-light)}
-.dock__price small{display:block;font-size:10.5px;color:var(--muted-2);font-weight:600}
-.dock .btn{flex:0 0 auto;padding:12px 18px}
 
 @media (min-width:560px){
   h1{font-size:36px}
@@ -240,8 +232,6 @@ p{margin:0}
 }
 @media (min-width:900px){
   .card{padding:24px 22px}
-  body{padding-bottom:40px}
-  .dock{display:none}
   .toast{bottom:28px}
 }
 </style>
@@ -445,16 +435,6 @@ p{margin:0}
   </div>
 </footer>
 
-<div class="dock" id="dock" data-web-only>
-  <div class="dock__in">
-    <div class="dock__price">
-      <b id="dockAmount">10,000원</b>
-      <small>카드·간편결제로 바로 보내기</small>
-    </div>
-    <button class="btn btn--primary" id="dockPay" type="button" data-ga="dock_pay">카드로 결제</button>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="billing.js?v=5"></script>
@@ -487,7 +467,6 @@ p{margin:0}
   var amount = 10000;                 /* 고른 정액 (0 이면 아직 안 고름) */
   var amountsBox = document.getElementById("amounts");
   var customInput = document.getElementById("customAmount");
-  var dockAmount = document.getElementById("dockAmount");
 
   /* 직접 입력 칸의 숫자만 뽑는다 — 음수·문자·쉼표는 빠지고 앞자리 0 은 지워진다 (최대 9,999,999원) */
   function customDigits() {
@@ -510,12 +489,6 @@ p{margin:0}
     });
   }
 
-  function paintAmount() {
-    var v = currentAmount();
-    var label = v > 0 ? won(v) : "직접 입력";
-    if (dockAmount) dockAmount.textContent = label;
-  }
-
   if (amountsBox) {
     amountsBox.addEventListener("click", function (ev) {
       var btn = ev.target.closest ? ev.target.closest(".amount") : null;
@@ -525,7 +498,6 @@ p{margin:0}
       /* 정액을 고르면 직접 입력은 비운다 — 둘 다 남아 있으면 어느 쪽이 보낼 금액인지 헷갈린다 */
       if (customInput) customInput.value = "";
       track("support_amount_select", { amount: amount, custom: false });
-      paintAmount();
     });
   }
 
@@ -533,9 +505,8 @@ p{margin:0}
     customInput.addEventListener("input", function () {
       var d = onlyDigits(customInput.value).slice(0, 7).replace(/^0+/, "");
       customInput.value = d ? Number(d).toLocaleString("ko-KR") : "";
-      /* 직접 입력에 숫자가 들어오면 정액 선택을 풀고 위·아래 금액 표시를 이 값으로 맞춘다 */
+      /* 직접 입력에 숫자가 들어오면 정액 선택을 푼다 — 보낼 금액은 currentAmount() 가 이 값을 먼저 본다 */
       if (d) { pressAmount(null); amount = 0; }
-      paintAmount();
     });
     customInput.addEventListener("blur", function () {
       if (customInput.value) track("support_amount_select", { amount: currentAmount(), custom: true });
@@ -663,9 +634,6 @@ p{margin:0}
     btn.addEventListener("click", function () { startPay(btn.getAttribute("data-pg"), btn); });
   });
 
-  var dockPay = document.getElementById("dockPay");
-  if (dockPay) dockPay.addEventListener("click", function () { startPay("card", null); });
-
   /* 결제하고 돌아온 경우 — 고맙다는 안내만 하고, 금액·한 마디는 support-comments.js 가 이어받는다. */
   if (/[?&]paid=1(?:&|$)/.test(window.location.search)) {
     showToast("응원해 주셔서 고맙습니다. 결제 내역은 페이앱 매출전표에서 확인하실 수 있어요");
@@ -767,8 +735,6 @@ p{margin:0}
     in_app: IS_APP,
     referrer: document.referrer ? document.referrer.replace(/^https?:\/\//, "").split("/")[0] : "direct"
   });
-
-  paintAmount();
 })();
 </script>
 <script src="support-comments.js?v=4" defer></script>
