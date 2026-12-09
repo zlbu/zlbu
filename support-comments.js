@@ -207,31 +207,85 @@
   }
 
   /* ---------- 금액 (결제를 마치고 돌아왔을 때만 붙는다) ---------- */
+  /* 결제 금액이 오는 길은 세 가지다.
+     1) 돌아올 주소의 ?paid=1&o=…&amount=…&sig=… — 서버가 서명해 붙인 값이라 새 탭·새 창에서도 산다.
+     2) 결제 전에 적어 둔 초안(zlbu_pay_cheer)의 주문번호 → 서버(/api/support-paid)가 결제를 확인해 금액을 준다.
+        (매출전표의 [확인]을 누르지 않고 주소 없이 돌아온 경우)
+     3) 초안의 금액만 있는 예전 기록 — 서버가 확인하지 못한 금액은 배지로 쓰지 않는다.
+     어느 길이든 배지 금액은 서버가 확인한 값이다. */
   var CHEER_DRAFT_KEY = "zlbu_pay_cheer";
+  var PAID_API = "https://zlbu-auction-api.vercel.app/api/support-paid";
   var paidAmount = 0;
+  var paidClaim = "";
+  var paidBanner = document.getElementById("cheerPaid");
 
-  function takePaidDraft() {
-    if (!/[?&]paid=1(?:&|$)/.test(window.location.search)) return;
-    var raw = null;
-    try { raw = window.localStorage.getItem(CHEER_DRAFT_KEY); } catch (e) {}
-    if (!raw) return;
+  function showPaidBanner(amount) {
+    if (!paidBanner) return;
+    while (paidBanner.firstChild) paidBanner.removeChild(paidBanner.firstChild);
+    var strong = document.createElement("b");
+    strong.textContent = won(amount) + " 결제가 완료됐습니다.";
+    paidBanner.appendChild(strong);
+    paidBanner.appendChild(document.createTextNode(" 응원 한 마디를 남기시면 그 금액이 함께 표시됩니다."));
+    paidBanner.hidden = false;
+  }
+
+  function hidePaidBanner() {
+    if (!paidBanner) return;
+    paidBanner.hidden = true;
+    while (paidBanner.firstChild) paidBanner.removeChild(paidBanner.firstChild);
+  }
+
+  function applyPaid(amount, orderId, sig) {
+    var v = Number(amount) || 0;
+    if (!(v > 0 && v <= 1000000)) return;
+    paidAmount = v;
+    paidClaim = orderId ? String(orderId) + "." + v + "." + String(sig || "") : "";
+    showPaidBanner(v);
+  }
+
+  function dropDraft() {
     try { window.localStorage.removeItem(CHEER_DRAFT_KEY); } catch (e) {}
-    var d = null;
-    try { d = JSON.parse(raw); } catch (e) { return; }
-    if (!d || !d.at) return;
-    /* 오래된 초안(6시간)은 다른 사람용이거나 이미 지난 결제라 붙이지 않는다. */
-    if (Date.now() - Number(d.at) > 6 * 60 * 60 * 1000) return;
+  }
 
-    var v = Number(d.amount) || 0;
-    paidAmount = v > 0 && v <= 1000000 ? v : 0;
+  /* 주소에 서버 서명이 실려 왔으면 그 값을 바로 쓴다(네트워크 없이도 배지). */
+  function takePaidFromUrl() {
+    if (!/[?&]paid=1(?:&|$)/.test(window.location.search)) return false;
+    var amount = Number(String(params.get("amount") || "").replace(/[^\d]/g, ""));
+    var oid = String(params.get("o") || "").trim();
+    var sig = String(params.get("sig") || "").trim();
+    if (!(amount > 0) || !oid || !sig) return false;
+    applyPaid(amount, oid, sig);
+    return true;
+  }
+
+  /* 초안(zlbu_pay_cheer)에서 이름·한 마디를 되살리고, 주문번호가 있으면 서버에 결제를 확인한다. */
+  function takeDraft() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(CHEER_DRAFT_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e) { dropDraft(); return; }
+    if (!d || !d.at) { dropDraft(); return; }
+    /* 오래된 초안(6시간)은 다른 사람용이거나 이미 지난 결제라 붙이지 않는다. */
+    if (Date.now() - Number(d.at) > 6 * 60 * 60 * 1000) { dropDraft(); return; }
+
     if (d.name && nameEl && !nameEl.value) nameEl.value = String(d.name).slice(0, NAME_MAX);
     if (d.message && msgEl && !msgEl.value) {
       msgEl.value = String(d.message).slice(0, MSG_MAX);
       updateCount();
     }
-    if (paidAmount > 0) {
-      say(won(paidAmount) + " 결제가 확인됐습니다. 한 마디를 남기면 그 금액이 함께 보입니다.", "good");
-    }
+    if (paidAmount > 0) return;              /* 주소에서 이미 확인된 금액이 있으면 그대로 둔다 */
+    if (!d.o) return;                        /* 주문번호 없는 예전 초안은 금액을 쓰지 않는다 */
+
+    fetch(PAID_API + "?o=" + encodeURIComponent(d.o) + "&t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (res) {
+        if (!res || !res.ok || !res.paid) return;
+        var v = Number(res.amount) || 0;
+        if (!(v > 0)) return;
+        applyPaid(v, String(res.o || d.o), "");
+      })
+      .catch(function () {});
   }
 
   /* ---------- 날짜 ---------- */
@@ -581,6 +635,7 @@
     var payload = {
       name: name,
       amount: amount,
+      claim: paidClaim || undefined,
       message: message,
       hp: hpEl ? hpEl.value : ""
     };
@@ -613,8 +668,15 @@
         updateCount();
         if (hpEl) hpEl.value = "";
         try { if (name) window.localStorage.setItem(NAME_KEY, name); } catch (e) {}
-        say(amount > 0 ? won(amount) + " 응원과 한 마디를 남겼습니다. 고맙습니다." : "응원 한 마디를 남겼습니다. 고맙습니다.", "good");
+        var saved = data.comment ? Number(data.comment.amount) || 0 : amount;
+        say(saved > 0 ? won(saved) + " 응원과 한 마디를 남겼습니다. 고맙습니다." : "응원 한 마디를 남겼습니다. 고맙습니다.", "good");
+        if (amount > 0 && saved === 0) {
+          say("응원은 남겼습니다. 다만 결제 확인이 끝나지 않아 금액 표시는 붙지 않았습니다.", "bad");
+        }
         paidAmount = 0;
+        paidClaim = "";
+        hidePaidBanner();
+        dropDraft();
         track("support_comment_post", { amount: amount, has_name: !!name });
         if (listBox) {
           try { listBox.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
@@ -754,7 +816,9 @@
 
   /* ---------- 시작 ---------- */
   bootAdmin();
-  takePaidDraft();
+  var paidFromUrl = takePaidFromUrl();
+  takeDraft();
+  if (paidFromUrl) dropDraft();      /* 주소로 확인된 결제는 초안을 더 들고 있지 않는다 */
   load(false);
   track("support_cheer_view", { admin: ADMIN });
 })();
