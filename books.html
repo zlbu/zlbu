@@ -1043,37 +1043,54 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     var p = PRODUCTS.filter(function (x) { return PLAY_PIDS[x.id] === productId; })[0];
     var name = p ? ("『" + p.title + "』 ") : "";
     if (txt) {
-      txt.innerHTML = name + "결제가 끝났습니다. <b>결제하신 구글 계정의 메일</b>로 PDF를 보내 드리고," +
-        " 앱이 새 버전이면 이 화면에서 바로 내려받을 수도 있습니다." +
-        " 다른 메일로 받으시려면 카카오톡 채널로 알려 주세요. 영수증과 환불은 Google Play 구매 내역에서 처리됩니다.";
+      txt.innerHTML = name + "결제가 끝났습니다. <b>지금 다운로드 링크를 만드는 중입니다.</b>" +
+        " 몇 초 안에 아래에 내려받기 버튼이 나타납니다. 나타나지 않으면 <b>이 화면을 새로 고치거나</b>" +
+        " 카카오톡 채널로 알려 주세요 — 확인해서 바로 보내 드립니다." +
+        " 영수증과 환불은 Google Play 구매 내역에서 처리됩니다.";
     }
+    document.getElementById("playDlBox").hidden = true;
     sec.hidden = false;
     try { sec.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
   }
 
   /* 앱 구매 — 앱이 구매 토큰까지 넘겨주는 새 버전이면 서버가 구글 플레이에 확인하고
-     바로 내려받기 링크를 만들어 준다. 토큰을 주지 않는 버전이면 메일 발송 안내로 가는다. */
+     바로 내려받기 링크를 만들어 준다. 토큰을 주지 않는 버전이거나 확인이 아직 설정되지
+     않았으면(501) 화면에 그 사실을 밝히고 카톡으로 바로 받게 안내한다. */
   var GRANT_API = "https://zlbu-auction-api.vercel.app/api/book-grant";
+  var lastPlayDetail = null;
+  function appGrantFailed(productId) {
+    var txt = document.getElementById("playDoneText");
+    var p = PRODUCTS.filter(function (x) { return PLAY_PIDS[x.id] === productId; })[0];
+    var name = p ? ("『" + p.title + "』 ") : "";
+    if (txt) {
+      txt.innerHTML = name + "결제는 정상적으로 끝났습니다. 다만 <b>자동 다운로드 링크가 지금 열리지 않았습니다.</b>" +
+        " <b>카카오톡 채널</b>로 \"전자책 결제했는데 링크가 없다\"고 한마디만 남겨 주세요 — 결제 내역을 확인해서 바로 보내 드립니다." +
+        " 영수증과 환불은 Google Play 구매 내역에서 처리됩니다.";
+    }
+    track("books_play_grant_fail", { product: productId || "" });
+  }
   function tryAppGrant(detail) {
-    if (!detail || !detail.token) return;
+    if (!detail) return;
+    lastPlayDetail = detail;
     var book = null;
     for (var i = 0; i < PRODUCTS.length; i++) if (PLAY_PIDS[PRODUCTS[i].id] === detail.productId) book = PRODUCTS[i];
     if (!book) return;
+    if (!detail.token) { appGrantFailed(detail.productId); return; }
     fetch(GRANT_API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sku: detail.productId, token: detail.token })
     }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.ok || !j.t) return;
+      if (!j || !j.ok || !j.t) { appGrantFailed(detail.productId); return; }
       var ids = j.books && j.books.length ? j.books : [book.id];
       var n = renderDl(document.getElementById("playDl"), ids, j.t);
-      if (!n) return;
+      if (!n) { appGrantFailed(detail.productId); return; }
       rememberOrder(j.t, ids);
       document.getElementById("playDlBox").hidden = false;
       var txt = document.getElementById("playDoneText");
       if (txt) txt.innerHTML = "결제가 끝났습니다 — <b>아래에서 바로 내려받으세요.</b> 영수증과 환불은 Google Play 구매 내역에서 처리됩니다.";
       setTimeout(autoDownload, 700);
-    }).catch(function () {});
+    }).catch(function () { appGrantFailed(detail.productId); });
   }
 
   if (PAY) {
@@ -1150,10 +1167,11 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     "70": "부분 취소된 결제입니다",
     "71": "부분 취소된 결제입니다"
   };
-
-  /* 결제창이 결제 정보 없이 돌아왔을 때 — 서버에 주문 기록이 생겼는지 몇 번 물어본다. */
+  /* 결제창이 결제 정보 없이 돌아왔을 때 — 서버에 주문 기록이 생겼는지 몇 번 물어본다.
+     페이앱이 결제를 승인하면 웹훅이 1초 안에 기록을 남기므로, 보통 첫 확인에서 바로 열린다. */
   var ORDER_API = "https://zlbu-auction-api.vercel.app/api/book-order";
-  function pollOrder(orderId, ids) {
+  var pollTimer = null;
+  function pollOrder(orderId, ids, quiet) {
     if (!orderId || !ids.length) return;
     var tries = 0;
     function once() {
@@ -1172,12 +1190,18 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
           setTimeout(autoDownload, 600);
           return;
         }
-        if (tries < 6) setTimeout(once, 4000);
-        else document.getElementById("paidText").textContent =
-          "결제 확인이 아직 끝나지 않았습니다. 잠시 뒤 이 화면을 새로 고치거나, 카카오톡 채널로 알려 주시면 바로 보내 드립니다.";
-      }).catch(function () { if (tries < 6) setTimeout(once, 4000); });
+        if (tries < 12) pollTimer = setTimeout(once, 3000);
+        else document.getElementById("paidText").innerHTML =
+          "결제 확인이 아직 끝나지 않았습니다. <b>잠시 뒤 이 화면을 새로 고치면</b> 내려받기 버튼이 나타나고," +
+          " 그대로면 카카오톡 채널로 알려 주세요 — 확인해서 바로 보내 드립니다.";
+      }).catch(function () {
+        if (tries < 12) pollTimer = setTimeout(once, 3000);
+        else if (!quiet) document.getElementById("paidText").textContent =
+          "결제 확인이 아직 끝나지 않았습니다. 잠시 뒤 이 화면을 새로 고치거나 카카오톡 채널로 알려 주세요.";
+      });
     }
-    setTimeout(once, 1500);
+    if (pollTimer) clearTimeout(pollTimer);
+    setTimeout(once, 1200);
   }
 
   function showPaid() {
@@ -1191,7 +1215,13 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     var token = q.t || "";
     var ids = (q.b || "").split(",").filter(Boolean);
 
-    if (q.payfail) {
+    if (q.payfail === "verify" && q.o) {
+      /* 결제는 됐는데 돌아온 값 검증이 어긋난 경우 — 서버가 다시 확인하는 동안 화면이 스스로 회복한다. */
+      titleEl.textContent = "결제를 확인하고 있습니다";
+      textEl.textContent = "결제는 정상적으로 끝났습니다. 내려받기 버튼을 만드는 중이니 이 화면을 잠시만 그대로 두세요.";
+      track("books_paid_verify", { order: q.o });
+      pollOrder(q.o, ids);
+    } else if (q.payfail) {
       titleEl.textContent = "결제를 마치지 못했습니다";
       textEl.textContent = (PAYFAIL[q.payfail] || "결제 상태를 확인하지 못했습니다") +
         ". 돈이 나갔는데 이 화면이 보이면 카카오톡 채널로 알려 주세요 — 확인해서 바로 보내 드립니다.";
