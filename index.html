@@ -24,8 +24,12 @@
       var ua = navigator.userAgent || "";
       var el = document.documentElement;
       var forced = /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+      var webForced = /(?:^|[?&])web=1(?:&|$)/.test(window.location.search);
       var bridge = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function");
-      var playApp = bridge || /; wv\b/i.test(ua) || /ZlbuHub\//i.test(ua) || forced;
+      /* '; wv' 는 카카오톡·인스타 같은 일반 인앱 브라우저에도 붙는다. 그걸 앱으로 보면
+         설치 안내가 사라지고 공유 문구가 앱용으로 바뀌어 버린다.
+         진짜 즐부 앱 = 결제 다리(ZlbuBilling) 또는 UA 의 ZlbuHub/ 표식. */
+      var playApp = !webForced && (bridge || /ZlbuHub\//i.test(ua) || forced);
       var standalone = false;
       try {
         standalone = window.matchMedia("(display-mode: standalone)").matches ||
@@ -1194,11 +1198,11 @@
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="analyze.js?v=13" defer></script>
 <script src="auction.js?v=251" defer></script>
-<script src="app.js?v=258" defer></script>
+<script src="app.js?v=259" defer></script>
 <script src="tools.js?v=254" defer></script>
 <script src="deed.js?v=234" defer></script>
 <script src="stats.js?v=4" defer></script>
-<script src="subpage.js?v=2" defer></script>
+<script src="subpage.js?v=3" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->
 <script>

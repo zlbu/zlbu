@@ -493,7 +493,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     </div>
 
     <div class="olist" id="olist"></div>
-    <div class="osum"><span>보낼 금액</span><b id="osumTotal">0원</b></div>
+    <div class="osum"><span>결제할 금액</span><b id="osumTotal">0원</b></div>
 
     <form class="form" id="orderForm" novalidate>
       <label class="field">
@@ -541,7 +541,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   var IS_APP = document.documentElement.classList.contains("is-app");
   var KAKAO = "http://pf.kakao.com/_IxfqeX/chat";
   var MAIL = "iuuime@naver.com";
-  var PLAY_APP_URL = "https://play.google.com/store/apps/details?id=kr.co.zlbu.hub";
+  var PLAY_APP_URL = "https://zlbu.github.io/zlbu/";
 
   /* 앱 안에서는 이 상품 ID로 구글 플레이 결제를 엽니다(billing.js). */
   var PLAY_PIDS = {
@@ -739,7 +739,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
         (p.stores && p.stores.length ? storeHTML(p, '') : '');
     }
     return '<div class="bk__buy">' + price +
-      '<a class="btn btn--ghost btn--sm" href="' + PLAY_APP_URL + '" target="_blank" rel="noopener">앱 업데이트하고 사기</a></div>';
+      '<a class="btn btn--ghost btn--sm" href="' + PLAY_APP_URL + '" target="_blank" rel="noopener">허브에서 사기</a></div>';
   }
 
   function render() {
@@ -1270,6 +1270,6 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   });
 })();
 </script>
-<script src="subpage.js?v=2" defer></script>
+<script src="subpage.js?v=3" defer></script>
 </body>
 </html>

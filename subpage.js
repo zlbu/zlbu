@@ -91,7 +91,10 @@
 
   /* 이 페이지 주소 — 물건을 함께 보낼 때만 그 값도 붙이고, 홈의 탭(#analyze 등)은 그대로 실어 보낸다 */
   function shareUrl() {
-    var url = window.location.origin + window.location.pathname;
+    var path = window.location.pathname.replace(/index\.html$/, "");
+    var url = window.location.origin + path;
+    /* 홈은 탭 해시까지 붙이지 않고 도구함 첫 화면 주소 그대로 공유한다 */
+    if (/^\/zlbu\/?$/.test(path)) return window.location.origin + "/zlbu/";
     var q = [];
     try {
       var s = new URLSearchParams(window.location.search);

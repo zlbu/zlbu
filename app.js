@@ -9,9 +9,9 @@
     } catch (e) {}
   }
 
-  /* ---------- 앱(안드로이드 WebView · 설치형 PWA) 안인지 판별 ---------- */
+  /* ---------- 앱(안드로이드 앱 WebView) 안인지 판별 ---------- */
   var IS_APP = document.documentElement.classList.contains("is-app") ||
-    /; wv\b/i.test(navigator.userAgent) ||
+    /ZlbuHub\//i.test(navigator.userAgent) ||
     /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
 
   var TABS = ["auction", "analyze", "home", "videos", "deed", "lecture", "challenge"];
@@ -295,17 +295,13 @@
     }
   }, true);
 
-  /* ---------- 초대·공유 링크 (앱 안에서는 '앱 다운로드 링크') ---------- */
-  /* 플레이스토어 정식 출시 승인 전까지는 앱 안에서도 허브 주소를 복사·공유합니다.
-     출시 승인 후 아래 SHARE_URL 을 `IS_APP ? PLAY_URL : HUB_URL` 로 바꾸고
-     SHARE_TITLE·SHARE_TEXT 도 앱용 문구("즐부 앱 — …", "… 앱에서 바로, 회원가입 없이 무료")로
-     되돌리면 플레이스토어 다운로드 링크로 전환됩니다. */
-  var PLAY_URL = "https://play.google.com/store/apps/details?id=kr.co.zlbu.hub";
+  /* ---------- 초대·공유 링크 (앱·허브 모두 같은 허브 주소) ---------- */
+  /* 앱 안에서도 설치 링크가 아니라 즐부 허브 웹 주소를 복사·공유합니다.
+     아이톄·안드로이드 상관없이 받는 사람이 브라우저에서 바로 열고 홈 화면에 추가할 수 있습니다. */
   var HUB_URL = "https://zlbu.github.io/zlbu/";
-  var SHARE_URL = HUB_URL; /* 출시 전 임시: 앱 안에서도 허브 주소 */
-  /* 앱 안에서는 부제 없이 '앱 다운로드 링크' 한 줄로만 표기 */
-  var SHARE_LABEL = IS_APP ? "앱 다운로드 링크" : "즐부 허브 초대 링크 복사";
-  var COPIED_LABEL = IS_APP ? "앱 다운로드 링크가 복사되었어요!" : "초대 링크가 복사되었어요!";
+  var SHARE_URL = HUB_URL;
+  var SHARE_LABEL = "즐부 허브 링크 복사";
+  var COPIED_LABEL = "즐부 허브 링크가 복사되었어요!";
   var SHARE_NOTE = "친구·수강생에게 보내면 이 도구함이 그대로 열립니다";
   var SHARE_TITLE = "즐부 — 경매·임대·셀프등기 무료 실전 도구함";
   var SHARE_TEXT = "낙찰가 매매차익 계산기, 등기부 위험신호 5초 체크, 셀프등기 준비서류·비용 안내 — 회원가입 없이 무료";
@@ -379,7 +375,7 @@
       shareNote.textContent = SHARE_NOTE;
     }
   }
-  if (shareBtn) shareBtn.setAttribute("aria-label", IS_APP ? "앱 다운로드 링크 복사" : SHARE_LABEL);
+  if (shareBtn) shareBtn.setAttribute("aria-label", SHARE_LABEL);
 
   function flashCopied() {
     if (!shareBtn || !shareLabel) return;

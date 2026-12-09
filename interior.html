@@ -23,8 +23,11 @@
       var ua = navigator.userAgent || "";
       var el = document.documentElement;
       var forced = /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+      var webForced = /(?:^|[?&])web=1(?:&|$)/.test(window.location.search);
       var bridge = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function");
-      var playApp = bridge || /; wv\b/i.test(ua) || /ZlbuHub\//i.test(ua) || forced;
+      /* '; wv' 는 카카오톡·인스타 같은 일반 인앱 브라우저에도 붙는다.
+         진짜 즐부 앱 = 결제 다리(ZlbuBilling) 또는 UA 의 ZlbuHub/ 표식. */
+      var playApp = !webForced && (bridge || /ZlbuHub\//i.test(ua) || forced);
       var standalone = false;
       try {
         standalone = window.matchMedia("(display-mode: standalone)").matches ||
@@ -176,6 +179,6 @@
 
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="interior.js?v=4" defer></script>
-<script src="subpage.js?v=2" defer></script>
+<script src="subpage.js?v=3" defer></script>
 </body>
 </html>
