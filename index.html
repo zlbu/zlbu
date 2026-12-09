@@ -52,7 +52,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=271">
+<link rel="stylesheet" href="styles.css?v=272">
 <link rel="stylesheet" href="deed.css?v=233">
 </head>
 <body>
@@ -181,243 +181,18 @@
 
         <div id="anResult" class="an-result" aria-live="polite"></div>
 
-        <!-- ================= 대출상담 조건 입력 (물건분석 바로 아래) ================= -->
-        <section class="loan" id="loanCard" aria-labelledby="loanTitle">
-          <header class="loan__head">
-            <p class="loan__eyebrow">🏦 대출상담 서식</p>
-            <h2 class="loan__title" id="loanTitle">대출상담사에게 보낼 서식 만들기</h2>
-            <p class="loan__desc">이름·물건·조건을 적으면 그대로 보낼 문장이 완성됩니다. 타경번호나 주소를 넣으면 국토부 실거래·KB시세로 면적과 기본 부동산 표시를 채웁니다. 입력값은 이 기기에만 저장됩니다. 담당 상담사는 물건지 지역만 서버에 확인하고, 이름·금액 같은 조건은 보내지 않습니다.</p>
-          </header>
-
-          <div class="loan__prop" id="loanProp">
-            <label class="loan__label loan__label--prop" for="loanPropQuery">타경번호 또는 주소</label>
-            <div class="loan__lookup">
-              <input class="loan__input" id="loanPropQuery" type="text" autocomplete="off" enterkeyhint="search" placeholder="예: 2025타경10234 / 서울 강남구 대치동 은마">
-              <button class="loan__lookup-btn" type="button" id="loanPropLoad">공공데이터 불러오기</button>
-            </div>
-            <p class="loan__echo" id="loanPropMsg" role="status">타경번호는 물건분석 탭에서 고른 법원을 함께 씁니다.</p>
-            <div class="loan__prop-sum">
-              <span class="loan__prop-tag" id="loanPropTag">물건 미지정</span>
-              <p class="loan__prop-body" id="loanPropBody">아직 불러온 물건이 없습니다.</p>
-            </div>
-            <label class="loan__prop-switch" id="loanUsePropWrap" for="loanUseProp" hidden>
-              <input type="checkbox" id="loanUseProp" checked>
-              <span>이 물건을 서식에 넣기</span>
-            </label>
-          </div>
-
-          <div class="loan__body">
-            <p class="loan__group">신청인</p>
-            <div class="loan__field">
-              <label class="loan__label" for="loanName">1. 이름</label>
-              <input class="loan__input" id="loanName" type="text" maxlength="20" autocomplete="name" enterkeyhint="next" placeholder="예: 홍길동">
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanBirth">2. 생년월일</label>
-              <input class="loan__input" id="loanBirth" type="text" inputmode="numeric" maxlength="10" autocomplete="bday" enterkeyhint="next" placeholder="예: 1990-01-15" aria-describedby="loanBirthEcho">
-              <p class="loan__echo" id="loanBirthEcho">6자리만 넣어도 됩니다 (900115)</p>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanMarriage">3. 결혼 연차</label>
-              <input class="loan__input" id="loanMarriage" type="text" maxlength="20" enterkeyhint="next" placeholder="예: 12년차 (미혼이면 '미혼')">
-            </div>
-
-            <p class="loan__group">대상 물건 <em>공공데이터 자동 채움 · 수정 가능</em></p>
-            <div class="loan__field">
-              <label class="loan__label" for="loanArea">4. 면적</label>
-              <input class="loan__input" id="loanArea" type="text" maxlength="80" autocomplete="off" enterkeyhint="next" placeholder="예: 전용 59.61㎡ (18.03평)" aria-describedby="loanAreaEcho">
-              <p class="loan__echo" id="loanAreaEcho">불러오면 전용·공급 면적이 자동으로 들어갑니다.</p>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanBasic">5. 기본 부동산 표시</label>
-              <textarea class="loan__input loan__input--area" id="loanBasic" rows="2" maxlength="300" autocomplete="off" placeholder="소재지 · 단지명 · 층 · 준공년도 · 세대수 · 감정가"></textarea>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanTrades3m">6. 최근 3개월 실거래</label>
-              <textarea class="loan__input loan__input--area" id="loanTrades3m" rows="2" maxlength="300" autocomplete="off" placeholder="예: 4건 · 3억 3,000만 ~ 4억 500만 (평균 3억 6,000만)"></textarea>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanKb">7. KB시세</label>
-              <textarea class="loan__input loan__input--area" id="loanKb" rows="2" maxlength="300" autocomplete="off" placeholder="예: 일반 3억 9,000만 · 하한 3억 6,750만 · 상한 4억"></textarea>
-            </div>
-
-            <p class="loan__group">대출 조건</p>
-            <div class="loan__field">
-              <label class="loan__label" for="loanHomes">8. 가구당 주택 보유수</label>
-              <div class="loan__chips" id="loanHomesChips" role="group" aria-label="주택 보유수 빠른 선택">
-                <button type="button" class="loan__chip" data-homes="0">무주택</button>
-                <button type="button" class="loan__chip" data-homes="1">1주택</button>
-                <button type="button" class="loan__chip" data-homes="2">2주택</button>
-                <button type="button" class="loan__chip" data-homes="3">3주택 이상</button>
-              </div>
-              <input class="loan__input" id="loanHomes" type="text" inputmode="numeric" maxlength="2" autocomplete="off" enterkeyhint="done" placeholder="직접 입력 (예: 2)" aria-describedby="loanHomesEcho">
-              <p class="loan__echo" id="loanHomesEcho">부부 합산 가구 기준 주택 수</p>
-            </div>
-
-            <div class="loan__unit" role="group" aria-label="금액 입력 단위">
-              <span class="loan__unit-label">금액 단위</span>
-              <button type="button" class="loan__unit-btn is-on" data-unit="won" aria-pressed="true">원</button>
-              <button type="button" class="loan__unit-btn" data-unit="man" aria-pressed="false">만원</button>
-              <span class="loan__unit-hint" id="loanUnitHint">예: 42,000,000</span>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanIncome">9. 소득금액증명원 금액 <em>연간</em></label>
-              <div class="loan__money">
-                <input class="loan__input" id="loanIncome" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="loanIncomeEcho">
-                <span class="loan__won" data-unit-suffix>원</span>
-              </div>
-              <p class="loan__echo" id="loanIncomeEcho">소득금액증명원에 찍힌 연 소득</p>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanWithholding">10. 원천징수 영수 금액 <em>연간</em></label>
-              <div class="loan__money">
-                <input class="loan__input" id="loanWithholding" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="loanWithholdingEcho">
-                <span class="loan__won" data-unit-suffix>원</span>
-              </div>
-              <p class="loan__echo" id="loanWithholdingEcho">근로소득 원천징수영수증의 총급여</p>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanCredit">11. 신용대출 금액</label>
-              <div class="loan__money">
-                <input class="loan__input" id="loanCredit" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="loanCreditEcho">
-                <span class="loan__won" data-unit-suffix>원</span>
-              </div>
-              <p class="loan__echo" id="loanCreditEcho">지금 쓰고 있는 신용대출 잔액</p>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanMortgage">12. 담보대출 실행 금액</label>
-              <div class="loan__money">
-                <input class="loan__input" id="loanMortgage" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="loanMortgageEcho">
-                <span class="loan__won" data-unit-suffix>원</span>
-              </div>
-              <p class="loan__echo" id="loanMortgageEcho">기존 주택담보대출 실행액(잔액)</p>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanAsset">13. 주택 외 자산 보유금</label>
-              <div class="loan__money">
-                <input class="loan__input" id="loanAsset" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0" aria-describedby="loanAssetEcho">
-                <span class="loan__won" data-unit-suffix>원</span>
-              </div>
-              <p class="loan__echo" id="loanAssetEcho">예금·주식·보증금 등 주택 외 자산</p>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="loanMemo">14. 메모 <em>선택</em></label>
-              <input class="loan__input" id="loanMemo" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="예: 12월 중 잔금, 주택담보 70% 희망">
-            </div>
-
-            <div class="loan__preview">
-              <div class="loan__preview-head">
-                <span>서식 미리보기</span>
-                <span class="loan__progress" id="loanProgress">0/9 입력</span>
-              </div>
-              <pre class="loan__preview-body" id="loanPreview" aria-live="polite"></pre>
-            </div>
-
-            <div class="loan__agent" id="loanAgent">
-              <div class="loan__agent-head">
-                <p class="loan__agent-title">담당 대출상담사</p>
-                <span class="loan__agent-region" id="loanAgentRegion">지역 미지정</span>
-              </div>
-              <p class="loan__agent-why" id="loanAgentWhy" role="status">물건지(주소)를 넣으면 그 지역 담당 상담사가 자동으로 배치됩니다.</p>
-              <div class="loan__agent-card" id="loanAgentCard"></div>
-              <button type="button" class="loan__agent-toggle" id="loanAgentToggle" hidden>상담사 바꾸기</button>
-            </div>
-
-            <div class="loan__actions">
-              <button type="button" class="loan__share" id="loanSms">대출상담사에게 문자로 보내기</button>
-              <button type="button" class="loan__copy" id="loanShare">공유</button>
-            </div>
-            <button type="button" class="loan__assist" id="loanCopy">문자 내용 복사</button>
-            <button type="button" class="loan__reset" id="loanReset">입력 지우기</button>
-            <p class="loan__foot">입력값은 이 브라우저에만 저장됩니다. 대출 가능 금액·금리는 상담사 확인이 필요합니다.</p>
-          </div>
-        </section>
-
-        <!-- ================= 인테리어 문의 (대출상담 바로 아래) ================= -->
-        <section class="loan interior" id="interiorCard" aria-labelledby="interiorTitle">
-          <header class="loan__head">
-            <p class="loan__eyebrow">🧰 인테리어 문의</p>
-            <h2 class="loan__title" id="interiorTitle">물건지 인테리어 업체 찾기</h2>
-            <p class="loan__desc">물건지와 공종을 고르면 그 지역 업체 <b>한 곳</b>을 골라 드립니다. 마음에 들지 않으면 [업체 바꾸기]로 같은 조건의 다음 업체를 보고, [문자로 보내기]로 바로 견적을 문의하세요. 업체 연락처는 한 곳씩만 내려오고, 입력값은 이 기기에만 저장됩니다.</p>
-          </header>
-
-          <div class="loan__prop" id="interiorProp">
-            <label class="loan__label loan__label--prop" for="interiorAddress">1. 물건지 주소</label>
-            <div class="loan__lookup">
-              <input class="loan__input" id="interiorAddress" type="text" autocomplete="off" enterkeyhint="next" placeholder="예: 서울 송파구 석촌동 12-3 ○○아파트 101동 1001호">
-              <button class="loan__lookup-btn" type="button" id="interiorFromProp">물건분석 주소</button>
-            </div>
-            <p class="loan__echo" id="interiorAddrMsg" role="status">물건분석에서 본 주소가 있으면 자동으로 들어갑니다 — 고쳐도 됩니다.</p>
-          </div>
-
-          <div class="loan__body">
-            <p class="loan__group">2. 공종 <em>하나만 고르세요</em></p>
-            <div class="loan__chips interior__trades" id="interiorTrades" role="group" aria-label="공종 선택"></div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="interiorArea">3. 평형·면적</label>
-              <input class="loan__input" id="interiorArea" type="text" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="예: 25평 (전용 59㎡)">
-              <p class="loan__echo" id="interiorAreaEcho">대출상담 서식의 면적이 있으면 자동으로 들어갑니다.</p>
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="interiorWork">4. 희망 공사 내용</label>
-              <div class="loan__chips" id="interiorWorkChips" role="group" aria-label="공사 내용 빠른 선택">
-                <button type="button" class="loan__chip" data-work="전체 리모델링">전체 리모델링</button>
-                <button type="button" class="loan__chip" data-work="부분 수리">부분 수리</button>
-                <button type="button" class="loan__chip" data-work="철거만">철거만</button>
-                <button type="button" class="loan__chip" data-work="도배·장판">도배·장판</button>
-                <button type="button" class="loan__chip" data-work="욕실·주방">욕실·주방</button>
-              </div>
-              <input class="loan__input" id="interiorWork" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="예: 거실 도배, 안방 장판, 화장실 타일">
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="interiorWhen">5. 희망 시기</label>
-              <div class="loan__chips" id="interiorWhenChips" role="group" aria-label="희망 시기 빠른 선택">
-                <button type="button" class="loan__chip" data-when="이번 달">이번 달</button>
-                <button type="button" class="loan__chip" data-when="다음 달">다음 달</button>
-                <button type="button" class="loan__chip" data-when="1~2개월 내">1~2개월 내</button>
-                <button type="button" class="loan__chip" data-when="미정">미정</button>
-              </div>
-              <input class="loan__input" id="interiorWhen" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="예: 12월 중순, 입주 전">
-            </div>
-
-            <div class="loan__field">
-              <label class="loan__label" for="interiorMemo">6. 메모 <em>선택</em></label>
-              <input class="loan__input" id="interiorMemo" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="예: 엘리베이터 있음, 주차 가능, 5층">
-            </div>
-
-            <div class="loan__agent interior__vendor" id="interiorVendor">
-              <div class="loan__agent-head">
-                <p class="loan__agent-title">추천 업체</p>
-                <span class="loan__agent-region" id="interiorVendorRegion">지역 미지정</span>
-              </div>
-              <p class="loan__agent-why" id="interiorVendorWhy" role="status">물건지 주소와 공종을 고르면 그 지역 업체 한 곳을 골라 드립니다.</p>
-              <div class="loan__agent-card" id="interiorVendorCard"></div>
-              <button type="button" class="loan__agent-toggle" id="interiorVendorToggle" hidden>업체 바꾸기</button>
-            </div>
-
-            <div class="loan__actions">
-              <button type="button" class="loan__share" id="interiorSms">인테리어 업체에게 문자로 보내기</button>
-              <button type="button" class="loan__copy" id="interiorShare">공유</button>
-            </div>
-            <button type="button" class="loan__assist" id="interiorCopy">문자 내용 복사</button>
-            <button type="button" class="loan__reset" id="interiorReset">입력 지우기</button>
-            <p class="loan__foot">업체 정보는 2026년 1월 기준 전국 자료에서 지역·공종으로 골라 드립니다. 견적·일정은 업체와 직접 확인하세요.</p>
-          </div>
-        </section>
+        <!-- ================= 다음 단계 : 대출상담사 연결 · 인테리어 연결 (독립 페이지) ================= -->
+        <div class="an-next" id="anNext">
+          <p class="an-next__title">다음 단계</p>
+          <a class="auc-cta" id="goLoan" href="loan.html">
+            <span><b>대출상담사 연결로 이어서</b><small>분석한 물건의 면적·실거래·KB시세가 서식에 그대로</small></span>
+            <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="auc-cta auc-cta--soft" id="goInterior" href="interior.html">
+            <span><b>인테리어 연결로 이어서</b><small>물건지 주소·면적으로 지역 업체 한 곳을 골라 드립니다</small></span>
+            <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
 
         <p class="fineprint">앱에 등록된 매각물건명세서·거래 확인값으로 정리한 참고 자료입니다. 말소기준권리·등기부·미납관리비는 입찰 전 대법원 경매정보와 인터넷등기소에서 원문을 꼭 확인하세요. 이 화면은 교육용 정보이며 법률 자문이 아닙니다.</p>
       </div>
@@ -451,6 +226,19 @@
             <button class="hero__tool" type="button" data-go="videos">
               <svg><use href="#i-play"/></svg><b>무료강의</b><span><span data-videos-count>150</span>편 모아보기</span>
             </button>
+          </div>
+
+          <div class="hero__link2" role="group" aria-label="대출상담사 연결 · 인테리어 연결">
+            <a class="hero__link2Btn" href="loan.html" data-stat="ui-loan">
+              <span class="hero__link2Ico" aria-hidden="true">🏦</span>
+              <span class="hero__link2Txt"><b>대출상담사 연결</b><small>타경번호로 서식 완성</small></span>
+              <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+            </a>
+            <a class="hero__link2Btn" href="interior.html" data-stat="ui-interior">
+              <span class="hero__link2Ico" aria-hidden="true">🧰</span>
+              <span class="hero__link2Txt"><b>인테리어 연결</b><small>지역 업체 한 곳</small></span>
+              <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+            </a>
           </div>
 
           <a data-stat="books-direct" href="books.html" style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.07);text-decoration:none">
@@ -1383,12 +1171,61 @@
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="analyze.js?v=13" defer></script>
-<script src="loan.js?v=18" defer></script>
-<script src="interior.js?v=2" defer></script>
 <script src="auction.js?v=251" defer></script>
 <script src="app.js?v=258" defer></script>
 <script src="tools.js?v=254" defer></script>
 <script src="deed.js?v=234" defer></script>
 <script src="stats.js?v=4" defer></script>
+
+<!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->
+<script>
+(function () {
+  "use strict";
+  var loanA = document.getElementById("goLoan");
+  var intA = document.getElementById("goInterior");
+  if (!loanA && !intA) return;
+
+  function qs(pairs) {
+    return pairs.length ? "?" + pairs.join("&") : "";
+  }
+
+  /* 서식·인테리어가 함께 쓰는 면적 문장 — 전용 59.89㎡ (18.12평) */
+  function areaText(r) {
+    var kb = r.kbPrice || null;
+    var m2 = kb && Number(kb.areaM2) > 0 ? Number(kb.areaM2) : 0;
+    if (!m2) {
+      var m = String((r.address && r.address.area) || "").match(/([\d.]+)\s*㎡/);
+      if (m) m2 = Number(m[1]) || 0;
+    }
+    if (!m2) return String((r.address && r.address.area) || "").trim();
+    return "전용 " + m2.toFixed(2) + "㎡ (" + (m2 / 3.305785).toFixed(2) + "평)";
+  }
+
+  document.addEventListener("zlbu:analyze", function (ev) {
+    var d = (ev && ev.detail) || {};
+    if (d.loading) return;
+    var r = d.report || null;
+    if (!r || d.unknown) return;
+
+    var caseNo = String(r.caseNo || "").trim();
+    var court = String(r.court || "").trim();
+    var objNo = Number(r.objNo) > 0 ? Math.floor(Number(r.objNo)) : 0;
+    var addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
+    var area = areaText(r);
+
+    var lp = [];
+    if (caseNo) lp.push("caseNo=" + encodeURIComponent(caseNo));
+    if (court) lp.push("court=" + encodeURIComponent(court));
+    if (objNo && (Number(r.itemCount) > 1 || objNo > 1)) lp.push("itemNo=" + objNo);
+    if (!caseNo && addr) lp.push("addr=" + encodeURIComponent(addr));
+    if (loanA) loanA.setAttribute("href", "loan.html" + qs(lp));
+
+    var ip = [];
+    if (addr) ip.push("addr=" + encodeURIComponent(addr));
+    if (area) ip.push("area=" + encodeURIComponent(area));
+    if (intA) intA.setAttribute("href", "interior.html" + qs(ip));
+  });
+})();
+</script>
 </body>
 </html>

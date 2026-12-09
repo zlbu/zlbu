@@ -1,5 +1,5 @@
 /* ============================================================
-   즐부 허브 — 인테리어 문의 (물건분석 탭 · 대출상담 아래)
+   즐부 허브 — 인테리어 문의 (독립 페이지 interior.html · 물건분석에서 이어짐)
    ------------------------------------------------------------
    1) 물건지 주소 — 물건분석에서 본 주소를 자동으로 넣고, 직접 고칠 수 있다
    2) 공종(철거·샷시·목공·도배·장판 …) 하나 선택
@@ -183,12 +183,55 @@
       var p = window.ZLBU_LOAN && window.ZLBU_LOAN.getProperty ? window.ZLBU_LOAN.getProperty() : null;
       if (p && p.addr) return String(p.addr);
     } catch (e) {}
+    /* 독립 페이지(interior.html)에는 loan.js 가 없으니 대출상담 서식에 저장된 물건 주소를 읽는다 */
+    var d = storedLoan();
+    var info = d && d.propInfo;
+    if (info && info.addr) return String(info.addr);
     return "";
   }
 
   function loanArea() {
     var node = document.getElementById("loanArea");
-    return node && node.value ? String(node.value).trim() : "";
+    if (node && node.value) return String(node.value).trim();
+    var d = storedLoan();
+    return d && typeof d.area === "string" ? d.area.trim() : "";
+  }
+
+  /* 대출상담 서식이 저장해 둔 마지막 물건 (독립 페이지에서 이어 쓰기) */
+  function storedLoan() {
+    try {
+      var raw = localStorage.getItem("zlbu_loan_consult_v1");
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      return d && typeof d === "object" ? d : null;
+    } catch (e) { return null; }
+  }
+
+  /* ------------------------------------------------------------
+     주소창 인자 — 물건분석에서 [인테리어 연결]로 이어질 때
+     interior.html?addr=서울 송파구 석촌동 …&area=전용 59.61㎡ …
+     ------------------------------------------------------------ */
+  function urlParam(name) {
+    try {
+      return new URLSearchParams(window.location.search).get(name) || "";
+    } catch (e) { return ""; }
+  }
+
+  function applyUrlParams() {
+    var addr = String(urlParam("addr") || urlParam("address") || "").trim();
+    var area = String(urlParam("area") || "").trim();
+    var changed = false;
+    if (addr && addr !== state.address) {
+      state.address = addr;
+      state.autoAddress = false; /* 넘어온 주소를 그대로 쓴다 */
+      changed = true;
+    }
+    if (area && !state.area) {
+      state.area = area;
+      state.autoArea = false;
+    }
+    if (changed) save();
+    return changed;
   }
 
   function applyAuto() {
@@ -599,6 +642,7 @@
      시작
      ------------------------------------------------------------ */
   load();
+  applyUrlParams(); /* 물건분석에서 넘어온 주소·면적이 저장값보다 우선 */
 
   if (el.address) el.address.value = state.address;
   if (el.area) el.area.value = state.area;

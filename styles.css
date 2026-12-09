@@ -3261,3 +3261,169 @@ body.is-panel { overflow: hidden; }
   .an-savebar { padding: 2px 20px 4px; }
   .an-save { flex: 0 0 260px; }
 }
+
+/* ============================================================
+   독립 페이지 — 대출상담사 연결(loan.html) · 인테리어 연결(interior.html)
+   상단 공유 버튼 · 홈 바로가기 · 다음 단계 카드
+   ============================================================ */
+.topbar--page { gap: 10px; }
+.topbar__acts { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.topbar__home {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.045);
+  color: #cfd9e8;
+  text-decoration: none;
+  transition: border-color .2s, background .2s, transform .12s;
+}
+.topbar__home:hover { border-color: rgba(217, 178, 95, 0.5); background: rgba(217, 178, 95, 0.1); }
+.topbar__home:active { transform: scale(0.96); }
+.topbar__home svg { width: 18px; height: 18px; }
+
+.shareBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 178, 95, 0.62);
+  background: linear-gradient(160deg, rgba(217, 178, 95, 0.3), rgba(217, 178, 95, 0.1));
+  color: var(--gold-light);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 22px -16px rgba(217, 178, 95, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: transform .12s ease, border-color .2s ease, background .2s ease, color .2s ease;
+}
+.shareBtn svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.shareBtn:hover { border-color: rgba(217, 178, 95, 0.95); }
+.shareBtn:active { transform: scale(0.97); }
+.shareBtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.shareBtn.is-copied {
+  border-color: rgba(111, 206, 158, 0.7);
+  background: linear-gradient(160deg, rgba(111, 206, 158, 0.26), rgba(111, 206, 158, 0.08));
+  color: #c9f5e0;
+}
+.topbar--page .brand__text strong {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 380px) {
+  .shareBtn { padding: 0 12px; font-size: 12.5px; }
+  .topbar--page .brand__text small { display: none; }
+  .topbar--page .brand__text strong { font-size: 14.5px; }
+}
+
+.page-hero { padding: 22px 20px 18px; }
+.page-hero .auc-hero__title { font-size: 24px; margin-bottom: 8px; }
+.page-hero .auc-hero__desc { font-size: 12.5px; line-height: 1.65; margin-bottom: 12px; max-width: 46ch; }
+.page-hero__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.045);
+  color: #cfd9e8;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.page-hero__back svg { width: 14px; height: 14px; }
+.page-hero__back:hover { border-color: rgba(217, 178, 95, 0.5); color: var(--gold-light); }
+
+.wrap--page { padding: 16px 18px 4px; }
+.wrap--page .loan { margin-top: 0; }
+.wrap--page .fineprint { margin: 18px 0 4px; }
+
+.page-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 30px;
+}
+.page-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.035);
+  color: #cfd9e8;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.page-foot a:hover { border-color: rgba(217, 178, 95, 0.5); color: var(--gold-light); }
+.page-foot a svg { width: 13px; height: 13px; }
+
+/* 홈 — 대출상담사 연결 · 인테리어 연결 바로가기 (한눈에 보이는 두 버튼) */
+.hero__link2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.hero__link2Btn {
+  display: grid;
+  grid-template-columns: 30px 1fr 15px;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(217, 178, 95, 0.44);
+  background: linear-gradient(135deg, rgba(217, 178, 95, 0.18), rgba(9, 16, 28, 0.74) 62%);
+  color: inherit;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: border-color .2s, background .2s, transform .12s;
+}
+.hero__link2Btn:hover { border-color: rgba(217, 178, 95, 0.75); background: linear-gradient(135deg, rgba(217, 178, 95, 0.26), rgba(15, 25, 42, 0.86) 62%); }
+.hero__link2Btn:active { transform: scale(0.985); }
+.hero__link2Ico {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 15px;
+  background: rgba(217, 178, 95, 0.16);
+  border: 1px solid rgba(217, 178, 95, 0.3);
+}
+.hero__link2Txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hero__link2Txt b { font-size: 12.5px; font-weight: 800; color: var(--gold-light); letter-spacing: -0.01em; }
+.hero__link2Txt small { font-size: 10px; line-height: 1.35; color: var(--muted-2); }
+.hero__link2Btn svg { width: 15px; height: 15px; color: var(--gold); }
+@media (max-width: 380px) {
+  .hero__link2 { grid-template-columns: 1fr; }
+}
+@media (min-width: 900px) {
+  .page-hero { padding: 34px 20px 26px; }
+  .page-hero .auc-hero__title { font-size: 32px; }
+  .page-hero .auc-hero__desc { font-size: 14px; }
+  .hero__link2 { max-width: 720px; margin-top: 12px; }
+  .hero__link2Txt b { font-size: 13.5px; }
+  .hero__link2Txt small { font-size: 11px; }
+}
+
+/* 물건분석 — 다음 단계(대출상담사 연결 · 인테리어 연결) */
+.an-next { margin: 24px 0 6px; }
+.an-next__title {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+.an-next .auc-cta:first-of-type { margin-top: 10px; }

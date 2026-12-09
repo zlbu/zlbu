@@ -61,6 +61,16 @@
       "url": "./index.html#deed"
     },
     {
+      "name": "대출상담사 연결",
+      "short_name": "대출상담",
+      "url": "./loan.html"
+    },
+    {
+      "name": "인테리어 연결",
+      "short_name": "인테리어",
+      "url": "./interior.html"
+    },
+    {
       "name": "쇄책 PDF 구매",
       "short_name": "책 구매",
       "url": "./books.html"

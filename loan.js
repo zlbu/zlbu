@@ -1,5 +1,5 @@
 /* ============================================================
-   즐부 허브 — 대출상담 서식 만들기 (물건분석 탭 아래)
+   즐부 허브 — 대출상담 서식 만들기 (독립 페이지 loan.html · 물건분석에서 이어짐)
    ------------------------------------------------------------
    1) 신청인
       · 이름 / 생년월일 / 결혼 연차 — 직접 입력, 이 기기에만 저장(localStorage)
@@ -107,6 +107,9 @@
     propNote: ""
   };
 
+  /* 물건분석에서 [대출상담사 연결]로 넘어올 때 주소창으로 함께 받는 법원 */
+  var urlCourt = "";
+
   /* ------------------------------------------------------------
      공통 유틸
      ------------------------------------------------------------ */
@@ -178,6 +181,15 @@
 
   function oneLine(v) {
     return String(v == null ? "" : v).replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").trim();
+  }
+
+  /* 세대수는 추천경매 내부 선별 기준과 맞물리는 값이라 서식·요약 어디에도 남기지 않는다 */
+  function stripHouseholds(s) {
+    return String(s == null ? "" : s)
+      .replace(/\s*[·,]?\s*[\d,]+\s*세대/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .replace(/^\s*·\s*|\s*·\s*$/g, "")
+      .trim();
   }
 
   /* ------------------------------------------------------------
@@ -324,6 +336,7 @@
     }
     if (d.propInfo && typeof d.propInfo === "object") state.propInfo = d.propInfo;
     if (typeof d.memo === "string") state.memo = d.memo.slice(0, 80);
+    state.basic = stripHouseholds(state.basic);
     if (typeof d.useProp === "boolean") state.useProp = d.useProp;
     if (d.vals && typeof d.vals === "object") {
       MONEY.forEach(function (k) {
@@ -512,7 +525,7 @@
         ? (p.case.caseNo || "") + (p.case.name ? " · " + p.case.name : "")
         : (p.property && p.property.name) || state.propQuery;
       var sub = [];
-      if (p.display && p.display.basic) sub.push(p.display.basic);
+      if (p.display && p.display.basic) sub.push(stripHouseholds(p.display.basic));
       if (p.display && p.display.kb) sub.push("KB " + p.display.kb);
       body = head + (sub.length ? "\n" + sub.join("\n") : "");
     } else if (state.report && (state.report.caseNo || state.report.name)) {
@@ -672,6 +685,8 @@
     /* 추천경매에 있는 사건이면 그 물건의 법원을 쓴다 — 화면에 다른 법원이 골라져 있어도 엉뚱한 법원으로 조회하지 않게 */
     var listed = listedCourt(state.propQuery);
     if (listed) return listed;
+    /* 물건분석 → 대출상담사 연결(?caseNo=…&court=…)로 넘어오면 법원도 함께 받는다 */
+    if (urlCourt) return urlCourt;
     var sel = document.querySelector("#anCourt");
     var v = sel && sel.value ? String(sel.value).trim() : "";
     if (v) return v;
@@ -799,7 +814,7 @@
 
     if (json.display) {
       if (json.display.area) setText("area", json.display.area);
-      if (json.display.basic) setText("basic", json.display.basic);
+      if (json.display.basic) setText("basic", stripHouseholds(json.display.basic));
       if (json.display.trades3m) setText("trades3m", json.display.trades3m);
       setText("kb", json.display.kb || (json.property && json.property.kbNote) || "");
       state.areaNote = json.display.areaNote || "";
@@ -873,7 +888,9 @@
           var code = (json && json.code) || "";
           var msg = (json && json.message) || "물건 정보를 찾지 못했습니다.";
           if (code === "COURT_REQUIRED") {
-            msg = "타경번호는 법원을 함께 골라야 조회됩니다. 위 물건분석 탭에서 법원을 고르거나, 주소로 불러와 주세요.";
+            msg = document.getElementById("anCourt")
+              ? "타경번호는 법원을 함께 골라야 조회됩니다. 위 물건분석 탭에서 법원을 고르거나, 주소로 불러와 주세요."
+              : "타경번호는 법원을 함께 골라야 조회됩니다. 물건분석에서 [대출상담사 연결]로 넘어오면 법원이 함께 들어오고, 처음 조회할 때는 주소로 불러와 주세요.";
           }
           if (code === "ITEM_NOT_FOUND") {
             /* 물건번호가 틀림 — 물건 선택지를 읽어 주고, 다시 1번부터 잡게 비운다 */
@@ -944,7 +961,7 @@
       basic.push(nm + (r.dong ? " " + r.dong : ""));
     }
     if (kb && kb.buildYear) basic.push(kb.buildYear + "년 준공");
-    if (kb && kb.totalHouseholds) basic.push(Number(kb.totalHouseholds).toLocaleString("ko-KR") + "세대");
+    /* 세대수는 추천경매 내부 선별 기준과 맞물리는 값이라 서식에는 넣지 않는다 */
     if (r.appraisal && r.appraisal.value) basic.push("감정가 " + withWon(r.appraisal.value));
     if (r.appraisal && r.appraisal.minPrice) basic.push("최저가 " + withWon(r.appraisal.minPrice));
     if (basic.length) setText("basic", basic.join(" · "));
@@ -1421,7 +1438,8 @@
       if (el.homes) el.homes.value = "";
       if (el.memo) el.memo.value = "";
       MONEY.forEach(function (k) { if (inputs[k]) inputs[k].value = ""; });
-      setPropMsg("타경번호는 물건분석 탭에서 고른 법원을 함께 씁니다.");
+      urlCourt = "";
+      setPropMsg("물건분석에서 분석한 물건이 있으면 자동으로 들어옵니다. 타경번호나 주소를 넣고 [공공데이터 불러오기]를 눌러도 됩니다.");
       try { localStorage.removeItem(STORE_KEY); } catch (e) {}
       render();
       toast("입력값을 지웠습니다");
@@ -1439,10 +1457,71 @@
   });
 
   /* ------------------------------------------------------------
+     주소창 인자 — 물건분석에서 [대출상담사 연결]로 이어질 때
+     loan.html?caseNo=2025타경6271&court=서울동부지법&itemNo=2
+     · 같은 물건을 이미 채워 두었으면 다시 조회하지 않는다
+     ------------------------------------------------------------ */
+  function urlParam(name) {
+    try {
+      var s = new URLSearchParams(window.location.search);
+      return s.get(name) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function applyUrlParams() {
+    var q = String(urlParam("caseNo") || urlParam("case") || "").trim();
+    var court = String(urlParam("court") || "").trim();
+    var addr = String(urlParam("addr") || urlParam("address") || "").trim();
+    var nItem = parseInt(urlParam("itemNo"), 10);
+    var itemNo = nItem > 0 ? Math.floor(nItem) : 0;
+
+    if (court) urlCourt = court;
+    if (!q && !addr) return false;
+
+    var same = false;
+    if (q) {
+      var key = caseKey(q) || q;
+      same = !!state.propQuery && caseKey(state.propQuery) === key &&
+        (!itemNo || state.propItemNo === itemNo) &&
+        !!(state.propInfo && state.propInfo.has) && !!(state.area || state.basic);
+      if (!same) {
+        state.propQuery = q;
+        state.propCaseNo = q;
+        state.propItemNo = itemNo;
+        state.propItemCount = 0;
+        state.propSeed = null;
+        state.prop = null;
+        state.report = null;
+        state.propState = "idle";
+      }
+    } else {
+      same = state.propQuery === addr && !!(state.propInfo && state.propInfo.has) &&
+        !!(state.area || state.basic);
+      if (!same) {
+        state.propQuery = addr;
+        state.propCaseNo = "";
+        state.propItemNo = 0;
+        state.propItemCount = 0;
+        state.propSeed = null;
+        state.prop = null;
+        state.report = null;
+        state.propState = "idle";
+      }
+    }
+    if (el.propQuery) el.propQuery.value = state.propQuery;
+    if (same) return false; /* 이미 채워 둔 물건 — 그대로 보여 주고 조회는 하지 않는다 */
+    save();
+    return true;
+  }
+
+  /* ------------------------------------------------------------
      시작
      ------------------------------------------------------------ */
   load();
   cleanStaleProperty();
+  var urlLoad = applyUrlParams(); /* 물건분석에서 넘어온 물건은 바로 채운다 */
 
   if (el.name) el.name.value = state.name;
   if (el.birth) el.birth.value = state.birth;
@@ -1475,6 +1554,8 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trySeed);
   else trySeed();
   window.addEventListener("load", trySeed);
+
+  if (urlLoad) setTimeout(loadProperty, 80);
 
   /* 숨겨진 탭에서 로딩되면 높이를 못 재므로 탭이 보일 때·창 크기가 바뀔 때 다시 맞춤다 */
   var anView = document.getElementById("view-analyze");
