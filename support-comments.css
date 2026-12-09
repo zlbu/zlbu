@@ -28,7 +28,26 @@
 .cheer-badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px 4px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:-.01em;color:#241a07;background:linear-gradient(180deg,var(--gold-light),var(--gold));box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
 .cheer-badge--cheer{color:var(--gold-light);background:rgba(217,178,106,.13);border:1px solid rgba(217,178,106,.32);box-shadow:none;font-weight:800}
 .cheer-item__date{font-size:11px;color:var(--muted-2);font-variant-numeric:tabular-nums;margin-left:auto}
+.cheer-item__edited{font-size:10.5px;font-weight:800;color:var(--muted-2);border:1px solid var(--line-soft);border-radius:999px;padding:1px 6px 2px;letter-spacing:-.01em}
 .cheer-item__msg{margin:7px 0 0;font-size:13.2px;color:var(--muted);line-height:1.72;white-space:pre-wrap;word-break:break-word}
+.cheer-item__msg[hidden]{display:none}
+/* 본인 댓글 [수정] — 날짜 옆에 작게 */
+.cheer-item__edit{appearance:none;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.09);color:var(--gold-light);font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.01em;padding:3px 9px 4px;border-radius:999px;line-height:1.2}
+.cheer-item__edit:hover{background:rgba(217,178,106,.18)}
+.cheer-item__edit[hidden]{display:none}
+/* 카드 안에서 바로 고치기 */
+.cheer-edit{margin-top:9px;display:flex;flex-direction:column;gap:8px}
+.cheer-edit__row{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:800;color:var(--muted-2);letter-spacing:-.01em}
+.cheer-edit__row input,.cheer-edit__row textarea{width:100%;box-sizing:border-box;background:rgba(7,13,23,.72);border:1px solid var(--line-soft);border-radius:11px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;line-height:1.6}
+.cheer-edit__row textarea{min-height:76px;resize:vertical}
+.cheer-edit__row input:focus,.cheer-edit__row textarea:focus{outline:none;border-color:var(--gold)}
+.cheer-edit__count{align-self:flex-end;font-size:10.5px;font-weight:700;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.cheer-edit__btns{display:flex;gap:8px}
+.cheer-edit__save{appearance:none;flex:1 1 auto;border:0;border-radius:11px;padding:10px 14px;font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.01em;color:#221806;background:linear-gradient(180deg,var(--gold-light),var(--gold));box-shadow:0 1px 0 rgba(255,255,255,.32) inset}
+.cheer-edit__save[disabled]{opacity:.62}
+.cheer-edit__cancel{appearance:none;flex:0 0 auto;border:1px solid var(--line);border-radius:11px;padding:10px 14px;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--muted);background:transparent}
+.cheer-edit__err{margin:0;font-size:11.5px;line-height:1.55;color:#ffb59a;min-height:0}
+.cheer-edit__err:empty{display:none}
 .cheer-item__del{appearance:none;border:1px solid rgba(255,122,60,.36);background:rgba(255,122,60,.08);color:#ffcbb3;font-family:inherit;font-size:11px;font-weight:800;padding:4px 9px;border-radius:9px;margin-top:9px}
 .cheer-item__del:hover{background:rgba(255,122,60,.16)}
 .cheer__more{appearance:none;margin-top:4px;padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--gold-light);font-family:inherit;font-size:12.5px;font-weight:800}

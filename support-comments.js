@@ -5,7 +5,10 @@
  * 카드결제를 마치고 돌아온 경우(?paid=1)에만 결제한 금액이 함께 붙는다(zlbu_pay_cheer).
  *
  * API: https://zlbu-auction-api.vercel.app/api/support-comments
- *   GET    목록   POST   작성   DELETE 관리자(?admin=zlbu 화면에서만 노출)
+ *   GET    목록   POST   작성   PATCH 수정(본인)   DELETE 관리자(?admin=zlbu 화면에서만 노출)
+ *
+ * 수정: 댓글을 남길 때 서버가 editToken 을 내려주면 이 브라우저 localStorage 에만 적어 두고,
+ *   그 토큰이 있는 댓글 옆에만 [수정] 이 보인다(금액 배지는 위조 방지를 위해 그대로 둔다).
  */
 (function () {
   "use strict";
@@ -13,8 +16,11 @@
   var API = "https://zlbu-auction-api.vercel.app/api/support-comments";
   var PAGE_LIMIT = 30;
   var NAME_KEY = "zlbu_cheer_name";
+  var EDIT_KEY = "zlbu_cheer_edit";
+  var EDIT_KEEP = 50;
   var NAME_MAX = 20;
   var MSG_MAX = 300;
+  var ANON = "익명의 응원자";
 
   var form = document.getElementById("cheerForm");
   if (!form) return;
@@ -39,6 +45,41 @@
   var busy = false;
 
   function won(n) { return Number(n).toLocaleString("ko-KR") + "원"; }
+
+  /* ---------- 내가 쓴 댓글의 열쇠(editToken) — 이 브라우저에만 ---------- */
+  var editTokens = readTokens();
+
+  function readTokens() {
+    try {
+      var raw = window.localStorage.getItem(EDIT_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      return o && typeof o === "object" ? o : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeTokens() {
+    try {
+      var ids = Object.keys(editTokens);
+      if (ids.length > EDIT_KEEP) {
+        ids.slice(0, ids.length - EDIT_KEEP).forEach(function (k) { delete editTokens[k]; });
+      }
+      window.localStorage.setItem(EDIT_KEY, JSON.stringify(editTokens));
+    } catch (e) {}
+  }
+
+  function rememberToken(id, token) {
+    if (!id || !token) return;
+    editTokens[id] = String(token);
+    writeTokens();
+  }
+
+  function forgetToken(id) {
+    if (!id || !editTokens[id]) return;
+    delete editTokens[id];
+    writeTokens();
+  }
 
   function track(name, data) {
     try { if (typeof window.gtag === "function") window.gtag("event", name, data || {}); } catch (e) {}
@@ -132,7 +173,27 @@
     when.className = "cheer-item__date";
     when.textContent = fmtDate(c.at);
     if (c.at) when.title = String(c.at);
+
+    if (c.editedAt) {
+      var edited = document.createElement("span");
+      edited.className = "cheer-item__edited";
+      edited.textContent = "수정됨";
+      edited.title = "고친 시각 " + fmtDate(c.editedAt);
+      head.appendChild(edited);
+    }
+
     head.appendChild(when);
+
+    /* 내가 남긴 댓글(토큰이 이 브라우저에 있는 댓글)에만 [수정] — 관리자는 전부. */
+    if (editTokens[c.id] || ADMIN) {
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "cheer-item__edit";
+      edit.setAttribute("data-edit", c.id);
+      edit.textContent = "수정";
+      edit.setAttribute("aria-label", "이 응원 댓글 수정");
+      head.appendChild(edit);
+    }
 
     box.appendChild(head);
 
@@ -151,6 +212,168 @@
     }
 
     return box;
+  }
+
+  /* ---------- 카드 안에서 바로 고치기 ---------- */
+  var editBusy = false;
+
+  function startEdit(box, id) {
+    if (!box || editBusy) return;
+    if (box.getAttribute("data-editing") === "1") return;
+    var c = null;
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) { c = items[i]; break; }
+    if (!c) return;
+    box.setAttribute("data-editing", "1");
+
+    var msgP = box.querySelector(".cheer-item__msg");
+    if (msgP) msgP.hidden = true;
+    var delBtn = box.querySelector("[data-del]");
+    if (delBtn) delBtn.hidden = true;
+    var editBtn = box.querySelector("[data-edit]");
+    if (editBtn) editBtn.hidden = true;
+
+    var wrap = document.createElement("div");
+    wrap.className = "cheer-edit";
+
+    var nameRow = document.createElement("label");
+    nameRow.className = "cheer-edit__row";
+    var nameCap = document.createElement("span");
+    nameCap.textContent = "닉네임 (선택)";
+    var nameIn = document.createElement("input");
+    nameIn.type = "text";
+    nameIn.maxLength = NAME_MAX;
+    nameIn.className = "cheer-edit__name";
+    nameIn.placeholder = "비우면 ‘익명의 응원자’로 남습니다";
+    nameIn.value = c.name && c.name !== ANON ? c.name : "";
+    nameRow.appendChild(nameCap);
+    nameRow.appendChild(nameIn);
+
+    var msgRow = document.createElement("label");
+    msgRow.className = "cheer-edit__row cheer-edit__row--msg";
+    var msgCap = document.createElement("span");
+    msgCap.textContent = "응원 한 마디";
+    var msgIn = document.createElement("textarea");
+    msgIn.maxLength = MSG_MAX;
+    msgIn.className = "cheer-edit__msg";
+    msgIn.value = c.message || "";
+    var msgCount = document.createElement("span");
+    msgCount.className = "cheer-edit__count";
+    function paintEditCount() { msgCount.textContent = (msgIn.value.length || 0) + " / " + MSG_MAX; }
+    msgIn.addEventListener("input", paintEditCount);
+    paintEditCount();
+    msgRow.appendChild(msgCap);
+    msgRow.appendChild(msgIn);
+    msgRow.appendChild(msgCount);
+
+    var btns = document.createElement("div");
+    btns.className = "cheer-edit__btns";
+    var save = document.createElement("button");
+    save.type = "button";
+    save.className = "cheer-edit__save";
+    save.textContent = "저장";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "cheer-edit__cancel";
+    cancel.textContent = "취소";
+    btns.appendChild(save);
+    btns.appendChild(cancel);
+
+    var err = document.createElement("p");
+    err.className = "cheer-edit__err";
+    err.setAttribute("role", "status");
+    err.setAttribute("aria-live", "polite");
+
+    wrap.appendChild(nameRow);
+    wrap.appendChild(msgRow);
+    wrap.appendChild(btns);
+    wrap.appendChild(err);
+    box.appendChild(wrap);
+
+    try { msgIn.focus(); msgIn.setSelectionRange(msgIn.value.length, msgIn.value.length); } catch (e) {}
+
+    function fail(text) {
+      err.textContent = text || "";
+    }
+
+    cancel.addEventListener("click", function () { paint(); });
+
+    save.addEventListener("click", function () {
+      if (editBusy) return;
+      var message = msgIn.value.trim();
+      if (!message) {
+        fail("응원 한 마디를 적어 주세요.");
+        try { msgIn.focus(); } catch (e) {}
+        return;
+      }
+      if (message.length > MSG_MAX) {
+        fail("응원 한 마디는 " + MSG_MAX + "자까지 적을 수 있어요.");
+        return;
+      }
+      var name = nameIn.value.trim().slice(0, NAME_MAX);
+
+      var headers = { "Content-Type": "application/json" };
+      var payload = { id: c.id, name: name, message: message };
+      var token = editTokens[c.id];
+      if (token) payload.editToken = token;
+      else if (ADMIN) headers["X-Admin-Token"] = ADMIN_KEY;
+
+      editBusy = true;
+      fail("");
+      save.disabled = true;
+      cancel.disabled = true;
+      save.textContent = "저장 중…";
+
+      var ctrl = null;
+      var timer = 0;
+      if (typeof AbortController === "function") {
+        ctrl = new AbortController();
+        timer = setTimeout(function () { ctrl.abort(); }, 15000);
+      }
+
+      fetch(API, {
+        method: "PATCH",
+        headers: headers,
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
+        .then(function (data) {
+          if (!data || !data.ok) {
+            var e = new Error((data && data.message) || "수정하지 못했습니다.");
+            e.code = data && data.code;
+            throw e;
+          }
+          var upd = data.comment || payload;
+          items = items.map(function (x) {
+            if (x.id !== c.id) return x;
+            return {
+              id: x.id,
+              name: upd.name || x.name,
+              amount: x.amount,          /* 금액은 그대로 — 서버도 건드리지 않는다 */
+              message: upd.message || x.message,
+              at: x.at,
+              editedAt: upd.editedAt || new Date().toISOString()
+            };
+          });
+          paint();
+          say("응원 댓글을 고쳤습니다.", "good");
+          track("support_comment_edit", {});
+        })
+        .catch(function (e) {
+          if (e && (e.code === "NOT_OWNER" || e.code === "EDIT_NOT_AVAILABLE" || e.code === "NOT_FOUND")) {
+            forgetToken(c.id);
+          }
+          if (e && e.name === "AbortError") fail("응답이 늦어 수정 여부가 확실하지 않습니다. 새로 고쳐 확인해 주세요.");
+          else fail((e && e.message) || "수정하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+          save.disabled = false;
+          cancel.disabled = false;
+          save.textContent = "저장";
+        })
+        .then(function () {
+          clearTimeout(timer);
+          editBusy = false;
+        });
+    });
   }
 
   function paint() {
@@ -271,6 +494,8 @@
           data.comment.__new = true;
           items.unshift(data.comment);
           total = Number(data.count) || items.length;
+          /* 이 브라우저에서 남긴 댓글은 나중에 고칠 수 있게 열쇠를 적어 둔다. */
+          if (data.editToken) rememberToken(data.comment.id, data.editToken);
           paint();
         }
         if (msgEl) msgEl.value = "";
@@ -299,9 +524,16 @@
       });
   });
 
-  /* ---------- 관리자 삭제 ---------- */
+  /* ---------- 카드 안 버튼(수정·관리자 삭제) ---------- */
   if (listBox) {
     listBox.addEventListener("click", function (ev) {
+      var editBtn = ev.target.closest ? ev.target.closest("[data-edit]") : null;
+      if (editBtn) {
+        var box = editBtn.closest ? editBtn.closest(".cheer-item") : null;
+        startEdit(box, editBtn.getAttribute("data-edit"));
+        return;
+      }
+
       var btn = ev.target.closest ? ev.target.closest("[data-del]") : null;
       if (!btn || !ADMIN) return;
       var id = btn.getAttribute("data-del");
