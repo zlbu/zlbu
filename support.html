@@ -603,7 +603,7 @@ p{margin:0}
 
       /* 결제 뒤 돌아오면 이 금액·닉네임·한 마디가 응원 댓글에 그대로 이어지도록 남긴다.
          주문번호(o)는 응답을 받은 뒤 채워 넣는다 — 돌아올 주소가 깨져도 서버가 이 번호로
-         결제를 확인해 준다(/api/support-paid). */
+         결제를 확인해 준다(/api/payapp?check=주문번호). */
       try {
         var nameEl = document.getElementById("cheerName");
         var msgEl = document.getElementById("cheerMessage");

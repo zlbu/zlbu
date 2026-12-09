@@ -209,12 +209,12 @@
   /* ---------- 금액 (결제를 마치고 돌아왔을 때만 붙는다) ---------- */
   /* 결제 금액이 오는 길은 세 가지다.
      1) 돌아올 주소의 ?paid=1&o=…&amount=…&sig=… — 서버가 서명해 붙인 값이라 새 탭·새 창에서도 산다.
-     2) 결제 전에 적어 둔 초안(zlbu_pay_cheer)의 주문번호 → 서버(/api/support-paid)가 결제를 확인해 금액을 준다.
+     2) 결제 전에 적어 둔 초안(zlbu_pay_cheer)의 주문번호 → 서버(/api/payapp?check=주문번호)가 결제를 확인해 금액을 준다.
         (매출전표의 [확인]을 누르지 않고 주소 없이 돌아온 경우)
      3) 초안의 금액만 있는 예전 기록 — 서버가 확인하지 못한 금액은 배지로 쓰지 않는다.
      어느 길이든 배지 금액은 서버가 확인한 값이다. */
   var CHEER_DRAFT_KEY = "zlbu_pay_cheer";
-  var PAID_API = "https://zlbu-auction-api.vercel.app/api/support-paid";
+  var PAID_API = "https://zlbu-auction-api.vercel.app/api/payapp?check=";
   var paidAmount = 0;
   var paidClaim = "";
   var paidBanner = document.getElementById("cheerPaid");
@@ -277,7 +277,7 @@
     if (paidAmount > 0) return;              /* 주소에서 이미 확인된 금액이 있으면 그대로 둔다 */
     if (!d.o) return;                        /* 주문번호 없는 예전 초안은 금액을 쓰지 않는다 */
 
-    fetch(PAID_API + "?o=" + encodeURIComponent(d.o) + "&t=" + Date.now(), { cache: "no-store" })
+    fetch(PAID_API + encodeURIComponent(d.o) + "&t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (res) {
         if (!res || !res.ok || !res.paid) return;
