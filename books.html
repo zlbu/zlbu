@@ -387,7 +387,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   <!-- ================= 책 목록 ================= -->
   <section class="sec" id="list">
     <h2>즐부 책 전체</h2>
-    <p class="sec__sub">가격은 전자책(PDF) 기준입니다. 취소선 정가는 <b>교보문고에서 실제로 파는 값</b>(eBook 소장가, eBook이 없는 책은 종이책 판매가)이고, 여기서는 그보다 싸게 드립니다. 종이책은 교보문고·알라딘·예스24에서 따로 판매합니다.</p>
+    <p class="sec__sub">가격은 전자책(PDF) 기준입니다. 취소선 정가는 <b>교보문고에서 실제로 파는 값</b>(eBook 소장가, eBook이 없는 책은 종이책 판매가)이고, 여기서는 그보다 싸게 드립니다. 종이책은 부크크·교보문고·알라딘·예스24에서 따로 판매합니다.</p>
     <div class="chips" id="chips" role="group" aria-label="분류">
       <button class="chip" type="button" data-cat="all" aria-pressed="true">전체</button>
       <button class="chip" type="button" data-cat="realty" aria-pressed="false">부동산·근육</button>
@@ -597,7 +597,10 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     { id: "imdae", cat: "realty", state: "on", price: 7000, listPrice: 12000, listSrc: "교보 eBook",
       title: "임대근육", sub: "낙찰은 끝이 아닙니다. 월세가 들어와야 수익입니다",
       meta: ["244쪽", "7부 34장", "수익률 계산표"], cover: "assets/book-imdae.jpg?v=7",
-      badge: "판매 중", badgeType: "on" },
+      badge: "판매 중", badgeType: "on",
+      stores: [
+        ["부크크 (22,000원)", "https://bookk.co.kr/bookStore/6b17e8081c8d9ae615c5df53"]
+      ] },
 
     { id: "set", cat: "realty", state: "on", price: 11000, listPrice: 22000, listSrc: "교보 eBook 2권 합", best: true,
       title: "근육 2부작 세트", sub: "『경매근육』 + 『임대근육』 + 보너스 도구 3종",
