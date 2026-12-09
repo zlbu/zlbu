@@ -1005,6 +1005,10 @@
         sourceBadge(r, apiState) +
       "</header>" +
       cardRows(r) +
+      '<div class="an-savebar">' +
+        '<button class="an-save" type="button" id="anSaveBtn">📌 관심물건 저장</button>' +
+        '<span class="an-savebar__hint">메모·입찰가와 함께<br>이 기기에 저장</span>' +
+      "</div>" +
       '<footer class="an-card__foot">' +
         '<button class="an-share" type="button" id="anShareBtn">' +
           '<svg aria-hidden="true"><use href="#i-ext"/></svg>분석 내용 공유하기</button>' +
@@ -1250,6 +1254,7 @@
     if (!o.loading && !o.unknown && o.meta) html += noticeHtml(o.meta, o.apiState, r);
     html += o.unknown ? unknownHtml(p, o) : cardHtml(r, o.apiState);
     resultEl.innerHTML = html;
+    syncSaveBtn();
 
     /* 아래 대출상담 서식(loan.js)이 대상 물건을 받아 갈 수 있게 알립니다 */
     try {
@@ -1392,6 +1397,418 @@
   }
 
   /* ------------------------------------------------------------
+     관심물건 저장 · 메모 (가입 없이 이 기기의 localStorage)
+     · 키 = 사건번호|법원|물건번호 — 다물건 사건은 물건마다 따로
+     · 저장값 = 분석 카드 값 + 메모·예상 입찰가 + 저장 시각
+     ------------------------------------------------------------ */
+  var SAVED_KEY = "zlbu_saved_properties_v1";
+  var savedEl = document.getElementById("anSaved");
+  var savedBodyEl = document.getElementById("anSavedBody");
+  var savedListEl = document.getElementById("anSavedList");
+  var savedCountEl = document.getElementById("anSavedCount");
+  var savedToggleEl = document.getElementById("anSavedToggle");
+  var savedItems = savedRead();
+  var savedOpen = true;
+
+  function savedRead() {
+    try {
+      var raw = localStorage.getItem(SAVED_KEY);
+      if (!raw) return [];
+      var o = JSON.parse(raw);
+      var list = Object.prototype.toString.call(o) === "[object Array]" ? o : (o && o.items) || [];
+      if (Object.prototype.toString.call(list) !== "[object Array]") return [];
+      return list.filter(function (x) { return x && x.caseNo; });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function savedWrite(list) {
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify({ v: 1, items: list }));
+      return true;
+    } catch (e) {
+      toast("이 브라우저에 저장하지 못했습니다. 저장 공간을 확인해 주세요.", false);
+      return false;
+    }
+  }
+
+  function savedObjNo(v) {
+    var n = parseInt(v, 10);
+    return n > 0 ? Math.floor(n) : 1;
+  }
+
+  function savedKeyOf(caseNo, court, objNo) {
+    return [String(caseNo || ""), String(court || ""), savedObjNo(objNo)].join("|");
+  }
+
+  function savedKeyFor(r) {
+    return savedKeyOf(r.caseNo, r.court, r.objNo);
+  }
+
+  function savedByKey(k) {
+    for (var i = 0; i < savedItems.length; i++) {
+      if (savedItems[i].key === k) return savedItems[i];
+    }
+    return null;
+  }
+
+  function currentSaved() {
+    var r = state.report;
+    if (!r || !r.caseNo) return null;
+    return savedByKey(savedKeyFor(r));
+  }
+
+  /* 숫자로만 온 값은 '4억 4,400만원'처럼 읽기 좋게 */
+  function koreanMoney(n) {
+    var eok = Math.floor(n / 100000000);
+    var man = Math.round((n % 100000000) / 10000);
+    var out = "";
+    if (eok) out += eok.toLocaleString() + "억";
+    if (man) out += (out ? " " : "") + man.toLocaleString() + "만";
+    return (out || "0") + "원";
+  }
+
+  function priceLabel(v) {
+    if (v == null || v === "") return "";
+    var s = String(v).trim();
+    var digits = s.replace(/[,\s]/g, "");
+    if (!/^\d+$/.test(digits)) return s; /* '2억 7,790만' 같은 표기는 그대로 */
+    var n = Number(digits);
+    return n ? koreanMoney(n) : s;
+  }
+
+  function savedSummaryLine(r) {
+    var bits = [];
+    if (r.appraisal.value) bits.push("감정가 " + priceLabel(r.appraisal.value));
+    if (r.appraisal.minPrice) {
+      bits.push("최저가 " + priceLabel(r.appraisal.minPrice) +
+        (r.appraisal.rate ? "(" + r.appraisal.rate + ")" : ""));
+    }
+    var t = pickTrades(r)[0];
+    if (t) bits.push("최근 실거래 " + priceLabel(t.price) + " " + tradeDateLabel(t.date).replace(" 계약", ""));
+    if (r.nearby && r.nearby.avg) bits.push("주변 평균 " + priceLabel(r.nearby.avg));
+    if (r.rights && r.rights.deposit && r.rights.deposit !== "없음") bits.push("임차 보증금 " + r.rights.deposit);
+    return bits.join(" · ");
+  }
+
+  /* 분석 카드 하나를 저장 항목으로 */
+  function savedEntryFrom(r) {
+    var building = r.address.building || "";
+    if (building && r.address.lot && r.address.lot.indexOf(building) !== -1) building = "";
+    var area = r.address.area && String(r.address.area).indexOf("㎡") !== -1 ? r.address.area : "";
+    var now = new Date().toISOString();
+    return {
+      key: savedKeyFor(r),
+      caseNo: r.caseNo || "",
+      court: r.court || "",
+      objNo: savedObjNo(r.objNo),
+      itemCount: r.itemCount || 0,
+      name: r.name || "",
+      dong: r.dong || "",
+      status: r.status || "",
+      date: r.date || "",
+      time: r.time || "",
+      households: r.households || 0,
+      lot: r.address.lot || "",
+      road: r.address.road || "",
+      building: building,
+      area: area,
+      appraisal: r.appraisal.value || "",
+      minPrice: r.appraisal.minPrice || "",
+      rate: r.appraisal.rate || "",
+      bidDeposit: r.bidDeposit || "",
+      deposit: r.rights && r.rights.deposit && r.rights.deposit !== "없음" ? r.rights.deposit : "",
+      trades: pickTrades(r).slice(0, 3).map(function (t) {
+        return priceLabel(t.price) + " (" + tradeDateLabel(t.date) + (t.area ? " · " + t.area : "") + ")";
+      }),
+      summary: savedSummaryLine(r),
+      memo: "",
+      targetBid: "",
+      savedAt: now,
+      updatedAt: now
+    };
+  }
+
+  function savedWhen(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var p = function (n) { return ("0" + n).slice(-2); };
+    return p(d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function savedObjLabel(e) {
+    var n = savedObjNo(e.objNo);
+    if (Number(e.itemCount) > 1) return "물건 " + n + "/" + e.itemCount;
+    return n > 1 ? "물건 " + n : "";
+  }
+
+  function savedItemHtml(e) {
+    var obj = savedObjLabel(e);
+    var meta = [];
+    if (e.court) meta.push(esc(e.court));
+    if (e.date) meta.push("매각기일 " + esc(dayLabel(e.date)) + (e.time ? " " + esc(e.time) : "") + " (" + esc(dday(e.date)) + ")");
+    if (e.status) meta.push(esc(e.status));
+    var addr = [e.lot, e.building].filter(function (s) { return s; }).join(" ");
+    if (!addr) addr = e.name || "";
+    var sum = e.summary || (e.trades && e.trades.length ? "최근 실거래 " + e.trades[0] : "");
+
+    return '<article class="an-saved__item" data-saved-key="' + esc(e.key) + '">' +
+      '<div class="an-saved__top">' +
+        '<span class="an-case">' + esc(e.caseNo) + "</span>" +
+        (obj ? '<span class="an-saved__obj">' + esc(obj) + "</span>" : "") +
+        '<span class="an-saved__when">' + esc(savedWhen(e.savedAt)) + " 저장</span>" +
+      "</div>" +
+      '<h3 class="an-saved__name">' + esc(e.name || "물건명 확인 필요") +
+        (e.dong ? ' <span class="an-dong">' + esc(e.dong) + "</span>" : "") + "</h3>" +
+      (meta.length ? '<p class="an-saved__line">' + meta.join(" · ") + "</p>" : "") +
+      (addr ? '<p class="an-saved__line">' + esc(addr) + (e.area ? " · " + esc(e.area) : "") + "</p>" : "") +
+      (sum ? '<p class="an-saved__line an-saved__line--sum"><b>' + esc(sum) + "</b></p>" : "") +
+      '<textarea class="an-saved__memo" data-field="memo" rows="2" maxlength="500" ' +
+        'placeholder="현장 임장 메모 · 권리 특이사항 · 명도 일정">' + esc(e.memo || "") + "</textarea>" +
+      '<input class="an-saved__bid" type="text" data-field="targetBid" maxlength="40" autocomplete="off" ' +
+        'placeholder="예상 입찰가 (선택) — 예: 2억 3,000만" value="' + esc(e.targetBid || "") + '">' +
+      '<div class="an-saved__acts">' +
+        '<button type="button" class="an-saved__act" data-act="open">다시 불러오기</button>' +
+        '<button type="button" class="an-saved__act" data-act="copy">복사</button>' +
+        '<button type="button" class="an-saved__act" data-act="del">삭제</button>' +
+        '<span class="an-saved__state" data-saved-state>저장됨</span>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function renderSaved() {
+    if (!savedCountEl || !savedListEl) return;
+    savedCountEl.textContent = savedItems.length;
+    if (!savedItems.length) {
+      savedListEl.innerHTML = '<p class="an-saved__empty">아직 저장한 물건이 없습니다.<br>' +
+        "분석 결과 카드의 [📌 관심물건 저장]을 누르면 여기에 쌓이고, 메모는 바로 적어 두면 자동 저장됩니다.</p>";
+      return;
+    }
+    savedListEl.innerHTML = savedItems.map(savedItemHtml).join("");
+  }
+
+  function setSavedOpen(on) {
+    savedOpen = !!on;
+    if (savedBodyEl) savedBodyEl.hidden = !savedOpen;
+    if (savedToggleEl) {
+      savedToggleEl.setAttribute("aria-expanded", savedOpen ? "true" : "false");
+      savedToggleEl.classList.toggle("is-open", savedOpen);
+    }
+  }
+
+  function syncSaveBtn() {
+    var btn = document.getElementById("anSaveBtn");
+    if (!btn) return;
+    var e = currentSaved();
+    btn.classList.toggle("is-on", !!e);
+    btn.textContent = e ? "📌 저장됨 · 메모 보기" : "📌 관심물건 저장";
+    btn.title = e ? "저장한 카드로 이동해 메모를 고칩니다" : "메모·입찰가와 함께 이 기기에 저장";
+  }
+
+  function savedNodeOf(k) {
+    if (!savedListEl) return null;
+    var node = null;
+    Array.prototype.forEach.call(savedListEl.children, function (c) {
+      if (c.getAttribute && c.getAttribute("data-saved-key") === k) node = c;
+    });
+    return node;
+  }
+
+  function focusSaved(k) {
+    var node = savedNodeOf(k);
+    if (!node) return;
+    try { node.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { node.scrollIntoView(); }
+    var ta = node.querySelector("textarea");
+    if (ta) setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 340);
+  }
+
+  function saveCurrent() {
+    var r = state.report;
+    if (!r || !r.caseNo) {
+      toast("먼저 타경번호를 분석해 주세요.", false);
+      return;
+    }
+    var key = savedKeyFor(r);
+    var already = savedByKey(key);
+    if (already) {
+      setSavedOpen(true);
+      focusSaved(key);
+      toast("이미 저장한 물건입니다 — 메모를 고쳐 주세요", true);
+      return;
+    }
+    var entry = savedEntryFrom(r);
+    savedItems.unshift(entry);
+    if (!savedWrite(savedItems)) {
+      savedItems = savedItems.filter(function (x) { return x.key !== key; });
+      return;
+    }
+    renderSaved();
+    syncSaveBtn();
+    setSavedOpen(true);
+    track("analyze_save", { case_no: entry.caseNo, item_no: entry.objNo });
+    toast("관심물건에 저장했습니다 — 메모를 적어 두세요", true);
+    focusSaved(key);
+  }
+
+  function savedText(e) {
+    var L = [];
+    var obj = savedObjLabel(e);
+    L.push("[즐부 관심물건] " + e.caseNo + (obj ? " " + obj : "") + (e.court ? " · " + e.court : ""));
+    if (e.name) L.push(e.name + (e.dong ? " " + e.dong : ""));
+    var addr = [e.lot, e.building].filter(function (s) { return s; }).join(" ");
+    if (addr) L.push(" · " + addr + (e.area ? " (" + e.area + ")" : ""));
+    if (e.date) L.push(" · 매각기일 " + dayLabel(e.date) + (e.time ? " " + e.time : "") + " (" + dday(e.date) + ")" + (e.status ? " · " + e.status : ""));
+    if (e.summary) L.push(" · " + e.summary);
+    if (e.bidDeposit) L.push(" · 매수신청보증금 " + e.bidDeposit + "원");
+    if (e.memo) L.push("메모 · " + e.memo);
+    if (e.targetBid) L.push("예상 입찰가 · " + e.targetBid);
+    L.push("저장 " + savedWhen(e.savedAt) + " · 즐부 허브 물건분석 " + SHARE_URL);
+    return L.join("\n");
+  }
+
+  function openSaved(e) {
+    if (input) input.value = e.caseNo;
+    if (itemNoInput) itemNoInput.value = savedObjNo(e.objNo) > 1 ? String(savedObjNo(e.objNo)) : "";
+    if (courtSel && e.court) {
+      var found = false;
+      Array.prototype.forEach.call(courtSel.options, function (o) { if (o.value === e.court) found = true; });
+      if (!found) {
+        var opt = document.createElement("option");
+        opt.value = e.court;
+        opt.textContent = e.court;
+        courtSel.appendChild(opt);
+      }
+      courtSel.value = e.court;
+    }
+    if (chipsEl) {
+      Array.prototype.forEach.call(chipsEl.children, function (c) { c.classList.remove("is-active"); });
+    }
+    run(e.caseNo, { itemNo: savedObjNo(e.objNo) });
+  }
+
+  function copySaved(e) {
+    copyText(savedText(e)).then(function (ok) {
+      toast(ok ? "물건 요약과 메모를 복사했습니다" : "복사가 막혔어요. 화면을 길게 눌러 복사해 주세요.", ok);
+    });
+  }
+
+  function deleteSaved(e) {
+    var label = e.caseNo + (savedObjLabel(e) ? " " + savedObjLabel(e) : "");
+    if (typeof window.confirm === "function" && !window.confirm(label + " 저장을 삭제할까요? 메모도 함께 지워집니다.")) return;
+    savedItems = savedItems.filter(function (x) { return x.key !== e.key; });
+    savedWrite(savedItems);
+    renderSaved();
+    syncSaveBtn();
+    track("analyze_save_delete", { case_no: e.caseNo, item_no: e.objNo });
+    toast("삭제했습니다", true);
+  }
+
+  function savedBackup() {
+    if (!savedItems.length) {
+      toast("백업할 관심물건이 없습니다", false);
+      return;
+    }
+    var text = JSON.stringify({ v: 1, app: "zlbu-hub", exportedAt: new Date().toISOString(), items: savedItems }, null, 2);
+    copyText(text).then(function (ok) {
+      toast(ok ? "관심물건 " + savedItems.length + "건 백업을 복사했습니다 — 메모장에 붙여 두세요"
+        : "복사가 막혔어요. 화면을 길게 눌러 복사해 주세요.", ok);
+    });
+  }
+
+  function savedRestore() {
+    if (typeof window.prompt !== "function") return;
+    var raw = window.prompt("백업한 JSON을 그대로 붙여넣어 주세요. 같은 물건은 백업 내용으로 바뀝니다.", "");
+    if (raw == null) return;
+    var data = null;
+    try { data = JSON.parse(raw); } catch (e) { data = null; }
+    var list = data && (Object.prototype.toString.call(data) === "[object Array]" ? data : data.items);
+    if (Object.prototype.toString.call(list) !== "[object Array]" || !list.length) {
+      toast("백업 내용을 읽지 못했습니다. 복사한 JSON을 그대로 붙여넣어 주세요.", false);
+      return;
+    }
+    var added = 0;
+    list.forEach(function (x) {
+      if (!x || !x.caseNo) return;
+      var k = x.key || savedKeyOf(x.caseNo, x.court, x.objNo);
+      var e = savedByKey(k);
+      x.key = k;
+      x.objNo = savedObjNo(x.objNo);
+      x.memo = x.memo || "";
+      x.targetBid = x.targetBid || "";
+      x.savedAt = x.savedAt || new Date().toISOString();
+      if (e) {
+        Object.keys(x).forEach(function (f) { e[f] = x[f]; });
+      } else {
+        savedItems.unshift(x);
+        added++;
+      }
+    });
+    savedWrite(savedItems);
+    renderSaved();
+    syncSaveBtn();
+    setSavedOpen(true);
+    toast("관심물건 " + savedItems.length + "건" + (added ? " (새로 " + added + "건)" : "") + "으로 복원했습니다", true);
+  }
+
+  /* 메모·예상 입찰가는 치는 대로 저장 (450ms 묶어서) */
+  var savedFieldTimer = 0;
+  if (savedListEl) {
+    savedListEl.addEventListener("input", function (ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute) return;
+      var card = t.closest ? t.closest("[data-saved-key]") : null;
+      if (!card) return;
+      var field = t.getAttribute("data-field");
+      if (field !== "memo" && field !== "targetBid") return;
+      var e = savedByKey(card.getAttribute("data-saved-key"));
+      if (!e) return;
+      e[field] = t.value;
+      e.updatedAt = new Date().toISOString();
+      clearTimeout(savedFieldTimer);
+      savedFieldTimer = setTimeout(function () {
+        if (!savedWrite(savedItems)) return;
+        var st = card.querySelector("[data-saved-state]");
+        if (!st) return;
+        st.classList.add("is-on");
+        setTimeout(function () { st.classList.remove("is-on"); }, 1400);
+      }, 450);
+    });
+
+    savedListEl.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== savedListEl && !(t.getAttribute && t.getAttribute("data-act"))) t = t.parentNode;
+      if (!t || t === savedListEl) return;
+      var card = t.closest ? t.closest("[data-saved-key]") : null;
+      if (!card) return;
+      var e = savedByKey(card.getAttribute("data-saved-key"));
+      if (!e) return;
+      var act = t.getAttribute("data-act");
+      if (act === "open") openSaved(e);
+      else if (act === "copy") copySaved(e);
+      else if (act === "del") deleteSaved(e);
+    });
+  }
+
+  if (savedToggleEl) {
+    savedToggleEl.addEventListener("click", function () { setSavedOpen(!savedOpen); });
+    savedToggleEl.classList.toggle("is-open", savedOpen);
+  }
+
+  var savedBackupEl = document.getElementById("anSavedBackup");
+  var savedRestoreEl = document.getElementById("anSavedRestore");
+  if (savedBackupEl) savedBackupEl.addEventListener("click", savedBackup);
+  if (savedRestoreEl) savedRestoreEl.addEventListener("click", savedRestore);
+
+  /* 다른 탭에서 저장·삭제하면 목록을 맞춥니다 */
+  window.addEventListener("storage", function (ev) {
+    if (ev.key !== SAVED_KEY) return;
+    savedItems = savedRead();
+    renderSaved();
+    syncSaveBtn();
+  });
+
+  /* ------------------------------------------------------------
      빠른 선택 칩
      ------------------------------------------------------------ */
   function buildChips() {
@@ -1483,6 +1900,7 @@
       while (t && t !== resultEl) {
         if (t.id === "anShareBtn" || (t.classList && t.classList.contains("an-share"))) { share(); return; }
         if (t.id === "anCopyBtn" || (t.classList && t.classList.contains("an-copy"))) { copyOnly(); return; }
+        if (t.id === "anSaveBtn" || (t.classList && t.classList.contains("an-save"))) { saveCurrent(); return; }
         t = t.parentNode;
       }
     });
@@ -1510,6 +1928,9 @@
 
   fillCourts();
   buildChips();
+  setSavedOpen(savedOpen);
+  renderSaved();
+  syncSaveBtn();
 
   /* 앱 곳곳에서 바로 열 수 있게 */
   window.ZLBU_ANALYZE = {
