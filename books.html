@@ -27,14 +27,18 @@
 <script>
   /* 앱 판별 — 구글 플레이 앱(안드로이드 WebView·결제 다리 ZlbuBilling)일 때만 is-app.
      홈 화면에 추가해 연 PWA(크롬·사파리 standalone)는 브라우저이므로 is-standalone 으로만 표시합니다.
-     앱 안에서는 계좌이체·페이앱 대신 구글 플레이 인앱결제로 결제합니다. */
+     앱 안에서는 페이앱 대신 구글 플레이 인앱결제로 결제합니다. */
   (function () {
     try {
       var ua = navigator.userAgent || "";
       var el = document.documentElement;
       var forced = /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+      var webForced = /(?:^|[?&])web=1(?:&|$)/.test(window.location.search);
       var bridge = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function");
-      var playApp = bridge || /; wv\b/i.test(ua) || /ZlbuHub\//i.test(ua) || forced;
+      /* '; wv' 는 카카오톡·인스타 같은 일반 인앱 브라우저에도 붙는다. 그걸 앱으로 보면
+         웹 화면(담기·주문서·카드결제)이 통째로 숨어 살 수가 없다.
+         진짜 즐부 앱 = 결제 다리(ZlbuBilling) 또는 UA 의 ZlbuHub/ 표식. */
+      var playApp = !webForced && (bridge || /ZlbuHub\//i.test(ua) || forced);
       var standalone = false;
       try {
         standalone = window.matchMedia("(display-mode: standalone)").matches ||
@@ -104,7 +108,7 @@ p{margin:0}
 .pageSupport svg{width:13px;height:13px;flex:0 0 13px}
 .pageSupport:active{transform:scale(.97)}
 .pageSupport:hover{border-color:rgba(255,122,60,.95);background:rgba(255,122,60,.24)}
-@media (max-width:380px){.top__in{padding:0 13px;gap:8px}.top__back,.top__cta{padding:7px 10px;font-size:12px}.pageShare{padding:0 9px}.pageShare span{display:none}.pageSupport{padding:0 9px}.pageSupport span{display:none}}
+@media (max-width:380px){.top__in{padding:0 13px;gap:8px}.top__back,.top__cta{padding:7px 10px;font-size:12px}.pageShare{padding:0 9px}.pageShare span{display:none}.pageSupport{padding:0 9px}.pageSupport span{display:none}.bk__was{flex-wrap:wrap}}
 
 /* ---------- 히어로 ---------- */
 .hero{padding:34px 0 10px}
@@ -180,15 +184,6 @@ p{margin:0}
 .bk__store a:hover{color:var(--gold-light);border-color:rgba(217,178,106,.35)}
 .bk__soonNote{margin-top:8px;font-size:11.8px;color:var(--muted-2);line-height:1.6}
 
-/* ---------- 계좌 ---------- */
-.bank{display:flex;flex-direction:column;gap:12px}
-.bank__row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px dashed rgba(255,255,255,.09)}
-.bank__row:last-of-type{border-bottom:0;padding-bottom:0}
-.bank__k{font-size:12px;color:var(--muted-2);font-weight:700}
-.bank__v{font-size:13.5px;font-weight:800;text-align:right}
-.bank__num{display:block;font-family:var(--mono);font-size:19px;font-weight:800;color:var(--gold-light);word-break:break-all}
-.bank__warn{margin-top:2px;padding:11px 13px;border-radius:12px;background:rgba(255,122,60,.08);border:1px solid rgba(255,122,60,.24);font-size:12.2px;color:#ffcbb3;line-height:1.62}
-
 /* ---------- 안내(환불·약관) ---------- */
 .policy{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:14px}
 .policy:first-of-type{border-top:0;padding-top:0}
@@ -249,15 +244,10 @@ p{margin:0}
 .form__btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
 .form__btns .btn--wide{grid-column:1 / -1}
 .form__note{font-size:11.6px;color:var(--muted-2);line-height:1.68}
-.sheet__bank{margin-top:14px;padding:13px 14px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid var(--line-soft)}
-.sheet__bank b{display:block;font-family:var(--mono);font-size:17px;color:var(--gold-light);letter-spacing:.01em;word-break:break-all}
-.sheet__bank span{font-size:11.5px;color:var(--muted-2)}
 .pg__btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
 .pg__lead{margin-top:16px;font-size:12px;font-weight:800;color:var(--gold-light);letter-spacing:.02em;display:flex;align-items:center;gap:6px}
 .pg__lead em{font-style:normal;font-size:10px;font-weight:800;color:var(--muted-2);border:1px solid var(--line-soft);border-radius:999px;padding:1px 6px}
 .pg__note{margin-top:9px;font-size:11.5px;color:var(--muted-2);line-height:1.65}
-.ordiv{display:flex;align-items:center;gap:9px;margin:6px 0 0;font-size:11px;font-weight:700;color:var(--muted-2)}
-.ordiv::before,.ordiv::after{content:"";flex:1 1 auto;height:1px;background:var(--line-soft)}
 .paidNote{border:1px solid rgba(95,208,160,.4);background:rgba(95,208,160,.09);border-radius:var(--radius-sm);padding:16px 16px 14px;font-size:12.8px;line-height:1.7;color:#d9f5e8}
 .paidNote b{display:block;font-size:14.5px;color:#fff;margin-bottom:4px}
 .paidNote span{color:#b9d9cb}
@@ -328,12 +318,12 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     <p class="eyebrow">즐부 책 · PDF 직접 구매</p>
     <h1>책은 여기서,<br><em>PDF로 바로</em> 받습니다</h1>
     <p class="hero__desc">
-      서점을 거치지 않고 즐부가 직접 보냅니다. <b>카드·간편결제(페이앱)</b>로 결제하면 <b>그 자리에서 바로 PDF를 내려받습니다.</b> <b>계좌이체</b>는 보내고 나서 주문서를 카톡·메일로 주시면 확인하는 대로 보내드립니다.
+      서점을 거치지 않고 즐부가 직접 보냅니다. <b>카드·간편결제(페이앱)</b>로 결제하면 <b>그 자리에서 바로 PDF를 내려받습니다.</b> 결제창은 페이앱으로 열리고, 카카오페이·네이버페이는 판매자 설정이 끝나는 대로 같은 자리에서 열립니다.
     </p>
     <div class="hero__stats" role="list">
       <div class="hero__stat" role="listitem"><b id="statOn">4종</b><span>바로 구매</span></div>
       <div class="hero__stat" role="listitem"><b id="statSoon">4종</b><span>출간 준비</span></div>
-      <div class="hero__stat" role="listitem"><b>계좌이체 · 카드</b><span>페이앱 간편결제</span></div>
+      <div class="hero__stat" role="listitem"><b>카드 · 간편결제</b><span>페이앱 결제</span></div>
     </div>
     <div class="appNote" id="appNote" hidden>
       지금은 <b>즐부 앱 안</b>에서 열렸습니다. 앱에서는 <b>구글 플레이 인앱결제</b>로 삽니다.
@@ -387,8 +377,8 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     <p class="sec__sub">담기로 여러 권을 한 번에 주문할 수 있습니다. 『경매근육』과 『임대근육』을 같이 담으면 <b>세트가 11,000원</b>이 자동으로 적용됩니다. 카드·간편결제는 <b>결제가 끝나는 순간 바로 PDF가 내려받아집니다.</b></p>
     <div class="steps3">
       <div class="step3"><span class="step3__no">1</span><div><b>책 고르기</b><span>카드에서 [담기] 또는 [바로 구매]. 두 권을 담으면 세트 할인이 붙습니다.</span></div></div>
-      <div class="step3"><span class="step3__no">2</span><div><b>결제하고 주문서 보내기</b><span>카드·간편결제는 주문서에서 바로 결제. 계좌이체는 [계좌번호와 금액 복사]로 송금한 뒤 [카톡으로 주문 보내기]나 [메일로 주문하기].</span></div></div>
-      <div class="step3"><span class="step3__no">3</span><div><b>PDF 받기</b><span>카드·간편결제는 결제 직후 이 화면에서 바로 내려받습니다(30일 동안 다시 받을 수 있습니다). 계좌이체는 주문서를 확인한 뒤 보내 드립니다.</span></div></div>
+      <div class="step3"><span class="step3__no">2</span><div><b>결제하기</b><span>주문서에 이름·메일·휴대폰 번호를 적고 [카드로 결제]를 누르면 페이앱 결제창이 열립니다.</span></div></div>
+      <div class="step3"><span class="step3__no">3</span><div><b>PDF 받기</b><span>결제 직후 이 화면에서 바로 내려받습니다. 링크는 30일 동안 남아 나중에 다시 받을 수도 있습니다.</span></div></div>
     </div>
   </section>
 
@@ -410,25 +400,11 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
           『경매근육』 PDF 7,000원(261쪽 · 교보 eBook 10,000원) · 『임대근육』 PDF 7,000원(244쪽 · 교보 eBook 12,000원) · 근육 2부작 세트 11,000원(교보 합 22,000원) ·
           『아무것도 아닌 암(앎)』 PDF 7,000원(361쪽 · 교보 eBook 10,000원) · 『1억 근육』 PDF 7,000원(296쪽 · 교보 종이책 19,800원) ·
           『경매 전과정 실전 30쪽 템플릿』 PDF 3,000원(표지 포함 30쪽).<br>
-          카카오뱅크 3333-01-1016753 (박성찬)로 보내시고, 카카오톡 채널(pf.kakao.com/_IxfqeX/chat)이나 iuuime@naver.com으로
-          책 이름·입금자명·받을 메일을 알려 주세요.
+          카드·간편결제로 결제하시고, 카카오톡 채널(pf.kakao.com/_IxfqeX/chat)이나 iuuime@naver.com으로
+          책 이름·받을 메일을 알려 주세요.
         </p>
       </div>
     </noscript>
-  </section>
-
-  <!-- ================= 계좌 ================= -->
-  <section class="sec" id="pay" data-web-only>
-    <h2>계좌로 보내기</h2>
-    <p class="sec__sub">카카오뱅크 개인사업자통장입니다. 주문서를 열면 금액까지 함께 복사됩니다.</p>
-    <div class="card card--gold">
-      <div class="bank">
-        <div class="bank__row"><span class="bank__k">은행</span><span class="bank__v">카카오뱅크</span></div>
-        <div class="bank__row"><span class="bank__k">계좌번호</span><span class="bank__v"><span class="bank__num" id="acctNo">3333-01-1016753</span></span></div>
-        <div class="bank__row"><span class="bank__k">예금주</span><span class="bank__v">박성찬(주식회사 즐부)</span></div>
-        <p class="bank__warn">다른 은행에서 보내실 때도 <b>카카오뱅크 3333-01-1016753</b>으로 보내시면 됩니다. 받는 분 표시가 ‘박성찬’으로 뜨지 않으면 송금을 멈추고 카카오톡 채널로 알려 주세요.</p>
-      </div>
-    </div>
   </section>
 
   <!-- ================= 안내 ================= -->
@@ -437,17 +413,17 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     <div class="card">
       <div class="policy">
         <h3>결제 방법</h3>
-        <p><b>카드·간편결제</b>는 주문서에서 [카드로 결제]나 [휴대폰·계좌이체·PAYCO]를 누르면 페이앱 결제창이 열립니다. <b>계좌이체</b>는 카카오뱅크 3333-01-1016753으로 보내고 주문서를 카톡·메일로 보내 주시면 됩니다. 카카오페이·네이버페이는 페이앱 판매자 설정 뒤에 열립니다.</p>
+        <p><b>카드·간편결제</b>는 주문서에서 [카드로 결제]나 [간편결제·휴대폰]을 누르면 페이앱 결제창이 열립니다. 결제가 끝나면 이 화면으로 돌아와 바로 PDF를 내려받습니다. 카카오페이·네이버페이는 페이앱 판매자 설정 뒤에 열립니다.</p>
       </div>
       <div class="policy">
         <h3>PDF를 받은 뒤의 환불</h3>
         <p>전자책(PDF)은 내용을 확인한 뒤에는 되돌릴 수 없어, 파일을 받으신 뒤에는 <b>청약철회가 제한</b>됩니다(전자상거래법 제17조 제2항). 대신 아래 경우에는 <b>전액 환불</b>해 드립니다.</p>
         <ul>
-          <li>입금했지만 파일을 아직 받지 못한 경우</li>
+          <li>결제했지만 파일을 아직 받지 못한 경우</li>
           <li>파일이 열리지 않거나, 다른 책이 오거나, 일부가 빠진 경우</li>
-          <li>금액을 잘못 보내셨거나 같은 주문이 두 번 입금된 경우</li>
+          <li>금액을 잘못 결제하셨거나 같은 주문이 두 번 결제된 경우</li>
         </ul>
-        <p style="margin-top:8px">환불은 확인 후 영업일 기준 3일 안에 보내신 계좌로 돌려드립니다.</p>
+        <p style="margin-top:8px">환불은 확인 후 영업일 기준 3일 안에 결제한 카드·간편결제로 승인 취소해 드립니다.</p>
       </div>
       <div class="policy">
         <h3>파일과 저작권</h3>
@@ -459,7 +435,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       </div>
       <div class="policy" id="privacy">
         <h3>개인정보 처리</h3>
-        <p>주문서에 적은 입금자명·메일·연락처는 <b>이 페이지 서버에 저장하지 않습니다.</b> 브라우저 안에서 카톡·메일 전달 문구를 만드는 데만 쓰고, 화면을 닫으면 남지 않습니다. 실제 입금 기록과 주문서(카톡·메일)는 PDF 발송과 환불 응대 목적으로만 봅니다.</p>
+        <p>주문서에 적은 이름·메일·연락처는 <b>이 페이지 서버에 저장하지 않습니다.</b> 브라우저 안에서 카톡·메일 전달 문구를 만드는 데만 쓰고, 화면을 닫으면 남지 않습니다. 실제 결제 기록과 주문서(카톡·메일)는 PDF 발송과 환불 응대 목적으로만 봅니다.</p>
       </div>
     </div>
   </section>
@@ -521,7 +497,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
 
     <form class="form" id="orderForm" novalidate>
       <label class="field">
-        <span>입금자명 <em>(송금할 때 쓰는 이름)</em></span>
+        <span>주문자 이름 <em>(영수증·문의에 씁니다)</em></span>
         <input id="buyer" type="text" maxlength="20" autocomplete="name" placeholder="예: 홍길동">
       </label>
       <label class="field">
@@ -529,7 +505,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
         <input id="email" type="email" maxlength="80" autocomplete="email" inputmode="email" placeholder="예: hong@example.com">
       </label>
       <label class="field">
-        <span>연락처 <em>(카드·간편결제 시 필수 · 계좌이체는 카톡 아이디도 됩니다)</em></span>
+        <span>연락처 <em>(카드·간편결제 알림에 씁니다 · 필수)</em></span>
         <input id="phone" type="tel" maxlength="40" autocomplete="tel" inputmode="tel" placeholder="예: 010-1234-5678">
       </label>
       <label class="agree">
@@ -541,38 +517,28 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
         <p class="pg__lead">카드·간편결제 <em>페이앱</em></p>
         <div class="pg__btns">
           <button class="btn btn--primary" id="payCard" type="button" data-ga="pay_card">카드로 결제</button>
-          <button class="btn btn--ghost" id="payEtc" type="button" data-ga="pay_etc">휴대폰·계좌이체·PAYCO</button>
+          <button class="btn btn--ghost" id="payEtc" type="button" data-ga="pay_etc">간편결제·휴대폰</button>
         </div>
         <p class="pg__note">결제창은 페이앱으로 열립니다. 결제가 끝나면 이 화면으로 돌아와 <b>바로 PDF를 내려받습니다.</b> 링크는 30일 동안 남습니다. 카카오페이·네이버페이는 판매자 설정 뒤에 열립니다.</p>
       </div>
 
-      <p class="ordiv"><span>또는 계좌이체</span></p>
-
       <div class="form__btns">
-        <button class="btn btn--primary btn--wide" id="copyAcctAmount" type="button" data-ga="copy_account_amount">계좌번호와 금액 복사</button>
-        <button class="btn btn--kakao" id="sendKakao" type="button" data-ga="send_kakao">카톡으로 주문</button>
-        <button class="btn btn--ghost" id="sendMail" type="button" data-ga="send_mail">메일로 주문</button>
+        <button class="btn btn--kakao" id="sendKakao" type="button" data-ga="send_kakao">카톡으로 문의</button>
+        <button class="btn btn--ghost" id="sendMail" type="button" data-ga="send_mail">메일로 문의</button>
       </div>
-      <p class="form__note">‘카톡으로 주문’은 주문서를 복사한 뒤 즐부 카카오톡 채널을 열어 드립니다. 채팅창에 붙여넣고 보내 주세요. ‘메일로 주문’은 메일 앱에 내용을 채워 엽니다. 보내기는 직접 눌러 주세요. 이 페이지는 입력한 내용을 서버에 저장하지 않습니다.</p>
+      <p class="form__note">‘카톡으로 문의’는 주문서를 복사한 뒤 즐부 카카오톡 채널을 열어 드립니다. 채팅창에 붙여넣고 보내 주세요. ‘메일로 문의’는 메일 앱에 내용을 채워 엽니다. 보내기는 직접 눌러 주세요. 이 페이지는 입력한 내용을 서버에 저장하지 않습니다.</p>
     </form>
-
-    <div class="sheet__bank">
-      <b id="sheetAcct">3333-01-1016753</b>
-      <span>카카오뱅크 · 예금주 박성찬(주식회사 즐부)</span>
-    </div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="billing.js?v=4"></script>
+<script src="billing.js?v=5"></script>
 <script>
 (function () {
   "use strict";
 
   var IS_APP = document.documentElement.classList.contains("is-app");
-  var ACCT = "3333-01-1016753";
-  var HOLDER = "박성찬(주식회사 즐부)";
   var KAKAO = "http://pf.kakao.com/_IxfqeX/chat";
   var MAIL = "iuuime@naver.com";
   var PLAY_APP_URL = "https://play.google.com/store/apps/details?id=kr.co.zlbu.hub";
@@ -592,7 +558,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
      price    : 허브 판매가(서버 /api/payapp 과 같은 금액)
      listPrice: 취소선 정가 — 교보문고에서 실제로 파는 값(eBook 소장가, 없으면 종이책 판매가)
      listSrc  : 그 정가의 출처 표기
-     state: "on"   = 바로 구매(계좌이체)
+     state: "on"   = 바로 구매(카드·간편결제)
             "soon" = 출간 준비(가격 미정, 문의)
             "store"= 외부 출판사·서점 판매(직접 판매 안 함)
      ========================================================= */
@@ -932,42 +898,23 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     if (c.discount) lines.push("· 2부작 세트 할인 " + won(c.discount));
     lines.push("합계: " + won(c.total));
     lines.push("");
-    lines.push("입금자명: " + ((buyer && buyer.value.trim()) || "(적지 않음)"));
+    lines.push("주문자: " + ((buyer && buyer.value.trim()) || "(적지 않음)"));
     lines.push("받을 메일: " + ((email && email.value.trim()) || "(적지 않음)"));
     if (phone && phone.value.trim()) lines.push("연락처: " + phone.value.trim());
     lines.push("동의: 전자책 환불 제한 안내 확인 " + (agree && agree.checked ? "예" : "아니오"));
-    lines.push("");
-    lines.push("입금: 카카오뱅크 " + ACCT + " (" + HOLDER + ")");
     return lines.join("\n");
   }
 
   function validate(silent) {
     if (!selection().length) { if (!silent) showToast("먼저 책을 담아 주세요"); return false; }
-    if (!buyer.value.trim()) { if (!silent) { showToast("입금자명을 적어 주세요"); buyer.focus(); } return false; }
+    if (!buyer.value.trim()) { if (!silent) { showToast("주문자 이름을 적어 주세요"); buyer.focus(); } return false; }
     var e = email.value.trim();
     if (!e || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { if (!silent) { showToast("PDF 받을 메일을 정확히 적어 주세요"); email.focus(); } return false; }
     if (!agree.checked) { if (!silent) showToast("환불 제한 안내 확인에 체크해 주세요"); agree.focus(); return false; }
     return true;
   }
 
-  /* ---------- 계좌 복사 ---------- */
-  function copyAccount(withAmount) {
-    var c = calc(selection());
-    var text = withAmount && c.total
-      ? "카카오뱅크 " + ACCT + " / " + HOLDER + " / " + won(c.total)
-      : ACCT;
-    copyText(text).then(function (ok) {
-      track("books_copy_account", { ok: ok, total: c.total || null });
-      if (ok) showToast(withAmount && c.total ? ("계좌번호와 " + won(c.total) + "을 복사했어요") : "계좌번호가 복사되었어요");
-      else showToast("복사가 막혔어요. 계좌번호를 길게 눌러 직접 복사해 주세요.", true);
-    });
-  }
-  document.getElementById("copyAcctAmount").addEventListener("click", function () {
-    if (!selection().length) { showToast("먼저 책을 담아 주세요"); return; }
-    copyAccount(true);
-  });
-
-  /* ---------- 카톡·메일 주문 ---------- */
+  /* ---------- 카톡·메일 문의 ---------- */
   document.getElementById("sendKakao").addEventListener("click", function () {
     if (!validate()) return;
     var text = composed();
@@ -986,7 +933,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
   });
 
   /* ---------- 페이앱 카드·간편결제 ---------- */
-  /* 주문서의 [카드로 결제]·[휴대폰·계좌이체·PAYCO] → 즐부 Vercel API → 페이앱 결제창.
+  /* 주문서의 [카드로 결제]·[간편결제·휴대폰] → 즐부 Vercel API → 페이앱 결제창.
      API: POST https://zlbu-auction-api.vercel.app/api/payapp
      { goodname, price, phone, email, method: "card" | "" , memo, source, ret } → { ok, payurl } */
   var PAYAPP_API = "https://zlbu-auction-api.vercel.app/api/payapp";
@@ -1023,7 +970,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       recvemail: email.value.trim(),
       method: method,
       openpaytype: method,
-      memo: ("입금자명 " + buyer.value.trim()).slice(0, 80),
+      memo: ("주문자 " + buyer.value.trim()).slice(0, 80),
       source: "books"
     };
     payBusy = true;
@@ -1046,7 +993,7 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       payBusy = false;
       payCard.disabled = false; payEtc.disabled = false;
       btn.textContent = label;
-      showToast((err && err.message) || "결제창을 열지 못했어요. 잠시 뒤 다시 시도하거나 계좌로 보내 주세요.", true);
+      showToast((err && err.message) || "결제창을 열지 못했어요. 잠시 뒤 다시 시도하거나 카카오톡 채널로 알려 주세요.", true);
     });
   }
 

@@ -11,7 +11,7 @@
  *   onPurchaseFailed(sku, message)
  *   onRestore(ownedJson)         ["zlbu_pdf_gyeongmae", ...]
  *
- * 브라우저(크롬·사파리·설치형 PWA)에는 이 다리가 없으므로, 결제는 기존 페이앱·계좌이체로
+ * 브라우저(크롬·사파리·설치형 PWA)에는 이 다리가 없으므로, 결제는 기존 페이앱(카드·간편결제)으로
  * 그대로 열립니다. 이 파일은 앱 안에서만 쓰입니다.
  */
 (function () {
