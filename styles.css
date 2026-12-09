@@ -382,6 +382,7 @@ html.is-standalone .install-card { display: none !important; }
   letter-spacing: -0.005em;
 }
 .refund-note--center { text-align: center; }
+.mini-card .refund-note { margin: 8px 0 0; color: var(--muted-2); font-size: 11px; }
 
 /* ---------------- 철학 카드 ---------------- */
 .philosophy { margin-top: 20px; position: relative; overflow: hidden; }

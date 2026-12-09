@@ -183,8 +183,8 @@ p{margin:0}
 .bk__store a{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line-soft);border-radius:999px;padding:4px 10px}
 .bk__store a:hover{color:var(--gold-light);border-color:rgba(217,178,106,.35)}
 .bk__soonNote{margin-top:8px;font-size:11.8px;color:var(--muted-2);line-height:1.6}
-/* 디지털 상품 환불 제한 한 줄 고지 — 결제 버튼 바로 아래 */
-.bk__refund{margin:7px 0 0;font-size:10.6px;color:var(--muted-2);line-height:1.45;letter-spacing:-.01em}
+/* 디지털 상품 환불 제한 한 줄 고지 — 결제 버튼 바로 아래(카드 폭 전체) */
+.bk__refund{grid-column:1 / -1;margin:-6px 0 0;font-size:10.6px;color:var(--muted-2);line-height:1.45;letter-spacing:-.01em}
 
 /* ---------- 안내(환불·약관) ---------- */
 .policy{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:14px}
@@ -701,7 +701,6 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
     return '<div class="bk__buy">' + price +
       '<button class="btn btn--ghost btn--sm" type="button" data-add="' + p.id + '" aria-pressed="false">담기</button>' +
       '<button class="btn btn--primary btn--sm" type="button" data-buy="' + p.id + '">바로 구매</button></div>' +
-      '<p class="bk__refund">※ 디지털 파일은 다운로드 후 환불 제한 · 결제 시 이에 동의</p>' +
       (p.stores && p.stores.length ? storeHTML(p, '종이책') : '');
   }
 
@@ -755,6 +754,9 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
             '<div class="bk__meta">' + meta + '</div>' +
             buyHTML(p) +
           '</div>' +
+          (p.state === "on" && !IS_APP
+            ? '<p class="bk__refund">※ 디지털 파일(PDF·엑셀)은 다운로드 후 환불이 제한되며, 결제를 진행하면 이에 동의한 것으로 봅니다.</p>'
+            : '') +
         '</article>';
     }
     booksEl.innerHTML = html;
