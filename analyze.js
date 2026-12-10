@@ -1934,7 +1934,7 @@
       '<li><a href="' + GM_HOME + '" target="_blank" rel="noopener"><b>온비드에서 직접 찾기</b><span>공매 물건 검색·입찰</span></a></li>');
   }
 
-  function gmItemHtml(it) {
+  function gmItemHtml(it, idx) {
     var priceLine = [];
     if (it.minPrice) priceLine.push("최저 " + it.minPrice + (it.rate ? " (" + it.rate + ")" : ""));
     if (it.appraisal) priceLine.push("감정 " + it.appraisal);
@@ -1942,7 +1942,7 @@
       ? "입찰일정 미정"
       : (it.bidStart || it.bidEnd) ? "입찰 " + [it.bidStart, it.bidEnd].filter(Boolean).join(" ~ ") : "";
     return '<button type="button" class="an-gm__item" data-gm-no="' + esc(it.cltrMngNo) +
-      '" data-gm-cdtn="' + esc(it.pbctCdtnNo || "") + '" data-gm-idx="' + (gm.items.length) + '">' +
+      '" data-gm-cdtn="' + esc(it.pbctCdtnNo || "") + '" data-gm-idx="' + esc(idx == null ? "" : idx) + '">' +
       '<span class="an-gm__top"><b>' + esc(it.name || it.fullName || "물건명 확인 중") + "</b>" +
         (it.propertyType ? "<em>" + esc(it.propertyType) + "</em>" : "") + "</span>" +
       '<span class="an-gm__addr">' + esc(it.lot || "") + (it.area ? " · " + esc(it.area) : "") + "</span>" +
@@ -1967,8 +1967,8 @@
     var html = '<p class="an-gm__t">‘' + esc(query) + "’ 공매 물건 <b>" + gm.items.length + "</b>건" +
       (gm.total > gm.items.length ? ' <span class="an-dim">· 전체 ' + Number(gm.total).toLocaleString() + "건 중</span>" : "") +
       ' <span class="an-dim">— 누르면 물건분석</span></p><div class="an-gm__list">';
-    gm.items.forEach(function (it) {
-      html += gmItemHtml(it);
+    gm.items.forEach(function (it, i) {
+      html += gmItemHtml(it, i);
     });
     html += "</div>";
     if (gm.total > gm.items.length) {
@@ -2129,7 +2129,7 @@
       ? '<span class="an-min">' + esc(won(ap.minPrice)) + "</span>" +
         (ap.rate ? '<em class="an-rate">' + esc(ap.rate) + "</em>" : "")
       : pendingHtml("최저입찰가 확인 중");
-    var priceSub = (ap.value ? "감정가 " + esc(won(ap.value)) + (ap.rate ? " · 감정가 대비 " + esc(ap.rate) : "") : "") +
+    var priceSub = (ap.value ? "감정가 " + esc(won(ap.value)) + (ap.rate ? " · 감정가 대비 " + esc(ap.rate) : "") : "감정가 미공개 — 온비드 공매재산명세서·감정평가서로 확인") +
       (Number(g.failedCount) > 0 ? " · 유찰 " + esc(g.failedCount) + "회" : "") +
       (Number(g.round) ? " · " + esc(g.round) + "회차" : "");
     rows.push(rowHtml(3, "감정가 · 최저입찰가 · 최저가율", priceValue, priceSub, true));
@@ -2305,9 +2305,15 @@
       if (!t || t === gmEl) return;
       var no = t.getAttribute("data-gm-no");
       if (!no) return;
+      var cdtn = t.getAttribute("data-gm-cdtn") || "";
+      /* 같은 물건관리번호로 회차(공매조건번호)가 여러 건인 경우가 많다 — 조건번호까지 같아야 그 행 */
       var found = null;
-      gm.items.forEach(function (it) { if (it && it.cltrMngNo === no) found = it; });
-      gmOpen(found || { cltrMngNo: no, pbctCdtnNo: t.getAttribute("data-gm-cdtn") || "" });
+      gm.items.forEach(function (it, i) {
+        if (!it || it.cltrMngNo !== no) return;
+        if (cdtn && String(it.pbctCdtnNo || "") !== cdtn) return;
+        if (!found) found = it;
+      });
+      gmOpen(found || { cltrMngNo: no, pbctCdtnNo: cdtn });
     });
   }
 
