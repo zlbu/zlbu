@@ -62,7 +62,7 @@
 <meta name="twitter:description" content="수익률계산, 대출상담사, 인테리어 자동 연결, 물건 추천·물건분석 자동화 툴입니다. 편하게 쓰세요. 홈 화면에 설치하기 누르시면 됩니다.">
 <meta name="twitter:image" content="https://zlbu.github.io/zlbu/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=278">
+<link rel="stylesheet" href="styles.css?v=279">
 <link rel="stylesheet" href="deed.css?v=233">
 </head>
 <body>
@@ -153,28 +153,36 @@
       <div class="auc-hero an-hero">
         <div class="hero__bg" aria-hidden="true"></div>
         <div class="auc-hero__inner">
-          <p class="eyebrow">타경번호 물건분석 · 8개 항목</p>
-          <h1 class="auc-hero__title">타경번호 하나로<br><em>권리·가격·거래</em> 한 장에</h1>
-          <p class="auc-hero__desc">주소, 최선순위권리·보증금, 감정가, 국토부 실거래, 거래량, 주변 시세, 등기 특이사항을 한 카드로 정리하고 그대로 보낼 수 있습니다.</p>
-          <div class="an-hero__badge">추천경매 9건은 바로 분석 · 그 외 사건은 법원만 고르면 실거래까지 자동 조회</div>
+          <p class="eyebrow">타경번호·공매 물건분석 · 8개 항목</p>
+          <h1 class="auc-hero__title">타경번호·공매 하나로<br><em>권리·가격·거래</em> 한 장에</h1>
+          <p class="auc-hero__desc">주소, 최선순위권리·보증금, 감정가, 국토부 실거래, 거래량, 주변 시세, 등기 특이사항을 한 카드로 정리하고 그대로 보낼 수 있습니다. <b>온비드 공매</b>는 물건관리번호나 주소·물건명으로 찾습니다.</p>
+          <div class="an-hero__badge">추천경매 9건은 바로 분석 · 그 외 사건은 법원만 고르면 실거래까지 · 공매는 온비드에서 바로 조회</div>
         </div>
       </div>
       <div class="wrap">
         <form class="card an-form" id="anForm" novalidate>
-          <label class="an-label" for="anCaseNo">타경번호</label>
+          <div class="an-mode" role="tablist" aria-label="조회 방식">
+            <button class="an-mode__btn is-on" type="button" role="tab" aria-selected="true" data-an-mode="auction">법원 경매</button>
+            <button class="an-mode__btn" type="button" role="tab" aria-selected="false" data-an-mode="gongmae">온비드 공매</button>
+          </div>
+          <label class="an-label" id="anMainLabel" for="anCaseNo">타경번호</label>
           <div class="an-input">
             <input id="anCaseNo" name="caseNo" type="text" placeholder="예: 2025타경6271" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-            <button class="btn btn--primary an-go" type="submit">분석하기</button>
+            <button class="btn btn--primary an-go" id="anGoBtn" type="submit">분석하기</button>
           </div>
-          <p class="an-hint">‘타경’을 빼고 숫자만 넣어도 됩니다 — 2025타경6271 · 2025-6271 · 2025타 6271 · 6271<br>물건이 여러 개인 사건은 뒤에 물건번호를 붙여도 됩니다 — 2024타경6934-2 · 2024타경6934 물건2</p>
-          <label class="an-label" for="anItemNo">물건번호 <span class="an-opt">선택</span></label>
-          <div class="an-itemfield">
-            <input id="anItemNo" name="itemNo" type="text" inputmode="numeric" placeholder="비우면 1번 물건 · 예: 2" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <p class="an-hint" id="anHint">‘타경’을 빼고 숫자만 넣어도 됩니다 — 2025타경6271 · 2025-6271 · 2025타 6271 · 6271<br>물건이 여러 개인 사건은 뒤에 물건번호를 붙여도 됩니다 — 2024타경6934-2 · 2024타경6934 물건2</p>
+          <div id="anItemWrap">
+            <label class="an-label" for="anItemNo">물건번호 <span class="an-opt">선택</span></label>
+            <div class="an-itemfield">
+              <input id="anItemNo" name="itemNo" type="text" inputmode="numeric" placeholder="비우면 1번 물건 · 예: 2" autocomplete="off" spellcheck="false" enterkeyhint="search">
+            </div>
           </div>
-          <label class="an-label" for="anCourt">법원</label>
-          <select id="anCourt" name="court">
-            <option value="">자동 검색 (전체)</option>
-          </select>
+          <div id="anCourtWrap">
+            <label class="an-label" for="anCourt">법원</label>
+            <select id="anCourt" name="court">
+              <option value="">자동 검색 (전체)</option>
+            </select>
+          </div>
           <p class="an-msg" id="anMsg" role="status" hidden></p>
         </form>
 
@@ -196,6 +204,8 @@
 
         <h2 class="section-title" id="anQuickTitle">추천경매 빠른 분석</h2>
         <div class="an-chips" id="anChips" aria-labelledby="anQuickTitle"></div>
+
+        <div class="an-gm" id="anGm" hidden></div>
 
         <div class="an-items" id="anItems" hidden></div>
 
@@ -242,7 +252,7 @@
               <svg><use href="#i-shield"/></svg><b>등기부 위험신호</b><span>5초 체크</span>
             </a>
             <button class="hero__tool" type="button" data-go="analyze">
-              <svg><use href="#i-analyze"/></svg><b>물건분석</b><span>타경번호 8항목</span>
+              <svg><use href="#i-analyze"/></svg><b>물건분석</b><span>경매·공매 8항목</span>
             </button>
             <button class="hero__tool" type="button" data-go="deed">
               <svg><use href="#i-doc"/></svg><b>셀프등기 안내</b><span>준비서류·비용</span>
@@ -1287,7 +1297,7 @@
 <script src="auctions.js?v=260" defer></script>
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
-<script src="analyze.js?v=16" defer></script>
+<script src="analyze.js?v=17" defer></script>
 <script src="auction.js?v=251" defer></script>
 <script src="app.js?v=260" defer></script>
 <script src="tools.js?v=254" defer></script>
@@ -1327,9 +1337,14 @@
 
     var caseNo = String(r.caseNo || "").trim();
     var court = String(r.court || "").trim();
+    var isGongmae = r.kind === "gongmae";
+    /* 공매는 타경번호·법원이 없습니다 — 주소·면적으로 넘겨 서식이 채워지게 합니다 */
+    if (isGongmae) { caseNo = ""; court = ""; }
     var objNo = Number(r.objNo) > 0 ? Math.floor(Number(r.objNo)) : 0;
     var addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
-    var area = areaText(r);
+    var area = isGongmae
+      ? String((r.address && r.address.area) || "").replace(/\s*\(실거래 기준\)/, "").trim()
+      : areaText(r);
 
     var lp = [];
     if (caseNo) lp.push("caseNo=" + encodeURIComponent(caseNo));

@@ -305,8 +305,17 @@
   var itemsEl = document.getElementById("anItems");
   var resultEl = document.getElementById("anResult");
   var toastEl = document.getElementById("toast");
+  /* 경매 ↔ 온비드 공매 전환 */
+  var modeBtns = view ? view.querySelectorAll("[data-an-mode]") : [];
+  var mainLabel = document.getElementById("anMainLabel");
+  var hintEl = document.getElementById("anHint");
+  var goBtn = document.getElementById("anGoBtn");
+  var itemWrap = document.getElementById("anItemWrap");
+  var courtWrap = document.getElementById("anCourtWrap");
+  var quickTitle = document.getElementById("anQuickTitle");
+  var gmEl = document.getElementById("anGm");
 
-  var state = { report: null, text: "", apiPending: false, apiState: "off", meta: null, items: [], unknown: false };
+  var state = { report: null, text: "", apiPending: false, apiState: "off", meta: null, items: [], unknown: false, mode: "auction" };
   var API_FAILED = {}; /* 같은 사건을 반복 조회하지 않도록 */
 
   /* ------------------------------------------------------------
@@ -874,7 +883,30 @@
     var priceSub = ap.value ? "감정가 " + esc(won(ap.value)) + (ap.rate ? " · 최저가율 " + esc(ap.rate) : "") : "";
     rows.push(rowHtml(3, "감정가 · 최저가 · 최저가율", priceValue, priceSub, true));
 
-    /* 4. 국토부 최근 실거래가 */
+    rows.push.apply(rows, marketRows(r));
+
+    /* 8. 등기상 특이사항 */
+    var regValue;
+    if (r.registry.length) {
+      regValue = '<ul class="an-flags">' + r.registry.map(function (t) {
+        return "<li>" + esc(registryLabel(t)) + "</li>";
+      }).join("") + "</ul>";
+    } else {
+      regValue = pendingHtml("등기부·매각물건명세서 확인 필요");
+    }
+    var regSub = "인터넷등기소에서 등기부(갑구·을구) 열람 후 매각물건명세서 원문과 대조하세요";
+    rows.push(rowHtml(8, "등기상 특이사항", regValue, regSub));
+
+    return '<ol class="an-rows">' + rows.join("") + "</ol>";
+  }
+
+  /* 4~7번(실거래·거래량·주변 시세) — 경매·공매 카드가 같은 문장을 씁니다 */
+  function marketRows(r) {
+    var rows = [];
+    /* 아파트 매매 실거래는 아파트만 집계합니다 — 지식산업센터·상가는 제외 */
+    var aptOnly = r.source === "api" && String(r.address.area || "").indexOf("㎡") === -1;
+
+    /* 국토부 최근 실거래가 */
     var tradeList = pickTrades(r);
     var tradeValue;
     var tradeSub = "";
@@ -897,8 +929,8 @@
     }
     rows.push(rowHtml(4, "국토부 최근 실거래가", tradeValue, tradeSub));
 
-    /* 5. 1년 거래량 */
-    var vol = r.volume;
+    /* 1년 거래량 */
+    var vol = r.volume || { series: [], total: 0, months: 0, avg: 0 };
     var volValue;
     var volSub;
     if (vol.months) {
@@ -920,8 +952,8 @@
     }
     rows.push(rowHtml(5, "최근 1년 거래량", volValue, volSub));
 
-    /* 6. 주변 50km 유사 매물 평균 */
-    var nb = r.nearby;
+    /* 주변 50km 유사 매물 평균 */
+    var nb = r.nearby || { avg: "", count: 0, scope: "" };
     var nbValue = nb.avg
       ? '<b class="an-min">' + esc(won(nb.avg)) + "</b>" +
         (nb.count ? '<span class="an-dim"> · 표본 ' + Number(nb.count).toLocaleString() + "건</span>" : "")
@@ -932,8 +964,8 @@
         (nb.avg ? "" : "<br>지금은 아실·호갱노노에서 같은 생활권 시세를 바로 볼 수 있습니다");
     rows.push(rowHtml(6, "주변 50km 비슷한 매물 평균가", nbValue, nbSub));
 
-    /* 7. 주변 거래량 6개월 평균 */
-    var nv = r.nearbyVolume;
+    /* 주변 거래량 6개월 평균 */
+    var nv = r.nearbyVolume || { avg: 0, months: 6 };
     var nvValue = nv.avg
       ? '<b class="an-min">월 ' + esc(nv.avg) + "건</b>" +
         '<span class="an-dim"> · 최근 ' + nv.months + "개월 평균</span>"
@@ -943,19 +975,7 @@
       : "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 최근 6개월 월평균";
     rows.push(rowHtml(7, "주변 거래량 6개월 평균", nvValue, nvSub));
 
-    /* 8. 등기상 특이사항 */
-    var regValue;
-    if (r.registry.length) {
-      regValue = '<ul class="an-flags">' + r.registry.map(function (t) {
-        return "<li>" + esc(registryLabel(t)) + "</li>";
-      }).join("") + "</ul>";
-    } else {
-      regValue = pendingHtml("등기부·매각물건명세서 확인 필요");
-    }
-    var regSub = "인터넷등기소에서 등기부(갑구·을구) 열람 후 매각물건명세서 원문과 대조하세요";
-    rows.push(rowHtml(8, "등기상 특이사항", regValue, regSub));
-
-    return '<ol class="an-rows">' + rows.join("") + "</ol>";
+    return rows;
   }
 
   /* API 문장을 목록에 어울리게 다듬습니다 */
@@ -1243,7 +1263,10 @@
     state.meta = o.meta || null;
     state.unknown = !!o.unknown;
     state.apiState = o.apiState || "off";
-    state.text = o.unknown ? unknownText(p, o) : reportText(r);
+    var kind = (r && r.kind) || "";
+    state.text = o.text != null
+      ? o.text
+      : (o.unknown ? unknownText(p, o) : (kind === "gongmae" ? gongmaeText(r) : reportText(r)));
     renderItemChips(o.items, o.itemNo || r.objNo, !!o.loading);
 
     var html = "";
@@ -1252,8 +1275,10 @@
         " — 대법원 경매정보·국토부 실거래가를 불러오고 있습니다</p>";
     }
     /* 사건을 채운 카드에서만 안내를 따로 띄웁니다 — 미등록 카드는 본문에 같은 안내가 있습니다 */
-    if (!o.loading && !o.unknown && o.meta) html += noticeHtml(o.meta, o.apiState, r);
-    html += o.unknown ? unknownHtml(p, o) : cardHtml(r, o.apiState);
+    if (!o.loading && !o.unknown && o.meta) {
+      html += kind === "gongmae" ? gongmaeNotice(o.meta) : noticeHtml(o.meta, o.apiState, r);
+    }
+    html += o.unknown ? unknownHtml(p, o) : (kind === "gongmae" ? gongmaeCardHtml(r, o.apiState) : cardHtml(r, o.apiState));
     resultEl.innerHTML = html;
     syncSaveBtn();
 
@@ -1506,6 +1531,8 @@
     var now = new Date().toISOString();
     return {
       key: savedKeyFor(r),
+      kind: r.kind || "",
+      pbctCdtnNo: (r.gongmae && r.gongmae.pbctCdtnNo) || "",
       caseNo: r.caseNo || "",
       court: r.court || "",
       objNo: savedObjNo(r.objNo),
@@ -1674,6 +1701,14 @@
   }
 
   function openSaved(e) {
+    /* 공매 물건은 온비드 상세로 다시 엽니다 */
+    if (e.kind === "gongmae") {
+      setMode("gongmae");
+      if (input) input.value = e.caseNo;
+      gmOpen({ cltrMngNo: e.caseNo, pbctCdtnNo: e.pbctCdtnNo || "" });
+      return;
+    }
+    if (state.mode !== "auction") setMode("auction");
     if (input) input.value = e.caseNo;
     if (itemNoInput) itemNoInput.value = savedObjNo(e.objNo) > 1 ? String(savedObjNo(e.objNo)) : "";
     if (courtSel && e.court) {
@@ -1815,6 +1850,414 @@
   });
 
   /* ------------------------------------------------------------
+     온비드 공매 — 물건관리번호·주소·물건명으로 검색해 같은 8항목 카드로
+       · 검색  GET  {API}/api/analyze?kind=gongmae&q=송파구
+       · 분석  POST {API}/api/analyze  {kind:"gongmae", no:물건관리번호, pbctCdtnNo, hint}
+     · 목록에서 고를 수 있게 보여 주고, 한 건이면 바로 분석합니다.
+     ------------------------------------------------------------ */
+  var GM_WAIT = "온비드 공매 물건을 찾는 중…";
+  var GM_HOME = "https://www.onbid.co.kr/";
+  var GM_API_LIST = "https://www.data.go.kr/data/15157207/openapi.do";
+  var GM_API_DETAIL = "https://www.data.go.kr/data/15157247/openapi.do";
+  var gm = { items: [], total: 0, query: "", loading: false, pbctCdtnNo: "" };
+
+  function gmFetch(url, body) {
+    var opts = { headers: { Accept: "application/json" }, cache: "no-store" };
+    if (body) {
+      opts.method = "POST";
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    var ctrl = null;
+    var timer = 0;
+    if (typeof AbortController === "function") {
+      ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, API_TIMEOUT);
+    }
+    return fetch(url, opts).then(function (res) {
+      return res.json();
+    }).then(function (json) {
+      clearTimeout(timer);
+      return json;
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  /* 공매 카드 위 안내 — 상세 누락·실거래 없음 같은 서버 경고만 짧게 */
+  function gongmaeNotice(meta) {
+    var warns = (meta && meta.warnings) || [];
+    if (!warns.length) return "";
+    return '<div class="an-notice"><b>확인해 두세요</b>' +
+      warns.map(function (w) { return "<p>" + esc(w) + "</p>"; }).join("") +
+      (meta.tradeScope ? "<p>" + esc(meta.tradeScope) + "</p>" : "") +
+      "</div>";
+  }
+
+  function gmNoticeCard(tag, head, leadHtml, linksHtml) {    return '<article class="an-card an-card--empty">' +
+      '<header class="an-card__head">' +
+        '<div class="an-card__tags"><span class="an-case">온비드 공매</span>' +
+        '<span class="an-status">' + esc(tag) + "</span></div>" +
+        "<h2>" + esc(head) + "</h2>" +
+      "</header>" +
+      '<p class="an-empty__lead">' + leadHtml + "</p>" +
+      (linksHtml ? '<ul class="an-links">' + linksHtml + "</ul>" : "") +
+    "</article>";
+  }
+
+  function gmFail(json, network) {
+    var code = (json && json.code) || (network ? "NETWORK" : "ERROR");
+    var note = (json && json.message) || "";
+    if (code === "KEY_NOT_REGISTERED" || code === "KEY_MISSING" || code === "SERVICE_NOT_FOUND") {
+      resultEl.innerHTML = gmNoticeCard(
+        "활용신청 필요",
+        "온비드 공매 API 활용신청이 아직 없습니다",
+        "공공데이터포털 인증키는 정상인데, 온비드 「부동산 물건목록·물건상세 조회서비스」에 <b>활용신청</b>이 없어 조회가 거절됐습니다(무료·자동승인, 한 번만 하면 됩니다). 신청한 뒤에는 이 화면에서 바로 조회됩니다." +
+          (note ? '<br><span class="an-dim">서버 응답 · ' + esc(note) + "</span>" : ""),
+        '<li><a href="' + GM_API_LIST + '" target="_blank" rel="noopener"><b>온비드 물건목록 조회서비스</b><span>공공데이터포털에서 활용신청</span></a></li>' +
+        '<li><a href="' + GM_API_DETAIL + '" target="_blank" rel="noopener"><b>온비드 물건상세 조회서비스</b><span>공공데이터포털에서 활용신청</span></a></li>' +
+        '<li><a href="' + GM_HOME + '" target="_blank" rel="noopener"><b>온비드에서 직접 찾기</b><span>공매 물건 검색·입찰</span></a></li>'
+      );
+      return;
+    }
+    if (code === "QUOTA_EXCEEDED" || code === "RATE_LIMITED") {
+      resultEl.innerHTML = gmNoticeCard("잠시 뒤 다시", "온비드 호출 한도에 걸렸습니다",
+        esc(note || "잠시 뒤 다시 시도해 주세요."),
+        '<li><a href="' + GM_HOME + '" target="_blank" rel="noopener"><b>온비드에서 직접 찾기</b><span>공매 물건 검색·입찰</span></a></li>');
+      return;
+    }
+    resultEl.innerHTML = gmNoticeCard("조회 실패", "공매 물건을 불러오지 못했습니다",
+      esc(note || "온비드 응답이 지연되고 있습니다. 잠시 뒤 [공매 검색]을 다시 눌러 주세요.") +
+        (network ? "" : ""),
+      '<li><a href="' + GM_HOME + '" target="_blank" rel="noopener"><b>온비드에서 직접 찾기</b><span>공매 물건 검색·입찰</span></a></li>');
+  }
+
+  function gmItemHtml(it) {
+    var priceLine = [];
+    if (it.minPrice) priceLine.push("최저 " + it.minPrice + (it.rate ? " (" + it.rate + ")" : ""));
+    if (it.appraisal) priceLine.push("감정 " + it.appraisal);
+    var when = it.bidTbd
+      ? "입찰일정 미정"
+      : (it.bidStart || it.bidEnd) ? "입찰 " + [it.bidStart, it.bidEnd].filter(Boolean).join(" ~ ") : "";
+    return '<button type="button" class="an-gm__item" data-gm-no="' + esc(it.cltrMngNo) +
+      '" data-gm-cdtn="' + esc(it.pbctCdtnNo || "") + '" data-gm-idx="' + (gm.items.length) + '">' +
+      '<span class="an-gm__top"><b>' + esc(it.name || it.fullName || "물건명 확인 중") + "</b>" +
+        (it.propertyType ? "<em>" + esc(it.propertyType) + "</em>" : "") + "</span>" +
+      '<span class="an-gm__addr">' + esc(it.lot || "") + (it.area ? " · " + esc(it.area) : "") + "</span>" +
+      (priceLine.length ? '<span class="an-gm__price">' + esc(priceLine.join(" · ")) + "</span>" : "") +
+      '<span class="an-gm__when">' + esc(when) +
+        (it.status ? " · " + esc(it.status) : "") +
+        (Number(it.failedCount) > 0 ? " · 유찰 " + esc(it.failedCount) + "회" : "") + "</span>" +
+      '<span class="an-gm__no">' + esc(it.cltrMngNo) + "</span>" +
+      "</button>";
+  }
+
+  function renderGmList(items, total, query) {
+    if (!gmEl) return;
+    items = items || [];
+    gm.items = items;
+    gm.total = Number(total) || items.length;
+    if (!items.length) {
+      gmEl.hidden = true;
+      gmEl.innerHTML = "";
+      return;
+    }
+    var html = '<p class="an-gm__t">‘' + esc(query) + "’ 공매 물건 <b>" + items.length + "</b>건" +
+      (gm.total > items.length ? ' <span class="an-dim">· 전체 ' + Number(gm.total).toLocaleString() + "건 중</span>" : "") +
+      ' <span class="an-dim">— 누르면 물건분석</span></p><div class="an-gm__list">';
+    items.forEach(function (it) {
+      html += gmItemHtml(it);
+    });
+    html += "</div>";
+    gmEl.innerHTML = html;
+    gmEl.hidden = false;
+  }
+
+  function gmEmpty(json) {
+    var q = (json && json.query) || gm.query;
+    resultEl.innerHTML = gmNoticeCard("검색 결과 없음", "공매 물건을 찾지 못했습니다",
+      "‘<b>" + esc(q) + "</b>’로 지금 입찰 중이거나 입찰 예정인 부동산 공매 물건이 없습니다. <b>시·군·구 이름만</b> 넣거나(예: 송파구) 단지를 빼고 <b>동 이름</b>으로 찾아 보세요. 물건관리번호(예: 2024-0100-008372)를 넣으면 그 물건을 바로 분석합니다.",
+      '<li><a href="' + GM_HOME + '" target="_blank" rel="noopener"><b>온비드에서 직접 찾기</b><span>공매 물건 검색·입찰</span></a></li>');
+  }
+
+  function gmSearch(q) {
+    q = String(q == null ? "" : q).trim();
+    if (!q) {
+      msg("공매 물건관리번호나 주소·물건명을 입력해 주세요. 예: 송파구 아파트 · 2024-0100-008372");
+      if (input) input.focus();
+      return;
+    }
+    if (!API_BASE) {
+      resultEl.innerHTML = gmNoticeCard("연결 없음", "분석 서버 주소가 없습니다", "window.ZLBU_ANALYZE_API 가 설정된 페이지에서 열어 주세요.", "");
+      return;
+    }
+    msg("");
+    gm.query = q;
+    gm.loading = true;
+    renderGmList([], 0, q);
+    state.report = null;
+    state.text = "";
+    state.unknown = false;
+    resultEl.innerHTML = '<p class="an-loading">' + GM_WAIT + " — 온비드 공매정보를 불러오고 있습니다</p>";
+    scrollToResult();
+    track("gongmae_search", { q: q });
+
+    gmFetch(API_BASE + "/api/analyze?kind=gongmae&q=" + encodeURIComponent(q) + "&numOfRows=20")
+      .then(function (json) {
+        gm.loading = false;
+        if (!json || json.ok === false) { gmFail(json); return; }
+        var items = json.items || [];
+        if (!items.length) { gmEmpty(json); return; }
+        if (items.length === 1) { gmOpen(items[0]); return; }
+        renderGmList(items, json.total || items.length, q);
+        resultEl.innerHTML = gmNoticeCard("검색 결과", "물건을 골라 주세요",
+          "위 목록에서 물건을 누르면 소재지·권리분석 포인트·감정가·최저입찰가·실거래·거래량·주변 시세를 한 카드로 정리합니다.", "");
+        track("gongmae_search_ok", { q: q, n: items.length });
+      })
+      .catch(function () { gm.loading = false; gmFail(null, true); });
+  }
+
+  function gmOpen(it) {
+    var no = String((it && it.cltrMngNo) || "").trim();
+    if (!no) return;
+    if (!API_BASE) { gmFail(null); return; }
+    gm.pbctCdtnNo = String((it && it.pbctCdtnNo) || "");
+    if (input) input.value = no;
+    msg("");
+    resultEl.innerHTML = '<p class="an-loading">' + esc(no) + " 공매 물건을 분석하고 있습니다 — 실거래·주변 시세까지 약 5~10초</p>";
+    scrollToResult();
+    track("gongmae_open", { cltr_mng_no: no });
+
+    gmFetch(API_BASE + "/api/analyze", {
+      kind: "gongmae",
+      no: no,
+      pbctCdtnNo: (it && it.pbctCdtnNo) || "",
+      hint: it || null
+    }).then(function (json) {
+      if (!json || json.ok === false || !json.item) { gmFail(json); return; }
+      paint(json.item, null, { apiState: "ok", meta: json.meta || null, items: [], anchor: no });
+      track("gongmae_open_ok", { cltr_mng_no: no });
+    }).catch(function () { gmFail(null, true); });
+  }
+
+  /* 공매 카드 — 경매 카드와 같은 1~8번 틀에 공매 용어를 맞춰 넣습니다 */
+  function gongmaeRows(r) {
+    var g = r.gongmae || {};
+    var rows = [];
+
+    /* 1. 소재지 · 물건 */
+    var building = r.address.building || "";
+    if (building && r.address.lot && r.address.lot.indexOf(building) !== -1) building = "";
+    var addrValue = '<b>' + esc(r.address.lot || r.address.road || "소재지 확인 필요") + "</b>" +
+      (building ? ' <span class="an-dim">' + esc(building) + "</span>" : "");
+    var addrSub = (r.address.area && String(r.address.area).indexOf("㎡") !== -1 ? "면적 " + esc(r.address.area) + "<br>" : "") +
+      "도로명 " + (r.address.road ? esc(r.address.road) : pendingHtml("확인 중 · 온비드 공고문 기준")) +
+      (g.usage ? " · 용도 " + esc(g.usage) : "") +
+      (g.landSqms ? "<br>토지 " + esc(g.landSqms) + "㎡" + (g.bldSqms ? " · 건물 " + esc(g.bldSqms) + "㎡" : "") : "");
+    rows.push(rowHtml(1, "소재지 · 물건", addrValue, addrSub));
+
+    /* 2. 권리분석 포인트 — 공매는 배분요구종기·인수 책임·점유관계가 핵심 */
+    var tags = [];
+    if (g.bidDeposit) tags.push('<em class="an-tag">공매보증금 ' + esc(g.bidDeposit) + "원</em>");
+    if (g.delivery) tags.push('<em class="an-tag is-warn">인도·인수 ' + esc(g.delivery) + "</em>");
+    if (g.share === "Y") tags.push('<em class="an-tag is-warn">지분 물건</em>');
+    var rightsValue = tags.length ? '<span class="an-pair">' + tags.join("") + "</span>" : pendingHtml("공매재산명세서 확인");
+    var rightsSub = esc(r.rights.baseNote || "") +
+      (g.allocationDeadline
+        ? "<br>배분요구종기 <b>" + esc(g.allocationDeadline) + "</b> — 이 날짜까지 배분요구해야 배당 대상에 들어갑니다"
+        : "") +
+      (g.occupation ? "<br>점유 " + esc(g.occupation) : "") +
+      (g.allocation ? "<br>배분요구 " + esc(g.allocation) : "") +
+      "<br>" + esc(r.rights.depositNote || "");
+    rows.push(rowHtml(2, "권리분석 포인트", rightsValue, rightsSub, true));
+
+    /* 3. 감정가 · 최저입찰가 */
+    var ap = r.appraisal || {};
+    var priceValue = ap.minPrice
+      ? '<span class="an-min">' + esc(won(ap.minPrice)) + "</span>" +
+        (ap.rate ? '<em class="an-rate">' + esc(ap.rate) + "</em>" : "")
+      : pendingHtml("최저입찰가 확인 중");
+    var priceSub = (ap.value ? "감정가 " + esc(won(ap.value)) + (ap.rate ? " · 감정가 대비 " + esc(ap.rate) : "") : "") +
+      (Number(g.failedCount) > 0 ? " · 유찰 " + esc(g.failedCount) + "회" : "") +
+      (Number(g.round) ? " · " + esc(g.round) + "회차" : "");
+    rows.push(rowHtml(3, "감정가 · 최저입찰가 · 최저가율", priceValue, priceSub, true));
+
+    rows.push.apply(rows, marketRows(r));
+
+    /* 8. 공매 특이사항 */
+    var regValue = '<ul class="an-flags">' + (r.registry || []).map(function (t) {
+      return "<li>" + esc(t) + "</li>";
+    }).join("") + "</ul>";
+    var regSub = "온비드 공고문·공매재산명세서(권리관계·점유관계)를 원문으로 확인하세요" +
+      (g.onbidUrl ? "" : " · 원문 링크는 물건관리번호로 온비드에서 검색");
+    rows.push(rowHtml(8, "공매 특이사항", regValue, regSub));
+
+    return '<ol class="an-rows">' + rows.join("") + "</ol>";
+  }
+
+  function gongmaeCardHtml(r, apiState) {
+    var g = r.gongmae || {};
+    var meta = [];
+    if (r.court) meta.push(esc(r.court));
+    if (g.bidTbd) meta.push("입찰일정 미정");
+    else if (g.bidStart || g.bidEnd) meta.push("입찰 " + esc(g.bidStart || "") + (g.bidEnd ? " ~ " + esc(g.bidEnd) : ""));
+    if (g.bidType) meta.push(esc(g.bidType));
+
+    var badge = apiState === "loading"
+      ? '<span class="an-src">온비드 공매정보 조회 중</span>'
+      : '<span class="an-src is-live">온비드 공매정보 · 국토부 실거래 연동' +
+        (r.updatedAt ? " · " + esc(r.updatedAt) + " 기준" : "") + "</span>";
+
+    var srcLinks = (g.onbidUrl ? '<a href="' + esc(g.onbidUrl) + '" target="_blank" rel="noopener">온비드 원문</a>' : "") +
+      LINKS.map(function (l) {
+        return '<a href="' + l.href + '" target="_blank" rel="noopener">' + esc(l.name) + "</a>";
+      }).join("");
+
+    return '<article class="an-card" id="anCard">' +
+      '<header class="an-card__head">' +
+        '<div class="an-card__tags">' +
+          '<span class="an-case">' + esc(r.caseNo) + "</span>" +
+          (r.status ? '<span class="an-status">' + esc(r.status) + "</span>" : "") +
+        "</div>" +
+        "<h2>" + esc(r.name || "공매 물건") + "</h2>" +
+        '<p class="an-meta">' + meta.join(" · ") + "</p>" +
+        badge +
+      "</header>" +
+      gongmaeRows(r) +
+      '<div class="an-savebar">' +
+        '<button class="an-save" type="button" id="anSaveBtn">📌 관심물건 저장</button>' +
+        '<span class="an-savebar__hint">메모·입찰가와 함께<br>이 기기에 저장</span>' +
+      "</div>" +
+      '<footer class="an-card__foot">' +
+        '<button class="an-share" type="button" id="anShareBtn">' +
+          '<svg aria-hidden="true"><use href="#i-ext"/></svg>분석 내용 공유하기</button>' +
+        '<button class="an-copy" type="button" id="anCopyBtn">텍스트 복사</button>' +
+      "</footer>" +
+      '<div class="an-srclinks">' + srcLinks + "</div>" +
+    "</article>";
+  }
+
+  /* 공매 카드 공유·복사 문장 */
+  function gongmaeText(r) {
+    var g = r.gongmae || {};
+    var L = [];
+    L.push("[즐부 물건분석 · 온비드 공매] " + r.caseNo + (g.propertyType ? " · " + g.propertyType : ""));
+    if (r.name) L.push(r.name);
+    if (g.bidTbd) L.push("입찰일정 미정");
+    else if (g.bidStart || g.bidEnd) L.push("입찰 " + (g.bidStart || "") + (g.bidEnd ? " ~ " + g.bidEnd : "") + (r.status ? " · " + r.status : ""));
+    else if (r.status) L.push(r.status);
+    L.push("");
+
+    L.push("1. 소재지 · 물건");
+    L.push(" · " + (r.address.lot || "확인 필요") + (r.address.building ? " " + r.address.building : ""));
+    if (r.address.area) L.push(" · 면적 " + r.address.area);
+    if (r.address.road) L.push(" · 도로명 " + r.address.road);
+    if (g.usage) L.push(" · 용도 " + g.usage);
+
+    L.push("2. 권리분석 포인트");
+    if (g.bidDeposit) L.push(" · 공매보증금 " + g.bidDeposit + "원");
+    if (g.delivery) L.push(" · 인도·인수 책임 " + g.delivery);
+    if (g.allocationDeadline) L.push(" · 배분요구종기 " + g.allocationDeadline);
+    if (g.occupation) L.push(" · 점유 " + g.occupation);
+    if (g.share === "Y") L.push(" · 지분 물건 — 단독 처분 제한");
+    L.push(" · " + (r.rights.baseNote || "공매재산명세서 확인"));
+
+    L.push("3. 감정가 · 최저입찰가");
+    L.push(" · 감정가 " + (r.appraisal.value ? won(r.appraisal.value) : "확인 중"));
+    L.push(" · 최저입찰가 " + (r.appraisal.minPrice ? won(r.appraisal.minPrice) + (r.appraisal.rate ? " (" + r.appraisal.rate + ")" : "") : "확인 중"));
+    if (Number(g.failedCount) > 0) L.push(" · 유찰 " + g.failedCount + "회" + (Number(g.round) ? " · " + g.round + "회차" : ""));
+
+    L.push("4. 국토부 최근 실거래가");
+    var trades = pickTrades(r);
+    if (trades.length) {
+      trades.slice(0, 3).forEach(function (t) {
+        L.push(" · " + won(t.price) + " (" + tradeDateLabel(t.date) + (t.area ? " · " + t.area : "") + ")");
+      });
+    } else {
+      L.push(" · " + (r.source === "api" ? "국토부 아파트 실거래에 같은 단지 계약이 없습니다" : "API 연결 중"));
+    }
+
+    L.push("5. 최근 1년 거래량");
+    if (r.volume && r.volume.total) L.push(" · " + r.volume.total + "건" + (r.volume.avg ? " (월평균 " + r.volume.avg.toFixed(1) + "건)" : ""));
+    else L.push(" · 같은 단지 최근 12개월 거래 없음");
+
+    L.push("6. 주변 50km 비슷한 매물 평균가");
+    L.push(" · " + (r.nearby && r.nearby.avg ? won(r.nearby.avg) + (r.nearby.count ? " (표본 " + Number(r.nearby.count).toLocaleString() + "건)" : "") : "API 연결 중"));
+    L.push(" · 비교 범위 " + ((r.nearby && r.nearby.scope) || "같은 시·도"));
+
+    L.push("7. 주변 거래량 6개월 평균");
+    L.push(" · " + (r.nearbyVolume && r.nearbyVolume.avg ? "월 " + r.nearbyVolume.avg + "건" : "API 연결 중"));
+
+    L.push("8. 공매 특이사항");
+    (r.registry || []).forEach(function (t) { L.push(" · " + t); });
+    L.push("");
+    L.push("※ 온비드 공고문과 공매재산명세서를 입찰 전에 꼭 원문으로 확인하세요.");
+    if (g.onbidUrl) L.push("온비드 원문 · " + g.onbidUrl);
+    L.push("출처 · 즐부 허브 물건분석 " + SHARE_URL);
+    return L.join("\n");
+  }
+
+  /* 경매 ↔ 공매 화면 전환 */
+  function setMode(mode) {
+    var m = mode === "gongmae" ? "gongmae" : "auction";
+    if (state.mode === m) return;
+    state.mode = m;
+    Array.prototype.forEach.call(modeBtns, function (b) {
+      var on = b.getAttribute("data-an-mode") === m;
+      if (on) b.classList.add("is-on"); else b.classList.remove("is-on");
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var isGm = m === "gongmae";
+    if (mainLabel) mainLabel.textContent = isGm ? "공매 물건관리번호 또는 주소·물건명" : "타경번호";
+    if (goBtn) goBtn.textContent = isGm ? "공매 검색" : "분석하기";
+    if (input) {
+      input.value = "";
+      input.placeholder = isGm ? "예: 송파구 아파트 · 2024-0100-008372" : "예: 2025타경6271";
+    }
+    if (hintEl) {
+      hintEl.innerHTML = isGm
+        ? "주소·물건명 일부로 찾습니다 — 송파구 · 송파구 아파트 · 창천동 근린생활시설<br><b>물건관리번호</b>(예: 2024-0100-008372)를 넣으면 그 물건을 바로 분석합니다."
+        : "‘타경’을 빼고 숫자만 넣어도 됩니다 — 2025타경6271 · 2025-6271 · 2025타 6271 · 6271<br>물건이 여러 개인 사건은 뒤에 물건번호를 붙여도 됩니다 — 2024타경6934-2 · 2024타경6934 물건2";
+    }
+    if (itemWrap) itemWrap.hidden = isGm;
+    if (courtWrap) courtWrap.hidden = isGm;
+    if (quickTitle) quickTitle.hidden = isGm;
+    if (chipsEl) { chipsEl.hidden = isGm; }
+    if (gmEl) { gmEl.hidden = true; gmEl.innerHTML = ""; }
+    if (itemsEl) { itemsEl.hidden = true; itemsEl.innerHTML = ""; }
+    if (resultEl) resultEl.innerHTML = "";
+    state.report = null;
+    state.text = "";
+    state.unknown = false;
+    msg("");
+    syncSaveBtn();
+    track("analyze_mode", { mode: m });
+  }
+
+  if (modeBtns && modeBtns.length) {
+    Array.prototype.forEach.call(modeBtns, function (b) {
+      b.addEventListener("click", function () {
+        setMode(b.getAttribute("data-an-mode"));
+      });
+    });
+  }
+
+  if (gmEl) {
+    gmEl.addEventListener("click", function (ev) {
+      var t = ev.target;
+      while (t && t !== gmEl && !(t.getAttribute && t.getAttribute("data-gm-no"))) t = t.parentNode;
+      if (!t || t === gmEl) return;
+      var no = t.getAttribute("data-gm-no");
+      if (!no) return;
+      var found = null;
+      gm.items.forEach(function (it) { if (it && it.cltrMngNo === no) found = it; });
+      gmOpen(found || { cltrMngNo: no, pbctCdtnNo: t.getAttribute("data-gm-cdtn") || "" });
+    });
+  }
+
+  /* ------------------------------------------------------------
      빠른 선택 칩
      ------------------------------------------------------------ */
   function buildChips() {
@@ -1848,16 +2291,20 @@
       ev.preventDefault();
       var v = input ? input.value : "";
       if (!String(v).trim()) {
-        msg("타경번호를 입력해 주세요. 예: 2025타경6271");
+        msg(state.mode === "gongmae"
+          ? "공매 물건관리번호나 주소·물건명을 입력해 주세요. 예: 송파구 아파트 · 2024-0100-008372"
+          : "타경번호를 입력해 주세요. 예: 2025타경6271");
         if (input) input.focus();
         return;
       }
-      run(v);
+      if (state.mode === "gongmae") gmSearch(v);
+      else run(v);
     });
   }
 
   if (courtSel) {
     courtSel.addEventListener("change", function () {
+      if (state.mode !== "auction") return;
       if (input && input.value.trim()) run(input.value);
     });
   }
@@ -1870,6 +2317,12 @@
       if (chipsEl) {
         Array.prototype.forEach.call(chipsEl.children, function (c) { c.classList.remove("is-active"); });
       }
+      /* 공매: 앞서 띄운 검색 목록은 다른 검색어와 섞이지 않게 지웁니다 */
+      if (state.mode === "gongmae" && gmEl && !gmEl.hidden) {
+        gmEl.hidden = true;
+        gmEl.innerHTML = "";
+        gm.items = [];
+      }
     });
   }
 
@@ -1877,6 +2330,7 @@
     itemNoInput.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter") {
         ev.preventDefault();
+        if (state.mode !== "auction") return;
         if (input && String(input.value || "").trim()) run(input.value);
       }
     });
@@ -1922,6 +2376,7 @@
     var caseNo = el.getAttribute("data-analyze-case");
     if (!caseNo) return;
     ev.preventDefault();
+    setMode("auction");
     var tabBtn = document.querySelector('.tabbar [data-tab="analyze"]') ||
       document.querySelector('[data-tab="analyze"]');
     if (tabBtn) tabBtn.click();
@@ -2002,7 +2457,7 @@
     var rt = r.rights || {};
     var rights = [];
     if (rt.deposit) rights.push("보증금 " + rt.deposit + (rt.assume ? " (" + rt.assume + ")" : ""));
-    if (rt.base) rights.push("말소기준권리 " + rt.base);
+    if (rt.base) rights.push((r.kind === "gongmae" ? "공매 구분 " : "말소기준권리 ") + rt.base);
     if (r.registry && r.registry.length) {
       rights.push(r.registry.slice(0, 2).map(registryLabel).join(" / "));
     }
@@ -2223,6 +2678,12 @@
   /* 앱 곳곳에서 바로 열 수 있게 */
   window.ZLBU_ANALYZE = {
     run: function (caseNo, o) { run(caseNo, o); },
+    runGongmae: function (q) { setMode("gongmae"); gmSearch(q); },
+    openGongmae: function (cltrMngNo, pbctCdtnNo) {
+      setMode("gongmae");
+      gmOpen({ cltrMngNo: String(cltrMngNo || ""), pbctCdtnNo: String(pbctCdtnNo || "") });
+    },
+    mode: function () { return state.mode; },
     shareText: function () { return state.text; },
     askText: function () { return askBuildText(); },
     getState: function () { return { apiState: state.apiState, meta: state.meta, report: state.report }; },
