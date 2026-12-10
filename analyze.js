@@ -2196,7 +2196,9 @@
     L.push("");
 
     L.push("1. 소재지 · 물건");
-    L.push(" · " + (r.address.lot || "확인 필요") + (r.address.building ? " " + r.address.building : ""));
+    var gmBuilding = r.address.building || "";
+    if (gmBuilding && r.address.lot && r.address.lot.indexOf(gmBuilding) !== -1) gmBuilding = "";
+    L.push(" · " + (r.address.lot || "확인 필요") + (gmBuilding ? " " + gmBuilding : ""));
     if (r.address.area) L.push(" · 면적 " + r.address.area);
     if (r.address.road) L.push(" · 도로명 " + r.address.road);
     if (g.usage) L.push(" · 용도 " + g.usage);
@@ -2497,8 +2499,9 @@
           " (" + tradeDateLabel(tr[0].date) + (tr[0].area ? ", " + tr[0].area : "") + ")");
       }
     }
-    var kbText = (kb && kb.text) || r.kbNote || "";
+    var kbText = (kb && kb.text) || "";
     if (kbText) market.push("KB시세 " + kbText);
+    else if (r.kbNote) market.push(r.kbNote);
     out.market = market.join(" · ");
 
     var rt = r.rights || {};
