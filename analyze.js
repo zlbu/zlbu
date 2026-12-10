@@ -2094,10 +2094,15 @@
     if (building && r.address.lot && r.address.lot.indexOf(building) !== -1) building = "";
     var addrValue = '<b>' + esc(r.address.lot || r.address.road || "소재지 확인 필요") + "</b>" +
       (building ? ' <span class="an-dim">' + esc(building) + "</span>" : "");
-    var addrSub = (r.address.area && String(r.address.area).indexOf("㎡") !== -1 ? "면적 " + esc(r.address.area) + "<br>" : "") +
+    var addrSub =
+      (g.bldSqms || g.landSqms
+        ? "면적 " + (g.landSqms ? "토지 " + esc(g.landSqms) + "㎡" : "") +
+          (g.bldSqms ? (g.landSqms ? " · " : "") + "건물 " + esc(g.bldSqms) + "㎡" : "") + "<br>"
+        : r.address.area && String(r.address.area).indexOf("㎡") !== -1
+        ? "면적 " + esc(r.address.area) + "<br>"
+        : "") +
       "도로명 " + (r.address.road ? esc(r.address.road) : pendingHtml("확인 중 · 온비드 공고문 기준")) +
-      (g.usage ? " · 용도 " + esc(g.usage) : "") +
-      (g.landSqms ? "<br>토지 " + esc(g.landSqms) + "㎡" + (g.bldSqms ? " · 건물 " + esc(g.bldSqms) + "㎡" : "") : "");
+      (g.usage ? " · 용도 " + esc(g.usage) : "");
     rows.push(rowHtml(1, "소재지 · 물건", addrValue, addrSub));
 
     /* 2. 권리분석 포인트 — 공매는 배분요구종기·인수 책임·점유관계가 핵심 */
