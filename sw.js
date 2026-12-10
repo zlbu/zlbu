@@ -1,5 +1,5 @@
 /* 즐부 허브 서비스 워커 — 셸은 캐시, 문서는 네트워크 우선 */
-const VERSION = "zlbu-hub-v2.6.21";
+const VERSION = "zlbu-hub-v2.6.22";
 
 const SHELL = [
   "./",
@@ -8,12 +8,12 @@ const SHELL = [
   "./interior.html",
   "./books.html",
   "./support.html",
-  "./styles.css?v=275",
+  "./styles.css?v=276",
   "./app.js?v=260",
   "./videos.js",
   "./auctions.js?v=259",
   "./auction.js",
-  "./analyze.js?v=13",
+  "./analyze.js?v=14",
   "./loan.js?v=19",
   "./interior.js?v=4",
   "./subpage.js?v=4",

@@ -1262,6 +1262,9 @@
         detail: { report: r, unknown: !!o.unknown, loading: !!o.loading, text: state.text }
       }));
     } catch (e) {}
+
+    /* 다음 단계 ‘선생님께 이 물건 질문하기’ 칸도 같은 물건으로 채웁니다 */
+    if (!o.loading && !o.unknown && r) askSync(r);
   }
 
   function itemNoFromField() {
@@ -1928,16 +1931,283 @@
     setTimeout(function () { run(caseNo); }, 60);
   }, true);
 
+  /* ------------------------------------------------------------
+     선생님께 이 물건 질문하기 — 다음 단계 세 번째 카드
+     · 분석한 물건(report)의 사건번호·주소·면적·가격·시세·권리를 칸에 그대로 채운다
+     · 질문과 합쳐 보낼 문장을 실시간으로 만들고 [공유하기]·[복사]
+     · 공유 시트가 없거나 막히는 WebView·인앱 브라우저에서는 클립보드 복사 + 안내
+     ------------------------------------------------------------ */
+  var ASK_EMPTY_Q = "(여기에 질문이 들어갑니다)";
+  var ask = { el: null, edited: false, caseKey: "" };
+
+  /* 126000000 → 1억 2,600만 원 · '2,240만' 같은 표기는 그대로 살린다 */
+  function askPrice(v) {
+    var s = String(priceLabel(v) || "").replace(/\s*원$/, "");
+    return s ? s + " 원" : "";
+  }
+
+  function askFromReport(r) {
+    var out = { caseNo: "", addr: "", area: "", price: "", market: "", rights: "" };
+    if (!r) return out;
+    var court = String(r.court || "").trim();
+    var caseNo = String(r.caseNo || "").trim();
+    if (Number(r.itemCount) > 1) caseNo += " 물건 " + (Number(r.objNo) || 1) + "/" + r.itemCount;
+    if (court) caseNo += (caseNo ? " · " : "") + court;
+    out.caseNo = caseNo;
+
+    var name = [String(r.name || "").trim(), String(r.dong || "").trim()].filter(Boolean).join(" ");
+    var lot = String((r.address && (r.address.lot || r.address.road)) || "").trim();
+    /* 주소에 단지명이 이미 들어 있으면 이름을 또 붙이지 않는다 */
+    out.addr = (name && lot.replace(/\s/g, "").indexOf(name.replace(/\s/g, "")) === -1)
+      ? [name, lot].filter(Boolean).join(" · ")
+      : (lot || name);
+
+    var kb = r.kbPrice || null;
+    if (kb && Number(kb.areaM2) > 0) {
+      out.area = "전용 " + Number(kb.areaM2).toFixed(2) + "㎡ (" +
+        (Number(kb.areaM2) / 3.305785).toFixed(2) + "평)";
+      if (Number(kb.supplyM2) > 0) out.area += " · 공급 " + Number(kb.supplyM2).toFixed(2) + "㎡";
+    } else if (r.address && r.address.area) {
+      out.area = String(r.address.area);
+    }
+
+    var price = [];
+    if (r.appraisal && r.appraisal.value) price.push("감정가 " + askPrice(r.appraisal.value));
+    if (r.appraisal && r.appraisal.minPrice) {
+      price.push("최저가 " + askPrice(r.appraisal.minPrice) +
+        (r.appraisal.rate ? " (" + r.appraisal.rate + ")" : ""));
+    }
+    out.price = price.join(" · ");
+
+    var market = [];
+    var t3 = r.trades3m;
+    if (t3 && (t3.count || t3.avg)) {
+      market.push(!t3.count
+        ? "최근 3개월 실거래 없음"
+        : (String(t3.min) === String(t3.max)
+          ? "최근 3개월 실거래 " + t3.count + "건 " + t3.min
+          : "최근 3개월 실거래 " + t3.count + "건 " + t3.min + "~" + t3.max));
+    } else {
+      var tr = pickTrades(r);
+      if (tr.length) {
+        market.push("최근 실거래 " + askPrice(tr[0].price) +
+          " (" + tradeDateLabel(tr[0].date) + (tr[0].area ? ", " + tr[0].area : "") + ")");
+      }
+    }
+    var kbText = (kb && kb.text) || r.kbNote || "";
+    if (kbText) market.push("KB시세 " + kbText);
+    out.market = market.join(" · ");
+
+    var rt = r.rights || {};
+    var rights = [];
+    if (rt.deposit) rights.push("보증금 " + rt.deposit + (rt.assume ? " (" + rt.assume + ")" : ""));
+    if (rt.base) rights.push("말소기준권리 " + rt.base);
+    if (r.registry && r.registry.length) {
+      rights.push(r.registry.slice(0, 2).map(registryLabel).join(" / "));
+    }
+    out.rights = rights.join(" · ");
+    return out;
+  }
+
+  function askRead() {
+    var e = ask.el;
+    return {
+      caseNo: e.caseNo ? e.caseNo.value.trim() : "",
+      addr: e.addr ? e.addr.value.trim() : "",
+      area: e.area ? e.area.value.trim() : "",
+      price: e.price ? e.price.value.trim() : "",
+      market: e.market ? e.market.value.trim() : "",
+      rights: e.rights ? e.rights.value.trim() : "",
+      q: e.q ? e.q.value.trim() : ""
+    };
+  }
+
+  function askBuildText() {
+    var v = askRead();
+    var L = ["[즐부 물건분석 · 선생님께 질문]"];
+    var info = [];
+    if (v.caseNo) info.push("· 사건번호 " + v.caseNo);
+    if (v.addr) info.push("· 물건 " + v.addr);
+    if (v.area) info.push("· 면적 " + v.area);
+    if (v.price) info.push("· 가격 " + v.price);
+    if (v.market) info.push("· 시세 " + v.market);
+    if (v.rights) info.push("· 권리 " + v.rights);
+    if (info.length) {
+      L.push("");
+      L.push("[물건 정보]");
+      L = L.concat(info);
+    }
+    L.push("");
+    L.push("[질문]");
+    L.push(v.q || ASK_EMPTY_Q);
+    L.push("");
+    L.push("※ 즐부 허브 물건분석에서 정리했습니다 — " + SHARE_URL);
+    return L.join("\n");
+  }
+
+  function askRender() {
+    if (!ask.el || !ask.el.preview) return;
+    ask.el.preview.textContent = askBuildText();
+    askFit();
+  }
+
+  /* 긴 주소·시세·권리는 두 줄 칸에 가두지 않고 내용만큼 늘려 보여 준다 */
+  function askFit() {
+    [ask.el.addr, ask.el.market, ask.el.rights].forEach(function (el) {
+      if (!el || el.tagName !== "TEXTAREA") return;
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 180) + "px";
+    });
+  }
+
+  function askFill(r) {
+    if (!ask.el) return;
+    var v = askFromReport(r);
+    if (ask.el.caseNo) ask.el.caseNo.value = v.caseNo;
+    if (ask.el.addr) ask.el.addr.value = v.addr;
+    if (ask.el.area) ask.el.area.value = v.area;
+    if (ask.el.price) ask.el.price.value = v.price;
+    if (ask.el.market) ask.el.market.value = v.market;
+    if (ask.el.rights) ask.el.rights.value = v.rights;
+    ask.edited = false;
+    ask.caseKey = String(r.caseNo || "") + "/" + (Number(r.objNo) || 1);
+    askRender();
+  }
+
+  /* 물건분석이 끝날 때마다 — 그 물건 값으로 채운다(직접 고친 값은 같은 물건이면 지킨다) */
+  function askSync(r) {
+    if (!ask.el || !r) return;
+    var key = String(r.caseNo || "") + "/" + (Number(r.objNo) || 1);
+    if (ask.edited && key === ask.caseKey) return;
+    askFill(r);
+  }
+
+  function askOpen() {
+    if (!ask.el) return;
+    var r = state.report;
+    /* 미등록·오류 카드는 물건 값이 아니다 — 사건번호·주소가 있는 분석 결과만 채운다 */
+    var hasProp = !!(r && (r.caseNo || r.name || (r.address && (r.address.lot || r.address.road))));
+    if (!hasProp) r = null;
+    if (r) {
+      if (!ask.edited) askFill(r);
+      ask.el.note.textContent = "분석한 물건 내용이 그대로 들어 있습니다. 필요한 부분만 고쳐 주세요.";
+    } else {
+      if (ask.el.note) ask.el.note.textContent = "아직 분석한 물건이 없습니다. 사건번호와 물건 정보를 직접 적어도 됩니다.";
+    }
+    ask.el.modal.hidden = false;
+    document.body.classList.add("is-ask");
+    askRender();
+    try { ask.el.body.scrollTop = 0; } catch (e) {}
+    track("analyze_ask_open", { case_no: String((r && r.caseNo) || ""), filled: !!r });
+  }
+
+  function askClose() {
+    if (!ask.el || ask.el.modal.hidden) return;
+    ask.el.modal.hidden = true;
+    document.body.classList.remove("is-ask");
+    var btn = document.getElementById("goAsk");
+    if (btn && btn.focus) {
+      try { btn.focus({ preventScroll: true }); } catch (e) { try { btn.focus(); } catch (e2) {} }
+    }
+  }
+
+  function askCopyFallback(text) {
+    copyText(text).then(function (ok) {
+      if (ok) {
+        toast("복사되었어요. 카카오톡에 붙여넣기 하세요", true);
+        track("analyze_ask_share", { method: "copy", ok: true });
+      } else {
+        toast("복사가 막혔어요 — 미리보기를 길게 눌러 복사해 주세요", false);
+        track("analyze_ask_share", { method: "copy", ok: false });
+      }
+    });
+  }
+
+  /* 질문이 비어 있으면 보내지 않고 그 칸으로 안내한다 */
+  function askNeedsQuestion() {
+    var v = askRead();
+    if (v.q) return false;
+    toast("궁금한 점을 한 줄 적어 주세요", false);
+    if (ask.el.q) { try { ask.el.q.focus(); } catch (e) {} }
+    return true;
+  }
+
+  function askShare() {
+    if (!ask.el || askNeedsQuestion()) return;
+    var v = askRead();
+    var text = askBuildText();
+    var title = "즐부 물건분석 · " + (v.caseNo || "물건 질문");
+    var canShare = false;
+    try { canShare = typeof navigator.share === "function"; } catch (e) { canShare = false; }
+    if (canShare) {
+      try {
+        navigator.share({ title: title, text: text }).then(function () {
+          track("analyze_ask_share", { method: "sheet", ok: true });
+        }, function (err) {
+          if (err && err.name === "AbortError") return;
+          askCopyFallback(text);
+        });
+        return;
+      } catch (e) { /* WebView 동기 오류 → 복사로 */ }
+    }
+    askCopyFallback(text);
+  }
+
+  function askCopyOnly() {
+    if (!ask.el || askNeedsQuestion()) return;
+    askCopyFallback(askBuildText());
+    track("analyze_ask_copy", { ok: true });
+  }
+
+  function askInit() {
+    var modal = document.getElementById("askModal");
+    var openBtn = document.getElementById("goAsk");
+    if (!modal || !openBtn) return;
+    ask.el = {
+      modal: modal,
+      body: modal.querySelector(".askModal__body"),
+      note: document.getElementById("askNote"),
+      caseNo: document.getElementById("askCaseNo"),
+      addr: document.getElementById("askAddr"),
+      area: document.getElementById("askArea"),
+      price: document.getElementById("askPrice"),
+      market: document.getElementById("askMarket"),
+      rights: document.getElementById("askRights"),
+      q: document.getElementById("askQuestion"),
+      preview: document.getElementById("askPreview"),
+      share: document.getElementById("askShare"),
+      copy: document.getElementById("askCopy")
+    };
+    [ask.el.caseNo, ask.el.addr, ask.el.area, ask.el.price, ask.el.market, ask.el.rights]
+      .forEach(function (el) {
+        if (!el) return;
+        el.addEventListener("input", function () { ask.edited = true; askRender(); });
+      });
+    if (ask.el.q) ask.el.q.addEventListener("input", askRender);
+    openBtn.addEventListener("click", askOpen);
+    Array.prototype.forEach.call(modal.querySelectorAll("[data-ask-close]"), function (el) {
+      el.addEventListener("click", askClose);
+    });
+    if (ask.el.share) ask.el.share.addEventListener("click", askShare);
+    if (ask.el.copy) ask.el.copy.addEventListener("click", askCopyOnly);
+    document.addEventListener("keydown", function (e) {
+      if ((e.key === "Escape" || e.keyCode === 27) && ask.el && !ask.el.modal.hidden) askClose();
+    });
+    askRender();
+  }
+
   fillCourts();
   buildChips();
   setSavedOpen(savedOpen);
   renderSaved();
   syncSaveBtn();
+  askInit();
 
   /* 앱 곳곳에서 바로 열 수 있게 */
   window.ZLBU_ANALYZE = {
     run: function (caseNo, o) { run(caseNo, o); },
     shareText: function () { return state.text; },
+    askText: function () { return askBuildText(); },
     getState: function () { return { apiState: state.apiState, meta: state.meta, report: state.report }; },
     apiBase: API_BASE
   };

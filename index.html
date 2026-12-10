@@ -62,7 +62,7 @@
 <meta name="twitter:description" content="수익률계산, 대출상담사, 인테리어 자동 연결, 물건 추천·물건분석 자동화 툴입니다. 편하게 쓰세요. 홈 화면에 설치하기 누르시면 됩니다.">
 <meta name="twitter:image" content="https://zlbu.github.io/zlbu/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=275">
+<link rel="stylesheet" href="styles.css?v=276">
 <link rel="stylesheet" href="deed.css?v=233">
 </head>
 <body>
@@ -201,7 +201,7 @@
 
         <div id="anResult" class="an-result" aria-live="polite"></div>
 
-        <!-- ================= 다음 단계 : 대출상담사 연결 · 인테리어 연결 (독립 페이지) ================= -->
+        <!-- ================= 다음 단계 : 대출상담사 연결 · 인테리어 연결 (독립 페이지) · 선생님께 질문 ================= -->
         <div class="an-next" id="anNext">
           <p class="an-next__title">다음 단계</p>
           <a class="auc-cta" id="goLoan" href="loan.html">
@@ -212,6 +212,10 @@
             <span><b>인테리어 연결로 이어서</b><small>물건지 주소·면적으로 지역 업체 한 곳을 골라 드립니다</small></span>
             <svg aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
+          <button class="auc-cta auc-cta--ask" id="goAsk" type="button" aria-haspopup="dialog" aria-controls="askModal">
+            <span><b>선생님께 이 물건 질문하기</b><small>분석한 물건 내용과 질문을 정리해 카톡 등으로 바로 공유</small></span>
+            <svg aria-hidden="true"><use href="#i-chat"/></svg>
+          </button>
         </div>
 
         <p class="fineprint">앱에 등록된 매각물건명세서·거래 확인값으로 정리한 참고 자료입니다. 말소기준권리·등기부·미납관리비는 입찰 전 대법원 경매정보와 인터넷등기소에서 원문을 꼭 확인하세요. 이 화면은 교육용 정보이며 법률 자문이 아닙니다.</p>
@@ -1220,11 +1224,70 @@
   </div>
 </div>
 
+<!-- ================= 선생님께 이 물건 질문하기 =================
+     물건분석 결과를 그대로 채우고, 고친 값 + 질문을 한 장으로 만들어
+     [공유하기](navigator.share) 또는 [복사]로 카톡·문자 어디든 보낸다. -->
+<div class="askModal" id="askModal" hidden>
+  <div class="askModal__scrim" data-ask-close></div>
+  <div class="askModal__box" role="dialog" aria-modal="true" aria-labelledby="askModalTitle">
+    <header class="askModal__head">
+      <div class="askModal__title">
+        <p>다음 단계 · 질문 정리</p>
+        <h2 id="askModalTitle">선생님께 이 물건 질문하기</h2>
+      </div>
+      <button class="askModal__x" type="button" aria-label="닫기" data-ask-close>✕</button>
+    </header>
+    <div class="askModal__body">
+      <p class="askModal__note" id="askNote">분석한 물건 내용이 그대로 들어 있습니다. 필요한 부분만 고쳐 주세요.</p>
+      <div class="askFields">
+        <label class="askField" for="askCaseNo">
+          <span>사건번호</span>
+          <input id="askCaseNo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 2025타경1234 · 서울동부지법">
+        </label>
+        <label class="askField" for="askAddr">
+          <span>물건명 · 주소</span>
+          <textarea id="askAddr" class="askField__multi" rows="2" spellcheck="false" placeholder="예: ○○아파트 101동 1001호 · 서울 송파구 ○○동"></textarea>
+        </label>
+        <label class="askField" for="askArea">
+          <span>전용면적</span>
+          <input id="askArea" type="text" autocomplete="off" spellcheck="false" placeholder="예: 전용 59.89㎡ (18.12평)">
+        </label>
+        <label class="askField" for="askPrice">
+          <span>감정가 · 최저가</span>
+          <input id="askPrice" type="text" autocomplete="off" spellcheck="false" placeholder="예: 감정가 3억 원 · 최저가 2억 1,000만 원 (70%)">
+        </label>
+        <label class="askField" for="askMarket">
+          <span>실거래 · KB시세</span>
+          <textarea id="askMarket" class="askField__multi" rows="2" spellcheck="false" placeholder="예: 실거래 2억 9,000만 원 · KB시세 3억 500만 원"></textarea>
+        </label>
+        <label class="askField" for="askRights">
+          <span>주요 권리 · 메모</span>
+          <textarea id="askRights" class="askField__multi" rows="2" spellcheck="false" placeholder="예: 보증금 5,000만 원 · 말소기준권리 근저당"></textarea>
+        </label>
+      </div>
+      <label class="askField askField--q" for="askQuestion">
+        <span>질문</span>
+        <textarea id="askQuestion" rows="4" spellcheck="false" placeholder="예: 이 물건은 임차인 보증금을 제가 인수해야 하나요? 낙찰 받으면 바로 임대를 놓을 수 있을까요?"></textarea>
+      </label>
+      <div class="askPreview">
+        <p class="askPreview__t">보낼 내용 미리보기</p>
+        <pre class="askPreview__body" id="askPreview"></pre>
+      </div>
+    </div>
+    <footer class="askModal__foot">
+      <button class="btn btn--primary askModal__share" id="askShare" type="button">
+        <svg aria-hidden="true"><use href="#i-kakao"/></svg>공유하기
+      </button>
+      <button class="btn btn--ghost askModal__copy" id="askCopy" type="button">복사</button>
+    </footer>
+  </div>
+</div>
+
 <script src="videos.js" defer></script>
 <script src="auctions.js?v=260" defer></script>
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
-<script src="analyze.js?v=13" defer></script>
+<script src="analyze.js?v=14" defer></script>
 <script src="auction.js?v=251" defer></script>
 <script src="app.js?v=260" defer></script>
 <script src="tools.js?v=254" defer></script>
