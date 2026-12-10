@@ -1859,7 +1859,7 @@
   var GM_HOME = "https://www.onbid.co.kr/";
   var GM_API_LIST = "https://www.data.go.kr/data/15157207/openapi.do";
   var GM_API_DETAIL = "https://www.data.go.kr/data/15157247/openapi.do";
-  var gm = { items: [], total: 0, query: "", loading: false, pbctCdtnNo: "" };
+  var gm = { items: [], total: 0, query: "", loading: false, pbctCdtnNo: "", page: 1, pvct: "", prpt: "" };
 
   function gmFetch(url, body) {
     var opts = { headers: { Accept: "application/json" }, cache: "no-store" };
@@ -1954,23 +1954,27 @@
       "</button>";
   }
 
-  function renderGmList(items, total, query) {
+  function renderGmList(items, total, query, append) {
     if (!gmEl) return;
     items = items || [];
-    gm.items = items;
-    gm.total = Number(total) || items.length;
-    if (!items.length) {
+    gm.items = append ? gm.items.concat(items) : items.slice();
+    gm.total = Number(total) || gm.items.length;
+    if (!gm.items.length) {
       gmEl.hidden = true;
       gmEl.innerHTML = "";
       return;
     }
-    var html = '<p class="an-gm__t">‘' + esc(query) + "’ 공매 물건 <b>" + items.length + "</b>건" +
-      (gm.total > items.length ? ' <span class="an-dim">· 전체 ' + Number(gm.total).toLocaleString() + "건 중</span>" : "") +
+    var html = '<p class="an-gm__t">‘' + esc(query) + "’ 공매 물건 <b>" + gm.items.length + "</b>건" +
+      (gm.total > gm.items.length ? ' <span class="an-dim">· 전체 ' + Number(gm.total).toLocaleString() + "건 중</span>" : "") +
       ' <span class="an-dim">— 누르면 물건분석</span></p><div class="an-gm__list">';
-    items.forEach(function (it) {
+    gm.items.forEach(function (it) {
       html += gmItemHtml(it);
     });
     html += "</div>";
+    if (gm.total > gm.items.length) {
+      html += '<button type="button" class="an-gm__more" id="anGmMore"' + (gm.loading ? " disabled" : "") +
+        ">더 보기 · " + gm.items.length + " / " + Number(gm.total).toLocaleString() + "건</button>";
+    }
     gmEl.innerHTML = html;
     gmEl.hidden = false;
   }
@@ -1996,6 +2000,9 @@
     msg("");
     gm.query = q;
     gm.loading = true;
+    gm.page = 1;
+    gm.pvct = "";
+    gm.prpt = "";
     renderGmList([], 0, q);
     state.report = null;
     state.text = "";
@@ -2010,6 +2017,8 @@
         if (!json || json.ok === false) { gmFail(json); return; }
         var items = json.items || [];
         if (!items.length) { gmEmpty(json); return; }
+        gm.pvct = json.pvctTrgtYn || "";
+        gm.prpt = json.prptDivCd || "";
         if (items.length === 1) { gmOpen(items[0]); return; }
         renderGmList(items, json.total || items.length, q);
         resultEl.innerHTML = gmNoticeCard("검색 결과", "물건을 골라 주세요",
@@ -2017,6 +2026,39 @@
         track("gongmae_search_ok", { q: q, n: items.length });
       })
       .catch(function () { gm.loading = false; gmFail(null, true); });
+  }
+
+  /* 같은 검색어의 다음 페이지 — 한 번에 20건씩 */
+  function gmMore() {
+    if (gm.loading || !gm.query) return;
+    if (gm.items.length >= gm.total) return;
+    gm.loading = true;
+    gm.page += 1;
+    var btn = document.getElementById("anGmMore");
+    if (btn) { btn.disabled = true; btn.textContent = "불러오는 중…"; }
+    var url = API_BASE + "/api/analyze?kind=gongmae&q=" + encodeURIComponent(gm.query) +
+      "&numOfRows=20&pageNo=" + gm.page +
+      (gm.pvct ? "&pvctTrgtYn=" + encodeURIComponent(gm.pvct) : "") +
+      (gm.prpt ? "&prptDivCd=" + encodeURIComponent(gm.prpt) : "");
+    gmFetch(url).then(function (json) {
+      gm.loading = false;
+      if (!json || json.ok === false) {
+        gm.page -= 1;
+        if (btn) { btn.disabled = false; btn.textContent = "더 보기 다시 시도"; }
+        return;
+      }
+      var items = json.items || [];
+      if (!items.length) {
+        gm.total = gm.items.length;
+        renderGmList(gm.items, gm.total, gm.query, false);
+        return;
+      }
+      renderGmList(items, json.total || gm.total, gm.query, true);
+    }, function () {
+      gm.loading = false;
+      gm.page -= 1;
+      if (btn) { btn.disabled = false; btn.textContent = "더 보기 다시 시도"; }
+    });
   }
 
   function gmOpen(it) {
@@ -2247,6 +2289,7 @@
   if (gmEl) {
     gmEl.addEventListener("click", function (ev) {
       var t = ev.target;
+      if (t && t.id === "anGmMore") { gmMore(); return; }
       while (t && t !== gmEl && !(t.getAttribute && t.getAttribute("data-gm-no"))) t = t.parentNode;
       if (!t || t === gmEl) return;
       var no = t.getAttribute("data-gm-no");
