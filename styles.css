@@ -3643,8 +3643,15 @@ body.is-ask { overflow: hidden; }
   -webkit-user-select: text;
   user-select: text;
 }
-/* 패널을 열어 둔 동안에도 토스트(복사 안내)가 패널 위에 보이도록 */
-body.is-ask .toast { z-index: 130; }
+/* 패널을 열어 둔 동안에도 토스트(복사 안내)가 패널 위에서 또렷하게 보이도록 */
+body.is-ask .toast {
+  z-index: 130;
+  bottom: calc(152px + env(safe-area-inset-bottom, 0px));
+  background: rgba(12, 21, 36, 0.99);
+  border-color: rgba(111, 206, 158, 0.75);
+  color: #e8fff2;
+  box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 1);
+}
 .askModal__foot {
   display: flex;
   gap: 8px;
