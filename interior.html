@@ -7,8 +7,14 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied'
+  });
   gtag('js', new Date());
-  gtag('config', 'G-GEZ2Y9KWJ4');
+  gtag('config', 'G-GEZ2Y9KWJ4', { 'anonymize_ip': true });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>인테리어 연결 — 물건지 인테리어 업체 한 곳 | 즐부</title>

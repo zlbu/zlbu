@@ -3,6 +3,7 @@
    ------------------------------------------------------------
    1) 신청인
       · 이름 / 생년월일 / 결혼 연차 — 직접 입력, 이 기기에만 저장(localStorage)
+        저장된 입력값은 24시간이 지나면 자동으로 삭제됩니다.
    2) 대상 물건
       · 타경번호 또는 주소를 넣고 [공공데이터 불러오기]
         → /api/property (국토부 실거래 + KB부동산 KB시세 + 대법원 경매정보)
@@ -19,6 +20,7 @@
 
   var API_BASE = String(window.ZLBU_ANALYZE_API || "").replace(/\/+$/, "");
   var STORE_KEY = "zlbu_loan_consult_v1";
+  var LOAN_TTL_MS = 24 * 60 * 60 * 1000; /* 24시간 뒤 자동 삭제 */
   var MONEY = ["income", "withholding", "credit", "mortgage", "asset"];
   var TEXT_FIELDS = ["name", "birth", "marriage", "area", "basic", "trades3m", "kb"];
 
@@ -282,6 +284,7 @@
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
+        savedAt: Date.now(),
         name: state.name,
         birth: state.birth,
         marriage: state.marriage,
@@ -312,6 +315,19 @@
     var d = null;
     try { d = JSON.parse(raw); } catch (e) { return; }
     if (!d || typeof d !== "object") return;
+
+    /* 24시간 자동 삭제: 저장 시각이 없거나(구버전 데이터) 24시간이 지났으면 삭제하고 불러오지 않는다 */
+    if (typeof d.savedAt !== "number" || Date.now() - d.savedAt > LOAN_TTL_MS) {
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      return;
+    }
+    /* 페이지가 24시간 넘게 열려 있는 경우에도 저장 시각이 되면 저장본을 지운다 */
+    try {
+      clearTimeout(load.__expiryTimer);
+      load.__expiryTimer = setTimeout(function () {
+        try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      }, LOAN_TTL_MS - (Date.now() - d.savedAt));
+    } catch (e) {}
 
     TEXT_FIELDS.concat(["propQuery"]).forEach(function (k) {
       if (typeof d[k] === "string") state[k] = d[k].slice(0, 300);
