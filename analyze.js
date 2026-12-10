@@ -2102,17 +2102,20 @@
 
     /* 2. 권리분석 포인트 — 공매는 배분요구종기·인수 책임·점유관계가 핵심 */
     var tags = [];
-    if (g.bidDeposit) tags.push('<em class="an-tag">공매보증금 ' + esc(g.bidDeposit) + "원</em>");
+    if (r.rights.deposit) tags.push('<em class="an-tag">점유 보증금 ' + esc(r.rights.deposit) + "</em>");
     if (g.delivery) tags.push('<em class="an-tag is-warn">인도·인수 ' + esc(g.delivery) + "</em>");
     if (g.share === "Y") tags.push('<em class="an-tag is-warn">지분 물건</em>');
     var rightsValue = tags.length ? '<span class="an-pair">' + tags.join("") + "</span>" : pendingHtml("공매재산명세서 확인");
-    var rightsSub = esc(r.rights.baseNote || "") +
+    var rightsSub =
+      (r.rights.depositNote ? esc(r.rights.depositNote) : "") +
       (g.allocationDeadline
         ? "<br>배분요구종기 <b>" + esc(g.allocationDeadline) + "</b> — 이 날짜까지 배분요구해야 배당 대상에 들어갑니다"
         : "") +
       (g.occupation ? "<br>점유 " + esc(g.occupation) : "") +
-      (g.allocation ? "<br>배분요구 " + esc(g.allocation) : "") +
-      "<br>" + esc(r.rights.depositNote || "");
+      (r.rights.bidDeposit
+        ? "<br>공매보증금 <b>" + esc(r.rights.bidDeposit) + "</b> · " + esc(r.rights.bidDepositNote || "입찰할 때 내는 돈·임차인 보증금이 아닙니다")
+        : "") +
+      (r.rights.baseNote ? "<br>" + esc(r.rights.baseNote) : "");
     rows.push(rowHtml(2, "권리분석 포인트", rightsValue, rightsSub, true));
 
     /* 3. 감정가 · 최저입찰가 */
@@ -2199,7 +2202,8 @@
     if (g.usage) L.push(" · 용도 " + g.usage);
 
     L.push("2. 권리분석 포인트");
-    if (g.bidDeposit) L.push(" · 공매보증금 " + g.bidDeposit + "원");
+    if (r.rights.deposit) L.push(" · 점유 보증금 " + r.rights.deposit);
+    if (r.rights.bidDeposit) L.push(" · 공매보증금 " + r.rights.bidDeposit);
     if (g.delivery) L.push(" · 인도·인수 책임 " + g.delivery);
     if (g.allocationDeadline) L.push(" · 배분요구종기 " + g.allocationDeadline);
     if (g.occupation) L.push(" · 점유 " + g.occupation);
