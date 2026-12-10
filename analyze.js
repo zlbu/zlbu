@@ -306,7 +306,7 @@
   var resultEl = document.getElementById("anResult");
   var toastEl = document.getElementById("toast");
 
-  var state = { report: null, text: "", apiPending: false, apiState: "off", meta: null, items: [] };
+  var state = { report: null, text: "", apiPending: false, apiState: "off", meta: null, items: [], unknown: false };
   var API_FAILED = {}; /* 같은 사건을 반복 조회하지 않도록 */
 
   /* ------------------------------------------------------------
@@ -1241,6 +1241,7 @@
     o = o || {};
     state.report = r;
     state.meta = o.meta || null;
+    state.unknown = !!o.unknown;
     state.apiState = o.apiState || "off";
     state.text = o.unknown ? unknownText(p, o) : reportText(r);
     renderItemChips(o.items, o.itemNo || r.objNo, !!o.loading);
@@ -2070,15 +2071,28 @@
     if (ask.el.market) ask.el.market.value = v.market;
     if (ask.el.rights) ask.el.rights.value = v.rights;
     ask.edited = false;
-    ask.caseKey = String(r.caseNo || "") + "/" + (Number(r.objNo) || 1);
+    ask.caseKey = askKey(r);
+    askRender();
+  }
+
+  function askKey(r) {
+    return String((r && r.caseNo) || "") + "/" + (Number(r && r.objNo) || 1);
+  }
+
+  /* 분석 결과가 없을 때 — 앞 물건의 값이 남아 잘못 보내지지 않도록 칸을 비운다 */
+  function askClear() {
+    if (!ask.el) return;
+    [ask.el.caseNo, ask.el.addr, ask.el.area, ask.el.price, ask.el.market, ask.el.rights]
+      .forEach(function (el) { if (el) el.value = ""; });
+    ask.edited = false;
+    ask.caseKey = "";
     askRender();
   }
 
   /* 물건분석이 끝날 때마다 — 그 물건 값으로 채운다(직접 고친 값은 같은 물건이면 지킨다) */
   function askSync(r) {
     if (!ask.el || !r) return;
-    var key = String(r.caseNo || "") + "/" + (Number(r.objNo) || 1);
-    if (ask.edited && key === ask.caseKey) return;
+    if (ask.edited && askKey(r) === ask.caseKey) return;
     askFill(r);
   }
 
@@ -2086,12 +2100,15 @@
     if (!ask.el) return;
     var r = state.report;
     /* 미등록·오류 카드는 물건 값이 아니다 — 사건번호·주소가 있는 분석 결과만 채운다 */
+    if (state.unknown) r = null;
     var hasProp = !!(r && (r.caseNo || r.name || (r.address && (r.address.lot || r.address.road))));
     if (!hasProp) r = null;
     if (r) {
-      if (!ask.edited) askFill(r);
-      ask.el.note.textContent = "분석한 물건 내용이 그대로 들어 있습니다. 필요한 부분만 고쳐 주세요.";
+      /* 다른 물건으로 바뀌었으면 직접 고쳤던 값보다 새 물건 값을 우선한다 */
+      if (!ask.edited || askKey(r) !== ask.caseKey) askFill(r);
+      if (ask.el.note) ask.el.note.textContent = "분석한 물건 내용이 그대로 들어 있습니다. 필요한 부분만 고쳐 주세요.";
     } else {
+      if (!ask.edited) askClear();
       if (ask.el.note) ask.el.note.textContent = "아직 분석한 물건이 없습니다. 사건번호와 물건 정보를 직접 적어도 됩니다.";
     }
     ask.el.modal.hidden = false;
