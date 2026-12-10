@@ -62,7 +62,7 @@
 <meta name="twitter:description" content="수익률계산, 대출상담사, 인테리어 자동 연결, 물건 추천·물건분석 자동화 툴입니다. 편하게 쓰세요. 홈 화면에 설치하기 누르시면 됩니다.">
 <meta name="twitter:image" content="https://zlbu.github.io/zlbu/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=276">
+<link rel="stylesheet" href="styles.css?v=277">
 <link rel="stylesheet" href="deed.css?v=233">
 </head>
 <body>
@@ -1346,9 +1346,10 @@
 })();
 </script>
 
-<!-- 바로 구매 — 이름·이메일·전화번호를 묻지 않고, 누르는 순간 페이앱 결제창으로 간다.
-     금액·상품명·돌아올 주소는 서버(/api/payapp)가 정하고 브라우저는 상품 id만 보낸다.
+<!-- 바로 구매 — 이름과 이메일을 적고 페이앱 결제창으로 간다(전화번호는 받지 않는다).
+     금액·상품명·돌아올 주소는 서버(/api/payapp)가 정하고 브라우저는 상품 id와 이름·이메일만 보낸다.
      결제가 끝나면 books.html 이 결제를 확인하고 그 자리에서 PDF 내려받기를 연다. -->
+<script src="buyer.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -1386,16 +1387,25 @@
     track("buy_now_click", { item: id, place: "hub" });
     toast("결제창을 여는 중…", true);
 
-    fetch(PAYAPP_API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: [id], source: "hub" })
-    }).then(function (r) {
-      return r.json();
-    }).then(function (j) {
-      if (!j || !j.ok || !j.payurl) throw new Error((j && j.message) || "결제창을 열지 못했습니다.");
-      track("buy_now_open", { item: id, price: j.price || 0, order: j.orderId || "" });
-      location.href = j.payurl;
+    var h = card.querySelector ? card.querySelector("h3, .book__title, .tool__name") : null;
+    var title = h && h.textContent ? h.textContent.trim() : "전자책";
+    var ready = window.zlbuBuyer && typeof window.zlbuBuyer.ask === "function"
+      ? window.zlbuBuyer.ask({ items: [title] })
+      : Promise.resolve(null);
+
+    ready.then(function (buyer) {
+      if (!buyer) { busy = false; card.style.opacity = ""; return null; }
+      return fetch(PAYAPP_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: [id], name: buyer.name, email: buyer.email, source: "hub" })
+      }).then(function (r) {
+        return r.json();
+      }).then(function (j) {
+        if (!j || !j.ok || !j.payurl) throw new Error((j && j.message) || "결제창을 열지 못했습니다.");
+        track("buy_now_open", { item: id, price: j.price || 0, order: j.orderId || "" });
+        location.href = j.payurl;
+      });
     }).catch(function (err) {
       busy = false;
       card.style.opacity = "";

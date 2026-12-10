@@ -3634,8 +3634,6 @@ body.is-ask { overflow: hidden; }
 }
 .askPreview__body {
   margin: 0;
-  max-height: 210px;
-  overflow-y: auto;
   font-family: inherit;
   font-size: 12px;
   line-height: 1.62;

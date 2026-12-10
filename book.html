@@ -682,7 +682,7 @@ footer a{color:var(--muted)}
         </details>
         <details>
           <summary>결제는 어떻게 하나요?</summary>
-          <p>① 이 페이지에서 <b>[결제하고 바로 받기]</b>를 누르면 이름·메일·전화번호를 적지 않고 곧장 페이앱 결제창이 열립니다. 카드·간편결제로 결제하고, 끝나면 그 자리에서 PDF를 내려받습니다. ② 카카오톡 1:1 채널로 '세트'라고 보내주시면 결제 방법을 안내합니다. ③ <a href="books.html#list" style="color:var(--gold-light);text-decoration:underline">책 PDF 구매 페이지</a>에서 여러 권을 함께 담아 결제할 수도 있습니다. 카드결제는 교보eBook에서도 가능합니다.</p>
+          <p>① 이 페이지에서 <b>[결제하고 바로 받기]</b>를 누르면 <b>이름과 이메일</b>을 적는 칸이 뜨고, 적고 나면 페이앱 결제창이 열립니다(전화번호는 받지 않습니다). 카드·간편결제로 결제하고, 끝나면 그 자리에서 PDF를 내려받습니다. ② 카카오톡 1:1 채널로 '세트'라고 보내주시면 결제 방법을 안내합니다. ③ <a href="books.html#list" style="color:var(--gold-light);text-decoration:underline">책 PDF 구매 페이지</a>에서 여러 권을 함께 담아 결제할 수도 있습니다. 카드결제는 교보eBook에서도 가능합니다.</p>
         </details>
         <details>
           <summary>책은 안 사고 계약서·도구만 살 수 있나요?</summary>
@@ -764,13 +764,22 @@ footer a{color:var(--muted)}
 })();
 </script>
 <script src="subpage.js?v=4" defer></script>
+<script src="buyer.js?v=1"></script>
 <script>
-/* 바로 결제 — 누르는 즉시 페이앱 결제창을 연다.
-   이름·이메일·전화번호를 묻지 않는다. 금액·상품명·돌아올 주소는 서버(/api/payapp)가 정하고,
-   브라우저는 상품 id 만 보낸다. 결제가 끝나면 books.html 이 그 자리에서 PDF 내려받기를 연다. */
+/* 바로 결제 — 이름과 이메일을 적고 페이앱 결제창을 연다(전화번호는 받지 않는다).
+   금액·상품명·돌아올 주소는 서버(/api/payapp)가 정하고, 브라우저는 상품 id 와 이름·이메일만 보낸다.
+   결제가 끝나면 books.html 이 그 자리에서 PDF 내려받기를 연다. */
 (function(){
   var PAYAPP_API = "https://zlbu-auction-api.vercel.app/api/payapp";
   var IS_APP = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function") || /ZlbuHub\//i.test(navigator.userAgent || "");
+  var NAMES = {
+    set: "『경매근육』·『임대근육』 세트",
+    pack: "실행팩(2부작 + 계약서 10종 + 셀프등기 3종)",
+    gyeongmae: "『경매근육』",
+    imdae: "『임대근육』",
+    contracts10: "『계약서 템플릿 10종 + 작성법』",
+    selfreg3: "셀프등기 자동완성 3종"
+  };
   var busy = false;
 
   function track(name, params){ try{ if (typeof window.gtag === "function") window.gtag("event", name, params || {}); }catch(e){} }
@@ -789,22 +798,30 @@ footer a{color:var(--muted)}
     busy = true;
     t.setAttribute("data-busy", "1");
     t.style.opacity = ".6";
+    function reset(){ busy = false; t.removeAttribute("data-busy"); t.style.opacity = ""; }
     track("order_click", { place: "pay_" + id });
     track("book_pay_start", { product: id });
 
-    fetch(PAYAPP_API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: [id], source: "book" })
-    }).then(function(r){ return r.json(); }).then(function(j){
-      if (!j || !j.ok || !j.payurl) throw new Error((j && j.message) || "결제창을 열지 못했습니다.");
-      track("book_pay_ok", { product: id, price: j.price || 0, order: j.orderId || "" });
-      try{ sessionStorage.setItem("zlbuBookOrder", JSON.stringify({ product: id, at: Date.now() })); }catch(e){}
-      location.href = j.payurl;
+    var price = (t.textContent.match(/[\d,]{3,}\s*원/) || [""])[0].replace(/\s+/g, "");
+    var ready = window.zlbuBuyer && typeof window.zlbuBuyer.ask === "function"
+      ? window.zlbuBuyer.ask({ items: [NAMES[id] || "전자책"], total: price })
+      : Promise.resolve(null);
+    if (!ready.then){ reset(); return; }
+
+    ready.then(function(buyer){
+      if (!buyer) { reset(); return null; }
+      return fetch(PAYAPP_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: [id], name: buyer.name, email: buyer.email, source: "book" })
+      }).then(function(r){ return r.json(); }).then(function(j){
+        if (!j || !j.ok || !j.payurl) throw new Error((j && j.message) || "결제창을 열지 못했습니다.");
+        track("book_pay_ok", { product: id, price: j.price || 0, order: j.orderId || "" });
+        try{ sessionStorage.setItem("zlbuBookOrder", JSON.stringify({ product: id, at: Date.now() })); }catch(e){}
+        location.href = j.payurl;
+      });
     }).catch(function(err){
-      busy = false;
-      t.removeAttribute("data-busy");
-      t.style.opacity = "";
+      reset();
       warn((err && err.message) || "결제창을 열지 못했어요. 잠시 뒤 다시 시도하거나 카카오톡 채널로 알려 주세요.");
     });
   });
