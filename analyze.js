@@ -901,10 +901,11 @@
   }
 
   /* 4~7번(실거래·거래량·주변 시세) — 경매·공매 카드가 같은 문장을 씁니다 */
-  function marketRows(r) {
+  function marketRows(r, caution) {
     var rows = [];
     /* 아파트 매매 실거래는 아파트만 집계합니다 — 지식산업센터·상가는 제외 */
     var aptOnly = r.source === "api" && String(r.address.area || "").indexOf("㎡") === -1;
+    var caut = caution ? "<br>" + esc(caution) : "";
 
     /* 국토부 최근 실거래가 */
     var tradeList = pickTrades(r);
@@ -918,7 +919,7 @@
           (t.memo ? " · " + esc(t.memo) : "") + "</span></span>";
       }).join("");
       tradeSub = r.source === "api"
-        ? "국토교통부 실거래 공개분 · 같은 단지 최근 계약(면적 함께 표시)"
+        ? "국토교통부 실거래 공개분 · 같은 단지 최근 계약(면적 함께 표시)" + caut
         : "국토교통부 실거래 공개분 · 계약일과 평형이 같은 건만 표시";
     } else if (r.source === "api") {
       tradeValue = pendingHtml("같은 단지 거래 없음");
@@ -942,7 +943,7 @@
     } else if (vol.total || vol.range12m) {
       volValue = "<b>" + vol.total + "건</b>" +
         (vol.avg ? '<span class="an-dim"> · 월평균 ' + vol.avg.toFixed(1) + "건</span>" : "");
-      volSub = (vol.api ? "국토부 실거래 " : "") + "최근 12개월 매매 건수 · 같은 단지 기준";
+      volSub = (vol.api ? "국토부 실거래 " : "") + "최근 12개월 매매 건수 · 같은 단지 기준" + caut;
       if (vol.api && !vol.total && aptOnly) volSub += " (아파트 매매 실거래만 집계 · 지식산업센터·상가는 대상 아님)";
     } else {
       volValue = pendingHtml(r.source === "api" ? "같은 단지 거래 없음" : "API 연결 중");
@@ -959,7 +960,7 @@
         (nb.count ? '<span class="an-dim"> · 표본 ' + Number(nb.count).toLocaleString() + "건</span>" : "")
       : pendingHtml("API 연결 중");
     var nbSub = r.source === "api" && nb.scope
-      ? esc(nb.scope) + (aptOnly ? "<br>국토부 아파트 매매 실거래 기준입니다 — 지식산업센터·상가 시세와는 다릅니다" : "")
+      ? esc(nb.scope) + (aptOnly || caution ? "<br>" + esc(caution || "국토부 아파트 매매 실거래 기준입니다 — 지식산업센터·상가 시세와는 다릅니다") : "")
       : "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 반경 50km 상한 · 유사 면적(±10%)" +
         (nb.avg ? "" : "<br>지금은 아실·호갱노노에서 같은 생활권 시세를 바로 볼 수 있습니다");
     rows.push(rowHtml(6, "주변 50km 비슷한 매물 평균가", nbValue, nbSub));
@@ -2134,7 +2135,11 @@
       (Number(g.round) ? " · " + esc(g.round) + "회차" : "");
     rows.push(rowHtml(3, "감정가 · 최저입찰가 · 최저가율", priceValue, priceSub, true));
 
-    rows.push.apply(rows, marketRows(r));
+    /* 주거용이 아닌 물건(상가·지식산업센터·임야 등)은 아파트 실거래와 비교하면 안 된다 — 카드에 그대로 알린다 */
+    var nonResi = /상가|판매시설|업무용|공장|창고|임야|지식산업|근린|숙박|위락|주유소/.test(g.usage || "");
+    rows.push.apply(rows, marketRows(r, nonResi
+      ? "국토부 아파트 매매 실거래 기준입니다 — 이 물건(" + (g.usage || "주거용 아님") + ")과 유형이 달라 시세 비교용으로만 보세요"
+      : ""));
 
     /* 8. 공매 특이사항 */
     var regValue = '<ul class="an-flags">' + (r.registry || []).map(function (t) {
