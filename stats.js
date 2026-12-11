@@ -18,6 +18,8 @@
   var REFRESH_MS = 45000;                 /* 배지 자동 갱신 */
   var TAP_GAP_MS = 1500;                  /* 로고 연속 탭 허용 간격 */
   var PANEL_TTL_MS = 5 * 60 * 1000;       /* 점검창 클릭 수치 캐시 유효시간 */
+  var OPEN_TTL_MS = 60 * 1000;            /* 점검창을 열 때 백그라운드 재확인 기준(1분) */
+  var VISIT_STALE_MS = 24 * 60 * 60 * 1000; /* 방문 수치 캐시는 하루까지 표시용으로만 사용 */
   var CACHE_KEY = "zlbu_clk_cache";
 
   /* ================= 클릭 집계 항목 ================= */
@@ -70,12 +72,13 @@
     return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
   }
 
-  function kstStamp() {
+  function kstStamp(ms) {
+    var d = typeof ms === "number" && ms > 0 ? new Date(ms) : new Date();
     var today = kstToday();
     try {
       var t = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false
-      }).format(new Date());
+      }).format(d);
       return today + " " + t;
     } catch (e) { return today; }
   }
@@ -85,6 +88,12 @@
   function fmt(n) {
     if (n === null || typeof n === "undefined" || isNaN(n)) return "–";
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  /* 화면 표시값 — 값이 있으면 숫자, 없으면 확인 중(…) / 확인 실패(–) */
+  function shown(n, busy) {
+    if (typeof n === "number" && !isNaN(n)) return fmt(n);
+    return busy ? "…" : "–";
   }
 
   /* ================= 카운터 API ================= */
@@ -132,24 +141,68 @@
   /* ================= 헤더 배지 ================= */
   var timer = 0;
 
-  function paintBadge(todayN, totalN) {
-    elToday.textContent = fmt(todayN);
-    elTotal.textContent = fmt(totalN);
+  function paintBadge(todayN, totalN, busy) {
+    elToday.textContent = shown(todayN, busy);
+    elTotal.textContent = shown(totalN, busy);
     var label = "오늘 방문자 " +
-      (todayN === null || typeof todayN === "undefined" ? "집계 중" : todayN + "명") +
+      (typeof todayN === "number" ? todayN + "명" : (busy ? "확인 중" : "집계 중")) +
       ", 총 방문자 " +
-      (totalN === null || typeof totalN === "undefined" ? "집계 중" : totalN + "명") +
+      (typeof totalN === "number" ? totalN + "명" : (busy ? "확인 중" : "집계 중")) +
       " · 관리자 점검창 열기";
     badge.setAttribute("aria-label", label);
     badge.setAttribute("title", label);
   }
 
+  /* ================= 마지막 값 바로 표시(SWR) =================
+     localStorage에 남겨 둔 직전 수치를 즉시 보여 주고, 네트워크 응답이 오면
+     조용히 최신값으로 교체한다. 그래서 점검창이 열리는 순간 –로 비어 보이지 않는다. */
+  function cachedToday() {
+    if (clickCache.todayDay !== kstToday()) return null;   /* 어제 값은 오늘 방문으로 쓰지 않음 */
+    if (typeof clickCache.today !== "number") return null;
+    if (clickCache.vAt && Date.now() - clickCache.vAt > VISIT_STALE_MS) return null;
+    return clickCache.today;
+  }
+
+  function cachedTotal() {
+    if (typeof clickCache.total !== "number") return null;
+    if (clickCache.vAt && Date.now() - clickCache.vAt > VISIT_STALE_MS) return null;
+    return clickCache.total;
+  }
+
+  function paintVisits(busy) {
+    var t = cachedToday();
+    var n = cachedTotal();
+    paintBadge(t, n, busy);
+    if (pToday) pToday.textContent = shown(t, busy);
+    if (pTotal) pTotal.textContent = shown(n, busy);
+    if (pStamp) {
+      if (clickCache.vAt) {
+        pStamp.textContent = kstStamp(clickCache.vAt) + " 기준 · 방문자는 실시간" + (busy ? " · 새로 확인 중" : "");
+      } else {
+        pStamp.textContent = busy ? "확인 중" : "–";
+      }
+    }
+  }
+
+  function applyVisits(todayN, totalN) {
+    if (typeof todayN === "number") { clickCache.today = todayN; clickCache.todayDay = kstToday(); }
+    if (typeof totalN === "number") clickCache.total = totalN;
+    if (typeof todayN === "number" || typeof totalN === "number") {
+      clickCache.vAt = Date.now();
+      saveCache();
+    }
+  }
+
   function loadBadge() {
     if (!isOwner()) return Promise.resolve();
+    paintVisits(true);                     /* 캐시값 즉시 표시 */
     return Promise.all([
       read(DAILY_PREFIX + kstToday()),
       read(TOTAL_KEY)
-    ]).then(function (r) { paintBadge(r[0], r[1]); });
+    ]).then(function (r) {
+      applyVisits(r[0], r[1]);             /* 성공한 값만 갱신(실패하면 직전 값 유지) */
+      paintVisits(false);
+    });
   }
 
   function show() {
@@ -197,19 +250,35 @@
   var swInfo = { ok: false, v: "–", s: "" };
 
   function loadCache() {
+    var empty = { at: 0, values: {}, today: null, todayDay: "", total: null, vAt: 0 };
     try {
       var raw = lsGet(CACHE_KEY);
-      if (!raw) return { at: 0, values: {} };
+      if (!raw) return empty;
       var o = JSON.parse(raw);
-      if (!o || typeof o !== "object" || !o.values) return { at: 0, values: {} };
-      if (o.p !== CLICK_PREFIX) return { at: 0, values: {} };   /* 키 체계가 바뀐 옛 캐시는 버린다 */
-      return { at: o.at || 0, values: o.values || {} };
-    } catch (e) { return { at: 0, values: {} }; }
+      if (!o || typeof o !== "object" || !o.values) return empty;
+      if (o.p !== CLICK_PREFIX) return empty;   /* 키 체계가 바뀐 옛 캐시는 버린다 */
+      return {
+        at: o.at || 0,
+        values: o.values || {},
+        today: typeof o.today === "number" ? o.today : null,
+        todayDay: typeof o.todayDay === "string" ? o.todayDay : "",
+        total: typeof o.total === "number" ? o.total : null,
+        vAt: o.vAt || 0
+      };
+    } catch (e) { return empty; }
   }
 
   function saveCache() {
     try {
-      lsSet(CACHE_KEY, JSON.stringify({ at: clickCache.at, p: CLICK_PREFIX, values: clickCache.values }));
+      lsSet(CACHE_KEY, JSON.stringify({
+        at: clickCache.at,
+        p: CLICK_PREFIX,
+        values: clickCache.values,
+        today: clickCache.today,
+        todayDay: clickCache.todayDay,
+        total: clickCache.total,
+        vAt: clickCache.vAt
+      }));
     } catch (e) {}
   }
 
@@ -227,7 +296,7 @@
     var group = "";
     var sum = 0;
     var known = 0;
-    var pending = clickLoading ? "…" : "–";
+    var pending = clickLoading ? "…" : "–";   /* 캐시값은 즉시, 아직 없는 값만 … */
     for (var i = 0; i < CLICK_ITEMS.length; i++) {
       var it = CLICK_ITEMS[i];
       if (it.g !== group) {
@@ -251,9 +320,9 @@
     clickBox.innerHTML = html;
   }
 
-  function loadClicks(force) {
+  function loadClicks(force, ttl) {
     var now = Date.now();
-    var stale = !clickCache.at || now - clickCache.at > PANEL_TTL_MS;
+    var stale = !clickCache.at || now - clickCache.at > (ttl || PANEL_TTL_MS);
     if (!force && !stale) { renderClicks(); return; }
     if (clickLoading) return;
     clickCache.at = now;
@@ -267,7 +336,7 @@
         (function (key) {
           active += 1;
           read(CLICK_PREFIX + key).then(function (v) {
-            if (typeof v === "number") clickCache.values[key] = v;
+            if (typeof v === "number") { clickCache.values[key] = v; saveCache(); }   /* 받은 값부터 바로 저장 */
             active -= 1;
             renderClicks();
             window.setTimeout(pump, 90);
@@ -342,13 +411,26 @@
       s: "상담 탭"
     });
 
-    /* GA4 */
+    /* GA4 — gtag 로드 여부 + 동의모드에서 수집이 거부된 상태인지까지 확인 */
     var gaOk = typeof window.gtag === "function" && !!window.dataLayer;
+    var consentDenied = false;
+    try {
+      var dl = window.dataLayer || [];
+      for (var di = 0; di < dl.length; di++) {
+        var cmd = dl[di];
+        if (!cmd || cmd[0] !== "consent") continue;
+        var arg = cmd[2] || null;                 /* gtag('consent','default',{...}) */
+        if (arg && typeof arg === "object" &&
+            (arg.analytics_storage === "denied" || arg.ad_storage === "denied")) {
+          consentDenied = true;
+        }
+      }
+    } catch (e) {}
     rows.push({
-      ok: gaOk,
+      ok: gaOk && !consentDenied,
       l: "GA4 측정",
-      v: gaOk ? "로드됨" : "확인 필요",
-      s: "G-GEZ2Y9KWJ4"
+      v: !gaOk ? "확인 필요" : (consentDenied ? "수집 차단" : "수집 중"),
+      s: consentDenied ? "동의 기본값이 거부 — 수집 안 됨" : "G-GEZ2Y9KWJ4"
     });
 
     /* 서비스 워커 캐시 */
@@ -389,16 +471,13 @@
 
   function loadPanel(force) {
     if (!isOwner()) return;
-    if (pToday) { pToday.textContent = fmt(clickCache.today); }
+    paintVisits(true);        /* 열자마자 직전 캐시값(오늘·총 방문) 표시 */
+    renderClicks();           /* 열자마자 직전 캐시값(클릭 수) 표시 */
     Promise.all([read(DAILY_PREFIX + kstToday()), read(TOTAL_KEY)]).then(function (r) {
-      clickCache.today = r[0];
-      clickCache.total = r[1];
-      if (pToday) pToday.textContent = fmt(r[0]);
-      if (pTotal) pTotal.textContent = fmt(r[1]);
-      paintBadge(r[0], r[1]);
-      if (pStamp) pStamp.textContent = kstStamp() + " 기준 · 방문자는 실시간";
+      applyVisits(r[0], r[1]);
+      paintVisits(false);     /* 최신값으로 매끄럽게 교체 */
     });
-    loadClicks(force);
+    loadClicks(force, OPEN_TTL_MS);   /* 캐시값을 먼저 그리고 뒤에서 최신값으로 교체 */
     if (!checksBuilt) { checksBuilt = true; loadSw(); }
     renderChecks();
   }
