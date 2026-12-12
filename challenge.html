@@ -74,6 +74,15 @@ p{margin:0}
 .pageShare svg{width:13px;height:13px}
 @media (max-width:400px){.brand small{display:none}.pageShare span{display:none}.pageShare{padding:0 9px}}
 
+/* ---------- 챌린지 안내서 PDF (누구나 무료) ---------- */
+.guideDl{display:flex;align-items:center;gap:11px;margin:13px 0 4px;padding:13px 14px;border-radius:16px;border:1px solid rgba(217,178,106,.52);background:linear-gradient(158deg,rgba(217,178,106,.20),rgba(217,178,106,.06));transition:border-color .15s,transform .1s}
+.guideDl:active{transform:scale(.99)}
+.guideDl__ico{flex:0 0 34px;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(217,178,106,.18);font-size:17px;line-height:1}
+.guideDl__t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.guideDl__t b{font-size:13.5px;font-weight:900;letter-spacing:-.02em;color:var(--gold-light)}
+.guideDl__t i{font-style:normal;font-size:10.5px;color:var(--muted-2);font-weight:600;margin-top:2px}
+.guideDl__go{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--gold-light);border:1px solid rgba(217,178,106,.45);border-radius:999px;padding:6px 10px;white-space:nowrap}
+
 /* ---------- 히어로 ---------- */
 .hero{padding:10px 0 0}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
@@ -380,6 +389,11 @@ p{margin:0}
             <span class="step__go">신청서로</span>
           </button></li>
         </ol>
+        <a class="guideDl" href="assets/zlbu-challenge-guide.pdf" download="하루1건 경매공매 물건검색 챌린지 안내서.pdf" target="_blank" rel="noopener">
+          <span class="guideDl__ico" aria-hidden="true">📘</span>
+          <span class="guideDl__t"><b>처음 오신 분을 위한 챌린지 안내서 PDF 받기</b><i>24쪽 · 누구나 무료 · 신청 3단계와 매일 30분 루틴</i></span>
+          <span class="guideDl__go">PDF 받기</span>
+        </a>
         <a class="detaillink" href="https://cafe.naver.com/zlbu/6222" target="_blank" rel="noopener">챌린지 상세 안내 보기 →</a>
       </div>
 

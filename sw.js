@@ -10,7 +10,7 @@ const SHELL = [
   "./support.html",
   "./consult.html",
   "./challenge.html",
-  "./styles.css?v=286",
+  "./styles.css?v=287",
   "./app.js?v=260",
   "./videos.js",
   "./auctions.js?v=259",
