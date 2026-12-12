@@ -1358,10 +1358,19 @@ p{margin:0}
     };
   }
 
-  function tailStatus(app) {
-    if (!app) return "입완";
-    if (app.depositChecked && app.chartChecked) return "입완";
-    if (app.depositChecked) return "입금";
+  /* 입금·완주 표기 — 신청 기록이 있으면 그 기록(입금확인·검산도표)으로,
+     없으면 장부의 상태·검산 칸으로 판단한다. 예정은 아직 완주가 아니다. */
+  function tailStatus(app, person) {
+    if (app) {
+      if (app.depositChecked && app.chartChecked) return "입완";
+      if (app.depositChecked) return "입금";
+      return "신청";
+    }
+    var st = String((person && person.status) || "").replace(/\s+/g, "");
+    var ch = String((person && person.chart) || "");
+    if (ch.indexOf("예정") >= 0) return "입금";
+    if (st.indexOf("입완") === 0 || /완료|💜/.test(ch)) return "입완";
+    if (/입금|완/.test(st)) return "입금";
     return "신청";
   }
   function tailJoin(person, app) {
@@ -1400,7 +1409,7 @@ p{margin:0}
         var app = apps.of(name, null);
         if (app && app.kind === "pause") return;  /* 중단 신청자는 맨 아래 중단 칸으로 */
         if (app && app.kind === "new") return;    /* 재도전 신청자는 신규 칸으로 */
-        out.push(n++ + ". " + name + " " + tailStatus(app) + " " + tailJoin(p, app));
+        out.push(n++ + ". " + name + " " + tailStatus(app, p) + " " + tailJoin(p, app));
         used[k] = 1;
       });
       while (n <= (TAIL_SLOTS[key] || 1)) out.push(n++ + ". ");
@@ -1415,7 +1424,7 @@ p{margin:0}
       var k = baseKey(a.name);
       if (!k || used[k]) return;
       used[k] = 1;
-      out.push(nNew++ + ". " + a.name + " " + tailStatus(a) + " " + tailJoin(null, a));
+      out.push(nNew++ + ". " + a.name + " " + tailStatus(a, null) + " " + tailJoin(null, a));
     });
     while (nNew <= TAIL_NEW_SLOTS) out.push(nNew++ + ". ");
     out.push("");
@@ -1474,6 +1483,8 @@ p{margin:0}
     }
     var un = tailUnplaced(cur);
     if (un.length) notes.push("장부에 없는 지속 신청자: " + un.join(" · ") + " — 등급을 골라 넣어 주세요.");
+    var fresh = ((tailRoster && tailRoster.new) || []).map(function (x) { return (x && x.name) || ""; }).filter(Boolean);
+    if (fresh.length) notes.push("장부 " + monthWord(src.month) + " 신규: " + fresh.join(" · ") + " — 이어서 했다면 2~3회 칸에.");
     warn.textContent = notes.join(" ");
     warn.hidden = !notes.length;
   }
@@ -1701,7 +1712,7 @@ p{margin:0}
     clearTimeout(qTimer);
     qTimer = setTimeout(function () { admState.q = $("admQ").value.trim(); loadAdmin(); }, 350);
   });
-  $("admReload").addEventListener("click", loadAdmin);
+  $("admReload").addEventListener("click", function () { loadAdmin(); loadTailRoster(); });
 
   /* CSV — 엑셀에서 한글이 깨지지 않게 UTF-8 BOM */
   $("admCsv").addEventListener("click", function () {
