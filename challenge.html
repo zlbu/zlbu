@@ -330,6 +330,16 @@ p{margin:0}
 .tail__hint{margin-top:7px;font-size:11px;color:var(--muted-2);line-height:1.55}
 .tail__warn{margin-top:7px;font-size:11.5px;font-weight:700;color:#ffd9a8;line-height:1.55}
 .tail__warn[hidden]{display:none}
+/* 꼬리물기 — 누적·참여 직접 고치기 */
+.tpp__empty{margin:6px 0;font-size:11.5px;color:var(--muted-2)}
+.tailppl{display:grid;gap:6px;margin-top:8px}
+.tpp{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:11px;border:1px solid rgba(255,255,255,.10);background:rgba(7,13,23,.55)}
+.tpp__who{flex:1 1 88px;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tpp__who b{font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpp__who i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpp__n{flex:0 0 62px;width:62px;padding:7px 8px;border-radius:9px;border:1.5px solid rgba(255,255,255,.14);background:rgba(7,13,23,.85);color:var(--text);font:inherit;font-size:12.5px;font-weight:800;text-align:center}
+.tpp__j{flex:0 0 66px;width:66px;padding:7px 6px;border-radius:9px;border:1.5px solid rgba(255,255,255,.14);background:rgba(7,13,23,.85);color:var(--text);font:inherit;font-size:12px;font-weight:800}
+.tpp__n:focus,.tpp__j:focus{outline:none;border-color:var(--gold)}
 
 /* ---------- 푸터 ---------- */
 .foot{margin-top:26px;border-top:1px solid var(--line-soft);padding:20px 0 28px;background:rgba(7,13,23,.5)}
@@ -672,9 +682,9 @@ p{margin:0}
       <div class="card" id="tailCard" style="margin-top:16px">
         <div class="adm__top">
           <div class="adm__title">오픈채팅 꼬리물기</div>
-          <div class="tail__src" id="tailSrc">명단 불러오는 중…</div>
+          <div class="tail__src" id="tailSrc">신청 명단 불러오는 중…</div>
         </div>
-        <p class="card__hint" id="tailHow">한 번 누르면 이번 달 회차·월이 채워진 문구를 만들고 클립보드에 복사한 뒤 오픈채팅방을 엽니다. 방에 붙여넣고 전송만 하세요. 빈 번호 칸은 그 자리에서 채우면 됩니다.</p>
+        <p class="card__hint" id="tailHow">한 번 누르면 이번 달 회차·월이 채워진 문구를 만들고 클립보드에 복사한 뒤 오픈채팅방을 엽니다. 명단은 <b>이번 달 허브 신청서로 신청한 사람</b>만 들어가고, 이름 옆 괄호는 그 사람의 누적 완주 횟수입니다. 방에 붙여넣고 전송만 하세요.</p>
         <div class="adm__acts">
           <button class="adm__btn is-gold" id="tailMake" type="button">이번 달 꼬리물기 만들기</button>
         </div>
@@ -686,6 +696,17 @@ p{margin:0}
         </div>
         <p class="adm__msg" id="tailMsg" role="status" aria-live="polite"></p>
         <p class="tail__hint">복사가 안 되면 위 글자를 길게 눌러 전체 선택 → 복사하세요. 보낸 뒤에는 이 화면에서 고쳐 다시 복사할 수 있습니다.</p>
+        <details class="info" id="tailPplBox" style="margin-top:12px">
+          <summary>누적 완주·참여 직접 고치기 <i>+</i></summary>
+          <div class="info__body">
+            <p class="muted" style="font-size:11.5px;margin-bottom:2px">신청서에 적은 <b>(N회)</b>와 그 뒤 허브에 남은 완주 기록으로 매긴 누적입니다. 틀린 값은 여기서 고치면 저장돼 다음 달에도 이어집니다. 비우면 자동으로 돌아갑니다.</p>
+            <div class="tailppl" id="tailPplList"></div>
+            <div class="adm__acts">
+              <button class="adm__btn" id="tailPplSave" type="button">누적 저장</button>
+            </div>
+            <p class="adm__msg" id="tailPplMsg" role="status" aria-live="polite"></p>
+          </div>
+        </details>
       </div>
 
       <div class="adm__list" id="admList"></div>
@@ -1061,8 +1082,9 @@ p{margin:0}
   })();
 
   (function tailWiring() {
-    var make = $("tailMake"), copy = $("tailCopy"), open = $("tailOpen"), formBtn = $("admForm");
+    var make = $("tailMake"), copy = $("tailCopy"), open = $("tailOpen"), formBtn = $("admForm"), pplSave = $("tailPplSave");
     if (make) make.addEventListener("click", function () { makeTail(); });
+    if (pplSave) pplSave.addEventListener("click", function () { saveTailEdit(); });
     if (copy) copy.addEventListener("click", function () {
       if (!ADMIN) return;
       var ta = $("tailText");
@@ -1171,10 +1193,12 @@ p{margin:0}
     setAdminKey("");
     adminApp.hidden = true;
     publicApp.hidden = false;
-    tailRoster = null;
+    tailPeople = null;
     if ($("tailText")) $("tailText").value = "";
     if ($("tailMsg")) $("tailMsg").textContent = "";
     if ($("tailFromDone")) $("tailFromDone").hidden = true;
+    if ($("tailPplList")) $("tailPplList").innerHTML = "";
+    if ($("tailPplMsg")) $("tailPplMsg").textContent = "";
     try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
     window.scrollTo(0, 0);
     toast("관리자 모드를 껐습니다.");
@@ -1211,7 +1235,7 @@ p{margin:0}
         fillMonths(r.d.months || [], admCur);
         renderList();
         renderPeople();
-        loadTailRoster();
+        loadTailPeople();
       })
       .catch(function () { $("admMsg").textContent = "목록을 불러오지 못했습니다. 신호를 확인해 주세요."; });
   }
@@ -1299,13 +1323,15 @@ p{margin:0}
   /* ---------------- 꼬리물기 (오픈채팅방에 붙여넣을 문구) ----------------
      카카오는 오픈채팅방에 글을 쓰는 API를 주지 않는다. 그래서 한 번 누르면
      ①회차·월이 채워진 문구를 만들고 ②클립보드에 복사하고 ③오픈채팅방 새 창을 연다.
-     사용자는 방에 붙여넣고 전송만 하면 된다. 명단은 관리자 열쇠로만 받는다. */
+     명단은 장부가 아니라 **이번 달 허브 신청서에 실제로 신청한 사람**만 넣는다.
+     누적 완주는 서버(?admin=1&people=1)가 신청서 이름의 「닉네임(N회)」를 시작점으로,
+     그 뒤 허브에 남은 완주 기록마다 +1 해서 매긴 값이다. 관리자가 손으로 고칠 수 있다. */
   var CHAT_URL = "https://open.kakao.com/o/gnIONDXg";
   var TAIL_ORDER = ["24", "20", "12", "6", "3", "2"];
   var TAIL_LABEL = { "24": "24회 이상", "20": "20회 이상", "12": "12회 이상", "6": "6회 이상", "3": "3~5회", "2": "2~3회" };
-  var TAIL_SLOTS = { "24": 2, "20": 3, "12": 2, "6": 4, "3": 1, "2": 3 };   /* 빈 번호 칸 — 그가 쓴 양식의 줄 수 */
+  var TAIL_SLOTS = { "24": 2, "20": 3, "12": 2, "6": 4, "3": 1, "2": 3 };   /* 그가 쓴 양식의 빈 번호 칸 수 */
   var TAIL_NEW_SLOTS = 1, TAIL_PAUSE_SLOTS = 1;
-  var tailRoster = null, tailLoading = false;
+  var tailPeople = null, tailLoading = false;
 
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
   function monthOf(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1); }
@@ -1319,20 +1345,23 @@ p{margin:0}
   function monthWord(m) { return Number(m.slice(5, 7)) + "월"; }
   function monthText(m) { return m.replace("-", "년 ") + "월"; }
 
-  /* 이름 맞추기 — 장부 「하니카(정혜경)」와 신청서 「정혜경(하니카)」를 같은 사람으로 본다. */
-  function nameTokens(s) {
-    return String(s == null ? "" : s).toLowerCase().replace(/[^0-9a-z가-힣]+/g, " ").trim().split(/ +/).filter(function (t) { return t.length >= 2; });
+  /* 누적 완주 → 등급 칸. 3회는 3~5회, 2회 이하는 2~3회 칸. */
+  function tailBandOf(n) {
+    if (n == null || isNaN(Number(n))) return null;
+    var v = Number(n);
+    if (v >= 24) return "24";
+    if (v >= 20) return "20";
+    if (v >= 12) return "12";
+    if (v >= 6) return "6";
+    if (v >= 3) return "3";
+    return "2";
   }
-  function sameName(a, b) {
-    var A = nameTokens(a), B = nameTokens(b);
-    for (var i = 0; i < A.length; i++) for (var j = 0; j < B.length; j++) if (A[i] === B[j]) return true;
-    return false;
-  }
-  function baseKey(name) { return String(name == null ? "" : name).replace(/[([\/].*$/, "").replace(/\s+/g, "").toLowerCase(); }
-  function isHall(name) {
-    var alias = (tailRoster && tailRoster.hallAlias) || [];
-    var hall = (tailRoster && tailRoster.hall) || [];
-    var flat = hall.slice();
+
+  /* 명예의 전당 5명 — 이름은 공개 HTML에 굽지 않고 서버가 비공개 저장소에서 준다. */
+  function isHallName(name) {
+    var P = tailPeople || {};
+    var alias = P.hallAlias || [];
+    var flat = (P.hall || []).slice();
     for (var i = 0; i < alias.length; i++) flat = flat.concat(alias[i] || []);
     var x = String(name == null ? "" : name).replace(/\s+/g, "").toLowerCase();
     if (!x) return false;
@@ -1343,123 +1372,80 @@ p{margin:0}
     return false;
   }
 
-  /* 이번 달 신청 기록 — 신규·중단은 신청 기록으로만 채운다(장부의 지난달 신규는 옛 기록이라 쓰지 않는다). */
-  function tailApps(cur) {
-    var all = (admAll || []).filter(function (x) { return x.month === cur; });
-    return {
-      all: all,
-      of: function (name, kind) {
-        for (var i = 0; i < all.length; i++) {
-          if (kind && all[i].kind !== kind) continue;
-          if (sameName(all[i].name, name)) return all[i];
-        }
-        return null;
-      }
-    };
+  function tailNameOf(p) {
+    return p.nickname + "(" + (p.total == null ? "신규" : p.total + "회") + ")";
   }
-
-  /* 입금·완주 표기 — 신청 기록이 있으면 그 기록(입금확인·검산도표)으로,
-     없으면 장부의 상태·검산 칸으로 판단한다. 예정은 아직 완주가 아니다. */
-  function tailStatus(app, person) {
-    if (app) {
-      if (app.depositChecked && app.chartChecked) return "입완";
-      if (app.depositChecked) return "입금";
-      return "신청";
-    }
-    var st = String((person && person.status) || "").replace(/\s+/g, "");
-    var ch = String((person && person.chart) || "");
-    if (ch.indexOf("예정") >= 0) return "입금";
-    if (st.indexOf("입완") === 0 || /완료|💜/.test(ch)) return "입완";
-    if (/입금|완/.test(st)) return "입금";
+  function tailStatusOf(p) {
+    var a = p.app;
+    if (!a) return "신청";
+    if (a.depositChecked && a.chartChecked) return "입완";
+    if (a.depositChecked) return "입금";
     return "신청";
   }
-  function tailJoin(person, app) {
-    if (app && app.teatime === false) return "불참";
-    if (!app && person && person.tea === "불참") return "불참";
-    return "참여";
+  function tailJoinOf(p) { return (p.join === "불참" || p.join === "참여") ? p.join : "참여"; }
+
+  /* 이번 달 허브 신청 기록 — 이 사람들만 꼬리물기에 들어간다. */
+  function tailApplicants() {
+    return ((tailPeople && tailPeople.people) || []).filter(function (p) { return p && p.applied; });
+  }
+
+  function tailGroups() {
+    var g = { "24": [], "20": [], "12": [], "6": [], "3": [], "2": [], "new": [], "pause": [], hall: [], noCount: [], teatime: 0 };
+    tailApplicants().forEach(function (p) {
+      var kind = (p.app && p.app.kind) || "continue";
+      if (kind === "pause") { g.pause.push(p); return; }
+      if (kind === "teatime") { g.teatime += 1; return; }
+      if (isHallName(p.nickname) || isHallName(p.name)) { g.hall.push(p); return; }
+      if (kind === "new") { g.new.push(p); return; }
+      var b = tailBandOf(p.total);
+      if (!b) { g.new.push(p); g.noCount.push(p.nickname); return; }
+      g[b].push(p);
+    });
+    return g;
   }
 
   function buildTailText() {
-    var R = tailRoster || { bands: {}, hall: [] };
-    var cur = admCur || monthOf(new Date());
+    var cur = (tailPeople && tailPeople.month) || admCur || monthOf(new Date());
     var prev = prevMonthOf(cur);
-    var apps = tailApps(cur);
+    var g = tailGroups();
     var out = [];
-    var used = {};
 
     out.push(monthWord(prev) + " " + roundOf(prev) + "회 완주 검산");
     out.push(monthWord(cur) + " " + roundOf(cur) + "회 신청 꼬리물기");
     out.push("");
     out.push("명예의 전당");
-    out.push((R.hall || []).join(" "));
+    out.push(((tailPeople && tailPeople.hall) || []).join(" "));
     out.push("");
 
     TAIL_ORDER.forEach(function (key) {
-      var list = (R.bands && R.bands[key]) || [];
-      var seen = {};
       out.push(TAIL_LABEL[key]);
       var n = 1;
-      list.forEach(function (p) {
-        var name = String(p && p.name ? p.name : "").trim();
-        if (!name) return;
-        if (isHall(name)) return;                 /* 명예의 전당 5명은 여기 다시 쓰지 않는다 */
-        var k = baseKey(name);
-        if (!k || seen[k]) return;
-        seen[k] = 1;
-        var app = apps.of(name, null);
-        if (app && app.kind === "pause") return;  /* 중단 신청자는 맨 아래 중단 칸으로 */
-        if (app && app.kind === "new") return;    /* 재도전 신청자는 신규 칸으로 */
-        out.push(n++ + ". " + name + " " + tailStatus(app, p) + " " + tailJoin(p, app));
-        used[k] = 1;
+      (g[key] || []).forEach(function (p) {
+        out.push(n++ + ". " + tailNameOf(p) + " " + tailStatusOf(p) + " " + tailJoinOf(p));
       });
       while (n <= (TAIL_SLOTS[key] || 1)) out.push(n++ + ". ");
       out.push("");
     });
 
-    /* 신규 · 재도전 신청 — 이번 달 신청 기록에서 */
+    /* 신규 · 재도전 — 신규 신청과, 횟수를 안 적어 등급을 못 정한 지속 신청 */
     out.push("신규 재도전 신청");
     var nNew = 1;
-    apps.all.forEach(function (a) {
-      if (a.kind !== "new" || isHall(a.name)) return;
-      var k = baseKey(a.name);
-      if (!k || used[k]) return;
-      used[k] = 1;
-      out.push(nNew++ + ". " + a.name + " " + tailStatus(a, null) + " " + tailJoin(null, a));
+    g.new.forEach(function (p) {
+      out.push(nNew++ + ". " + tailNameOf(p) + " " + tailStatusOf(p) + " " + tailJoinOf(p));
     });
     while (nNew <= TAIL_NEW_SLOTS) out.push(nNew++ + ". ");
     out.push("");
 
-    /* 완주자 중단 · 환급 신청 — 이번 달 중단 신청에서 */
+    /* 완주자 중단 · 환급 신청 */
     out.push("완주자 중단환급신청");
     var nPause = 1;
-    apps.all.forEach(function (a) {
-      if (a.kind !== "pause") return;
-      var k = baseKey(a.name);
-      if (!k || used[k]) return;
-      used[k] = 1;
-      out.push(nPause++ + ". " + a.name + " 완주 후 중단");
+    g.pause.forEach(function (p) {
+      out.push(nPause++ + ". " + tailNameOf(p) + " 완주 후 중단");
     });
     while (nPause <= TAIL_PAUSE_SLOTS) out.push(nPause++ + ". ");
 
     while (out.length && out[out.length - 1] === "") out.pop();
     return out.join("\n");
-  }
-
-  /* 장부에 없는 지속 신청자 — 등급을 사람이 정해야 하는 이름 */
-  function tailUnplaced(cur) {
-    var bands = (tailRoster && tailRoster.bands) || {};
-    var names = [];
-    TAIL_ORDER.forEach(function (key) {
-      ((bands[key]) || []).forEach(function (p) { if (p && p.name) names.push(p.name); });
-    });
-    var out = [];
-    (admAll || []).forEach(function (a) {
-      if (a.month !== cur || a.kind !== "continue") return;
-      if (isHall(a.name)) return;
-      for (var i = 0; i < names.length; i++) if (sameName(names[i], a.name)) return;
-      out.push(a.name);
-    });
-    return out;
   }
 
   function setTailSrc(html) { if ($("tailSrc")) $("tailSrc").innerHTML = html; }
@@ -1470,37 +1456,109 @@ p{margin:0}
   }
 
   function renderTailSrc() {
-    var cur = admCur || monthOf(new Date());
-    var src = (tailRoster && tailRoster.source) || null;
-    if (!src) { setTailSrc("아직 불러온 명단이 없습니다"); return; }
-    var cnt = (admAll || []).filter(function (x) { return x.month === cur; }).length;
-    setTailSrc("명단 기준 <b>" + esc(monthText(src.month)) + "(" + esc(String(src.round || "")) + "회)</b><br>이번 달 신청 <b>" + esc(monthText(cur)) + " " + cnt + "건</b>");
+    if (!tailPeople) { setTailSrc("아직 불러온 신청 명단이 없습니다"); return; }
+    var cur = tailPeople.month || admCur || monthOf(new Date());
+    var list = tailApplicants();
+    var g = tailGroups();
+    var cnt = list.length - g.teatime;
+    setTailSrc("신청 기준 <b>" + esc(monthText(cur)) + " " + roundOf(cur) + "회</b><br>이번 달 챌린지 신청 <b>" + cnt + "명</b> · 명예의 전당 " + ((tailPeople.hall || []).length || 0) + "명 고정");
     var warn = $("tailWarn");
     if (!warn) return;
     var notes = [];
-    if (tailRoster.source && tailRoster.source.month !== prevMonthOf(cur)) {
-      notes.push("장부가 지난달(" + monthWord(prevMonthOf(cur)) + ") 기록보다 오래됐습니다 — 이름·등급을 그 자리에서 확인하세요.");
+    if (g.noCount.length) {
+      notes.push("완주 횟수를 적지 않아 등급을 못 정한 신청: " + g.noCount.join(" · ") + " — 신규 재도전 신청에 넣었습니다. 누적을 알면 아래에서 고쳐 주세요.");
     }
-    var un = tailUnplaced(cur);
-    if (un.length) notes.push("장부에 없는 지속 신청자: " + un.join(" · ") + " — 등급을 골라 넣어 주세요.");
-    var fresh = ((tailRoster && tailRoster.new) || []).map(function (x) { return (x && x.name) || ""; }).filter(Boolean);
-    if (fresh.length) notes.push("장부 " + monthWord(src.month) + " 신규: " + fresh.join(" · ") + " — 이어서 했다면 2~3회 칸에.");
+    if (g.teatime) notes.push("티타임만 참석 " + g.teatime + "건은 명단에서 뺐습니다.");
+    if (g.hall.length) notes.push("명예의 전당 " + g.hall.length + "명은 등급 칸에 넣지 않았습니다.");
+    if (!(tailPeople.hall || []).length) notes.push("명예의 전당 이름을 서버에서 받지 못했습니다 — 명단을 직접 채워 주세요.");
     warn.textContent = notes.join(" ");
     warn.hidden = !notes.length;
   }
 
-  function loadTailRoster() {
+  /* 누적·참여여부 손수정 — 자동 누적이 틀렸을 때 그 자리에서 바로잡는다. */
+  function renderTailEdit() {
+    var box = $("tailPplList");
+    if (!box) return;
+    if (!tailPeople) { box.innerHTML = '<p class="tpp__empty">명단을 불러오면 여기에 나옵니다.</p>'; return; }
+    var list = tailApplicants();
+    if (!list.length) { box.innerHTML = '<p class="tpp__empty">이번 달 신청이 없습니다.</p>'; return; }
+    box.innerHTML = list.map(function (p) {
+      var kind = (p.app && p.app.kind) || "continue";
+      var kindTxt = kind === "new" ? "신규" : kind === "pause" ? "중단" : kind === "teatime" ? "티타임" : "지속";
+      var from = p.totalFrom === "manual" ? "직접수정" : p.total == null ? "횟수 없음" : "자동 누적";
+      return '<div class="tpp">' +
+        '<span class="tpp__who"><b>' + esc(p.nickname) + '</b><i>' + esc(kindTxt) + ' · ' + esc(from) + '</i></span>' +
+        '<input class="tpp__n" type="number" min="0" max="999" inputmode="numeric" step="1" data-key="' + esc(p.key) + '" value="' + (p.total == null ? "" : esc(String(p.total))) + '" placeholder="자동" aria-label="' + esc(p.nickname) + ' 누적 완주 횟수">' +
+        '<select class="tpp__j" data-key="' + esc(p.key) + '" aria-label="' + esc(p.nickname) + ' 참여 여부">' +
+          '<option value=""' + (p.manualJoin ? "" : " selected") + '>자동</option>' +
+          '<option value="참여"' + (p.manualJoin === "참여" ? " selected" : "") + '>참여</option>' +
+          '<option value="불참"' + (p.manualJoin === "불참" ? " selected" : "") + '>불참</option>' +
+        '</select>' +
+      "</div>";
+    }).join("");
+  }
+
+  function tailEditMsg(msg, bad) {
+    var el = $("tailPplMsg");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.style.color = bad ? "#ffb4a6" : "var(--muted)";
+  }
+
+  function saveTailEdit() {
+    if (!ADMIN || !tailPeople) return;
+    var box = $("tailPplList"), rows = {}, order = [];
+    Array.prototype.forEach.call(box.querySelectorAll("input.tpp__n"), function (inp) {
+      var k = inp.getAttribute("data-key");
+      if (!k) return;
+      if (!rows[k]) { rows[k] = { key: k }; order.push(k); }
+      var v = String(inp.value || "").trim();
+      rows[k].total = v === "" ? null : Math.max(0, Math.min(999, Number(v) || 0));
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("select.tpp__j"), function (sel) {
+      var k = sel.getAttribute("data-key");
+      if (!k) return;
+      if (!rows[k]) { rows[k] = { key: k }; order.push(k); }
+      rows[k].join = sel.value || null;
+    });
+    if (!order.length) return;
+    var btn = $("tailPplSave");
+    if (btn) { btn.disabled = true; }
+    tailEditMsg("저장 중…");
+    fetch(API + "?people=1", {
+      method: "PUT",
+      headers: { "X-Admin-Token": ADMIN_KEY, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ people: order.map(function (k) { return rows[k]; }) })
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (r) {
+        if (btn) btn.disabled = false;
+        if (r.s === 403 || (r.d && r.d.code === "ADMIN_ONLY")) { tailEditMsg("관리자 열쇠가 맞지 않습니다.", true); return; }
+        if (!r.d || r.d.ok !== true) { tailEditMsg((r.d && r.d.message) || "저장하지 못했습니다.", true); return; }
+        tailPeople = r.d;
+        renderTailSrc();
+        renderTailEdit();
+        tailEditMsg("저장했습니다. 「이번 달 꼬리물기 만들기」를 다시 누르면 문구에 반영됩니다.");
+      })
+      .catch(function () {
+        if (btn) btn.disabled = false;
+        tailEditMsg("저장하지 못했습니다. 신호를 확인해 주세요.", true);
+      });
+  }
+
+  function loadTailPeople() {
     if (!ADMIN || !ADMIN_KEY || tailLoading) return;
     tailLoading = true;
-    setTailSrc("명단 불러오는 중…");
-    fetch(API + "?admin=1&roster=1", { headers: { "X-Admin-Token": ADMIN_KEY, Accept: "application/json" } })
+    setTailSrc("신청 명단 불러오는 중…");
+    fetch(API + "?admin=1&people=1", { headers: { "X-Admin-Token": ADMIN_KEY, Accept: "application/json" } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
       .then(function (r) {
         tailLoading = false;
-        if (r.s === 403 || (r.d && r.d.code === "ADMIN_ONLY")) { tailRoster = null; setTailSrc("명단을 불러오지 못했습니다(열쇠)."); return; }
-        tailRoster = (r.d && r.d.roster) || null;
-        if (!tailRoster) { setTailSrc("서버에 명단이 아직 없습니다."); return; }
+        if (r.s === 403 || (r.d && r.d.code === "ADMIN_ONLY")) { tailPeople = null; setTailSrc("명단을 불러오지 못했습니다(열쇠)."); return; }
+        if (!r.d || r.d.ok !== true) { setTailSrc((r.d && r.d.message) || "명단을 불러오지 못했습니다."); return; }
+        tailPeople = r.d;
         renderTailSrc();
+        renderTailEdit();
       })
       .catch(function () { tailLoading = false; setTailSrc("명단을 불러오지 못했습니다. 신호를 확인해 주세요."); });
   }
@@ -1518,9 +1576,9 @@ p{margin:0}
 
   function makeTail() {
     if (!ADMIN) return;
-    if (!tailRoster) {
-      tailMsgShow("명단을 아직 불러오지 못했습니다. 잠시 뒤 「이번 달 꼬리물기 만들기」를 다시 눌러 주세요.", true);
-      loadTailRoster();
+    if (!tailPeople) {
+      tailMsgShow("신청 명단을 아직 불러오지 못했습니다. 잠시 뒤 「이번 달 꼬리물기 만들기」를 다시 눌러 주세요.", true);
+      loadTailPeople();
       return;
     }
     var text = buildTailText();
@@ -1712,7 +1770,7 @@ p{margin:0}
     clearTimeout(qTimer);
     qTimer = setTimeout(function () { admState.q = $("admQ").value.trim(); loadAdmin(); }, 350);
   });
-  $("admReload").addEventListener("click", function () { loadAdmin(); loadTailRoster(); });
+  $("admReload").addEventListener("click", function () { loadAdmin(); loadTailPeople(); });
 
   /* CSV — 엑셀에서 한글이 깨지지 않게 UTF-8 BOM */
   $("admCsv").addEventListener("click", function () {
