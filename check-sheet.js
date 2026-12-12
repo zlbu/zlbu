@@ -710,7 +710,12 @@
       { label: "기타(미계산)", value: s.other, color: COLORS.o4 }
     ];
     drawChart($("chartResult"), rParts, { donut: true, centerValue: s.nak + s.pae + s.etc + s.before, centerLabel: "건" });
-    drawChart($("chartDiff"), dParts, { shadow: true, emptyText: "실제 낙찰가를 넣으면 나옵니다" });
+    /* 오차를 낼 물건이 아직 없으면 조각 대신 안내 — 회색 100% 한 조각은 읽을 것이 없다 */
+    if (s.b1 + s.b2 + s.b3 === 0) {
+      drawChart($("chartDiff"), [], { shadow: true, emptyText: "실제 낙찰가를 넣으면 나옵니다" });
+    } else {
+      drawChart($("chartDiff"), dParts, { shadow: true });
+    }
     $("legendResult").innerHTML = legendHtml(rParts, rParts.reduce(function (a, p) { return a + p.value; }, 0));
     $("legendDiff").innerHTML = legendHtml(dParts, Math.max(1, dParts.reduce(function (a, p) { return a + p.value; }, 0)));
     updateCountLabels();
@@ -1126,7 +1131,8 @@
       ctx.fillText(ch.sub, x + 22, y + 58);
       var total = ch.parts.reduce(function (a, p) { return a + p.value; }, 0);
       var cy = y + 78 + 132;
-      drawPieAt(ctx, x + boxW / 2, cy, 132, ch.parts, total, { donut: ch.donut, shadow: !ch.donut });
+      var noErr = !ch.donut && s.b1 + s.b2 + s.b3 === 0;
+      drawPieAt(ctx, x + boxW / 2, cy, 132, noErr ? [] : ch.parts, noErr ? 0 : total, { donut: ch.donut, shadow: !ch.donut });
       /* 범례 */
       var ly = y + 78 + 274;
       var colW = (boxW - 44) / 2;
@@ -1525,6 +1531,13 @@
     /* 페이지를 열면 저장된 타경번호의 추적을 최신으로 — 오래된 것만, 조용히 */
     var hasCase = state.rounds.slice(0, state.count).some(function (r) { return r && r.caseNo; });
     if (hasCase) {
+      var newest = 0;
+      state.rounds.slice(0, state.count).forEach(function (r) {
+        if (r && r.trackAt > newest) newest = r.trackAt;
+      });
+      var ts = $("trackState");
+      if (ts) ts.textContent = (newest ? "저장된 물건 추적 · " + clockText(newest) + " 기준" : "저장된 타경번호의 물건 추적을 확인합니다") +
+        " — 오래된 것은 열 때·[전체 추적 새로고침]으로 최신 실거래를 다시 받습니다.";
       setTimeout(function () { refreshAll(true); }, 700);
     }
   }
