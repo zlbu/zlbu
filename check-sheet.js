@@ -277,6 +277,10 @@
       '        <span>주소</span>' +
       '        <input class="cs-input" id="' + id + '-addr" data-f="address" type="text" autocomplete="off" placeholder="자동채움 또는 직접 입력">' +
       '      </label>' +
+      '      <label class="cs-field" for="' + id + '-court">' +
+      '        <span>법원 <em>이 사건을 다른 법원에서 찾을 때만</em></span>' +
+      '        <select class="cs-select" id="' + id + '-court" data-court></select>' +
+      '      </label>' +
       '      <div class="cs-row cs-row--3">' +
       '        <label class="cs-field" for="' + id + '-ap">' +
       '          <span>감정가 <em>만원</em></span>' +
@@ -314,7 +318,11 @@
     var html = "";
     for (var i = 0; i < state.count; i++) html += cardHtml(i);
     box.innerHTML = html;
-    /* 카드 DOM 은 빈 채로 그려지므로 저장값을 다시 앉힌다 (새로고침·20건 전환 뒤) */
+    /* 카드마다 법원 셀렉트를 채우고, 저장값을 다시 앉힌다 (새로고침·20건 전환 뒤) */
+    for (var k = 0; k < state.count; k++) {
+      var sel = box.querySelector('.cs-round[data-i="' + k + '"] [data-court]');
+      if (sel) { sel.innerHTML = courtOptionsHtml("위 검산 정보의 법원 그대로"); setCourtValue(sel, state.rounds[k].court); }
+    }
     for (var j = 0; j < state.count; j++) syncInputs(j);
     updateCountLabels();
   }
@@ -340,6 +348,7 @@
     Array.prototype.forEach.call(el.querySelectorAll("[data-extra]"), function (b) {
       b.classList.toggle("is-on", (r.extra || "없음") === b.getAttribute("data-extra"));
     });
+    setCourtValue(el.querySelector("[data-court]"), r.court);
     el.classList.toggle("is-filled", !!(r.caseNo || r.expected || r.actual));
     el.querySelector("[data-badge]").className = "cs-badge " + resultBadgeClass(calc(r).result);
     el.querySelector("[data-badge]").textContent = calc(r).result || "미입력";
@@ -836,12 +845,16 @@
 
     return fetchJson(url, API_TIMEOUT).then(function (json) {
       if (btn) { btn.disabled = false; btn.textContent = "자동채움"; }
-      if (!json || json.ok === false || !json.item) {
+      var ce = json && json.meta && json.meta.courtError;
+      if (!json || json.ok === false || !json.item || (ce && (ce.code === "NOT_FOUND" || ce.code === "COURT_NOT_FOUND"))) {
         var msg = (json && json.message) || "이 사건을 찾지 못했습니다.";
-        var ce = json && json.meta && json.meta.courtError;
-        if (ce && ce.code === "NOT_FOUND") msg = "대법원 경매정보에서 사건 " + cn.canonical + "을(를) 찾지 못했습니다. 법원을 확인해 주세요.";
-        else if (ce && ce.code === "COURT_NOT_FOUND") msg = "법원 이름을 확인하지 못했습니다 — 위에서 다시 골라 주세요.";
-        else if (ce && ce.code === "IP_BLOCKED") msg = "대법원 서버가 잠시 조회를 막고 있습니다. 몇 분 뒤 다시 눌러 주세요.";
+        if (ce && ce.code === "NOT_FOUND") {
+          msg = "선택한 법원(" + court + ")에서 사건 " + cn.canonical + "을(를) 찾지 못했습니다. 다른 법원 사건이면 [세부값 직접 수정]의 법원에서 그 법원을 골라 다시 눌러 주세요.";
+        } else if (ce && ce.code === "COURT_NOT_FOUND") {
+          msg = "법원 이름을 확인하지 못했습니다 — 위에서 다시 골라 주세요.";
+        } else if (ce && ce.code === "IP_BLOCKED") {
+          msg = "대법원 서버가 잠시 조회를 막고 있습니다. 몇 분 뒤 다시 눌러 주세요.";
+        }
         cardMsg(i, msg, "is-warn");
         track("check_sheet_fill", { ok: false, reason: (ce && ce.code) || "api" });
         return false;
@@ -886,16 +899,43 @@
   /* ------------------------------------------------------------
      법원 셀렉트
      ------------------------------------------------------------ */
-  function fillCourtSelect() {
-    var sel = $("csCourt");
-    if (!sel) return;
-    var html = '<option value="">법원을 고르세요</option>';
+  function courtOptionsHtml(placeholder) {
+    var html = '<option value="">' + esc(placeholder || "법원을 고르세요") + '</option>';
     COURT_GROUPS.forEach(function (g) {
       html += '<optgroup label="' + esc(g.group) + '">';
       g.list.forEach(function (c) { html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
       html += "</optgroup>";
     });
-    sel.innerHTML = html;
+    return html;
+  }
+
+  /* 법원 이름(전체 이름 포함)을 셀렉트에 앉힌다 — 목록에 없으면 하나 더 만든다 */
+  function setCourtValue(sel, name) {
+    if (!sel) return;
+    var want = String(name || "");
+    if (!want) { sel.value = ""; return; }
+    var target = normalizeCourtName(want);
+    var found = "";
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if (!o.value) return;
+      var v = normalizeCourtName(o.value);
+      if (v === target) found = o.value;
+      else if (!found && (target.endsWith(v) || v.endsWith(target))) found = o.value;
+    });
+    if (!found) {
+      var opt = document.createElement("option");
+      opt.value = want;
+      opt.textContent = want;
+      sel.appendChild(opt);
+      found = want;
+    }
+    sel.value = found;
+  }
+
+  function fillCourtSelect() {
+    var sel = $("csCourt");
+    if (!sel) return;
+    sel.innerHTML = courtOptionsHtml();
     if (state.court) syncCourtSelect(state.court);
   }
 
@@ -1362,6 +1402,14 @@
       });
 
       rounds.addEventListener("change", function (e) {
+        var csel = e.target.closest("select[data-court]");
+        if (csel) {
+          var card0 = csel.closest(".cs-round");
+          var i0 = Number(card0.getAttribute("data-i"));
+          state.rounds[i0].court = csel.value;
+          save();
+          return;
+        }
         var input = e.target.closest('input[data-f="caseNo"]');
         if (!input) return;
         var card = input.closest(".cs-round");
