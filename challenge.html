@@ -541,19 +541,13 @@ p{margin:0}
           </div>
         </div>
 
-        <!-- 메모 -->
-        <div class="field">
-          <label class="field__label" for="fMemo">한마디 · 메모 <i>선택</i></label>
-          <textarea class="textarea" id="fMemo" name="memo" maxlength="200" rows="2" placeholder="하고 싶은 말이나 궁금한 점 (선택)"></textarea>
-        </div>
-
         <!-- 허니팟 -->
         <div class="hp-field" aria-hidden="true">
           <label for="fHp">이 칸은 비워 두세요</label>
           <input id="fHp" name="hp" type="text" tabindex="-1" autocomplete="off">
         </div>
 
-        <!-- 입금 계좌 — 제출 버튼 바로 위, 계좌 복사 -->
+        <!-- 입금 계좌 — 한마디 칸 자리(제출 버튼 바로 위), 계좌 복사 -->
         <div class="done__pay paybox" id="payBox">
           <p>입금 계좌 · 카카오뱅크 (박성찬)</p>
           <div class="done__acct">
@@ -1075,7 +1069,7 @@ p{margin:0}
       name: name,
       phone: phone,
       teatime: state.kind === "teatime" ? true : state.teatime === true,
-      memo: String($("fMemo").value || "").trim()
+      memo: "", /* 신청 폼의 한마디 칸을 없애고 그 자리에 입금 계좌 칸을 두었다 — 서버 스키마는 memo를 그대로 둔다 */
     };
     if (state.kind === "teatime") formPayload.finisher = state.finisher === true;
 
@@ -1366,7 +1360,8 @@ p{margin:0}
     paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
     $("fName").value = p.name || "";
     phoneEl.value = p.phone || "";
-    $("fMemo").value = p.memo || "";
+    var memoEl = $("fMemo");
+    if (memoEl) memoEl.value = p.memo || "";
     if ($("cafeBox")) { $("cafeBox").hidden = true; $("cafeBox").innerHTML = ""; }
   }
   function resetForm() {
