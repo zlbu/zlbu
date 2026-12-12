@@ -1480,8 +1480,8 @@ p{margin:0}
     var box = $("tailPplList");
     if (!box) return;
     if (!tailPeople) { box.innerHTML = '<p class="tpp__empty">명단을 불러오면 여기에 나옵니다.</p>'; return; }
-    var list = tailApplicants();
-    if (!list.length) { box.innerHTML = '<p class="tpp__empty">이번 달 신청이 없습니다.</p>'; return; }
+    var list = tailApplicants().filter(function (p) { return !(p.app && p.app.kind === "teatime"); });
+    if (!list.length) { box.innerHTML = '<p class="tpp__empty">이번 달 챌린지 신청이 없습니다.</p>'; return; }
     box.innerHTML = list.map(function (p) {
       var kind = (p.app && p.app.kind) || "continue";
       var kindTxt = kind === "new" ? "신규" : kind === "pause" ? "중단" : kind === "teatime" ? "티타임" : "지속";
