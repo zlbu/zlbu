@@ -89,7 +89,7 @@ svg { width: 1em; height: 1em; fill: none; }
   border-bottom: 1px solid var(--line-soft);
 }
 
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 0 auto; }
 
 .brand__mark {
   width: 38px; height: 38px;
@@ -105,7 +105,7 @@ svg { width: 1em; height: 1em; fill: none; }
 }
 
 .brand__text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
-.brand__text strong { font-size: 17px; letter-spacing: 0.02em; }
+.brand__text strong { font-size: 17px; letter-spacing: 0.02em; white-space: nowrap; }
 .brand__text small {
   font-size: 11.5px; color: var(--muted-2); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
@@ -3454,10 +3454,15 @@ body.is-panel { overflow: hidden; }
   text-overflow: ellipsis;
 }
 @media (max-width: 430px) {
-  .topbar { gap: 10px; padding-left: 15px; padding-right: 15px; }
+  .topbar { gap: 9px; padding-left: 14px; padding-right: 14px; }
   .brand__text small { display: none; }
   .topbar__home { width: 34px; height: 34px; }
-  .shareBtn, .supportBtn { padding: 0 12px; gap: 5px; font-size: 12.5px; }
+  .shareBtn, .supportBtn { padding: 0 11px; gap: 5px; font-size: 12.5px; }
+  /* 좁은 폰에서는 상단 '홈 화면에 추가' 알약을 접는다 — 바로 아래 히어로의
+     '홈 화면에 설치'(#installTop)와 설치 카드(#installBtn2)가 같은 일을 하고,
+     이 알약이 즐부·방문자 배지·공유·후원을 밀어내 겹치게 만들던 자리다. */
+  .topbar > .install-btn { display: none; }
+  .visitstat { padding: 4px 8px; }
 }
 @media (max-width: 380px) {
   .shareBtn { padding: 0 12px; font-size: 12.5px; }
@@ -3478,6 +3483,8 @@ body.is-panel { overflow: hidden; }
 @media (max-width: 330px) {
   .topbar { gap: 6px; padding-left: 12px; padding-right: 12px; }
   .brand { gap: 7px; }
+  /* 320px대에서는 배지의 '오늘·총' 글자를 접어 숫자만 남긴다 */
+  .visitstat__k { display: none; }
   .brand__mark { width: 34px; height: 34px; flex-basis: 34px; font-size: 18px; }
   .install-btn { padding: 6px 8px; font-size: 11px; }
   .shareBtn, .supportBtn { padding: 0 8px; gap: 4px; font-size: 11.5px; }
