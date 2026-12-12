@@ -34,7 +34,7 @@
     { g: "서비스·상담", key: "link-soomgo", label: "숨고 상담" },
     { g: "서비스·상담", key: "link-kakao", label: "카카오톡 1:1 상담" },
     { g: "서비스·상담", key: "link-openchat", label: "카카오톡 오픈채팅" },
-    { g: "서비스·상담", key: "link-consult-form", label: "상담 신청서(구글폼)" },
+    { g: "서비스·상담", key: "link-consult-form", label: "1:1 상담 결제(10만원)" },
     { g: "서비스·상담", key: "link-classu", label: "클래스유 수강" },
     { g: "서비스·상담", key: "link-class101", label: "클래스101 수강" },
 

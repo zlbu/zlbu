@@ -321,7 +321,7 @@
 
       html += '<div class="res__acts">' +
         '<a class="res__act" href="book.html">이 숫자의 원리 — 『경매근육 · 임대근육』 2부작 <svg><use href="#i-arrow"/></svg></a>' +
-        '<a class="res__act" href="https://docs.google.com/forms/d/e/1FAIpQLSfJ6wxm55cJX0zQkpUvkW0kQweoBFYHekkm5fqNrBP9eZocig/viewform" target="_blank" rel="noopener">내 물건 1:1 검토받기 (60분) <svg><use href="#i-arrow"/></svg></a>' +
+        '<a class="res__act" href="consult.html">내 물건 1:1 검토받기 (60분 · 10만 원) <svg><use href="#i-arrow"/></svg></a>' +
         '</div>';
 
       html += '</div>';
