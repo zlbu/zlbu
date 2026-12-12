@@ -322,6 +322,15 @@ p{margin:0}
 .adm__key button{height:42px;padding:0 16px;border-radius:12px;border:1px solid rgba(217,178,106,.45);background:rgba(217,178,106,.16);color:var(--gold-light);font-size:13px;font-weight:800}
 .adm__msg{margin-top:8px;font-size:12px;font-weight:700;color:#ffb4a6}
 
+/* ---------- 꼬리물기 ---------- */
+.tail__src{font-size:10.5px;font-weight:800;color:var(--muted-2);text-align:right;line-height:1.45}
+.tail__src b{color:var(--gold-light)}
+.tail__text{display:block;width:100%;margin-top:9px;min-height:320px;padding:12px 13px;border-radius:13px;border:1.5px solid rgba(255,255,255,.14);background:rgba(7,13,23,.72);color:var(--text);font:inherit;font-size:13px;line-height:1.75;font-weight:600;resize:vertical;white-space:pre;overflow-wrap:normal;overflow-x:auto;tab-size:2}
+.tail__text:focus{outline:none;border-color:var(--gold)}
+.tail__hint{margin-top:7px;font-size:11px;color:var(--muted-2);line-height:1.55}
+.tail__warn{margin-top:7px;font-size:11.5px;font-weight:700;color:#ffd9a8;line-height:1.55}
+.tail__warn[hidden]{display:none}
+
 /* ---------- 푸터 ---------- */
 .foot{margin-top:26px;border-top:1px solid var(--line-soft);padding:20px 0 28px;background:rgba(7,13,23,.5)}
 .foot__brand{font-size:14px;font-weight:900;color:var(--gold-light)}
@@ -529,6 +538,7 @@ p{margin:0}
         </div>
         <p class="done__note">티타임은 매달 말 챌린지 오픈채팅방에 올라오는 <b>줌(Zoom) 링크</b>로 진행합니다. 오프라인 모임은 비정기적으로 따로 공지합니다.</p>
         <div class="done__acts">
+          <button class="is-gold" type="button" id="tailFromDone" hidden>오픈채팅방에 꼬리물기 올리기</button>
           <a class="is-gold" href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">카톡 오픈채팅</a>
           <button type="button" id="againBtn">다른 신청 하기</button>
         </div>
@@ -609,7 +619,10 @@ p{margin:0}
       <div class="card">
         <div class="adm__top">
           <div class="adm__title" id="admMonthTitle">2026년 12월</div>
-          <button class="adm__off" id="admOff" type="button">관리자 해제</button>
+          <span style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="adm__off" id="admForm" type="button">신청서 화면</button>
+            <button class="adm__off" id="admOff" type="button">관리자 해제</button>
+          </span>
         </div>
         <div class="adm__stats" id="admStats">
           <div class="adm__stat"><b id="sTotal">0</b><span>신청</span></div>
@@ -653,6 +666,26 @@ p{margin:0}
           <button class="adm__btn" id="admReload" type="button">새로고침</button>
         </div>
         <p class="adm__msg" id="admMsg" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- 꼬리물기 — 오픈채팅방에 붙여넣을 문구 만들기 (관리자만) -->
+      <div class="card" id="tailCard" style="margin-top:16px">
+        <div class="adm__top">
+          <div class="adm__title">오픈채팅 꼬리물기</div>
+          <div class="tail__src" id="tailSrc">명단 불러오는 중…</div>
+        </div>
+        <p class="card__hint" id="tailHow">한 번 누르면 이번 달 회차·월이 채워진 문구를 만들고 클립보드에 복사한 뒤 오픈채팅방을 엽니다. 방에 붙여넣고 전송만 하세요. 빈 번호 칸은 그 자리에서 채우면 됩니다.</p>
+        <div class="adm__acts">
+          <button class="adm__btn is-gold" id="tailMake" type="button">이번 달 꼬리물기 만들기</button>
+        </div>
+        <p class="tail__warn" id="tailWarn" hidden></p>
+        <textarea class="tail__text" id="tailText" rows="18" spellcheck="false" aria-label="꼬리물기 문구" placeholder="위 버튼을 누르면 문구가 여기에 만들어집니다."></textarea>
+        <div class="adm__acts">
+          <button class="adm__btn is-gold" id="tailCopy" type="button">복사</button>
+          <button class="adm__btn" id="tailOpen" type="button">오픈채팅 열기</button>
+        </div>
+        <p class="adm__msg" id="tailMsg" role="status" aria-live="polite"></p>
+        <p class="tail__hint">복사가 안 되면 위 글자를 길게 눌러 전체 선택 → 복사하세요. 보낸 뒤에는 이 화면에서 고쳐 다시 복사할 수 있습니다.</p>
       </div>
 
       <div class="adm__list" id="admList"></div>
@@ -1009,8 +1042,51 @@ p{margin:0}
     form.hidden = true;
     var box = $("doneBox");
     box.hidden = false;
+    /* 신청 접수 뒤 꼬리물기 올리기 — 관리자에게만 보인다(명단이 나오는 화면이라) */
+    if ($("tailFromDone")) $("tailFromDone").hidden = !ADMIN;
     try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
   }
+
+  /* 꼬리물기 화면으로 — 접수 완료 화면에서 한 번에 */
+  (function () {
+    var btn = $("tailFromDone");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      if (!ADMIN) return;
+      $("doneBox").hidden = true;
+      form.hidden = false;
+      adminOn(ADMIN_KEY);
+      setTimeout(function () { makeTail(); }, 60);
+    });
+  })();
+
+  (function tailWiring() {
+    var make = $("tailMake"), copy = $("tailCopy"), open = $("tailOpen"), formBtn = $("admForm");
+    if (make) make.addEventListener("click", function () { makeTail(); });
+    if (copy) copy.addEventListener("click", function () {
+      if (!ADMIN) return;
+      var ta = $("tailText");
+      if (!ta || !ta.value.trim()) { tailMsgShow("먼저 꼬리물기를 만들어 주세요.", true); return; }
+      var ok = copyAreaSync();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function () {}, function () {});
+      }
+      tailMsgShow(ok ? "복사했습니다. 오픈채팅방에 붙여넣고 전송하세요." : "복사가 막혔습니다. 글자를 길게 눌러 복사하세요.", !ok);
+      toast(ok ? "복사했습니다." : "길게 눌러 복사하세요.", !ok);
+    });
+    if (open) open.addEventListener("click", function () {
+      if (!ADMIN) return;
+      try { var w = window.open(CHAT_URL, "_blank"); if (w) { try { w.opener = null; } catch (e) {} } } catch (e) {}
+    });
+    if (formBtn) formBtn.addEventListener("click", function () {
+      if (!ADMIN) return;
+      adminApp.hidden = true;
+      publicApp.hidden = false;
+      try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+      window.scrollTo(0, 0);
+      toast("관리자로 신청서 화면을 봅니다.");
+    });
+  })();
 
   $("againBtn").addEventListener("click", function () {
     $("doneBox").hidden = true;
@@ -1095,6 +1171,10 @@ p{margin:0}
     setAdminKey("");
     adminApp.hidden = true;
     publicApp.hidden = false;
+    tailRoster = null;
+    if ($("tailText")) $("tailText").value = "";
+    if ($("tailMsg")) $("tailMsg").textContent = "";
+    if ($("tailFromDone")) $("tailFromDone").hidden = true;
     try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
     window.scrollTo(0, 0);
     toast("관리자 모드를 껐습니다.");
@@ -1131,6 +1211,7 @@ p{margin:0}
         fillMonths(r.d.months || [], admCur);
         renderList();
         renderPeople();
+        loadTailRoster();
       })
       .catch(function () { $("admMsg").textContent = "목록을 불러오지 못했습니다. 신호를 확인해 주세요."; });
   }
@@ -1213,6 +1294,238 @@ p{margin:0}
         '<span class="ppl__last">' + esc(p.lastMonth ? p.lastMonth.slice(5) + "월" : "") + "</span>" +
       "</div>";
     }).join("");
+  }
+
+  /* ---------------- 꼬리물기 (오픈채팅방에 붙여넣을 문구) ----------------
+     카카오는 오픈채팅방에 글을 쓰는 API를 주지 않는다. 그래서 한 번 누르면
+     ①회차·월이 채워진 문구를 만들고 ②클립보드에 복사하고 ③오픈채팅방 새 창을 연다.
+     사용자는 방에 붙여넣고 전송만 하면 된다. 명단은 관리자 열쇠로만 받는다. */
+  var CHAT_URL = "https://open.kakao.com/o/gnIONDXg";
+  var TAIL_ORDER = ["24", "20", "12", "6", "3", "2"];
+  var TAIL_LABEL = { "24": "24회 이상", "20": "20회 이상", "12": "12회 이상", "6": "6회 이상", "3": "3~5회", "2": "2~3회" };
+  var TAIL_SLOTS = { "24": 2, "20": 3, "12": 2, "6": 4, "3": 1, "2": 3 };   /* 빈 번호 칸 — 그가 쓴 양식의 줄 수 */
+  var TAIL_NEW_SLOTS = 1, TAIL_PAUSE_SLOTS = 1;
+  var tailRoster = null, tailLoading = false;
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+  function monthOf(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1); }
+  function prevMonthOf(m) {
+    var y = Number(m.slice(0, 4)), mo = Number(m.slice(5, 7)) - 1;
+    if (mo < 1) { mo = 12; y -= 1; }
+    return y + "-" + pad2(mo);
+  }
+  /* 1회차 = 2024년 6월 → 2026년 12월 = 31회차 */
+  function roundOf(m) { return (Number(m.slice(0, 4)) - 2024) * 12 + Number(m.slice(5, 7)) - 6 + 1; }
+  function monthWord(m) { return Number(m.slice(5, 7)) + "월"; }
+  function monthText(m) { return m.replace("-", "년 ") + "월"; }
+
+  /* 이름 맞추기 — 장부 「하니카(정혜경)」와 신청서 「정혜경(하니카)」를 같은 사람으로 본다. */
+  function nameTokens(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/[^0-9a-z가-힣]+/g, " ").trim().split(/ +/).filter(function (t) { return t.length >= 2; });
+  }
+  function sameName(a, b) {
+    var A = nameTokens(a), B = nameTokens(b);
+    for (var i = 0; i < A.length; i++) for (var j = 0; j < B.length; j++) if (A[i] === B[j]) return true;
+    return false;
+  }
+  function baseKey(name) { return String(name == null ? "" : name).replace(/[([\/].*$/, "").replace(/\s+/g, "").toLowerCase(); }
+  function isHall(name) {
+    var alias = (tailRoster && tailRoster.hallAlias) || [];
+    var hall = (tailRoster && tailRoster.hall) || [];
+    var flat = hall.slice();
+    for (var i = 0; i < alias.length; i++) flat = flat.concat(alias[i] || []);
+    var x = String(name == null ? "" : name).replace(/\s+/g, "").toLowerCase();
+    if (!x) return false;
+    for (var k = 0; k < flat.length; k++) {
+      var y = String(flat[k] || "").replace(/\s+/g, "").toLowerCase();
+      if (y.length >= 2 && (x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0)) return true;
+    }
+    return false;
+  }
+
+  /* 이번 달 신청 기록 — 신규·중단은 신청 기록으로만 채운다(장부의 지난달 신규는 옛 기록이라 쓰지 않는다). */
+  function tailApps(cur) {
+    var all = (admAll || []).filter(function (x) { return x.month === cur; });
+    return {
+      all: all,
+      of: function (name, kind) {
+        for (var i = 0; i < all.length; i++) {
+          if (kind && all[i].kind !== kind) continue;
+          if (sameName(all[i].name, name)) return all[i];
+        }
+        return null;
+      }
+    };
+  }
+
+  function tailStatus(app) {
+    if (!app) return "입완";
+    if (app.depositChecked && app.chartChecked) return "입완";
+    if (app.depositChecked) return "입금";
+    return "신청";
+  }
+  function tailJoin(person, app) {
+    if (app && app.teatime === false) return "불참";
+    if (!app && person && person.tea === "불참") return "불참";
+    return "참여";
+  }
+
+  function buildTailText() {
+    var R = tailRoster || { bands: {}, hall: [] };
+    var cur = admCur || monthOf(new Date());
+    var prev = prevMonthOf(cur);
+    var apps = tailApps(cur);
+    var out = [];
+    var used = {};
+
+    out.push(monthWord(prev) + " " + roundOf(prev) + "회 완주 검산");
+    out.push(monthWord(cur) + " " + roundOf(cur) + "회 신청 꼬리물기");
+    out.push("");
+    out.push("명예의 전당");
+    out.push((R.hall || []).join(" "));
+    out.push("");
+
+    TAIL_ORDER.forEach(function (key) {
+      var list = (R.bands && R.bands[key]) || [];
+      var seen = {};
+      out.push(TAIL_LABEL[key]);
+      var n = 1;
+      list.forEach(function (p) {
+        var name = String(p && p.name ? p.name : "").trim();
+        if (!name) return;
+        if (isHall(name)) return;                 /* 명예의 전당 5명은 여기 다시 쓰지 않는다 */
+        var k = baseKey(name);
+        if (!k || seen[k]) return;
+        seen[k] = 1;
+        var app = apps.of(name, null);
+        if (app && app.kind === "pause") return;  /* 중단 신청자는 맨 아래 중단 칸으로 */
+        if (app && app.kind === "new") return;    /* 재도전 신청자는 신규 칸으로 */
+        out.push(n++ + ". " + name + " " + tailStatus(app) + " " + tailJoin(p, app));
+        used[k] = 1;
+      });
+      while (n <= (TAIL_SLOTS[key] || 1)) out.push(n++ + ". ");
+      out.push("");
+    });
+
+    /* 신규 · 재도전 신청 — 이번 달 신청 기록에서 */
+    out.push("신규 재도전 신청");
+    var nNew = 1;
+    apps.all.forEach(function (a) {
+      if (a.kind !== "new" || isHall(a.name)) return;
+      var k = baseKey(a.name);
+      if (!k || used[k]) return;
+      used[k] = 1;
+      out.push(nNew++ + ". " + a.name + " " + tailStatus(a) + " " + tailJoin(null, a));
+    });
+    while (nNew <= TAIL_NEW_SLOTS) out.push(nNew++ + ". ");
+    out.push("");
+
+    /* 완주자 중단 · 환급 신청 — 이번 달 중단 신청에서 */
+    out.push("완주자 중단환급신청");
+    var nPause = 1;
+    apps.all.forEach(function (a) {
+      if (a.kind !== "pause") return;
+      var k = baseKey(a.name);
+      if (!k || used[k]) return;
+      used[k] = 1;
+      out.push(nPause++ + ". " + a.name + " 완주 후 중단");
+    });
+    while (nPause <= TAIL_PAUSE_SLOTS) out.push(nPause++ + ". ");
+
+    while (out.length && out[out.length - 1] === "") out.pop();
+    return out.join("\n");
+  }
+
+  /* 장부에 없는 지속 신청자 — 등급을 사람이 정해야 하는 이름 */
+  function tailUnplaced(cur) {
+    var bands = (tailRoster && tailRoster.bands) || {};
+    var names = [];
+    TAIL_ORDER.forEach(function (key) {
+      ((bands[key]) || []).forEach(function (p) { if (p && p.name) names.push(p.name); });
+    });
+    var out = [];
+    (admAll || []).forEach(function (a) {
+      if (a.month !== cur || a.kind !== "continue") return;
+      if (isHall(a.name)) return;
+      for (var i = 0; i < names.length; i++) if (sameName(names[i], a.name)) return;
+      out.push(a.name);
+    });
+    return out;
+  }
+
+  function setTailSrc(html) { if ($("tailSrc")) $("tailSrc").innerHTML = html; }
+  function tailMsgShow(msg, bad) {
+    if (!$("tailMsg")) return;
+    $("tailMsg").textContent = msg || "";
+    $("tailMsg").style.color = bad ? "#ffb4a6" : "var(--muted)";
+  }
+
+  function renderTailSrc() {
+    var cur = admCur || monthOf(new Date());
+    var src = (tailRoster && tailRoster.source) || null;
+    if (!src) { setTailSrc("아직 불러온 명단이 없습니다"); return; }
+    var cnt = (admAll || []).filter(function (x) { return x.month === cur; }).length;
+    setTailSrc("명단 기준 <b>" + esc(monthText(src.month)) + "(" + esc(String(src.round || "")) + "회)</b><br>이번 달 신청 <b>" + esc(monthText(cur)) + " " + cnt + "건</b>");
+    var warn = $("tailWarn");
+    if (!warn) return;
+    var notes = [];
+    if (tailRoster.source && tailRoster.source.month !== prevMonthOf(cur)) {
+      notes.push("장부가 지난달(" + monthWord(prevMonthOf(cur)) + ") 기록보다 오래됐습니다 — 이름·등급을 그 자리에서 확인하세요.");
+    }
+    var un = tailUnplaced(cur);
+    if (un.length) notes.push("장부에 없는 지속 신청자: " + un.join(" · ") + " — 등급을 골라 넣어 주세요.");
+    warn.textContent = notes.join(" ");
+    warn.hidden = !notes.length;
+  }
+
+  function loadTailRoster() {
+    if (!ADMIN || !ADMIN_KEY || tailLoading) return;
+    tailLoading = true;
+    setTailSrc("명단 불러오는 중…");
+    fetch(API + "?admin=1&roster=1", { headers: { "X-Admin-Token": ADMIN_KEY, Accept: "application/json" } })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (r) {
+        tailLoading = false;
+        if (r.s === 403 || (r.d && r.d.code === "ADMIN_ONLY")) { tailRoster = null; setTailSrc("명단을 불러오지 못했습니다(열쇠)."); return; }
+        tailRoster = (r.d && r.d.roster) || null;
+        if (!tailRoster) { setTailSrc("서버에 명단이 아직 없습니다."); return; }
+        renderTailSrc();
+      })
+      .catch(function () { tailLoading = false; setTailSrc("명단을 불러오지 못했습니다. 신호를 확인해 주세요."); });
+  }
+
+  function copyAreaSync() {
+    var ta = $("tailText");
+    if (!ta || !ta.value) return false;
+    try {
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      return document.execCommand("copy") !== false;
+    } catch (e) { return false; }
+  }
+
+  function makeTail() {
+    if (!ADMIN) return;
+    if (!tailRoster) {
+      tailMsgShow("명단을 아직 불러오지 못했습니다. 잠시 뒤 「이번 달 꼬리물기 만들기」를 다시 눌러 주세요.", true);
+      loadTailRoster();
+      return;
+    }
+    var text = buildTailText();
+    $("tailText").value = text;
+    var ok = copyAreaSync();
+    try { $("tailText").setSelectionRange(0, 0); $("tailText").scrollTop = 0; } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {}, function () {});
+    }
+    renderTailSrc();
+    tailMsgShow(ok ? "문구를 만들어 복사했습니다. 오픈채팅방에 붙여넣고 전송만 하세요." : "문구를 만들었습니다. 복사가 막혔으니 글자를 길게 눌러 복사하세요.", !ok);
+    toast(ok ? "꼬리물기를 복사했습니다. 붙여넣고 전송만 하세요." : "문구를 만들었습니다. 길게 눌러 복사하세요.", !ok);
+    var w = null;
+    try { w = window.open(CHAT_URL, "_blank"); } catch (e) { w = null; }
+    if (w) { try { w.opener = null; } catch (e) {} }
+    else tailMsgShow("오픈채팅 새 창이 막혔습니다. 「오픈채팅 열기」를 누르면 열립니다.", true);
   }
 
   function wonExact(n) {
@@ -1478,7 +1791,12 @@ p{margin:0}
   var adminBtn = $("adminBtn"), adminBox = $("adminBox"), adminKeyEl = $("adminKey"), adminMsgEl = $("adminMsg");
   if (adminBtn) {
     adminBtn.addEventListener("click", function () {
-      if (ADMIN) { adminOff(); return; }
+      if (ADMIN) {
+        /* 관리자면: 신청서 화면을 보다가 누르면 관리자 화면으로 돌아간다 */
+        if (adminApp && adminApp.hidden) { adminOn(ADMIN_KEY); return; }
+        adminOff();
+        return;
+      }
       var open = adminBox.hidden;
       adminBox.hidden = !open;
       adminBtn.setAttribute("aria-expanded", String(open));
