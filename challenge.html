@@ -202,6 +202,7 @@ p{margin:0}
 .submit:disabled{opacity:.55;box-shadow:none}
 .formnote{margin-top:9px;font-size:11.5px;color:var(--muted-2);text-align:center;line-height:1.55}
 .formmsg{margin-top:10px;font-size:13px;font-weight:700;color:#ffb4a6;min-height:0}
+.formmsg.is-ok{color:#9df0c8}
 .formmsg:empty{display:none}
 .hp-field{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
@@ -1013,7 +1014,7 @@ p{margin:0}
   var editing = null;   /* 수정 중일 때만 { id, token, month } */
 
   function fail(msg) {
-    if (msgEl) msgEl.textContent = msg;
+    if (msgEl) { msgEl.classList.remove("is-ok"); msgEl.textContent = msg; }
     toast(msg, true);
     try { msgEl.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
   }
@@ -1057,7 +1058,7 @@ p{margin:0}
     }
 
     submitting = true;
-    if (msgEl) msgEl.textContent = "";
+    if (msgEl) { msgEl.classList.remove("is-ok"); msgEl.textContent = ""; }
     submitBtn.disabled = true;
     submitBtn.textContent = method === "PATCH" ? "수정 저장 중…" : "보내는 중…";
 
@@ -1327,7 +1328,7 @@ p{margin:0}
     form.reset();
     state = { kind: "", round: "", finisher: null, teatime: null };
     paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
-    if (msgEl) msgEl.textContent = "";
+    if (msgEl) { msgEl.classList.remove("is-ok"); msgEl.textContent = ""; }
     if ($("cafeBox")) { $("cafeBox").hidden = true; $("cafeBox").innerHTML = ""; }
   }
   function startEdit() {
@@ -1338,7 +1339,7 @@ p{margin:0}
     form.hidden = false;
     $("mineBox").hidden = true;
     fillFormFrom(mine.payload || {});
-    if (msgEl) msgEl.textContent = "";
+    if (msgEl) { msgEl.classList.remove("is-ok"); msgEl.textContent = ""; }
     try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
     toast("신청 내용을 불러왔습니다. 고친 뒤 「수정 저장」을 누르세요.");
   }
@@ -1371,7 +1372,10 @@ p{margin:0}
         form.hidden = false;
         resetForm();
         loadCounts();
-        if (msgEl) msgEl.textContent = "이번 달 신청을 취소했습니다. 다시 신청하시면 명단에 새로 올라갑니다.";
+        if (msgEl) {
+          msgEl.classList.add("is-ok");
+          msgEl.textContent = "이번 달 신청을 취소했습니다. 다시 신청하시면 명단에 새로 올라갑니다.";
+        }
         toast("신청을 취소했습니다. 다시 신청하실 수 있습니다.");
         try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
       })
