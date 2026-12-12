@@ -189,11 +189,14 @@
   function calc(r) {
     var ap = num(r.appraisal), ex = num(r.expected), ac = num(r.actual);
     var hasAp = ap > 0, hasEx = ex > 0, hasAc = ac > 0;
+    var statusRound = !!(r.extra && r.extra !== "없음");
     var result = "";
-    if (r.extra && r.extra !== "없음") result = r.extra;
+    if (statusRound) result = r.extra;
     else if (hasEx && hasAc) result = ex >= ac ? "낙찰" : "패찰";
-    var diff = hasEx && hasAc ? ac - ex : null;
-    var err = hasEx && hasAc && ac !== 0 ? Math.abs((ac - ex) / ac) : null;
+    /* 유찰·취소·개찰전에는 실제 낙찰가가 없다 — 엑셀처럼 차이·오차를 내지 않는다 */
+    var hasPrice = hasEx && hasAc && !statusRound;
+    var diff = hasPrice ? ac - ex : null;
+    var err = hasPrice && ac !== 0 ? Math.abs((ac - ex) / ac) : null;
     return {
       ap: hasAp ? ap : null,
       ex: hasEx ? ex : null,
@@ -1445,8 +1448,15 @@
           var i = Number(card.getAttribute("data-i"));
           var v = chip.getAttribute("data-extra");
           var r = state.rounds[i];
-          r.extra = v === "없음" ? "" : v;
+          var nextExtra = v === "없음" ? "" : v;
+          /* 유찰·취소·개찰전은 낙찰가가 없는 회차 — 엑셀 안내처럼 실제 낙찰가를 비운다 */
+          if (nextExtra && r.actual) {
+            r.actual = "";
+            say("실제 낙찰가를 비웠습니다 — 기타사항 " + nextExtra + " 회차", 2400);
+          }
+          r.extra = nextExtra;
           r.autoExtra = false;
+          syncInputs(i);
           syncCard(i);
           updateSummary();
           save();
