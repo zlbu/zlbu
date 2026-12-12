@@ -361,7 +361,7 @@ p{margin:0}
       <div class="hero">
         <p class="eyebrow">2026년 12월 · 물건검색 챌린지</p>
         <h1>이번 달 챌린지 신청</h1>
-        <p class="lead">구분 하나 고르고, 이름과 연락처만 적으면 끝입니다.</p>
+        <p class="lead">참여 방식을 고르고 이름·연락처만 적으면 끝입니다.</p>
 
         <ol class="steps">
           <li><a href="https://cafe.naver.com/zlbu" target="_blank" rel="noopener">
@@ -391,7 +391,7 @@ p{margin:0}
         </div>
 
         <!-- 1. 신청 구분 -->
-        <p class="field__label" id="kindLabel">1. 신청 구분 <i>하나만 고르세요</i></p>
+        <p class="field__label" id="kindLabel">1. 어떻게 참여하시나요?</p>
         <div class="tiles" id="kindTiles" role="radiogroup" aria-labelledby="kindLabel">
           <button class="tile" type="button" role="radio" aria-checked="false" data-kind="continue">
             <span class="tile__check" aria-hidden="true"></span>
@@ -421,7 +421,7 @@ p{margin:0}
 
         <!-- 입금액 — 고르는 즉시 크게 -->
         <div class="fee" id="feeBox">
-          <div class="fee__label">입금할 금액<small id="feeNote">구분을 먼저 고르세요</small></div>
+          <div class="fee__label">입금할 금액<small id="feeNote">위에서 선택하면 금액이 바로 나옵니다</small></div>
           <div class="fee__value" id="feeValue">–</div>
         </div>
 
@@ -624,7 +624,7 @@ p{margin:0}
             <option value="undep">미입금 먼저</option>
           </select></span>
         </div>
-        <div class="adm__kinds" id="admKinds" role="group" aria-label="구분 필터">
+        <div class="adm__kinds" id="admKinds" role="group" aria-label="참여 방식 필터">
           <button class="adm__kind" type="button" data-kind="" aria-pressed="true">전체</button>
           <button class="adm__kind" type="button" data-kind="continue" aria-pressed="false">지속</button>
           <button class="adm__kind" type="button" data-kind="new" aria-pressed="false">신규</button>
@@ -747,7 +747,7 @@ p{margin:0}
     box.classList.remove("is-free");
     if (state.kind === "") {
       val.textContent = "–";
-      note.textContent = "구분을 먼저 고르세요";
+      note.textContent = "위에서 선택하면 금액이 바로 나옵니다";
       return;
     }
     if (state.kind === "pause") {
@@ -874,7 +874,7 @@ p{margin:0}
     var s = d.suggest || {};
     var html = '<div class="cafe__head"><b>' + esc(d.nickname) + "</b> 님 확인 결과</div>" + rows;
     if (s.label) {
-      html += '<div class="cafe__suggest"><span>추천 구분 · 자동으로 골랐습니다</span><b>' + esc(s.label) + "</b>" +
+      html += '<div class="cafe__suggest"><span>지난 기록으로 자동으로 골랐습니다</span><b>' + esc(s.label) + "</b>" +
         "<small>" + esc(s.reason || "") + (s.refund ? "<br>중단·환급 신청도 가능합니다." : "") + "</small></div>";
     }
     $("cafeBox").innerHTML = html;
@@ -918,7 +918,7 @@ p{margin:0}
     if (submitting) return;
     if (String($("fHp").value || "").trim()) return;   /* 허니팟 */
 
-    if (!state.kind) return fail("신청 구분을 먼저 골라 주세요.");
+    if (!state.kind) return fail("참여 방식을 먼저 골라 주세요.");
     if ((state.kind === "continue" || state.kind === "pause") && !state.round) return fail("완주 회차를 골라 주세요.");
     if (state.kind === "teatime" && (state.finisher !== true && state.finisher !== false)) return fail("완주자이신지 골라 주세요.");
     if (state.kind !== "teatime" && (state.teatime !== true && state.teatime !== false)) return fail("티타임 참석 여부를 골라 주세요.");
@@ -970,7 +970,7 @@ p{margin:0}
     var fee = (res.application && typeof res.application.fee === "number") ? res.application.fee : feeOf();
     var month = res.month || "";
     var rows = [
-      ["신청 구분", KIND_LABEL[payload.kind] || payload.kind],
+      ["참여 방식", KIND_LABEL[payload.kind] || payload.kind],
       ["완주 회차", payload.round ? (ROUND_LABEL[payload.round] || "") : "–"],
       ["이름(닉네임)", payload.name],
       ["연락처", payload.phone],
