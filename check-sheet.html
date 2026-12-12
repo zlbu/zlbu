@@ -187,6 +187,30 @@
 .cs-row { display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: end; }
 .cs-row + .cs-row { margin-top: 7px; }
 .cs-row--3 { grid-template-columns: 1fr 1fr; }
+/* 타경번호 줄 — 물건번호 칸을 작게 나란히 (앞면 3칸 UX 유지) */
+.cs-row--case { grid-template-columns: minmax(0, 1fr) 58px auto; }
+.cs-field--item .cs-input { text-align: center; padding: 0 4px; font-size: 13.5px; }
+.cs-field--item .cs-input::placeholder { font-size: 11px; }
+.cs-round__item {
+  display: inline-flex; align-items: center;
+  padding: 3px 8px; border-radius: 999px;
+  border: 1px solid rgba(217, 178, 95, .5); background: rgba(217, 178, 95, .14);
+  color: var(--gold-light); font-size: 10px; font-weight: 900; letter-spacing: -.01em;
+}
+.cs-round__item[hidden] { display: none; }
+.cs-listacts { display: grid; gap: 7px; margin: 10px 0 4px; }
+.cs-listacts .cs-btn { width: 100%; }
+.cs-guidebtn {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin: 13px 0 2px; padding: 12px 16px; border-radius: 999px;
+  border: 1px solid rgba(243, 221, 166, .82);
+  background: linear-gradient(170deg, #f3dda6, #d9b25f 62%, #bf9440);
+  color: #221a08; font-size: 12.5px; font-weight: 900; letter-spacing: -.01em;
+  box-shadow: 0 14px 28px -18px rgba(217, 178, 106, .9);
+}
+.cs-guidebtn:active { transform: scale(.985); }
+.cs-guidebtn svg { width: 14px; height: 14px; }
+a.cs-btn { text-decoration: none; }
 .cs-fill {
   min-height: 44px; padding: 0 13px; border-radius: 11px;
   border: 1px solid rgba(217, 178, 95, .55); background: rgba(217, 178, 95, .13);
@@ -297,6 +321,9 @@
         <p class="eyebrow">최종 검산도표 · 즐부</p>
         <h1 class="auc-hero__title">15건이면 <em>도표 2개</em><br>카페에 올릴 이미지까지</h1>
         <p class="auc-hero__desc">회차마다 <b>타경번호 · 낙찰예상가 · 메모</b>만 넣으세요. 감정가·최저가는 타경번호로 자동으로 채워지고, 낙찰가율 차이 도표 두 개와 결과 카드 이미지(PNG)가 바로 나옵니다. 입력값은 이 기기에만 저장됩니다.</p>
+        <a class="cs-guidebtn" href="check-guide.html">화면 따라 검산도표 작성 방법 보기
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
         <a class="page-hero__back" href="challenge.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> 챌린지 신청서로</a>
       </div>
     </section>
@@ -324,11 +351,23 @@
             <span>법원 <em>타경번호 자동채움 · 물건 추적에 필요</em></span>
             <select class="cs-select" id="csCourt"></select>
           </label>
-          <p class="cs-hint">타경번호를 넣고 <b>[자동채움]</b>을 누르면 주소·감정가·최저가·진행상태가 채워집니다. 법원은 한 번 고르면 이 기기에 기억되고, 자동채움 뒤에는 그 사건의 법원으로 바뀝니다.</p>
+          <p class="cs-hint">타경번호를 넣고 <b>[자동채움]</b>을 누르면 주소·감정가·최저가·진행상태가 채워집니다. 물건이 여러 개인 사건은 타경번호 뒤에 <b>-2</b>처럼 붙이거나 옆 <b>물건</b> 칸에 번호를 넣으세요. 법원은 한 번 고르면 이 기기에 기억되고, 자동채움 뒤에는 그 사건의 법원으로 바뀝니다.</p>
         </div>
       </section>
 
-      <!-- ---------- 요약 · 도표 ---------- -->
+      <!-- ---------- 회차별 기록 (먼저) ---------- -->
+      <div class="cs-listhead">
+        <h2>회차별 기록</h2>
+        <span class="cs-count" id="listCount">15건</span>
+        <button class="cs-toggle" id="toggleCount" type="button">20건으로 늘리기</button>
+      </div>
+      <div class="cs-rounds" id="rounds"></div>
+      <div class="cs-listacts">
+        <button class="cs-btn" id="refreshAll" type="button">전체 추적 새로고침</button>
+        <p class="cs-msg" id="trackState">타경번호를 넣은 회차는 국토부 실거래로 물건 추적을 함께 확인합니다.</p>
+      </div>
+
+      <!-- ---------- 요약 · 도표 (회차 기록 아래) ---------- -->
       <section class="cs-card cs-sec" aria-labelledby="sumTitle">
         <div class="cs-card__head">
           <h2 id="sumTitle"><span>1·2.</span> 종합 결과 · 낙찰가율 차이 분석</h2>
@@ -356,19 +395,10 @@
           <button class="cs-btn is-gold" id="savePng" type="button">도표 이미지 저장 (PNG)</button>
           <div class="cs-acts__row">
             <button class="cs-btn" id="copySummary" type="button">요약 복사</button>
-            <button class="cs-btn" id="refreshAll" type="button">전체 추적 새로고침</button>
+            <a class="cs-btn" href="check-guide.html">작성 방법 보기</a>
           </div>
-          <p class="cs-msg" id="trackState">타경번호를 넣은 회차는 국토부 실거래로 물건 추적을 함께 확인합니다.</p>
         </div>
       </section>
-
-      <!-- ---------- 회차 목록 ---------- -->
-      <div class="cs-listhead">
-        <h2>회차별 기록</h2>
-        <span class="cs-count" id="listCount">15건</span>
-        <button class="cs-toggle" id="toggleCount" type="button">20건으로 늘리기</button>
-      </div>
-      <div class="cs-rounds" id="rounds"></div>
 
       <div class="cs-foot">
         <button class="cs-reset" id="resetAll" type="button">입력 지우기</button>
@@ -388,7 +418,7 @@
 <div class="cs-status" id="csStatus" role="status" aria-live="polite"></div>
 
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
-<script src="check-sheet.js?v=1" defer></script>
+<script src="check-sheet.js?v=2" defer></script>
 <script src="subpage.js?v=4" defer></script>
 </body>
 </html>

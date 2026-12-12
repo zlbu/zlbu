@@ -126,9 +126,10 @@
      ------------------------------------------------------------ */
   function blankRound() {
     return {
-      caseNo: "", expected: "", memo: "",
+      caseNo: "", itemNo: "", expected: "", memo: "",
       address: "", appraisal: "", minBid: "", actual: "", bidders: "",
-      extra: "", autoExtra: false, court: "", saleDate: "", analyzedCaseNo: "",
+      extra: "", autoExtra: false, court: "", saleDate: "",
+      analyzedCaseNo: "", analyzedItemNo: 0,
       track: null, trackAt: 0
     };
   }
@@ -251,12 +252,17 @@
       '<article class="cs-round" data-i="' + i + '" aria-labelledby="' + id + '-no">' +
       '  <header class="cs-round__head">' +
       '    <span class="cs-round__no" id="' + id + '-no">' + (i + 1) + '회차</span>' +
+      '    <span class="cs-round__item" data-item hidden></span>' +
       '    <span class="cs-badge" data-badge>미입력</span>' +
       '  </header>' +
-      '  <div class="cs-row">' +
+      '  <div class="cs-row cs-row--case">' +
       '    <label class="cs-field" for="' + id + '-case">' +
       '      <span>타경번호</span>' +
-      '      <input class="cs-input" id="' + id + '-case" data-f="caseNo" type="text" inputmode="text" autocomplete="off" enterkeyhint="go" placeholder="예: 2025-57285">' +
+      '      <input class="cs-input" id="' + id + '-case" data-f="caseNo" type="text" inputmode="text" autocomplete="off" enterkeyhint="go" placeholder="예: 2026타경219-2">' +
+      '    </label>' +
+      '    <label class="cs-field cs-field--item" for="' + id + '-item">' +
+      '      <span>물건</span>' +
+      '      <input class="cs-input" id="' + id + '-item" data-f="itemNo" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="물건번호" placeholder="1">' +
       '    </label>' +
       '    <button class="cs-fill" type="button" data-act="fill">자동채움</button>' +
       '  </div>' +
@@ -340,12 +346,22 @@
     el.value = value == null ? "" : String(value);
   }
 
+  /* 카드 머리의 '물건 N' 꼬리표 — 2번 이상일 때만 */
+  function paintItemBadge(el, r) {
+    if (!el) return;
+    var tag = el.querySelector("[data-item]");
+    if (!tag) return;
+    var n = itemNoOf(r);
+    if (n > 1) { tag.hidden = false; tag.textContent = "물건 " + n; }
+    else { tag.hidden = true; tag.textContent = ""; }
+  }
+
   /* 저장값 → 입력칸 (자동채움·불러오기 뒤) */
   function syncInputs(i) {
     var r = state.rounds[i];
     var el = cardEl(i);
     if (!el || !r) return;
-    ["caseNo", "expected", "memo", "address", "appraisal", "minBid", "actual", "bidders"].forEach(function (f) {
+    ["caseNo", "itemNo", "expected", "memo", "address", "appraisal", "minBid", "actual", "bidders"].forEach(function (f) {
       setInput(el.querySelector('[data-f="' + f + '"]'), r[f]);
     });
     Array.prototype.forEach.call(el.querySelectorAll("[data-extra]"), function (b) {
@@ -355,6 +371,7 @@
     el.classList.toggle("is-filled", !!(r.caseNo || r.expected || r.actual));
     el.querySelector("[data-badge]").className = "cs-badge " + resultBadgeClass(calc(r).result);
     el.querySelector("[data-badge]").textContent = calc(r).result || "미입력";
+    paintItemBadge(el, r);
     renderVals(i);
     renderTrack(i);
   }
@@ -368,6 +385,7 @@
     var res = calc(r).result;
     b.className = "cs-badge " + resultBadgeClass(res);
     b.textContent = res || "미입력";
+    paintItemBadge(el, r);
     Array.prototype.forEach.call(el.querySelectorAll("[data-extra]"), function (btn) {
       btn.classList.toggle("is-on", (r.extra || "없음") === btn.getAttribute("data-extra"));
     });
@@ -514,7 +532,7 @@
 
     var after = r.saleDate || (r.track && r.track.item && r.track.item.saleDate) || "";
     var url = API + "/api/analyze?kind=track&caseNo=" + encodeURIComponent(cn.canonical) +
-      "&court=" + encodeURIComponent(court) + "&itemNo=" + (cn.itemNo || 1) +
+      "&court=" + encodeURIComponent(court) + "&itemNo=" + (itemNoOf(r) || 1) +
       "&after=" + encodeURIComponent(after) + "&price=" + encodeURIComponent(num(r.actual) || "");
 
     return fetchJson(url, 40000).then(function (json) {
@@ -746,8 +764,31 @@
   /* ------------------------------------------------------------
      타경번호 → 자동채움
      ------------------------------------------------------------ */
+  /* 타경번호 + 물건번호
+     "2026타경219-2" · "2026타경219(2)" · "2026타경219 물건번호 2" · "2026타경219 물건 2번" 를 모두 읽는다.
+     앞부분이 사건번호로 확실할 때만 뒷숫자를 물건번호로 본다("2025-57285"의 -57285를 물건번호로 오해하지 않게). */
+  function splitItemSuffix(raw) {
+    var s = String(raw == null ? "" : raw)
+      .replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); })
+      .trim();
+    if (!s) return { caseNo: s, itemNo: 0 };
+    var sure = function (base) {
+      return /타\s*경/.test(base) || /^(19|20)\d{2}\D+\d+/.test(base.replace(/\s+/g, "")) ||
+        base.replace(/\D/g, "").length >= 7;
+    };
+    var m;
+    m = s.match(/^(.*?)\s*물건\s*번?호?\s*[-–_#·]?\s*(\d{1,3})\s*번?$/);
+    if (m && m[1] && sure(m[1])) return { caseNo: m[1].trim(), itemNo: parseInt(m[2], 10) || 0 };
+    m = s.match(/^(.*?[\d타경\)\]])\s*[\(\[]\s*(\d{1,3})\s*[\)\]]\s*$/);
+    if (m && sure(m[1])) return { caseNo: m[1].trim(), itemNo: parseInt(m[2], 10) || 0 };
+    m = s.match(/^(.*?[\d타경])\s*[-–_#·]\s*(\d{1,3})\s*번?$/);
+    if (m && sure(m[1])) return { caseNo: m[1].trim(), itemNo: parseInt(m[2], 10) || 0 };
+    return { caseNo: s, itemNo: 0 };
+  }
+
   function parseCaseNo(raw) {
-    var s = String(raw || "")
+    var split = splitItemSuffix(raw);
+    var s = String(split.caseNo || "")
       .replace(/[０-９]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 0xFEE0); })
       .replace(/[\s\-_,./\\()]/g, "")
       .replace(/타경|타|경/g, "타경");
@@ -771,7 +812,25 @@
     if (!numStr) return null;
     if (year.length === 2) year = (parseInt(year, 10) > 50 ? "19" : "20") + year;
     if (year && year.length !== 4) return null;
-    return { year: year, num: numStr, canonical: (year || "") + "타경" + numStr, itemNo: 1 };
+    return { year: year, num: numStr, canonical: (year || "") + "타경" + numStr, itemNo: split.itemNo || 0 };
+  }
+
+  /* 물건번호 — 타경번호에 붙인 것이 먼저, 없으면 물건 칸, 그것도 없으면 0(1번으로 봄) */
+  function chipItemNo(r) {
+    var n = parseInt(String(r && r.itemNo != null ? r.itemNo : "").replace(/[^0-9]/g, ""), 10);
+    return n > 0 ? Math.min(n, 99) : 0;
+  }
+  function itemNoOf(r) {
+    var p = parseCaseNo(r && r.caseNo);
+    return (p && p.itemNo) || chipItemNo(r) || 0;
+  }
+  /* 도표·요약에 쓰는 표기 — 물건번호가 있으면 "2026타경219-2" */
+  function caseNoText(r) {
+    if (!r || !r.caseNo) return "";
+    var p = parseCaseNo(r.caseNo);
+    var base = (p && p.canonical) || String(r.caseNo).trim();
+    var n = itemNoOf(r);
+    return n ? base + "-" + n : base;
   }
 
   function fetchJson(url, timeout) {
@@ -830,6 +889,36 @@
 
   var FILLING = {};
 
+  /* 타경번호·물건번호가 자동채움 때와 달라지면, 채운 값은 다른 물건의 것 — 버리고 다시 채우게 둔다 */
+  function dropFilledIfChanged(i) {
+    var r = state.rounds[i];
+    if (!r || !r.analyzedCaseNo) return false;
+    var p = parseCaseNo(r.caseNo);
+    var nowCase = p ? p.canonical : "";
+    var nowItem = itemNoOf(r) || 1;
+    var wasItem = Number(r.analyzedItemNo) || 1;
+    if (nowCase === r.analyzedCaseNo && nowItem === wasItem) return false;
+    var caseChanged = nowCase !== r.analyzedCaseNo;
+    r.analyzedCaseNo = "";
+    r.analyzedItemNo = 0;
+    r.address = "";
+    r.appraisal = "";
+    r.minBid = "";
+    r.saleDate = "";
+    r.track = null;
+    r.trackAt = 0;
+    if (r.autoExtra) { r.extra = ""; r.autoExtra = false; }
+    syncInputs(i);
+    cardMsg(
+      i,
+      caseChanged
+        ? "타경번호·물건번호가 바뀌어 앞서 채운 값을 비웠습니다. [자동채움]을 눌러 주세요."
+        : "물건번호가 바뀌어 앞서 채운 값을 비웠습니다. [자동채움]을 눌러 주세요.",
+      ""
+    );
+    return true;
+  }
+
   function fillCase(i) {
     var r = state.rounds[i];
     if (!r) return Promise.resolve(false);
@@ -837,10 +926,12 @@
     if (FILLING[i]) return FILLING[i];
     var cn = parseCaseNo(r.caseNo);
     if (!cn) {
-      cardMsg(i, "타경번호를 확인해 주세요. 예: 2025-57285 · 2023타경2875", "is-warn");
+      cardMsg(i, "타경번호를 확인해 주세요. 예: 2025-57285 · 2026타경219-2", "is-warn");
       track("check_sheet_fill", { ok: false, reason: "case_no" });
       return Promise.resolve(false);
     }
+    /* 물건번호 — 타경번호에 붙인 것("-2")이 먼저, 없으면 옆 물건 칸, 그것도 없으면 1번 */
+    var wantItem = cn.itemNo || chipItemNo(r) || 1;
     /* 카드에서 고른 법원이 있으면 그 법원 — 다른 법원 사건을 섞어도 된다 */
     var court = r.court || state.court;
     if (!court) {
@@ -855,7 +946,7 @@
     cardMsg(i, "대법원 경매정보를 조회합니다 · 약 5~10초", "");
 
     var url = API + "/api/analyze?caseNo=" + encodeURIComponent(cn.canonical) +
-      "&court=" + encodeURIComponent(court) + "&itemNo=1";
+      "&court=" + encodeURIComponent(court) + "&itemNo=" + wantItem;
 
     var job = fetchJson(url, API_TIMEOUT).then(function (json) {
       FILLING[i] = null;
@@ -863,7 +954,15 @@
       var ce = json && json.meta && json.meta.courtError;
       if (!json || json.ok === false || !json.item || (ce && (ce.code === "NOT_FOUND" || ce.code === "COURT_NOT_FOUND"))) {
         var msg = (json && json.message) || "이 사건을 찾지 못했습니다.";
-        if (ce && ce.code === "NOT_FOUND") {
+        if (json && json.code === "ITEM_NOT_FOUND") {
+          /* 없는 물건번호 — 고를 수 있게 물건 목록을 짧게 붙인다 */
+          var shorts = (json.items || []).slice(0, 6).map(function (x) {
+            var t = String(x.building || x.address || x.listType || "").replace(/\s+/g, " ").trim();
+            if (t.length > 26) t = t.slice(0, 26) + "…";
+            return x.objNo + ") " + t;
+          });
+          if (shorts.length) msg += " · " + shorts.join(" / ");
+        } else if (ce && ce.code === "NOT_FOUND") {
           msg = "선택한 법원(" + court + ")에서 사건 " + cn.canonical + "을(를) 찾지 못했습니다. 다른 법원 사건이면 [세부값 직접 수정]의 법원에서 그 법원을 골라 다시 눌러 주세요.";
         } else if (ce && ce.code === "COURT_NOT_FOUND") {
           msg = "법원 이름을 확인하지 못했습니다 — 위에서 다시 골라 주세요.";
@@ -884,11 +983,14 @@
       if (addr) r.address = addr;
       if (item.court) { r.court = item.court; syncCourtSelect(item.court); }
       r.analyzedCaseNo = cn.canonical;
+      r.analyzedItemNo = wantItem;
       var st = extraFromItem(item);
       if (st.saleDate) r.saleDate = st.saleDate;
       var autoExtraSet = false;
       if (!r.extra && st.extra) { r.extra = st.extra; r.autoExtra = true; autoExtraSet = true; }
       var note = [];
+      /* 물건이 여러 개인 사건 — 지금 몇 번째 물건을 채웠는지 알린다 */
+      if (Number(item.itemCount) > 1) note.push("물건 " + (item.objNo || wantItem) + "/" + item.itemCount);
       if (ap > 0) note.push("감정가 " + manwonText(ap));
       if (min > 0) note.push("최저가 " + manwonText(min));
       if (addr) note.push("주소");
@@ -1213,7 +1315,7 @@
         }
         var vals = [
           row.i + 1 + "회차",
-          row.r.caseNo || "—",
+          caseNoText(row.r) || "—",
           c.ap != null ? manwonText(c.ap) : "—",
           num(row.r.minBid) > 0 ? manwonText(num(row.r.minBid)) : "—",
           c.ex != null ? manwonText(c.ex) : "—",
@@ -1319,7 +1421,7 @@
       if (!r) continue;
       var c = calc(r);
       if (!(r.caseNo || r.expected || r.actual)) continue;
-      var one = (i + 1) + "회차 " + (r.caseNo || "-") + " 예상 " + (c.ex != null ? manwonText(c.ex) : "-") +
+      var one = (i + 1) + "회차 " + (caseNoText(r) || "-") + " 예상 " + (c.ex != null ? manwonText(c.ex) : "-") +
         " / 실제 " + (c.ac != null ? manwonText(c.ac) : "-") +
         (c.diff != null ? " / 차이 " + signed(c.diff) : "") +
         (c.err != null ? " / 오차 " + pctText(c.err) : "") +
@@ -1389,22 +1491,9 @@
           }
           renderTrack(i);
         }
-        if (f === "caseNo") {
-          /* 타경번호를 바꾸면 앞서 채운 값은 다른 물건의 값 — 비우고 다시 채우게 둔다 */
-          var cur = state.rounds[i];
-          var pcn = parseCaseNo(cur.caseNo);
-          if (cur.analyzedCaseNo && (!pcn || pcn.canonical !== cur.analyzedCaseNo)) {
-            cur.analyzedCaseNo = "";
-            cur.address = "";
-            cur.appraisal = "";
-            cur.minBid = "";
-            cur.saleDate = "";
-            cur.track = null;
-            cur.trackAt = 0;
-            if (cur.autoExtra) { cur.extra = ""; cur.autoExtra = false; }
-            syncInputs(i);
-            cardMsg(i, "타경번호가 바뀌어 앞서 채운 값을 비웠습니다. [자동채움]을 눌러 주세요.", "");
-          }
+        if (f === "caseNo" || f === "itemNo") {
+          /* 타경번호·물건번호를 바꾸면 앞서 채운 값은 다른 물건의 값 */
+          dropFilledIfChanged(i);
         }
         syncCard(i);
         updateSummary();
@@ -1435,7 +1524,8 @@
         var i = Number(card.getAttribute("data-i"));
         var r = state.rounds[i];
         if (!r.caseNo) return;
-        if (r.track && r.track.item && r.track.item.caseNo === (parseCaseNo(r.caseNo) || {}).canonical) return;
+        if (r.track && r.track.item && r.track.item.caseNo === (parseCaseNo(r.caseNo) || {}).canonical &&
+          (Number(r.track.item.objNo) || 1) === (itemNoOf(r) || 1)) return;
         if (!state.court && !r.court) return; /* 법원을 고르기 전에는 조용히 둔다 */
         if (r.address || r.appraisal) return; /* 이미 채운 카드는 건드리지 않는다 */
         fillCase(i);
