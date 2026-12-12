@@ -62,7 +62,7 @@
 <meta name="twitter:description" content="수익률계산, 대출상담사, 인테리어 자동 연결, 물건 추천·물건분석 자동화 툴입니다. 편하게 쓰세요. 홈 화면에 설치하기 누르시면 됩니다.">
 <meta name="twitter:image" content="https://zlbu.github.io/zlbu/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=280">
+<link rel="stylesheet" href="styles.css?v=281">
 <link rel="stylesheet" href="deed.css?v=233">
 </head>
 <body>
@@ -100,7 +100,7 @@
       <button class="topnav__btn" type="button" data-tab="videos">무료강의</button>
       <button class="topnav__btn" type="button" data-tab="deed">셀프등기 안내</button>
       <button class="topnav__btn" type="button" data-tab="lecture">책·강의</button>
-      <button class="topnav__btn" type="button" data-tab="challenge">상담</button>
+      <button class="topnav__btn" type="button" data-tab="challenge">챌린지</button>
     </nav>
     <!-- 대표 전용 방문자 배지 (기본 숨김 · 대표 기기에서만 표시) -->
     <button class="visitstat" id="visitStat" type="button" hidden aria-haspopup="dialog" aria-controls="adminPanel">
@@ -261,6 +261,16 @@
               <svg><use href="#i-play"/></svg><b>무료강의</b><span><span data-videos-count>150</span>편 모아보기</span>
             </button>
           </div>
+
+          <!-- 처음 온 사람이 홈에서 바로 누르는 물건검색 챌린지 신청 -->
+          <a class="hero__challenge" href="challenge.html" data-stat="link-challenge-form">
+            <span class="hero__challengeIco" aria-hidden="true"><svg><use href="#i-search"/></svg></span>
+            <span class="hero__challengeTxt">
+              <b>물건검색 챌린지 신청</b>
+              <small>매일 1건 · 매달 1일 시작, 말일 마감</small>
+            </span>
+            <span class="hero__challengeGo" aria-hidden="true">신청<svg><use href="#i-arrow"/></svg></span>
+          </a>
 
           <div class="hero__link2" role="group" aria-label="대출상담사 연결 · 인테리어 연결">
             <a class="hero__link2Btn" href="loan.html" data-stat="ui-loan">
@@ -1201,7 +1211,7 @@
     <svg><use href="#i-book"/></svg><span>책·강의</span>
   </button>
   <button class="tab" id="tab-challenge" role="tab" aria-selected="false" aria-controls="view-challenge" data-tab="challenge">
-    <svg><use href="#i-chat"/></svg><span>상담</span>
+    <svg><use href="#i-chat"/></svg><span>챌린지</span>
   </button>
 </nav>
 
