@@ -2204,12 +2204,16 @@ body.is-panel { overflow: hidden; }
 /* 홈 — 메인 축 = 추천경매(이 도구함의 대표) · 챌린지 신청. 이 둘만 진한 금색 + 빛나는 테두리 (2026-12-12 사용자 지시) */
 .hero__tool--main {
   border-color: rgba(243, 221, 166, 0.78) !important;
-  background: linear-gradient(135deg, rgba(233, 198, 124, 0.62) 0%, rgba(186, 141, 63, 0.54) 42%, rgba(108, 80, 34, 0.78) 76%, rgba(38, 29, 16, 0.94) 100%) !important;
+  background: linear-gradient(135deg, rgba(233, 198, 124, 0.58) 0%, rgba(191, 146, 67, 0.56) 52%, rgba(126, 95, 42, 0.84) 86%, rgba(52, 40, 20, 0.96) 100%) !important;
   box-shadow: inset 0 1px 0 rgba(255, 246, 218, 0.34), 0 0 0 1px rgba(243, 221, 166, 0.30), 0 0 24px -4px rgba(217, 178, 95, 0.68), 0 12px 26px -18px rgba(217, 178, 95, 0.95) !important;
+}
+.hero__tool--main:hover {
+  border-color: rgba(250, 235, 196, 0.95) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.42), 0 0 0 1px rgba(250, 235, 196, 0.40), 0 0 28px -3px rgba(217, 178, 95, 0.78), 0 14px 28px -18px rgba(217, 178, 95, 1) !important;
 }
 .hero__tool--main svg { color: #ffeebd; }
 .hero__tool--main b { color: #fff8e8; }
-.hero__tool--main span { color: #e2cda2; }
+.hero__tool--main span { color: #f4e6c6; }
 
 @media (min-width: 820px) {
   .auc-hero { padding: 44px 40px 32px; }
@@ -2528,6 +2532,7 @@ body.is-panel { overflow: hidden; }
   cursor: pointer;
 }
 .an-retry:active { transform: scale(0.985); }
+.an-apply { color: #f3dda6; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .an-pair { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .an-tag {
   font-style: normal;
