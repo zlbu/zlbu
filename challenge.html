@@ -223,6 +223,9 @@ p{margin:0}
 .copybtn.is-ok{border-color:rgba(111,206,158,.6);background:rgba(111,206,158,.16);color:#c9f5e0}
 .done__acts{display:flex;gap:8px;margin-top:14px}
 .done__acts a,.done__acts button{flex:1;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.done__acts .is-gold{border-color:rgba(217,178,106,.58);background:linear-gradient(160deg,rgba(217,178,106,.24),rgba(217,178,106,.08));color:var(--gold-light)}
+.done__hint{margin-top:9px;font-size:11.5px;line-height:1.65;color:var(--muted);text-align:center}
+.done__adm{margin-top:9px;width:100%;padding:9px;border-radius:11px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:11.5px;font-weight:800}
 .done__note{margin-top:12px;font-size:12px;line-height:1.65;color:var(--muted)}
 .done__note b{color:var(--gold-light);font-weight:800}
 
@@ -548,10 +551,11 @@ p{margin:0}
         </div>
         <p class="done__note">티타임은 매달 말 챌린지 오픈채팅방에 올라오는 <b>줌(Zoom) 링크</b>로 진행합니다. 오프라인 모임은 비정기적으로 따로 공지합니다.</p>
         <div class="done__acts">
-          <button class="is-gold" type="button" id="tailFromDone" hidden>오픈채팅방에 꼬리물기 올리기</button>
-          <a class="is-gold" href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">카톡 오픈채팅</a>
+          <button class="is-gold" type="button" id="tailShare">채팅방 꼬리물기</button>
           <button type="button" id="againBtn">다른 신청 하기</button>
         </div>
+        <p class="done__hint" id="tailShareHint">카톡·오픈채팅방을 고르면 이번 달 꼬리물기가 대화창에 바로 들어갑니다.</p>
+        <button class="done__adm" type="button" id="tailFromDone" hidden>꼬리물기 명단 편집(관리자)</button>
       </section>
 
       <!-- ---------- 컴팩트 안내 ---------- -->
@@ -1063,10 +1067,85 @@ p{margin:0}
     form.hidden = true;
     var box = $("doneBox");
     box.hidden = false;
-    /* 신청 접수 뒤 꼬리물기 올리기 — 관리자에게만 보인다(명단이 나오는 화면이라) */
+    /* 접수 응답에 실린 이번 달 꼬리물기 — 「채팅방 꼬리물기」가 이 글을 그대로 공유한다. */
+    lastTailText = String(res.tailText || "");
+    if ($("tailShare")) $("tailShare").disabled = false;
+    if ($("tailShareHint")) $("tailShareHint").hidden = false;
+    /* 명단이 나오는 편집 화면은 관리자에게만 보인다 */
     if ($("tailFromDone")) $("tailFromDone").hidden = !ADMIN;
     try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
   }
+
+  /* 「채팅방 꼬리물기」 — 접수 응답의 꼬리물기를 폰 공유 창에 넘긴다.
+     카톡을 고르면 대화창에 글이 바로 들어간다. 공유가 없는 환경(PC 브라우저 등)이나
+     공유가 실패하면 클립보드에 복사하고 오픈채팅방을 연다. */
+  var lastTailText = "";
+
+  function copyTailText(text) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(legacyCopyTail(text)); });
+        return;
+      }
+      resolve(legacyCopyTail(text));
+    });
+  }
+
+  function legacyCopyTail(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.left = "-1000px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = document.execCommand("copy") !== false;
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function openChatRoom() {
+    var w = null;
+    try { w = window.open(CHAT_URL, "_blank"); } catch (e) { w = null; }
+    if (w) { try { w.opener = null; } catch (e) {} return; }
+    toast("오픈채팅방을 열지 못했습니다. 주소창에 open.kakao.com/o/gnIONDXg 를 넣어 주세요.", true);
+  }
+
+  function tailShareFallback(text) {
+    copyTailText(text).then(function (ok) {
+      if (!ok) { toast("꼬리물기를 복사하지 못했습니다. 「다른 신청 하기」로 다시 받아 주세요.", true); return; }
+      toast("꼬리물기를 복사했습니다. 오픈채팅방에 붙여넣기 하세요.");
+      openChatRoom();
+    });
+  }
+
+  function shareTail() {
+    var text = String(lastTailText || "");
+    if (!text.trim()) { openChatRoom(); return; }
+    if (navigator.share) {
+      var p = null;
+      try { p = navigator.share({ text: text }); } catch (e) { p = null; }
+      if (!p || !p.then) { tailShareFallback(text); return; }
+      p.then(function () {
+        toast("오픈채팅방에서 전송만 누르세요.");
+      }, function (err) {
+        if (err && err.name === "AbortError") return;   /* 공유 창을 닫았다 — 그냥 둔다 */
+        tailShareFallback(text);
+      });
+      return;
+    }
+    tailShareFallback(text);
+  }
+
+  (function () {
+    var btn = $("tailShare");
+    if (btn) btn.addEventListener("click", shareTail);
+  })();
 
   /* 꼬리물기 화면으로 — 접수 완료 화면에서 한 번에 */
   (function () {
