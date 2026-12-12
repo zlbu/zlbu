@@ -819,16 +819,21 @@
     return { extra: extra, saleDate: saleDate };
   }
 
+  var FILLING = {};
+
   function fillCase(i) {
     var r = state.rounds[i];
     if (!r) return Promise.resolve(false);
+    /* 타경번호 칸을 벗어나며 한 번, 버튼으로 또 한 번 부르지 않게 */
+    if (FILLING[i]) return FILLING[i];
     var cn = parseCaseNo(r.caseNo);
     if (!cn) {
       cardMsg(i, "타경번호를 확인해 주세요. 예: 2025-57285 · 2023타경2875", "is-warn");
       track("check_sheet_fill", { ok: false, reason: "case_no" });
       return Promise.resolve(false);
     }
-    var court = state.court || r.court;
+    /* 카드에서 고른 법원이 있으면 그 법원 — 다른 법원 사건을 섞어도 된다 */
+    var court = r.court || state.court;
     if (!court) {
       cardMsg(i, "법원을 먼저 골라 주세요. (위 검산 정보의 법원)", "is-warn");
       var sel = $("csCourt");
@@ -843,7 +848,8 @@
     var url = API + "/api/analyze?caseNo=" + encodeURIComponent(cn.canonical) +
       "&court=" + encodeURIComponent(court) + "&itemNo=1";
 
-    return fetchJson(url, API_TIMEOUT).then(function (json) {
+    var job = fetchJson(url, API_TIMEOUT).then(function (json) {
+      FILLING[i] = null;
       if (btn) { btn.disabled = false; btn.textContent = "자동채움"; }
       var ce = json && json.meta && json.meta.courtError;
       if (!json || json.ok === false || !json.item || (ce && (ce.code === "NOT_FOUND" || ce.code === "COURT_NOT_FOUND"))) {
@@ -889,11 +895,14 @@
       trackOne(i, { silent: true });
       return true;
     }).catch(function () {
+      FILLING[i] = null;
       if (btn) { btn.disabled = false; btn.textContent = "자동채움"; }
       cardMsg(i, "조회가 지연되고 있습니다. 잠시 뒤 [자동채움]을 다시 눌러 주세요.", "is-warn");
       track("check_sheet_fill", { ok: false, reason: "network" });
       return false;
     });
+    FILLING[i] = job;
+    return job;
   }
 
   /* ------------------------------------------------------------
