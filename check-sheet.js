@@ -266,7 +266,7 @@
       '    </label>' +
       '    <button class="cs-fill" type="button" data-act="fill">자동채움</button>' +
       '  </div>' +
-      '  <div class="cs-row">' +
+      '  <div class="cs-row cs-row--3">' +
       '    <label class="cs-field" for="' + id + '-exp">' +
       '      <span>낙찰예상가 <em>만원</em></span>' +
       '      <input class="cs-input" id="' + id + '-exp" data-f="expected" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 930">' +
