@@ -241,41 +241,49 @@
           <h1 class="hero__title">경매·임대·셀프등기<br><em>계산부터 등기까지</em></h1>
           <p class="hero__desc">경매 사이트 보다가 바로 쓰세요. 회원가입 없이, 입력값은 이 기기에만 남습니다.</p>
 
-          <div class="hero__tools">
-            <button class="hero__tool hero__tool--main" type="button" data-go="auction">
-              <svg><use href="#i-doc"/></svg><b>추천경매</b><span>금액대별 아파트</span>
-            </button>
-            <a class="hero__tool" href="#calc" data-scroll="calc">
-              <svg><use href="#i-calc"/></svg><b>낙찰가·매매차익</b><span>세후 수익 계산</span>
-            </a>
-            <a class="hero__tool" href="#risk" data-scroll="risk">
-              <svg><use href="#i-shield"/></svg><b>등기부 위험신호</b><span>5초 체크</span>
-            </a>
-            <button class="hero__tool" type="button" data-go="analyze">
-              <svg><use href="#i-analyze"/></svg><b>물건분석</b><span>경매·공매 8항목</span>
-            </button>
-            <button class="hero__tool" type="button" data-go="deed">
-              <svg><use href="#i-doc"/></svg><b>셀프등기 안내</b><span>준비서류·비용</span>
-            </button>
-            <button class="hero__tool" type="button" data-go="videos">
-              <svg><use href="#i-play"/></svg><b>무료강의</b><span><span data-videos-count>150</span>편 모아보기</span>
+          <!-- ① 추천경매 — 맨 위 독립 카드 -->
+          <div class="hero__group">
+            <button class="hero__tool hero__tool--main hero__tool--wide" type="button" data-go="auction">
+              <svg><use href="#i-doc"/></svg><b>추천경매</b><span>금액대별 아파트 경매물건</span>
             </button>
           </div>
 
-          <div class="hero__link2" role="group" aria-label="대출상담사 연결 · 인테리어 연결">
-            <a class="hero__link2Btn" href="loan.html" data-stat="ui-loan">
-              <span class="hero__link2Ico" aria-hidden="true">🏦</span>
-              <span class="hero__link2Txt"><b>대출상담사 연결</b><small>타경번호로 서식 완성</small></span>
-              <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
-            <a class="hero__link2Btn" href="interior.html" data-stat="ui-interior">
-              <span class="hero__link2Ico" aria-hidden="true">🧰</span>
-              <span class="hero__link2Txt"><b>인테리어 연결</b><small>지역 업체 한 곳</small></span>
-              <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-            </a>
+          <!-- ② 실전 계산·안내 4종 세트 (2×2) — 물건분석은 아래 세트에 -->
+          <div class="hero__group">
+            <div class="hero__tools" role="group" aria-label="실전 계산·안내">
+              <a class="hero__tool" href="#calc" data-scroll="calc">
+                <svg><use href="#i-calc"/></svg><b>낙찰가·매매차익</b><span>세후 수익 계산</span>
+              </a>
+              <a class="hero__tool" href="#risk" data-scroll="risk">
+                <svg><use href="#i-shield"/></svg><b>등기부 위험신호</b><span>5초 체크</span>
+              </a>
+              <button class="hero__tool" type="button" data-go="deed">
+                <svg><use href="#i-doc"/></svg><b>셀프등기 안내</b><span>준비서류·비용</span>
+              </button>
+              <button class="hero__tool" type="button" data-go="videos">
+                <svg><use href="#i-play"/></svg><b>무료강의</b><span><span data-videos-count>150</span>편 모아보기</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ③ 연결·상담 -->
+          <div class="hero__group">
+            <div class="hero__link2" role="group" aria-label="대출상담사 연결 · 인테리어 연결">
+              <a class="hero__link2Btn" href="loan.html" data-stat="ui-loan">
+                <span class="hero__link2Ico" aria-hidden="true">🏦</span>
+                <span class="hero__link2Txt"><b>대출상담사 연결</b><small>타경번호로 서식 완성</small></span>
+                <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+              </a>
+              <a class="hero__link2Btn" href="interior.html" data-stat="ui-interior">
+                <span class="hero__link2Ico" aria-hidden="true">🧰</span>
+                <span class="hero__link2Txt"><b>인테리어 연결</b><small>지역 업체 한 곳</small></span>
+                <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+              </a>
+            </div>
           </div>
 
           <!-- 챌린지 · 물건분석 · 검산도표 · 1:1 상담 — 2열 한 세트 (2026-12-12 사용자 지시) -->
+          <div class="hero__group">
           <div class="hero__quad" role="group" aria-label="챌린지 신청 · 물건분석 · 최종 검산도표 · 1:1 상담 신청">
             <a class="hero__quadCard" href="challenge.html" data-stat="link-challenge-form">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-search"/></svg></span>
@@ -298,6 +306,7 @@
               <b>1:1 상담 신청 <em class="hero__quadBadge">10만원</em></b>
               <small>60분 · 결제하면 카톡으로</small>
             </button>
+          </div>
           </div>
 
           <a data-stat="books-direct" href="books.html" style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.07);text-decoration:none">
@@ -1530,6 +1539,39 @@
   @keyframes csIn{from{opacity:0}to{opacity:1}}
   @media (prefers-reduced-motion:reduce){.cs,.cs-ov{animation:none}}
 
+  /* 홈 — 도구 그룹(추천경매 / 실전 계산·안내 / 연결·상담 / 챌린지·분석·상담) 구분 */
+  .hero__group + .hero__group{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+  .hero__group .hero__tools,.hero__group .hero__link2,.hero__group .hero__quad{margin-top:0}
+  .hero__tool--wide{width:100%;grid-template-columns:26px 1fr;column-gap:11px;padding:13px 14px}
+  .hero__tool--wide b{font-size:13.5px}
+  .hero__tool--wide span{font-size:11px}
+
+  /* 홈 — 세트 버튼 크기 통일(가로 171 × 세로 62), 세로 여백·줄수 최소 */
+  .hero__group .hero__tools,.hero__group .hero__link2,.hero__group .hero__quad{grid-auto-rows:1fr;gap:8px}
+  .hero__group .hero__tool,.hero__group .hero__link2Btn,.hero__group .hero__quadCard{
+    display:grid;height:62px;min-height:62px;padding:8px 11px;border-radius:12px;overflow:hidden;
+    grid-template-columns:22px minmax(0,1fr);column-gap:9px;row-gap:1px;
+    align-items:center;align-content:center;
+  }
+  .hero__group .hero__tool{grid-template-areas:"ic t" "ic s"}
+  .hero__group .hero__tool svg{grid-area:ic;width:22px;height:22px}
+  .hero__group .hero__tool b{grid-area:t;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero__group .hero__tool span{grid-area:s;font-size:9.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero__group .hero__link2Btn{grid-template-areas:"ic tx"!important}
+  .hero__group .hero__link2Btn .hero__link2Ico{grid-area:ic;width:22px;height:22px;font-size:12px;border-radius:7px}
+  .hero__group .hero__link2Btn .hero__link2Txt{grid-area:tx;gap:1px}
+  .hero__group .hero__link2Btn .hero__link2Txt b{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero__group .hero__link2Btn .hero__link2Txt small{font-size:9.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero__group .hero__link2Btn > svg{display:none}
+  .hero__group .hero__quadCard{grid-template-areas:"ic t" "ic s"}
+  .hero__group .hero__quadIco{grid-area:ic;width:22px;height:22px;border-radius:7px}
+  .hero__group .hero__quadIco svg{width:13px;height:13px}
+  .hero__group .hero__quadCard b{grid-area:t;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero__group .hero__quadCard small{grid-area:s;font-size:9.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero__group .hero__quadBadge{margin-left:4px;padding:0 5px;font-size:9px;line-height:13px;height:13px;vertical-align:1px}
+  .hero__tool--wide{grid-template-columns:22px minmax(0,1fr)!important;height:62px;min-height:62px}
+  .hero__tool--wide b{font-size:12.5px}
+  .hero__tool--wide span{font-size:10px}
   /* 홈 — 챌린지 신청 · 물건분석 · 최종 검산도표 · 1:1 상담 (2열 한 세트) */
   .hero__quad{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin-top:10px}
   .hero__quadCard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:94px;padding:11px 12px 12px;text-align:left;font:inherit;border-radius:14px;border:1px solid rgba(217,178,95,.42);background:linear-gradient(135deg,rgba(217,178,95,.16),rgba(9,16,28,.76) 66%);color:inherit;text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s,transform .12s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
