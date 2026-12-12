@@ -317,12 +317,13 @@ a.cs-btn { text-decoration: none; }
 .cs-an__cands { display: grid; gap: 6px; }
 .cs-an__cands > p { margin: 0; font-size: 10.5px; font-weight: 700; color: var(--muted-2); line-height: 1.55; }
 .cs-an__cand {
-  display: grid; gap: 3px; width: 100%; padding: 9px 10px; text-align: left;
+  display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center;
+  width: 100%; padding: 8px 10px; text-align: left;
   border-radius: 11px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .03);
-  color: #dbe6f4; font-family: inherit; cursor: pointer;
+  color: #dbe6f4; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
 }
-.cs-an__cand b { color: var(--gold-light); font-size: 11.5px; font-weight: 900; }
-.cs-an__cand span { display: block; font-size: 9.5px; font-weight: 600; color: var(--muted-2); line-height: 1.55; }
+.cs-an__cand b { color: var(--gold-light); font-weight: 900; }
+.cs-an__cand em { display: block; margin-top: 2px; font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--muted-2); line-height: 1.5; }
 .cs-an__cand.is-on { border-color: rgba(217, 178, 95, .62); background: rgba(217, 178, 95, .14); }
 
 /* 분석 결과 카드 */
