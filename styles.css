@@ -3364,12 +3364,13 @@ body.is-panel { overflow: hidden; }
   color: var(--muted-2);
 }
 /* 물건분석 → 검산도표에 넣기 */
+.an-sheetrow { padding: 0 14px 8px; }
 .an-tosheet {
-  flex: 0 0 auto;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
+  width: 100%;
   min-height: 44px;
   padding: 0 13px;
   border-radius: 12px;
@@ -3379,13 +3380,10 @@ body.is-panel { overflow: hidden; }
   font-family: var(--font);
   font-size: 12.5px;
   font-weight: 800;
-  white-space: nowrap;
   cursor: pointer;
 }
 .an-tosheet:active { transform: translateY(1px); }
-@media (max-width: 560px) {
-  .an-tosheet { width: 100%; }
-}
+@media (min-width: 820px) { .an-sheetrow { padding: 0 20px 10px; } }
 @media (max-width: 380px) {
   .an-savebar { flex-direction: column; align-items: stretch; gap: 6px; }
   .an-savebar__hint { text-align: center; }

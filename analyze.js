@@ -1033,8 +1033,10 @@
       cardRows(r) +
       '<div class="an-savebar">' +
         '<button class="an-save" type="button" id="anSaveBtn">📌 관심물건 저장</button>' +
-        '<button class="an-tosheet" type="button" id="anSheetBtn" title="분석한 값을 검산도표 회차 칸에 넣습니다">🧾 검산도표에 넣기</button>' +
         '<span class="an-savebar__hint">메모·입찰가와 함께<br>이 기기에 저장</span>' +
+      "</div>" +
+      '<div class="an-sheetrow">' +
+        '<button class="an-tosheet" type="button" id="anSheetBtn" title="분석한 타경번호·물건번호·감정가·최저가·상태를 검산도표 회차 칸에 넣습니다">🧾 검산도표에 넣기 (내 기록에 자동 입력)</button>' +
       "</div>" +
       '<footer class="an-card__foot">' +
         '<button class="an-share" type="button" id="anShareBtn">' +
