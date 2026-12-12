@@ -295,9 +295,8 @@
             <!-- 누르면 10만 원 결제 확인 창 → 결제 뒤 카카오톡 1:1 채팅(consult.html) -->
             <button class="hero__quadCard" id="consultCta" type="button" data-stat="link-consult-form" aria-haspopup="dialog">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-chat"/></svg></span>
-              <b>1:1 상담 신청</b>
+              <b>1:1 상담 신청 <em class="hero__quadBadge">10만원</em></b>
               <small>60분 · 결제하면 카톡으로</small>
-              <em class="hero__quadBadge">10만원</em>
             </button>
           </div>
 
@@ -1533,7 +1532,7 @@
 
   /* 홈 — 챌린지 신청 · 물건분석 · 최종 검산도표 · 1:1 상담 (2열 한 세트) */
   .hero__quad{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin-top:10px}
-  .hero__quadCard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:98px;padding:11px 12px 12px;text-align:left;font:inherit;border-radius:14px;border:1px solid rgba(217,178,95,.42);background:linear-gradient(135deg,rgba(217,178,95,.16),rgba(9,16,28,.76) 66%);color:inherit;text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s,transform .12s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .hero__quadCard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:94px;padding:11px 12px 12px;text-align:left;font:inherit;border-radius:14px;border:1px solid rgba(217,178,95,.42);background:linear-gradient(135deg,rgba(217,178,95,.16),rgba(9,16,28,.76) 66%);color:inherit;text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s,transform .12s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   .hero__quadCard:hover{border-color:rgba(217,178,95,.78);background:linear-gradient(135deg,rgba(217,178,95,.26),rgba(15,25,42,.86) 66%)}
   .hero__quadCard:active{transform:scale(.985)}
   .hero__quadCard:focus-visible{outline:2px solid rgba(217,178,95,.9);outline-offset:2px}
@@ -1541,7 +1540,7 @@
   .hero__quadIco svg{width:15px;height:15px;color:var(--gold-light)}
   .hero__quadCard b{font-size:12.8px;font-weight:800;letter-spacing:-.01em;color:#f6faff;line-height:1.25}
   .hero__quadCard small{font-size:9.8px;font-weight:600;line-height:1.4;color:var(--muted-2)}
-  .hero__quadBadge{margin-top:auto;padding:3px 8px;border-radius:999px;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#221a08;font-style:normal;font-size:10px;font-weight:900}
+  .hero__quadBadge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#221a08;font-style:normal;font-size:9.5px;font-weight:900;vertical-align:1px}
   @media (max-width:339px){.hero__quad{grid-template-columns:1fr}}
   @media (min-width:900px){.hero__quad{max-width:720px}}
 </style>
