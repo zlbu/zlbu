@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google 애널리틱스 4 (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GEZ2Y9KWJ4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-GEZ2Y9KWJ4', { 'anonymize_ip': true });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>최종 검산도표 — 15건 넣으면 도표 2개·카페 이미지까지 | 즐부</title>
+<meta name="description" content="물건검색 챌린지 최종 검산도표를 엑셀 없이 만듭니다. 15건(20건까지) 회차별 타경번호·낙찰예상가·메모만 넣으면 낙찰가율 차이 도표 2개와 카페에 올릴 결과 카드 이미지(PNG)가 바로 나옵니다.">
+<meta name="theme-color" content="#0A1220">
+<meta name="color-scheme" content="dark">
+<script>
+  /* 앱 판별 — 구글 플레이 앱(안드로이드 WebView·결제 다리 ZlbuBilling)일 때만 is-app. */
+  (function () {
+    try {
+      var ua = navigator.userAgent || "";
+      var el = document.documentElement;
+      var forced = /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
+      var webForced = /(?:^|[?&])web=1(?:&|$)/.test(window.location.search);
+      var bridge = !!(window.ZlbuBilling && typeof window.ZlbuBilling.purchase === "function");
+      var playApp = !webForced && (bridge || /ZlbuHub\//i.test(ua) || forced);
+      var standalone = false;
+      try {
+        standalone = window.matchMedia("(display-mode: standalone)").matches ||
+          window.matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+      } catch (e) {}
+      if (playApp) el.className += " is-app";
+      else if (standalone) el.className += " is-standalone";
+    } catch (e) {}
+  })();
+</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="즐부">
+<meta name="application-name" content="즐부">
+<meta property="og:type" content="website">
+<meta property="og:title" content="최종 검산도표 — 15건이면 도표 2개·카페 이미지까지 | 즐부">
+<meta property="og:description" content="타경번호·낙찰예상가·메모만 넣으면 낙찰가율 차이 도표 2개와 카페 업로드용 결과 카드 이미지가 바로 나옵니다.">
+<meta property="og:image" content="https://zlbu.github.io/zlbu/assets/og-cover-v2.jpg">
+<meta property="og:url" content="https://zlbu.github.io/zlbu/check-sheet.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://zlbu.github.io/zlbu/check-sheet.html">
+<link rel="stylesheet" href="styles.css?v=289">
+<style>
+/* ---------------- 최종 검산도표 (check-sheet) ---------------- */
+.cs-sec { margin-top: 14px; }
+.cs-card {
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, rgba(22, 36, 58, .92), rgba(12, 21, 36, .94));
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .95);
+  overflow: hidden;
+}
+.cs-card__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 15px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.cs-card__head h2 { margin: 0; font-size: 14.5px; font-weight: 900; letter-spacing: -.02em; }
+.cs-card__head h2 span { color: var(--gold); }
+.cs-save { font-size: 10.5px; font-weight: 700; color: var(--muted-2); white-space: nowrap; }
+.cs-save.is-on { color: #6fce9e; }
+
+/* 챌린저 · 월회차 · 법원 */
+.cs-setup { padding: 14px 15px 15px; display: grid; gap: 11px; }
+.cs-setup__row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.cs-field { display: block; min-width: 0; }
+.cs-field > span {
+  display: block; margin-bottom: 6px;
+  font-size: 11px; font-weight: 800; color: #c3cede; letter-spacing: -.01em;
+}
+.cs-field > span em { font-style: normal; margin-left: 4px; font-size: 9.5px; font-weight: 600; color: var(--muted-2); }
+.cs-input, .cs-select {
+  width: 100%; height: 44px; padding: 0 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(6, 12, 22, .62);
+  color: #f2f6fc; font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: .01em;
+  transition: border-color .15s, box-shadow .15s;
+}
+.cs-input::placeholder { color: #55647c; font-size: 12px; font-weight: 500; }
+.cs-input:focus, .cs-select:focus {
+  outline: none; border-color: rgba(217, 178, 95, .55);
+  box-shadow: 0 0 0 3px rgba(217, 178, 95, .12);
+}
+.cs-select { font-size: 13px; font-weight: 600; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #d9b25f 50%), linear-gradient(135deg, #d9b25f 50%, transparent 50%);
+  background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+  padding-right: 30px;
+}
+.cs-hint { margin: 0; font-size: 10.5px; line-height: 1.55; color: var(--muted-2); }
+.cs-hint b { color: var(--gold-light); font-weight: 800; }
+.cs-setup__warn { color: #ffb28c; font-weight: 800; }
+
+/* 요약 · 도표 */
+.cs-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 13px 13px 4px; }
+.cs-kpi div {
+  border-radius: 12px; border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, .035);
+  padding: 9px 6px; text-align: center;
+}
+.cs-kpi b { display: block; font-size: 19px; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; }
+.cs-kpi span { display: block; margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--muted-2); }
+.cs-kpi .is-nak b { color: #6fce9e; }
+.cs-kpi .is-pae b { color: #ff9a6b; }
+.cs-kpi .is-etc b { color: #b9c5d6; }
+.cs-kpi .is-before b { color: var(--gold-light); }
+.cs-charts { display: grid; gap: 10px; padding: 10px 13px 2px; }
+@media (min-width: 620px) { .cs-charts { grid-template-columns: 1fr 1fr; } }
+.cs-chart {
+  border-radius: 14px; border: 1px solid var(--line-soft);
+  background: rgba(6, 12, 22, .45); padding: 10px 10px 8px;
+}
+.cs-chart figcaption {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin-bottom: 6px; font-size: 11.5px; font-weight: 900; color: #e6eefb;
+}
+.cs-chart figcaption em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted-2); }
+.cs-chart canvas { display: block; width: 100%; height: 168px; }
+.cs-legend { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
+.cs-legend li { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; color: #cfd9e8; }
+.cs-legend i { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; }
+.cs-legend b { margin-left: auto; font-weight: 900; color: #eef3fa; }
+.cs-legend small { color: var(--muted-2); font-weight: 700; font-size: 9.5px; min-width: 34px; text-align: right; }
+
+/* 버튼 */
+.cs-acts { display: grid; gap: 7px; padding: 12px 13px 14px; }
+.cs-acts__row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.cs-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 12px;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .04);
+  color: #e8f0fa; font-family: inherit; font-size: 12.5px; font-weight: 800;
+  cursor: pointer; transition: transform .1s, border-color .18s, background .18s;
+}
+.cs-btn:active { transform: scale(.99); }
+.cs-btn.is-gold {
+  border-color: transparent;
+  background: linear-gradient(170deg, #f3dda6, #d9b25f 62%, #bf9440);
+  color: #221a08;
+}
+.cs-btn[disabled] { opacity: .55; cursor: default; }
+
+/* 목록 머리 · 회차 카드 */
+.cs-listhead {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 20px 2px 8px;
+}
+.cs-listhead h2 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
+.cs-listhead .cs-count { font-size: 11px; font-weight: 800; color: var(--gold); }
+.cs-listhead .cs-toggle {
+  margin-left: auto; min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgba(217, 178, 95, .45); background: rgba(217, 178, 95, .1);
+  color: var(--gold-light); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+}
+.cs-rounds { display: grid; gap: 8px; }
+.cs-round {
+  border-radius: 16px; border: 1px solid var(--line-soft);
+  background: linear-gradient(168deg, rgba(22, 36, 58, .82), rgba(11, 19, 33, .9));
+  padding: 11px 12px 12px;
+}
+.cs-round.is-filled { border-color: rgba(217, 178, 95, .32); }
+.cs-round__head { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+.cs-round__no { font-size: 11.5px; font-weight: 900; color: var(--gold-light); letter-spacing: -.01em; }
+.cs-badge {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+  border: 1px solid rgba(255, 255, 255, .12); color: var(--muted-2); background: rgba(255, 255, 255, .03);
+}
+.cs-badge.is-nak { color: #9af0c4; border-color: rgba(111, 206, 158, .5); background: rgba(111, 206, 158, .14); }
+.cs-badge.is-pae { color: #ffc0a0; border-color: rgba(255, 122, 60, .5); background: rgba(255, 122, 60, .13); }
+.cs-badge.is-etc { color: #c9d4e3; border-color: rgba(154, 169, 191, .42); background: rgba(154, 169, 191, .12); }
+.cs-badge.is-before { color: var(--gold-light); border-color: rgba(217, 178, 95, .5); background: rgba(217, 178, 95, .14); }
+.cs-row { display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: end; }
+.cs-row + .cs-row { margin-top: 7px; }
+.cs-row--3 { grid-template-columns: 1fr 1fr; }
+.cs-fill {
+  min-height: 44px; padding: 0 13px; border-radius: 11px;
+  border: 1px solid rgba(217, 178, 95, .55); background: rgba(217, 178, 95, .13);
+  color: var(--gold-light); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.cs-fill[disabled] { opacity: .55; cursor: default; }
+.cs-vals {
+  list-style: none; margin: 9px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.cs-vals li {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  padding: 4px 8px; border-radius: 8px;
+  background: rgba(255, 255, 255, .035); border: 1px solid var(--line-soft);
+  font-size: 10.5px; font-weight: 700; color: var(--muted-2);
+}
+.cs-vals b { font-size: 11px; font-weight: 900; color: #e6eefb; }
+.cs-vals li.is-diff b { color: var(--gold-light); }
+.cs-vals li.is-err b { color: #9af0c4; }
+.cs-vals li.is-empty b { color: #55647c; }
+
+/* 물건 추적 */
+.cs-track {
+  margin-top: 9px; padding: 9px 10px; border-radius: 11px;
+  border: 1px dashed rgba(217, 178, 95, .3); background: rgba(217, 178, 95, .05);
+}
+.cs-track__t { margin: 0 0 5px; font-size: 10.5px; font-weight: 900; color: var(--gold-light); }
+.cs-track__t em { font-style: normal; font-weight: 700; color: var(--muted-2); font-size: 9.5px; }
+.cs-track ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.cs-track li { font-size: 11px; font-weight: 700; color: #dbe6f4; line-height: 1.5; }
+.cs-track li b { color: #9af0c4; font-weight: 900; }
+.cs-track li span { color: var(--muted-2); font-weight: 600; }
+.cs-track__note { margin: 5px 0 0; font-size: 9.5px; line-height: 1.5; color: var(--muted-2); }
+.cs-track__empty { font-size: 11px; font-weight: 700; color: var(--muted-2); }
+.cs-track .cs-refresh {
+  margin-top: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .05);
+  color: #cfd9e8; font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
+}
+
+/* 세부값 접이식 */
+.cs-more { margin-top: 9px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.cs-more summary {
+  list-style: none; cursor: pointer;
+  font-size: 11px; font-weight: 800; color: #a9b7ca;
+}
+.cs-more summary::-webkit-details-marker { display: none; }
+.cs-more summary::after { content: " ▾"; color: var(--gold); }
+.cs-more[open] summary::after { content: " ▴"; }
+.cs-more__body { display: grid; gap: 8px; margin-top: 9px; }
+.cs-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.cs-chip {
+  padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .13);
+  background: rgba(255, 255, 255, .03); color: #c3cede;
+  font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.cs-chip.is-on { border-color: rgba(217, 178, 95, .62); background: rgba(217, 178, 95, .16); color: var(--gold-light); }
+.cs-msg { margin: 6px 0 0; font-size: 10.5px; font-weight: 700; color: var(--muted-2); line-height: 1.5; }
+.cs-msg.is-warn { color: #ffb28c; }
+.cs-msg.is-ok { color: #9af0c4; }
+
+.cs-foot { margin: 16px 0 30px; display: grid; gap: 10px; }
+.cs-reset {
+  justify-self: start; min-height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(255, 122, 60, .42); background: rgba(255, 122, 60, .1);
+  color: #ffc0a0; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+}
+.cs-fine { font-size: 10.5px; line-height: 1.6; color: var(--muted-2); }
+.cs-status {
+  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 12px); z-index: 120;
+  max-width: calc(100% - 30px); padding: 10px 15px; border-radius: 999px;
+  background: rgba(10, 18, 32, .97); border: 1px solid rgba(217, 178, 95, .5);
+  color: #ffeec4; font-size: 12px; font-weight: 800; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .9);
+}
+.cs-status.is-on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<div class="app">
+  <header class="topbar topbar--page">
+    <a class="brand" href="index.html" aria-label="즐부 허브 홈으로">
+      <span class="brand__mark" aria-hidden="true">검</span>
+      <span class="brand__text">
+        <strong>최종 검산도표</strong>
+        <small>즐부 · 물건검색 챌린지</small>
+      </span>
+    </a>
+    <div class="topbar__acts">
+      <a class="topbar__home" href="index.html" aria-label="즐부 허브 홈"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></a>
+      <button class="shareBtn" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="최종 검산도표 — 즐부 물건검색 챌린지" data-share-text="15건 넣으면 낙찰가율 차이 도표 2개와 카페에 올릴 결과 카드 이미지가 바로 나옵니다.">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>공유</b>
+      </button>
+      <a class="supportBtn" href="support.html" aria-label="즐부 후원하기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="currentColor" opacity=".3"/><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>후원</b>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="auc-hero page-hero">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="auc-hero__inner">
+        <p class="eyebrow">최종 검산도표 · 즐부</p>
+        <h1 class="auc-hero__title">15건이면 <em>도표 2개</em><br>카페에 올릴 이미지까지</h1>
+        <p class="auc-hero__desc">회차마다 <b>타경번호 · 낙찰예상가 · 메모</b>만 넣으세요. 감정가·최저가는 타경번호로 자동으로 채워지고, 낙찰가율 차이 도표 두 개와 결과 카드 이미지(PNG)가 바로 나옵니다. 입력값은 이 기기에만 저장됩니다.</p>
+        <a class="page-hero__back" href="challenge.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> 챌린지 신청서로</a>
+      </div>
+    </section>
+
+    <div class="wrap wrap--page">
+
+      <!-- ---------- 챌린저 · 월회차 ---------- -->
+      <section class="cs-card cs-sec" aria-labelledby="setupTitle">
+        <div class="cs-card__head">
+          <h2 id="setupTitle">검산 정보</h2>
+          <span class="cs-save" id="saveState">이 기기에 자동 저장</span>
+        </div>
+        <div class="cs-setup">
+          <div class="cs-setup__row">
+            <label class="cs-field" for="csNick">
+              <span>챌린저 닉네임</span>
+              <input class="cs-input" id="csNick" type="text" maxlength="20" autocomplete="nickname" placeholder="예: 즐부">
+            </label>
+            <label class="cs-field" for="csLabel">
+              <span>월 · 회차</span>
+              <input class="cs-input" id="csLabel" type="text" maxlength="24" autocomplete="off" placeholder="예: 26년 12월 31회">
+            </label>
+          </div>
+          <label class="cs-field" for="csCourt">
+            <span>법원 <em>타경번호 자동채움 · 물건 추적에 필요</em></span>
+            <select class="cs-select" id="csCourt"></select>
+          </label>
+          <p class="cs-hint">타경번호를 넣고 <b>[자동채움]</b>을 누르면 주소·감정가·최저가·진행상태가 채워집니다. 법원은 한 번 고르면 이 기기에 기억되고, 자동채움 뒤에는 그 사건의 법원으로 바뀝니다.</p>
+        </div>
+      </section>
+
+      <!-- ---------- 요약 · 도표 ---------- -->
+      <section class="cs-card cs-sec" aria-labelledby="sumTitle">
+        <div class="cs-card__head">
+          <h2 id="sumTitle"><span>1·2.</span> 종합 결과 · 낙찰가율 차이 분석</h2>
+          <span class="cs-save" id="roundState">15건</span>
+        </div>
+        <div class="cs-kpi" id="kpi">
+          <div class="is-nak"><b id="kpiNak">0</b><span>낙찰</span></div>
+          <div class="is-pae"><b id="kpiPae">0</b><span>패찰</span></div>
+          <div class="is-etc"><b id="kpiEtc">0</b><span>유찰·취소</span></div>
+          <div class="is-before"><b id="kpiBefore">0</b><span>개찰전</span></div>
+        </div>
+        <div class="cs-charts">
+          <figure class="cs-chart">
+            <figcaption>챌린지 결과 <em>낙·패찰 건수</em></figcaption>
+            <canvas id="chartResult" width="600" height="336" role="img" aria-label="챌린지 결과 도넛 차트"></canvas>
+            <ul class="cs-legend" id="legendResult"></ul>
+          </figure>
+          <figure class="cs-chart">
+            <figcaption>낙찰가율 차이 분석 <em>예상가 오차 구간</em></figcaption>
+            <canvas id="chartDiff" width="600" height="336" role="img" aria-label="낙찰가율 차이 분석 차트"></canvas>
+            <ul class="cs-legend" id="legendDiff"></ul>
+          </figure>
+        </div>
+        <div class="cs-acts">
+          <button class="cs-btn is-gold" id="savePng" type="button">도표 이미지 저장 (PNG)</button>
+          <div class="cs-acts__row">
+            <button class="cs-btn" id="copySummary" type="button">요약 복사</button>
+            <button class="cs-btn" id="refreshAll" type="button">전체 추적 새로고침</button>
+          </div>
+          <p class="cs-msg" id="trackState">타경번호를 넣은 회차는 국토부 실거래로 물건 추적을 함께 확인합니다.</p>
+        </div>
+      </section>
+
+      <!-- ---------- 회차 목록 ---------- -->
+      <div class="cs-listhead">
+        <h2>회차별 기록</h2>
+        <span class="cs-count" id="listCount">15건</span>
+        <button class="cs-toggle" id="toggleCount" type="button">20건으로 늘리기</button>
+      </div>
+      <div class="cs-rounds" id="rounds"></div>
+
+      <div class="cs-foot">
+        <button class="cs-reset" id="resetAll" type="button">입력 지우기</button>
+        <p class="cs-fine">감정가·최저가는 대법원 경매정보(법원 선택 시)에서, 매매·전월세 실거래는 국토교통부 공개 자료에서 가져옵니다. 국토부 자료에는 동·호수가 없어 <b>같은 단지·평형·층</b>까지만 맞춘 값이며, 환산보증금(월세×100)은 추정입니다. 최종 판정·제출은 직접 확인한 값으로 하세요.</p>
+        <nav class="page-foot" aria-label="다른 도구">
+          <a href="index.html">즐부 허브 홈</a>
+          <a href="challenge.html">챌린지 신청</a>
+          <a href="challenge-guide.html">신청 방법·완주 기준</a>
+          <a href="index.html#analyze">물건분석</a>
+        </nav>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="cs-status" id="csStatus" role="status" aria-live="polite"></div>
+
+<script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
+<script src="check-sheet.js?v=1" defer></script>
+<script src="subpage.js?v=4" defer></script>
+</body>
+</html>
