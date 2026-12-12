@@ -819,11 +819,14 @@ a.tool--live:hover { border-color: var(--line); }
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
 .hall__list li {
+  flex: 1 1 92px;
+  max-width: 128px;
   padding: 10px 6px;
   border-radius: 11px;
   text-align: center;
