@@ -132,6 +132,30 @@ p{margin:0}
 /* ---------- 입력 ---------- */
 .field{margin-top:10px}
 .field:first-child{margin-top:0}
+.field__row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.field__row .field__label{margin-bottom:0}
+.mini{border:1px solid rgba(217,178,106,.5);background:rgba(217,178,106,.14);color:var(--gold-light);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.mini:disabled{opacity:.6}
+
+/* 카페 완주 점검 결과 */
+.cafe{margin-top:10px;border:1px solid rgba(217,178,106,.3);background:rgba(217,178,106,.06);border-radius:14px;padding:11px 12px}
+.cafe__head{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:7px}
+.cafe__head b{color:var(--gold-light);font-size:13px}
+.cafe__row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}
+.cafe__row:first-of-type{border-top:0}
+.cafe__m{font-weight:800;color:var(--muted);min-width:76px}
+.cafe__p b{color:var(--gold-light);font-variant-numeric:tabular-nums}
+.cafe__c{color:var(--muted-2);font-size:11.5px}
+.cafe__v{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--muted)}
+.cafe__row.is-done .cafe__v{border-color:rgba(111,206,158,.6);background:rgba(111,206,158,.16);color:#c9f5e0}
+.cafe__row.is-done .cafe__c{color:#9df0c8}
+.cafe__row.is-mid .cafe__v{border-color:rgba(255,178,106,.5);background:rgba(255,178,106,.12);color:#ffd9b0}
+.cafe__suggest{margin-top:9px;padding-top:9px;border-top:1px dashed rgba(217,178,106,.35)}
+.cafe__suggest span{display:block;font-size:10.5px;font-weight:800;color:var(--muted-2);letter-spacing:.04em}
+.cafe__suggest b{display:block;font-size:15px;font-weight:900;color:var(--gold-light);margin-top:1px}
+.cafe__suggest small{display:block;margin-top:3px;font-size:11px;color:var(--muted);line-height:1.5}
+.cafe__wait{font-size:12px;color:var(--muted);font-weight:700}
+.cafe__bad{font-size:12px;color:#ffb4a6;font-weight:700}
 .field__label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:6px}
 .field__label i{font-style:normal;color:var(--muted-2);font-weight:600;font-size:11.5px;margin-left:4px}
 .input,.textarea{width:100%;height:48px;padding:0 14px;border-radius:13px;border:1.5px solid rgba(255,255,255,.14);background:rgba(7,13,23,.55);color:var(--text);font:inherit;font-size:16px;font-weight:700;letter-spacing:-.01em}
@@ -206,10 +230,29 @@ p{margin:0}
 .adm__money span{display:block;font-size:9.5px;font-weight:700;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adm__money b{display:block;margin-top:1px;font-size:13px;font-weight:900;color:var(--gold-light);font-variant-numeric:tabular-nums;white-space:nowrap}
 .adm__filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
-.adm select{
+.selwrap select{
   -webkit-appearance:none;appearance:none;height:38px;padding:0 28px 0 11px;border-radius:11px;
   border:1.5px solid rgba(255,255,255,.14);background:#0b1524;color:var(--text);font:inherit;font-size:13px;font-weight:700;color-scheme:dark;
 }
+.adm__ledger{margin-top:8px;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px 11px;background:rgba(7,13,23,.4)}
+.ledger__row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px}
+.ledger__row:first-child{border-top:0}
+.ledger__row span{color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px}
+.ledger__row i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--muted-2)}
+.ledger__row b{font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ledger__row.is-minus b{color:#ffb4a6}
+.ledger__row.is-total{border-top:1px solid rgba(217,178,106,.3);margin-top:2px}
+.ledger__row.is-total b{color:var(--gold-light);font-size:14px}
+.ppl{margin-top:4px}
+.ppl__row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);font-size:11.5px}
+.ppl__row:first-child{border-top:0}
+.ppl__who{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;line-height:1.35}
+.ppl__who b{font-size:12.5px;font-weight:900;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppl__who i{font-style:normal;font-size:10.5px;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.ppl__n{flex:0 0 auto;font-weight:800;color:var(--gold-light);white-space:nowrap}
+.ppl__last{flex:0 0 auto;font-size:10.5px;color:var(--muted-2);white-space:nowrap}
+.item__cafe{font-style:normal;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--muted)}
+.item__cafe.is-done{border-color:rgba(111,206,158,.5);background:rgba(111,206,158,.14);color:#c9f5e0}
 .selwrap{position:relative;display:inline-flex;align-items:center}
 .selwrap::after{content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11px;line-height:1;color:var(--gold);pointer-events:none}
 .adm__kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -371,7 +414,10 @@ p{margin:0}
         <!-- 이름·연락처 -->
         <div class="two" style="margin-top:14px">
           <div class="field">
-            <label class="field__label" for="fName">이름(닉네임)</label>
+            <div class="field__row">
+              <label class="field__label" for="fName">이름 · 카페 닉네임</label>
+              <button class="mini" id="cafeBtn" type="button">완주 여부 확인</button>
+            </div>
             <input class="input" id="fName" name="name" type="text" maxlength="20" autocomplete="nickname" placeholder="예: 닉네임" required>
           </div>
           <div class="field">
@@ -379,6 +425,9 @@ p{margin:0}
             <input class="input" id="fPhone" name="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" required>
           </div>
         </div>
+
+        <!-- 카페 완주 점검 결과 -->
+        <div class="cafe" id="cafeBox" hidden aria-live="polite"></div>
 
         <!-- 티타임 참석 여부 -->
         <div class="field" id="teatimeWrap">
@@ -507,6 +556,14 @@ p{margin:0}
           <div><span id="mLab2">이번 달 입금확인</span><b id="mMonthPaid">–</b></div>
           <div><span>전체 누적 입금예정</span><b id="mAllFee">–</b></div>
         </div>
+        <div class="adm__ledger" aria-label="월 정산">
+          <div class="ledger__row"><span>기존 완주자 입금 <i id="lgContN">0명</i></span><b id="lgCont">–</b></div>
+          <div class="ledger__row"><span>신규·재도전 입금 <i id="lgNewN">0명</i></span><b id="lgNew">–</b></div>
+          <div class="ledger__row"><span>티타임만 참석 <i id="lgTeaN">0명</i></span><b id="lgTea">–</b></div>
+          <div class="ledger__row is-minus"><span>중단 환급 <i id="lgPauseN">0명</i></span><b id="lgRefund">–</b></div>
+          <div class="ledger__row is-total"><span>실수익금 <i id="lgMonth">이번 달</i></span><b id="lgIncome">–</b></div>
+          <div class="ledger__row is-total"><span>전체 누적 실수익금</span><b id="lgIncomeAll">–</b></div>
+        </div>
         <div class="adm__filters">
           <span class="selwrap"><select id="admMonth" aria-label="월 선택"></select></span>
           <span class="selwrap"><select id="admSort" aria-label="정렬">
@@ -534,6 +591,14 @@ p{margin:0}
 
       <div class="adm__list" id="admList"></div>
       <p class="adm__empty" id="admEmpty" hidden>이 조건의 신청이 아직 없습니다.</p>
+
+      <details class="info" id="peopleBox" style="margin-top:14px">
+        <summary>인원별 누적 — 이름 · 연락처 <i>+</i></summary>
+        <div class="info__body">
+          <p class="muted" style="font-size:11.5px;margin-bottom:4px">이름과 연락처가 같은 신청을 한 사람으로 묶었습니다. 완주 = 그 달 검산도표를 완료로 표시한 신청. <b id="pplCount"></b></p>
+          <div class="ppl" id="pplList"></div>
+        </div>
+      </details>
 
       <div class="card" style="margin-top:16px">
         <h3>앱으로 옮기기</h3>
@@ -715,6 +780,59 @@ p{margin:0}
     });
   });
 
+  /* ---------------- 카페 완주 점검 -------------
+     이름 칸의 닉네임으로 카페 물건검색(15건)·최종검산도표를 서버가 읽어 판정만 돌려준다.
+     결과는 그 자리에 보이고, 추천 구분이 자동으로 골라진다. */
+  var cafeBusy = false;
+  $("cafeBtn").addEventListener("click", function () {
+    if (cafeBusy) return;
+    var nick = String($("fName").value || "").trim();
+    if (!nick) { $("fName").focus(); return fail("카페 닉네임을 먼저 적어 주세요."); }
+    cafeBusy = true;
+    var btn = $("cafeBtn");
+    btn.disabled = true; btn.textContent = "확인 중…";
+    var box = $("cafeBox");
+    box.hidden = false;
+    box.innerHTML = '<p class="cafe__wait">카페에서 ‘' + esc(nick) + '’ 님의 지난 달·이번 달 글을 세고 있습니다… (처음 한 번은 몇 초 걸립니다)</p>';
+    fetch(API + "?check=1&nickname=" + encodeURIComponent(nick))
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) {
+        if (!d || d.ok !== true) throw new Error((d && d.message) || "확인하지 못했습니다.");
+        renderCafe(d);
+        track("challenge_cafe_check", { verdict: d.best && d.best.verdict });
+      })
+      .catch(function (e) {
+        box.innerHTML = '<p class="cafe__bad">' + esc((e && e.message) || "확인하지 못했습니다.") + "</p>";
+      })
+      .then(function () { cafeBusy = false; btn.disabled = false; btn.textContent = "완주 여부 확인"; });
+  });
+
+  function renderCafe(d) {
+    var rows = (d.results || []).map(function (r) {
+      var nm = r.month.slice(0, 4) + "년 " + Number(r.month.slice(5)) + "월";
+      var v = r.verdict === "done" ? "완주" : r.verdict === "progress" ? "진행중" : "기록 없음";
+      var cls = r.verdict === "done" ? "is-done" : r.verdict === "progress" ? "is-mid" : "is-none";
+      return '<div class="cafe__row ' + cls + '">' +
+        '<span class="cafe__m">' + esc(nm) + "</span>" +
+        '<span class="cafe__p">물건검색 <b>' + (r.posts || 0) + "</b>건" + (r.partial ? "+" : "") + "</span>" +
+        '<span class="cafe__c">' + (r.chart ? "검산도표 ✓" : "검산도표 ✕") + "</span>" +
+        '<em class="cafe__v">' + v + "</em></div>";
+    }).join("");
+
+    var s = d.suggest || {};
+    var html = '<div class="cafe__head"><b>' + esc(d.nickname) + "</b> 님 확인 결과</div>" + rows;
+    if (s.label) {
+      html += '<div class="cafe__suggest"><span>추천 구분 · 자동으로 골랐습니다</span><b>' + esc(s.label) + "</b>" +
+        "<small>" + esc(s.reason || "") + (s.refund ? "<br>중단·환급 신청도 가능합니다." : "") + "</small></div>";
+    }
+    $("cafeBox").innerHTML = html;
+
+    if (s.kind && (s.kind === "continue" || s.kind === "new") && state.kind !== s.kind) {
+      chooseKind(s.kind);
+      toast("완주 확인 — " + (s.kind === "continue" ? "지속 완주자" : "신규·재도전") + "로 골랐습니다.");
+    }
+  }
+
   /* 연락처 자동 하이픈 — 숫자만 받아 010-0000-0000 으로 */
   var phoneEl = $("fPhone");
   phoneEl.addEventListener("input", function () {
@@ -877,6 +995,8 @@ p{margin:0}
   var admState = { month: null, kind: "", q: "", sort: "new" };
   var admCur = "";
   var adSums = null;   /* 서버가 준 입금예정 금액 합계 { overall, byMonth } */
+  var adLedger = null; /* 월 정산 { overall, byMonth } */
+  var adPeople = [];   /* 인원별 누적 */
   var adminApp = $("adminApp"), publicApp = $("publicApp");
 
   function adminKey() { try { return String(localStorage.getItem(ADMIN_STORE) || ""); } catch (e) { return ""; } }
@@ -933,9 +1053,12 @@ p{margin:0}
         admAll = r.d.items || [];
         admCur = r.d.month || "";
         adSums = r.d.sums || null;
+        adLedger = r.d.ledger || null;
+        adPeople = r.d.people || [];
         setAdminKey(ADMIN_KEY);
         fillMonths(r.d.months || [], admCur);
         renderList();
+        renderPeople();
       })
       .catch(function () { $("admMsg").textContent = "목록을 불러오지 못했습니다. 신호를 확인해 주세요."; });
   }
@@ -979,6 +1102,45 @@ p{margin:0}
     $("admEmpty").hidden = admData.length > 0;
     $("admList").innerHTML = admData.map(itemHtml).join("");
     renderMoney();
+    renderLedger();
+  }
+
+  /* 월 정산 — 장부(챌린지결과 시트)와 같은 셈. 24회 이상 무료는 fee 가 0 으로 저장되므로 그대로 합산된다. */
+  var LEDGER_ZERO = { continueCount: 0, continueFee: 0, newCount: 0, newFee: 0, teatimeCount: 0, teatimeFee: 0, pauseCount: 0, refund: 0, income: 0 };
+  function renderLedger() {
+    if (!$("lgIncome")) return;
+    var m = monthShown();
+    var ov = (adLedger && adLedger.overall) || LEDGER_ZERO;
+    var L = (m && adLedger && adLedger.byMonth && adLedger.byMonth[m]) || ov;
+    $("lgContN").textContent = L.continueCount + "명";
+    $("lgNewN").textContent = L.newCount + "명";
+    $("lgTeaN").textContent = L.teatimeCount + "명";
+    $("lgPauseN").textContent = L.pauseCount + "명";
+    $("lgCont").textContent = wonExact(L.continueFee);
+    $("lgNew").textContent = wonExact(L.newFee);
+    $("lgTea").textContent = wonExact(L.teatimeFee);
+    $("lgRefund").textContent = (L.refund ? "-" : "") + wonExact(L.refund);
+    $("lgIncome").textContent = wonExact(L.income);
+    $("lgIncomeAll").textContent = wonExact(ov.income);
+    $("lgMonth").textContent = m ? m.slice(5) + "월" : "전체";
+  }
+
+  /* 인원별 누적 — 이름+연락처로 묶은 신청·완주 횟수 */
+  function renderPeople() {
+    var box = $("pplList");
+    if (!box) return;
+    $("pplCount").textContent = adPeople.length ? "총 " + adPeople.length + "명" : "";
+    if (!adPeople.length) {
+      box.innerHTML = '<p class="adm__empty">아직 쌓인 신청이 없습니다.</p>';
+      return;
+    }
+    box.innerHTML = adPeople.slice(0, 300).map(function (p) {
+      return '<div class="ppl__row">' +
+        '<span class="ppl__who"><b>' + esc(p.name) + "</b><i>" + esc(p.phone) + "</i></span>" +
+        '<span class="ppl__n">' + p.count + "회 신청 · " + p.done + "회 완주</span>" +
+        '<span class="ppl__last">' + esc(p.lastMonth ? p.lastMonth.slice(5) + "월" : "") + "</span>" +
+      "</div>";
+    }).join("");
   }
 
   function wonExact(n) {
@@ -1010,12 +1172,18 @@ p{margin:0}
     if (!isNaN(d.getTime())) {
       meta.push((d.getMonth() + 1) + "/" + d.getDate() + " 신청");
     }
+    var cafeTag = "";
+    if (it.cafe && typeof it.cafe.posts === "number") {
+      cafeTag = '<em class="item__cafe' + (it.cafe.verdict === "done" ? " is-done" : "") + '">카페 ' +
+        (it.cafe.month ? String(it.cafe.month).slice(5) + "월 " : "") + it.cafe.posts + "건" +
+        (it.cafe.chart ? " · 검산✓" : "") + "</em>";
+    }
     return '<article class="item' + (it.depositChecked ? " is-dep" : "") + '" data-id="' + esc(it.id) + '">' +
       '<div class="item__head">' +
         '<div class="item__name"><span>' + esc(it.name) + '</span><em class="item__tag">' + esc(it.kindLabel) + "</em></div>" +
         '<div class="item__fee' + (it.fee === 0 || it.kind === "pause" ? " is-free" : "") + '">' + esc(feeTxt) + "</div>" +
       "</div>" +
-      '<div class="item__meta">' + meta.map(function (m) { return "<span>" + m + "</span>"; }).join("") + "</div>" +
+      '<div class="item__meta">' + meta.map(function (m) { return "<span>" + m + "</span>"; }).join("") + cafeTag + "</div>" +
       (it.memo ? '<p class="item__memo">' + esc(it.memo) + "</p>" : "") +
       '<div class="item__toggles">' +
         '<button class="tg" type="button" data-act="deposit" aria-pressed="' + (it.depositChecked ? "true" : "false") + '">' + (it.depositChecked ? "✓ 입금확인" : "○ 입금확인") + "</button>" +
@@ -1188,9 +1356,38 @@ p{margin:0}
     var sumRow2 = blank.slice();
     sumRow2[0] = "전체 누적"; sumRow2[3] = (ov.count || 0) + "건";
     sumRow2[8] = ov.fee; sumRow2[9] = "입금확인 " + wonExact(ov.feePaid);
-    csv += "\r\n" + [sumRow1, sumRow2].map(function (r) {
+
+    /* 월 정산(장부와 같은 셈) — 엑셀 아래쪽에 그대도 붙는다 */
+    var L = (m && adLedger && adLedger.byMonth && adLedger.byMonth[m]) || (adLedger && adLedger.overall) || {};
+    var ovL = (adLedger && adLedger.overall) || {};
+    function lnRow(label, who, fee, extra) {
+      var r = blank.slice();
+      r[0] = "■ " + label; r[1] = who; r[2] = m || "전체"; r[3] = extra || ""; r[8] = fee;
+      return r;
+    }
+    var ledgerRows = [
+      lnRow("기존 완주자 입금", (L.continueCount || 0) + "명", L.continueFee, "3만 · 24회 이상 무료"),
+      lnRow("신규·재도전 입금", (L.newCount || 0) + "명", L.newFee, "10만"),
+      lnRow("티타임만 참석", (L.teatimeCount || 0) + "명", L.teatimeFee, "2.5만 · 완주자 무료"),
+      lnRow("중단 회급", (L.pauseCount || 0) + "명", -(L.refund || 0), "1인 7만"),
+      lnRow("실수익금", "", L.income, (m || "전체") + " 정산"),
+      lnRow("전체 누적 실수익금", (ovL.continueCount || 0) + "명 기준", ovL.income, "기간 전체")
+    ];
+
+    /* 인원별 누적 — 이름+연락처 */
+    var pplHead = ["■ 인원별 누적", "이름", "연락처", "신청", "완주", "최근회차", "최근월"];
+    var pplRows = adPeople.map(function (p) {
+      return ["", p.name, p.phone, p.count + "회", p.done + "회", p.lastRound ? (ROUND_LABEL[p.lastRound] || p.lastRound) : "", p.lastMonth || ""];
+    });
+
+    csv += "\r\n" + [sumRow1, sumRow2].concat(ledgerRows).map(function (r) {
       return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
     }).join("\r\n");
+    if (pplRows.length) {
+      csv += "\r\n\r\n" + [pplHead].concat(pplRows).map(function (r) {
+        return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
+      }).join("\r\n");
+    }
     var month = monthShown();
     var name = "즐부챌린지_신청" + (month ? "_" + month : "_전체") + ".csv";
     var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
