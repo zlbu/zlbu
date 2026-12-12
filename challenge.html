@@ -201,6 +201,10 @@ p{margin:0}
 .adm__stat{border:1px solid var(--line-soft);border-radius:12px;padding:9px 4px;text-align:center;background:rgba(255,255,255,.025)}
 .adm__stat b{display:block;font-size:17px;font-weight:900;color:var(--gold-light);font-variant-numeric:tabular-nums}
 .adm__stat span{display:block;font-size:10px;color:var(--muted-2);font-weight:700;margin-top:1px}
+.adm__money{margin-top:8px;display:grid;grid-template-columns:1.05fr 1.05fr 1fr;gap:7px}
+.adm__money div{border:1px solid rgba(217,178,106,.26);background:rgba(217,178,106,.08);border-radius:11px;padding:7px 8px;min-width:0}
+.adm__money span{display:block;font-size:9.5px;font-weight:700;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm__money b{display:block;margin-top:1px;font-size:13px;font-weight:900;color:var(--gold-light);font-variant-numeric:tabular-nums;white-space:nowrap}
 .adm__filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
 .adm select{
   -webkit-appearance:none;appearance:none;height:38px;padding:0 30px 0 11px;border-radius:11px;
@@ -496,6 +500,11 @@ p{margin:0}
           <div class="adm__stat"><b id="sDeposit">0</b><span>입금확인</span></div>
           <div class="adm__stat"><b id="sChart">0</b><span>검산완료</span></div>
           <div class="adm__stat"><b id="sLeft">0</b><span>미입금</span></div>
+        </div>
+        <div class="adm__money" aria-label="입금 예정 금액 합계">
+          <div><span id="mLab1">이번 달 입금예정</span><b id="mMonthFee">–</b></div>
+          <div><span id="mLab2">이번 달 입금확인</span><b id="mMonthPaid">–</b></div>
+          <div><span>전체 누적 입금예정</span><b id="mAllFee">–</b></div>
         </div>
         <div class="adm__filters">
           <select id="admMonth" aria-label="월 선택"></select>
@@ -866,6 +875,7 @@ p{margin:0}
   var ADMIN = false, ADMIN_KEY = "", admAll = [], admData = [];
   var admState = { month: null, kind: "", q: "", sort: "new" };
   var admCur = "";
+  var adSums = null;   /* 서버가 준 입금예정 금액 합계 { overall, byMonth } */
   var adminApp = $("adminApp"), publicApp = $("publicApp");
 
   function adminKey() { try { return String(localStorage.getItem(ADMIN_STORE) || ""); } catch (e) { return ""; } }
@@ -921,6 +931,7 @@ p{margin:0}
         $("admMsg").textContent = "";
         admAll = r.d.items || [];
         admCur = r.d.month || "";
+        adSums = r.d.sums || null;
         setAdminKey(ADMIN_KEY);
         fillMonths(r.d.months || [], admCur);
         renderList();
@@ -966,6 +977,26 @@ p{margin:0}
     $("admMonthTitle").textContent = m ? m.replace("-", "년 ") + "월" : "전체 기간";
     $("admEmpty").hidden = admData.length > 0;
     $("admList").innerHTML = admData.map(itemHtml).join("");
+    renderMoney();
+  }
+
+  function wonExact(n) {
+    return (Number(n) || 0).toLocaleString("ko-KR") + "원";
+  }
+
+  /* 신청 건마다 저장된 fee 의 월별·전체 합계 — 관리자가 돈을 바로 본다. */
+  function renderMoney() {
+    if (!$("mMonthFee")) return;
+    var m = monthShown();
+    var ov = (adSums && adSums.overall) || { count: 0, fee: 0, feePaid: 0 };
+    var ms = m && adSums && adSums.byMonth ? (adSums.byMonth[m] || { count: 0, fee: 0, feePaid: 0 }) : ov;
+    var tag = m ? (m.slice(5) + "월") : "전체";
+    $("mLab1").textContent = tag + " 입금예정";
+    $("mLab2").textContent = tag + " 입금확인";
+    $("mMonthFee").textContent = wonExact(ms.fee);
+    $("mMonthPaid").textContent = wonExact(ms.feePaid);
+    $("mAllFee").textContent = wonExact(ov.fee);
+    $("mAllFee").title = ov.count + "건 누적";
   }
 
   function itemHtml(it) {
@@ -1034,6 +1065,20 @@ p{margin:0}
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (!d || d.ok !== true) throw new Error((d && d.message) || "삭제하지 못했습니다.");
+          var gone = admAll.filter(function (x) { return x.id === id; })[0];
+          if (gone && adSums) {
+            if (adSums.overall) {
+              adSums.overall.count = Math.max(0, adSums.overall.count - 1);
+              adSums.overall.fee = Math.max(0, adSums.overall.fee - (Number(gone.fee) || 0));
+              if (gone.depositChecked) adSums.overall.feePaid = Math.max(0, adSums.overall.feePaid - (Number(gone.fee) || 0));
+            }
+            var bm = adSums.byMonth && adSums.byMonth[gone.month];
+            if (bm) {
+              bm.count = Math.max(0, bm.count - 1);
+              bm.fee = Math.max(0, bm.fee - (Number(gone.fee) || 0));
+              if (gone.depositChecked) bm.feePaid = Math.max(0, bm.feePaid - (Number(gone.fee) || 0));
+            }
+          }
           admAll = admAll.filter(function (x) { return x.id !== id; });
           renderList();
           toast("신청을 지웠습니다.");
@@ -1064,8 +1109,16 @@ p{margin:0}
     }).then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || d.ok !== true) throw new Error((d && d.message) || "저장하지 못했습니다.");
+        var prev = admAll.filter(function (x) { return x.id === id; })[0];
         admAll = admAll.map(function (x) { return x.id === id ? d.application : x; });
+        /* 입금확인을 켜고 끈 만큼 합계도 바로 움직인다 */
+        if (prev && d.application && !!prev.depositChecked !== !!d.application.depositChecked && adSums) {
+          var diff = (Number(d.application.fee) || 0) * (d.application.depositChecked ? 1 : -1);
+          if (adSums.overall) adSums.overall.feePaid += diff;
+          if (adSums.byMonth && adSums.byMonth[d.application.month]) adSums.byMonth[d.application.month].feePaid += diff;
+        }
         if (!quiet) renderList();
+        renderMoney();
         toast("저장했습니다.");
       })
       .catch(function (e) { toast(e.message || "저장하지 못했습니다.", true); loadAdmin(); });
@@ -1120,6 +1173,21 @@ p{margin:0}
       ];
     });
     var csv = "\uFEFF" + [head].concat(rows).map(function (r) {
+      return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
+    }).join("\r\n");
+
+    /* 맨 아래에 이번 달·전체 누적 합계를 남긴다 — 엑셀에서 바로 읽힌다 */
+    var m = monthShown();
+    var ov = (adSums && adSums.overall) || { count: 0, fee: 0, feePaid: 0 };
+    var ms = m && adSums && adSums.byMonth ? (adSums.byMonth[m] || { count: 0, fee: 0, feePaid: 0 }) : ov;
+    var blank = new Array(head.length).fill("");
+    var sumRow1 = blank.slice();
+    sumRow1[0] = "합계"; sumRow1[2] = m || "전체"; sumRow1[3] = admData.length + "건";
+    sumRow1[8] = ms.fee; sumRow1[9] = "입금확인 " + wonExact(ms.feePaid);
+    var sumRow2 = blank.slice();
+    sumRow2[0] = "전체 누적"; sumRow2[3] = (ov.count || 0) + "건";
+    sumRow2[8] = ov.fee; sumRow2[9] = "입금확인 " + wonExact(ov.feePaid);
+    csv += "\r\n" + [sumRow1, sumRow2].map(function (r) {
       return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
     }).join("\r\n");
     var month = monthShown();
