@@ -207,10 +207,11 @@ p{margin:0}
 .adm__money b{display:block;margin-top:1px;font-size:13px;font-weight:900;color:var(--gold-light);font-variant-numeric:tabular-nums;white-space:nowrap}
 .adm__filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
 .adm select{
-  -webkit-appearance:none;appearance:none;height:38px;padding:0 30px 0 11px;border-radius:11px;
-  border:1.5px solid rgba(255,255,255,.14);color:var(--text);font:inherit;font-size:13px;font-weight:700;color-scheme:dark;
-  background:rgba(7,13,23,.85) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23d9b25f' stroke-width='1.8'/></svg>") no-repeat right 10px center;
+  -webkit-appearance:none;appearance:none;height:38px;padding:0 28px 0 11px;border-radius:11px;
+  border:1.5px solid rgba(255,255,255,.14);background:#0b1524;color:var(--text);font:inherit;font-size:13px;font-weight:700;color-scheme:dark;
 }
+.selwrap{position:relative;display:inline-flex;align-items:center}
+.selwrap::after{content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11px;line-height:1;color:var(--gold);pointer-events:none}
 .adm__kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .adm__kinds::-webkit-scrollbar{display:none}
 .adm__kind{flex:0 0 auto;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800}
@@ -507,19 +508,19 @@ p{margin:0}
           <div><span>전체 누적 입금예정</span><b id="mAllFee">–</b></div>
         </div>
         <div class="adm__filters">
-          <select id="admMonth" aria-label="월 선택"></select>
-          <select id="admSort" aria-label="정렬">
+          <span class="selwrap"><select id="admMonth" aria-label="월 선택"></select></span>
+          <span class="selwrap"><select id="admSort" aria-label="정렬">
             <option value="new">최신순</option>
             <option value="name">이름순</option>
             <option value="undep">미입금 먼저</option>
-          </select>
+          </select></span>
         </div>
         <div class="adm__kinds" id="admKinds" role="group" aria-label="구분 필터">
           <button class="adm__kind" type="button" data-kind="" aria-pressed="true">전체</button>
           <button class="adm__kind" type="button" data-kind="continue" aria-pressed="false">지속</button>
-          <button class="adm__kind" type="button" data-kind="new" aria-pressed="false">신규·재도전</button>
+          <button class="adm__kind" type="button" data-kind="new" aria-pressed="false">신규</button>
           <button class="adm__kind" type="button" data-kind="pause" aria-pressed="false">중단</button>
-          <button class="adm__kind" type="button" data-kind="teatime" aria-pressed="false">티타임만</button>
+          <button class="adm__kind" type="button" data-kind="teatime" aria-pressed="false">티타임</button>
         </div>
         <div class="adm__search">
           <input id="admQ" type="search" placeholder="이름 · 전화 끝자리로 찾기" aria-label="이름 또는 연락처로 찾기">
