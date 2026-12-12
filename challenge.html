@@ -222,6 +222,10 @@ p{margin:0}
 .done__acct b{font-size:15px;font-weight:900;letter-spacing:.01em;color:var(--gold-light);font-variant-numeric:tabular-nums}
 .copybtn{flex:0 0 auto;border:1px solid rgba(217,178,106,.55);background:rgba(217,178,106,.14);color:var(--gold-light);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
 .copybtn.is-ok{border-color:rgba(111,206,158,.6);background:rgba(111,206,158,.16);color:#c9f5e0}
+/* 신청서 안 입금 계좌 카드 — 제출 버튼 바로 위 */
+.paybox{margin-top:16px}
+.paybox__amt{margin-top:6px;line-height:1.5}
+.paybox__amt b{color:var(--gold-light);font-weight:900}
 .done__acts{display:flex;gap:8px;margin-top:14px}
 .done__acts--sub{margin-top:8px}
 .done__acts--sub .is-danger{color:#ffb4a6;border-color:rgba(255,120,110,.34);background:rgba(255,120,110,.06)}
@@ -549,10 +553,20 @@ p{margin:0}
           <input id="fHp" name="hp" type="text" tabindex="-1" autocomplete="off">
         </div>
 
+        <!-- 입금 계좌 — 제출 버튼 바로 위, 계좌 복사 -->
+        <div class="done__pay paybox" id="payBox">
+          <p>입금 계좌 · 카카오뱅크 (박성찬)</p>
+          <div class="done__acct">
+            <b id="payAcctNo">3333-31-0426659</b>
+            <button class="copybtn" id="copyPay" type="button">계좌 복사</button>
+          </div>
+          <p class="paybox__amt" id="payAmt">위에서 구분을 고르면 입금할 금액이 정해집니다. 계좌는 미리 복사해 두세요.</p>
+        </div>
+
         <button class="submit" id="submitBtn" type="submit">입금완료 후 신청서 보내기</button>
         <p class="editnote" id="editNote" hidden>지금은 <b>이번 달 내 신청</b>을 고치는 중입니다. <button type="button" id="editStop">수정 그만두기</button></p>
         <p class="formmsg" id="formMsg" role="status" aria-live="polite"></p>
-        <p class="formnote">입금을 마친 뒤 보내면 바로 접수됩니다. 계좌·금액은 아래 「금액 · 입금 계좌」에서 확인할 수 있습니다.<br>완주는 매달 <b>20일까지 물건검색 15건 + 검산도표</b>입니다(12회 이상 완주자는 30일까지, 하루 최대 2건).</p>
+        <p class="formnote">입금을 마친 뒤 보내면 바로 접수됩니다. 계좌는 위 「계좌 복사」로 한 번에 복사됩니다.<br>완주는 매달 <b>20일까지 물건검색 15건 + 검산도표</b>입니다(12회 이상 완주자는 30일까지, 하루 최대 2건).</p>
       </form>
 
       <!-- 이번 달 신청 현황 — 폼을 다 채운 뒤에 보이는 자리(참고용, 익명 집계) -->
@@ -846,8 +860,28 @@ p{margin:0}
     return null;
   }
 
+  function renderPay() {
+    var hint = $("payAmt");
+    if (!hint) return;
+    var fee = feeOf();
+    if (state.kind === "" || fee === null) {
+      hint.innerHTML = "위에서 구분을 고르면 입금할 금액이 정해집니다. 계좌는 미리 복사해 두세요.";
+      return;
+    }
+    if (state.kind === "pause") {
+      hint.innerHTML = "중단·휴식은 이번 달 <b>입금이 없습니다</b>.";
+      return;
+    }
+    if (fee === 0) {
+      hint.innerHTML = "이번 달은 <b>입금하지 않으세요</b> (무료).";
+      return;
+    }
+    hint.innerHTML = "입금액 <b>" + won(fee) + "</b> · 보내는 사람은 신청서와 같은 이름으로 적어 주세요.";
+  }
+
   function renderFee() {
     var box = $("feeBox"), val = $("feeValue"), note = $("feeNote");
+    renderPay();
     var fee = feeOf();
     box.classList.remove("is-free");
     if (state.kind === "") {
@@ -1411,26 +1445,31 @@ p{margin:0}
     });
   })();
 
-  $("copyAcct").addEventListener("click", function () {
-    var btn = $("copyAcct");
-    function ok() {
-      btn.textContent = "복사됨";
-      btn.classList.add("is-ok");
-      toast("계좌번호를 복사했습니다.");
-      setTimeout(function () { btn.textContent = "계좌 복사"; btn.classList.remove("is-ok"); }, 1800);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(ACCOUNT).then(ok).catch(legacyCopy);
-    } else legacyCopy();
-    function legacyCopy() {
-      try {
-        var ta = document.createElement("textarea");
-        ta.value = ACCOUNT; ta.style.position = "fixed"; ta.style.left = "-9999px";
-        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
-        ok();
-      } catch (e) { toast("계좌번호: " + ACCOUNT); }
-    }
-  });
+  function wireCopy(id) {
+    var btn = $(id);
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      function ok() {
+        btn.textContent = "복사됨";
+        btn.classList.add("is-ok");
+        toast("계좌번호를 복사했습니다.");
+        setTimeout(function () { btn.textContent = "계좌 복사"; btn.classList.remove("is-ok"); }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ACCOUNT).then(ok).catch(legacyCopy);
+      } else legacyCopy();
+      function legacyCopy() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = ACCOUNT; ta.style.position = "fixed"; ta.style.left = "-9999px";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+          ok();
+        } catch (e) { toast("계좌번호: " + ACCOUNT); }
+      }
+    });
+  }
+  wireCopy("copyAcct");
+  wireCopy("copyPay");
 
   /* ---------------- 이번 달 신청 현황 (익명 집계) ---------------- */
   function loadCounts() {
