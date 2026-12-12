@@ -727,8 +727,9 @@
     var key = p.canonical + "|" + (court || "") + "|" + n;
     if (API_FAILED[key]) { done(null, "failed", null); return; }
 
+    /* 법원을 모르는 사건은 court=auto — 서버가 전국 법원에서 찾는다 */
     var url = API_BASE + "/api/analyze?caseNo=" + encodeURIComponent(p.canonical) +
-      "&court=" + encodeURIComponent(court || "") + "&itemNo=" + n;
+      "&court=" + encodeURIComponent(court || "auto") + "&itemNo=" + n;
 
     var ctrl = null;
     var timer = 0;
@@ -747,8 +748,9 @@
       clearTimeout(timer);
       var meta = (json && json.meta) || null;
       if (json && json.code === "ITEM_NOT_FOUND") { done(null, "itemNotFound", null, json); return; }
+      if (json && json.code === "AMBIGUOUS") { done(null, "ambiguous", null, json); return; }
       if (json && json.ok !== false && json.item) done(json.item, "ok", meta, json);
-      else { API_FAILED[key] = true; done(null, "empty", meta); }
+      else { API_FAILED[key] = true; done(null, "empty", meta, json); }
     }).catch(function () {
       clearTimeout(timer);
       done(null, "failed", null); /* 일시 장애 — 다시 누르면 재시도합니다 */
@@ -1338,8 +1340,8 @@
     track("analyze_run", { case_no: p.canonical, item_no: itemNo, registered: !!item });
 
     var key = p.canonical + "|" + (court || "") + "|" + itemNo;
-    /* 법원 없이는 대법원 경매정보를 조회할 수 없습니다 — 안내를 띄우고 호출은 건너뜁니다 */
-    var useApi = !!API_BASE && !API_FAILED[key] && (!!court || !!item);
+    /* 법원 없이도 대법원 경매정보를 찾을 수 있다 — 서버가 전국 법원을 훑는다(court=auto) */
+    var useApi = !!API_BASE && !API_FAILED[key];
     var base = item && !crossCourt ? buildReport(item) : emptyReport(p, court);
 
     paint(base, p, {
@@ -1355,6 +1357,21 @@
     if (!useApi) return;
 
     fetchApi(p, court, itemNo, function (apiItem, status, meta, extra) {
+      /* 같은 사건번호가 여러 법원 — 첫 법원으로 바로 조회하고 다른 곳은 안내만 */
+      if (status === "ambiguous") {
+        var ms = (extra && extra.matches) || [];
+        if (ms.length) {
+          var others = ms.slice(1).map(function (m) { return m.court; });
+          msg("같은 사건번호가 법원 " + ms.length + "곳에 있습니다 — " + ms[0].court + "로 조회합니다" +
+            (others.length ? " (다른 곳: " + others.join(", ") + ")" : ""));
+          fetchApi(p, ms[0].court, itemNo, handleApiResult);
+          return;
+        }
+      }
+      handleApiResult(apiItem, status, meta, extra);
+    });
+
+    function handleApiResult(apiItem, status, meta, extra) {
       if (status === "itemNotFound") {
         var none = emptyReport(p, court);
         paint(none, p, {
@@ -1384,7 +1401,7 @@
       });
       track(apiItem ? "analyze_api_ok" : "analyze_api_fail", { case_no: p.canonical, item_no: itemNo });
       if (typeof opts === "object" && opts && typeof opts.onDone === "function") opts.onDone();
-    });
+    }
   }
 
   function share() {

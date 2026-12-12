@@ -259,6 +259,25 @@ a.cs-btn { text-decoration: none; }
 .cs-vals li.is-err b { color: #9af0c4; }
 .cs-vals li.is-empty b { color: #55647c; }
 
+/* 같은 타경번호가 여러 법원에 있을 때 — 카드 안에서 고르기 */
+.cs-altbox {
+  margin-top: 8px; padding: 9px 10px; border-radius: 11px;
+  border: 1px dashed rgba(217, 178, 95, .34); background: rgba(217, 178, 95, .06);
+}
+.cs-altbox[hidden] { display: none; }
+.cs-alt__t { margin: 0 0 6px; font-size: 10px; font-weight: 800; color: var(--gold-light); line-height: 1.55; }
+.cs-alt__t b { color: #fff; }
+.cs-alt { display: grid; gap: 5px; }
+.cs-alt__btn {
+  display: grid; gap: 2px; width: 100%; padding: 7px 9px; text-align: left;
+  border-radius: 9px; border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .03);
+  color: #dbe6f4; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.cs-alt__btn em {
+  font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--muted-2); line-height: 1.45;
+}
+.cs-alt__btn.is-on { border-color: rgba(217, 178, 95, .62); background: rgba(217, 178, 95, .16); color: var(--gold-light); }
+
 /* 물건 추적 */
 .cs-track {
   margin-top: 9px; padding: 9px 10px; border-radius: 11px;
@@ -380,11 +399,7 @@ a.cs-btn { text-decoration: none; }
               <input class="cs-input" id="csLabel" type="text" maxlength="24" autocomplete="off" placeholder="예: 26년 12월 31회">
             </label>
           </div>
-          <label class="cs-field" for="csCourt">
-            <span>법원 <em>타경번호 자동채움 · 물건 추적에 필요</em></span>
-            <select class="cs-select" id="csCourt"></select>
-          </label>
-          <p class="cs-hint">타경번호를 넣고 <b>[자동채움]</b>을 누르면 주소·감정가·최저가·진행상태가 채워집니다. 물건이 여러 개인 사건은 타경번호 뒤에 <b>-2</b>처럼 붙이거나 옆 <b>물건</b> 칸에 번호를 넣으세요. 법원은 한 번 고르면 이 기기에 기억되고, 자동채움 뒤에는 그 사건의 법원으로 바뀝니다.</p>
+          <p class="cs-hint">타경번호를 넣고 <b>[자동채움]</b>을 누르면 주소·감정가·최저가·진행상태가 채워집니다. 물건이 여러 개인 사건은 타경번호 뒤에 <b>-2</b>처럼 붙이거나 옆 <b>물건</b> 칸에 번호를 넣으세요. <b>법원은 물라도 됩니다</b> — 전국 법원에서 그 사건을 찾습니다.</p>
         </div>
       </section>
 
@@ -451,7 +466,7 @@ a.cs-btn { text-decoration: none; }
 <div class="cs-status" id="csStatus" role="status" aria-live="polite"></div>
 
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
-<script src="check-sheet.js?v=3" defer></script>
+<script src="check-sheet.js?v=4" defer></script>
 <script src="subpage.js?v=4" defer></script>
 </body>
 </html>

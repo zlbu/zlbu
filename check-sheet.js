@@ -130,12 +130,13 @@
       address: "", appraisal: "", minBid: "", actual: "", bidders: "",
       extra: "", autoExtra: false, court: "", saleDate: "",
       analyzedCaseNo: "", analyzedItemNo: 0,
+      altCourts: null, altPick: 0,
       track: null, trackAt: 0
     };
   }
 
   var state = {
-    nick: "", label: monthLabel(), court: "", count: BASE_ROUNDS,
+    nick: "", label: monthLabel(), count: BASE_ROUNDS,
     rounds: [], savedAt: 0
   };
 
@@ -147,7 +148,6 @@
     if (d && typeof d === "object") {
       if (typeof d.nick === "string") state.nick = d.nick;
       if (typeof d.label === "string" && d.label) state.label = d.label;
-      if (typeof d.court === "string") state.court = d.court;
       if (Number(d.count) === MAX_ROUNDS) state.count = MAX_ROUNDS;
       if (Array.isArray(d.rounds)) {
         for (var i = 0; i < Math.min(d.rounds.length, MAX_ROUNDS); i++) {
@@ -171,7 +171,7 @@
     var run = function () {
       try {
         localStorage.setItem(KEY, JSON.stringify({
-          v: 1, nick: state.nick, label: state.label, court: state.court,
+          v: 1, nick: state.nick, label: state.label,
           count: state.count, rounds: state.rounds, savedAt: state.savedAt
         }));
         var el = $("saveState");
@@ -279,6 +279,7 @@
       '  <ul class="cs-vals" data-vals></ul>' +
       '  <p class="cs-msg" data-msg hidden></p>' +
       '  <div class="cs-track" data-track></div>' +
+      '  <div class="cs-altbox" data-alt hidden></div>' +
       '  <details class="cs-more">' +
       '    <summary>세부값 직접 수정</summary>' +
       '    <div class="cs-more__body">' +
@@ -330,7 +331,7 @@
     /* 카드마다 법원 셀렉트를 채우고, 저장값을 다시 앉힌다 (새로고침·20건 전환 뒤) */
     for (var k = 0; k < state.count; k++) {
       var sel = box.querySelector('.cs-round[data-i="' + k + '"] [data-court]');
-      if (sel) { sel.innerHTML = courtOptionsHtml("위 검산 정보의 법원 그대로"); setCourtValue(sel, state.rounds[k].court); }
+      if (sel) { sel.innerHTML = courtOptionsHtml("자동 검색 (전체)"); setCourtValue(sel, state.rounds[k].court); }
     }
     for (var j = 0; j < state.count; j++) syncInputs(j);
     updateCountLabels();
@@ -374,6 +375,7 @@
     paintItemBadge(el, r);
     renderVals(i);
     renderTrack(i);
+    renderAlt(i);
   }
 
   function syncCard(i) {
@@ -391,6 +393,7 @@
     });
     renderVals(i);
     renderTrack(i);
+    renderAlt(i);
   }
 
   function renderVals(i) {
@@ -429,7 +432,7 @@
   function analyzeHref(r, i) {
     var cn = parseCaseNo(r && r.caseNo);
     var q = ["caseNo=" + encodeURIComponent(cn ? cn.canonical : String((r && r.caseNo) || "").trim())];
-    var court = (r && r.court) || state.court;
+    var court = (r && r.court) || "";
     if (court) q.push("court=" + encodeURIComponent(court));
     var n = itemNoOf(r);
     if (n > 1) q.push("itemNo=" + n);
@@ -534,24 +537,116 @@
       anLink;
   }
 
+  /* 진행상태·매각기일 → 검산도표 기타사항 (없음·유찰·변경·취소·개찰전) */
+  function extraFromMatch(m) {
+    var s = String((m && m.status) || "");
+    if (/취소/.test(s)) return "취소";
+    if (/변경/.test(s)) return "변경";
+    var d = String((m && m.saleDate) || "");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d > todayISO()) return "개찰전";
+    if (/유찰/.test(s)) return "유찰";
+    return "";
+  }
+
+  /* 같은 타경번호가 여러 법원에 있을 때 고를 수 있게 — 전환은 회차 카드 안에서 */
+  function renderAlt(i) {
+    var el = cardEl(i);
+    if (!el) return;
+    var r = state.rounds[i];
+    var box = el.querySelector("[data-alt]");
+    if (!box) return;
+    var list = (r && r.altCourts) || [];
+    if (list.length < 2) { box.hidden = true; box.innerHTML = ""; return; }
+    var cur = Number(r.altPick) || 0;
+    var html = '<p class="cs-alt__t">같은 타경번호가 법원 ' + list.length + "곳에 있습니다 — 주소를 보고 고르세요. 지금은 <b>" +
+      esc(list[cur].court || "") + '</b></p><div class="cs-alt">';
+    list.forEach(function (m, k) {
+      html += '<button type="button" class="cs-alt__btn' + (k === cur ? " is-on" : "") + '" data-alt-pick="' + k + '">' +
+        esc(m.court || "") +
+        (m.address ? '<em>' + esc(m.address) + "</em>" : "") + "</button>";
+    });
+    html += "</div>";
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+
+  function applyMatch(i, m) {
+    var r = state.rounds[i];
+    var cn = parseCaseNo(r.caseNo);
+    var it = Number(m.itemNo) || Number(m.objNo) || itemNoOf(r) || 1;
+    /* 타경번호는 정규형으로, 물건번호는 따로 — 뒤에 붙인 "-2"도 같이 정리한다 */
+    if (cn) {
+      r.caseNo = cn.canonical;
+      r.itemNo = it > 1 ? String(it) : "";
+    }
+    r.court = m.court || "";
+    r.address = m.address || m.road || "";
+    if (Number(m.appraisal) > 0) r.appraisal = Math.round(Number(m.appraisal) / 10000);
+    if (Number(m.minPrice) > 0) r.minBid = Math.round(Number(m.minPrice) / 10000);
+    if (m.saleDate) r.saleDate = m.saleDate;
+    var ex = extraFromMatch(m);
+    /* 자동으로 넣은 기타사항은 법원을 바꾸면 다시 맞춘다 — 직접 고른 값은 건드리지 않는다 */
+    if (r.autoExtra || !r.extra) {
+      r.extra = ex;
+      r.autoExtra = !!ex;
+    }
+    r.analyzedCaseNo = cn ? cn.canonical : "";
+    r.analyzedItemNo = it;
+    r.track = null;
+    r.trackAt = 0;
+  }
+
+  /* 카드에 채운 값 요약 (메시지용) */
+  function amwonMsg(r) {
+    var note = [];
+    if (r.address) note.push("주소");
+    if (r.appraisal) note.push("감정가 " + manwonText(num(r.appraisal)));
+    if (r.minBid) note.push("최저가 " + manwonText(num(r.minBid)));
+    if (r.extra) note.push("기타사항 " + r.extra);
+    return (note.length ? note.join(" · ") + " 자동 입력" : "채울 값이 없습니다") +
+      (r.court ? " · " + r.court : "");
+  }
+
+  function fillFromMatches(i, matches) {
+    var r = state.rounds[i];
+    var cur = Number(r.altPick) || 0;
+    var pick = cur >= 0 && cur < matches.length ? cur : 0;
+    r.altCourts = matches.map(function (m) {
+      return {
+        court: m.court || "",
+        address: m.address || m.road || "",
+        appraisal: Number(m.appraisal) || 0,
+        minPrice: Number(m.minPrice) || 0,
+        saleDate: m.saleDate || "",
+        status: m.status || "",
+        itemNo: Number(m.itemNo) || 0,
+        itemCount: Number(m.itemCount) || 0
+      };
+    });
+    r.altPick = pick;
+    applyMatch(i, matches[pick]);
+    save(true);
+    syncInputs(i);
+    updateSummary();
+    cardMsg(i, "같은 타경번호가 법원 " + matches.length + "곳 — " + amwonMsg(r) + " · 카드 안에서 바꿀 수 있습니다", "is-ok");
+    trackOne(i, { silent: true });
+  }
+
   function trackOne(i, opts) {
     opts = opts || {};
     var r = state.rounds[i];
     if (!r || !r.caseNo) return Promise.resolve(false);
-    var court = r.court || state.court;
-    if (!court) {
-      if (!opts.silent) cardMsg(i, "법원을 먼저 골라 주세요 — 물건 추적에 필요합니다.", "is-warn");
-      return Promise.resolve(false);
-    }
+    /* 카드에 법원이 저장돼 있으면 그 법원, 없으면 전국 자동(court=auto) */
+    var court = r.court || "";
     var cn = parseCaseNo(r.caseNo);
     if (!cn) return Promise.resolve(false);
 
     var after = r.saleDate || (r.track && r.track.item && r.track.item.saleDate) || "";
     var url = API + "/api/analyze?kind=track&caseNo=" + encodeURIComponent(cn.canonical) +
-      "&court=" + encodeURIComponent(court) + "&itemNo=" + (itemNoOf(r) || 1) +
+      "&court=" + (court ? encodeURIComponent(court) : "auto") + "&itemNo=" + (itemNoOf(r) || 1) +
       "&after=" + encodeURIComponent(after) + "&price=" + encodeURIComponent(num(r.actual) || "");
 
-    return fetchJson(url, 40000).then(function (json) {
+    return fetchJson(url, 60000).then(function (json) {
       if (!json || json.ok === false) {
         r.track = { ok: false, message: (json && json.message) || "추적 결과를 받지 못했습니다." };
       } else {
@@ -579,7 +674,6 @@
     for (var i = 0; i < state.count; i++) {
       var r = state.rounds[i];
       if (!r || !r.caseNo) continue;
-      if (!(r.court || state.court)) continue;
       if (!silent || !r.track || !r.trackAt || Date.now() - r.trackAt > STALE_MS) list.push(i);
     }
     if (!list.length) {
@@ -917,6 +1011,8 @@
     var caseChanged = nowCase !== r.analyzedCaseNo;
     r.analyzedCaseNo = "";
     r.analyzedItemNo = 0;
+    r.altCourts = null;
+    r.altPick = 0;
     r.address = "";
     r.appraisal = "";
     r.minBid = "";
@@ -948,26 +1044,27 @@
     }
     /* 물건번호 — 타경번호에 붙인 것("-2")이 먼저, 없으면 옆 물건 칸, 그것도 없으면 1번 */
     var wantItem = cn.itemNo || chipItemNo(r) || 1;
-    /* 카드에서 고른 법원이 있으면 그 법원 — 다른 법원 사건을 섞어도 된다 */
-    var court = r.court || state.court;
-    if (!court) {
-      cardMsg(i, "법원을 먼저 골라 주세요. (위 검산 정보의 법원)", "is-warn");
-      var sel = $("csCourt");
-      if (sel) { sel.focus(); sel.style.borderColor = "rgba(255,122,60,.8)"; setTimeout(function () { sel.style.borderColor = ""; }, 1600); }
-      return Promise.resolve(false);
-    }
+    /* 카드에 저장된 법원이 있으면 그 법원, 없으면 전국 자동 검색(court=auto) */
+    var court = r.court || "";
     var el = cardEl(i);
     var btn = el && el.querySelector('[data-act="fill"]');
     if (btn) { btn.disabled = true; btn.textContent = "조회 중…"; }
-    cardMsg(i, "대법원 경매정보를 조회합니다 · 약 5~10초", "");
+    cardMsg(i, court ? "대법원 경매정보를 조회합니다 · 약 5~10초"
+      : "법원을 몰라도 됩니다 — 전국 법원에서 사건을 찾는 중 · 약 5~10초", "");
 
     var url = API + "/api/analyze?caseNo=" + encodeURIComponent(cn.canonical) +
-      "&court=" + encodeURIComponent(court) + "&itemNo=" + wantItem;
+      "&court=" + (court ? encodeURIComponent(court) : "auto") + "&itemNo=" + wantItem;
 
-    var job = fetchJson(url, API_TIMEOUT).then(function (json) {
+    var job = fetchJson(url, 60000).then(function (json) {
       FILLING[i] = null;
       if (btn) { btn.disabled = false; btn.textContent = "자동채움"; }
       var ce = json && json.meta && json.meta.courtError;
+      /* 같은 타경번호가 여러 법원 — 첫 법원으로 채우고 카드 안에서 바꿀 수 있게 */
+      if (json && ((json.code === "AMBIGUOUS") || (json.ok === false && (json.matches || []).length > 1))) {
+        fillFromMatches(i, json.matches || []);
+        track("check_sheet_fill", { ok: true, reason: "multi_court", n: (json.matches || []).length });
+        return true;
+      }
       if (!json || json.ok === false || !json.item || (ce && (ce.code === "NOT_FOUND" || ce.code === "COURT_NOT_FOUND"))) {
         var msg = (json && json.message) || "이 사건을 찾지 못했습니다.";
         if (json && json.code === "ITEM_NOT_FOUND") {
@@ -978,10 +1075,12 @@
             return x.objNo + ") " + t;
           });
           if (shorts.length) msg += " · " + shorts.join(" / ");
+        } else if (json && json.code === "CASE_NOT_FOUND") {
+          msg = "전국 법원에서 " + cn.canonical + " 사건을 찾지 못했습니다 — [세부값 직접 수정]에서 법원을 골라 다시 눌러 보세요.";
         } else if (ce && ce.code === "NOT_FOUND") {
-          msg = "선택한 법원(" + court + ")에서 사건 " + cn.canonical + "을(를) 찾지 못했습니다. 다른 법원 사건이면 [세부값 직접 수정]의 법원에서 그 법원을 골라 다시 눌러 주세요.";
+          msg = "카드에 적힌 법원(" + court + ")에서 사건 " + cn.canonical + "을(를) 찾지 못했습니다. 세부값의 법원을 [자동]으로 비우고 다시 눌러 보세요.";
         } else if (ce && ce.code === "COURT_NOT_FOUND") {
-          msg = "법원 이름을 확인하지 못했습니다 — 위에서 다시 골라 주세요.";
+          msg = "법원 이름을 확인하지 못했습니다 — 세부값의 법원을 비우고 다시 눌러 주세요.";
         } else if (ce && ce.code === "IP_BLOCKED") {
           msg = "대법원 서버가 잠시 조회를 막고 있습니다. 몇 분 뒤 다시 눌러 주세요.";
         }
@@ -997,7 +1096,7 @@
       if (min > 0) r.minBid = min;
       var addr = (item.address && (item.address.road || item.address.lot)) || "";
       if (addr) r.address = addr;
-      if (item.court) { r.court = item.court; syncCourtSelect(item.court); }
+      if (item.court) r.court = item.court;
       r.analyzedCaseNo = cn.canonical;
       r.analyzedItemNo = wantItem;
       var st = extraFromItem(item);
@@ -1068,37 +1167,8 @@
     sel.value = found;
   }
 
-  function fillCourtSelect() {
-    var sel = $("csCourt");
-    if (!sel) return;
-    sel.innerHTML = courtOptionsHtml();
-    if (state.court) syncCourtSelect(state.court);
-  }
-
   function normalizeCourtName(v) {
     return String(v || "").replace(/\s+/g, "").replace(/지법/g, "지방법원");
-  }
-  function syncCourtSelect(fullName) {
-    var sel = $("csCourt");
-    if (!sel || !fullName) return;
-    var target = normalizeCourtName(fullName);
-    var found = "";
-    Array.prototype.forEach.call(sel.options, function (o) {
-      if (!o.value) return;
-      var v = normalizeCourtName(o.value);
-      if (v === target) found = o.value;
-      else if (!found && (target.endsWith(v) || v.endsWith(target))) found = o.value;
-    });
-    if (!found) {
-      /* 목록에 없는 표기(예: 인천지법 부천지원) — 그대로 하나 더 넣는다 */
-      var opt = document.createElement("option");
-      opt.value = fullName;
-      opt.textContent = fullName;
-      sel.appendChild(opt);
-      found = fullName;
-    }
-    sel.value = found;
-    state.court = found;
   }
 
   /* ------------------------------------------------------------
@@ -1475,7 +1545,6 @@
   function bind() {
     var nick = $("csNick");
     var label = $("csLabel");
-    var court = $("csCourt");
     var rounds = $("rounds");
 
     if (nick) {
@@ -1485,9 +1554,6 @@
     if (label) {
       label.value = state.label;
       label.addEventListener("input", function () { state.label = label.value; save(); });
-    }
-    if (court) {
-      court.addEventListener("change", function () { state.court = court.value; save(); });
     }
 
     if (rounds) {
@@ -1542,12 +1608,29 @@
         if (!r.caseNo) return;
         if (r.track && r.track.item && r.track.item.caseNo === (parseCaseNo(r.caseNo) || {}).canonical &&
           (Number(r.track.item.objNo) || 1) === (itemNoOf(r) || 1)) return;
-        if (!state.court && !r.court) return; /* 법원을 고르기 전에는 조용히 둔다 */
+        /* 카드에 법원이 이미 정해진 경우에만 불러나가며 자동채움 — 처음 찾을 때는 [자동채움] */
+        if (!r.court) return;
         if (r.address || r.appraisal) return; /* 이미 채운 카드는 건드리지 않는다 */
         fillCase(i);
       });
 
       rounds.addEventListener("click", function (e) {
+        var alt = e.target.closest("[data-alt-pick]");
+        if (alt) {
+          var acard = alt.closest(".cs-round");
+          var ai = Number(acard.getAttribute("data-i"));
+          var ar = state.rounds[ai];
+          var k = Number(alt.getAttribute("data-alt-pick")) || 0;
+          if (!ar.altCourts || !ar.altCourts[k]) return;
+          ar.altPick = k;
+          applyMatch(ai, ar.altCourts[k]);
+          save(true);
+          syncInputs(ai);
+          updateSummary();
+          cardMsg(ai, amwonMsg(ar), "is-ok");
+          trackOne(ai, { silent: true });
+          return;
+        }
         var chip = e.target.closest("[data-extra]");
         if (chip) {
           var card = chip.closest(".cs-round");
@@ -1616,13 +1699,12 @@
     if (reset) {
       reset.addEventListener("click", function () {
         if (!window.confirm("이 기기에 저장된 검산도표 입력을 모두 지웁니다. 계속할까요?")) return;
-        var nickKeep = state.nick, labelKeep = state.label, courtKeep = state.court;
+        var nickKeep = state.nick, labelKeep = state.label;
         state.rounds = [];
         for (var i = 0; i < MAX_ROUNDS; i++) state.rounds.push(blankRound());
         state.count = BASE_ROUNDS;
         state.nick = nickKeep;
         state.label = labelKeep;
-        state.court = courtKeep;
         save(true);
         renderCards();
         updateSummary();
@@ -1638,7 +1720,6 @@
      ------------------------------------------------------------ */
   function start() {
     loadState();
-    fillCourtSelect();
     bind();
     renderCards();
     updateSummary();
