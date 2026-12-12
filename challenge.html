@@ -222,8 +222,25 @@ p{margin:0}
 .copybtn{flex:0 0 auto;border:1px solid rgba(217,178,106,.55);background:rgba(217,178,106,.14);color:var(--gold-light);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800}
 .copybtn.is-ok{border-color:rgba(111,206,158,.6);background:rgba(111,206,158,.16);color:#c9f5e0}
 .done__acts{display:flex;gap:8px;margin-top:14px}
+.done__acts--sub{margin-top:8px}
+.done__acts--sub .is-danger{color:#ffb4a6;border-color:rgba(255,120,110,.34);background:rgba(255,120,110,.06)}
+.done__acts--sub button[disabled]{opacity:.5}
 .done__acts a,.done__acts button{flex:1;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .done__acts .is-gold{border-color:rgba(217,178,106,.58);background:linear-gradient(160deg,rgba(217,178,106,.24),rgba(217,178,106,.08));color:var(--gold-light)}
+.done__acts.done__acts--sub button{height:42px;font-size:12.5px;color:var(--muted);border-color:rgba(255,255,255,.1)}
+
+/* 이 기기에 남은 내 신청 */
+.mine{margin-bottom:12px;padding:12px 13px;border-radius:14px;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.07)}
+.mine[hidden]{display:none}
+.mine__t{display:grid;gap:2px}
+.mine__t b{font-size:12.5px;font-weight:800;color:var(--gold-light)}
+.mine__t small{font-size:11px;color:var(--muted);font-weight:600;line-height:1.5}
+.mine__acts{display:flex;gap:7px;margin-top:9px}
+.mine__acts button{flex:1;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(7,13,23,.5);color:var(--text);font:inherit;font-size:12px;font-weight:800}
+.mine__acts button:last-child{color:#ffb4a6;border-color:rgba(255,120,110,.34)}
+.editnote{margin-top:8px;font-size:11.5px;color:var(--gold-light);font-weight:700;line-height:1.55}
+.editnote b{font-weight:900}
+.editnote button{margin-left:4px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;text-decoration:underline}
 .done__hint{margin-top:9px;font-size:11.5px;line-height:1.65;color:var(--muted);text-align:center}
 .done__tail{margin-top:10px;width:100%;border-radius:12px;border:1px solid var(--line);background:rgba(7,13,23,.6);color:var(--text);font-size:12px;line-height:1.55;padding:10px 11px;font-family:inherit;resize:vertical}
 .done__adm{margin-top:9px;width:100%;padding:9px;border-radius:11px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:11.5px;font-weight:800}
@@ -421,6 +438,14 @@ p{margin:0}
       </div>
 
       <!-- ---------- 신청 폼 ---------- -->
+      <!-- 이 기기에 이번 달 내 신청이 남아 있으면 여기서 바로 수정·취소 -->
+      <div class="mine" id="mineBox" hidden aria-live="polite">
+        <div class="mine__t"><b>이번 달 신청이 이 기기에 남아 있습니다</b><small id="mineWho">내 신청만 고치거나 취소할 수 있습니다.</small></div>
+        <div class="mine__acts">
+          <button type="button" id="mineEdit">내 신청 수정</button>
+          <button type="button" id="mineCancel">신청 취소</button>
+        </div>
+      </div>
       <form class="card card--gold" id="applyForm" novalidate>
         <div class="card__head">
           <h2>신청서</h2>
@@ -523,9 +548,10 @@ p{margin:0}
           <input id="fHp" name="hp" type="text" tabindex="-1" autocomplete="off">
         </div>
 
-        <button class="submit" id="submitBtn" type="submit">신청서 보내기</button>
+        <button class="submit" id="submitBtn" type="submit">입금완료 후 신청서 보내기</button>
+        <p class="editnote" id="editNote" hidden>지금은 <b>이번 달 내 신청</b>을 고치는 중입니다. <button type="button" id="editStop">수정 그만두기</button></p>
         <p class="formmsg" id="formMsg" role="status" aria-live="polite"></p>
-        <p class="formnote">보내면 바로 접수됩니다. 입금은 아래 계좌로 하시고, 입금 확인은 관리자가 표시합니다.<br>완주는 매달 <b>20일까지 물건검색 15건 + 검산도표</b>입니다(12회 이상 완주자는 30일까지, 하루 최대 2건).</p>
+        <p class="formnote">입금을 마친 뒤 보내면 바로 접수됩니다. 계좌·금액은 아래 「금액 · 입금 계좌」에서 확인할 수 있습니다.<br>완주는 매달 <b>20일까지 물건검색 15건 + 검산도표</b>입니다(12회 이상 완주자는 30일까지, 하루 최대 2건).</p>
       </form>
 
       <!-- 이번 달 신청 현황 — 폼을 다 채운 뒤에 보이는 자리(참고용, 익명 집계) -->
@@ -552,10 +578,13 @@ p{margin:0}
         </div>
         <p class="done__note">티타임은 매달 말 챌린지 오픈채팅방에 올라오는 <b>줌(Zoom) 링크</b>로 진행합니다. 오프라인 모임은 비정기적으로 따로 공지합니다.</p>
         <div class="done__acts">
-          <button class="is-gold" type="button" id="tailShare">채팅방 꼬리물기</button>
-          <button type="button" id="againBtn">다른 신청 하기</button>
+          <button class="is-gold" type="button" id="tailShare">입금 후 꼬리물기</button>
         </div>
-        <p class="done__hint" id="tailShareHint">카톡·오픈채팅방을 고르면 이번 달 꼬리물기가 대화창에 바로 들어갑니다.</p>
+        <div class="done__acts done__acts--sub" id="mineActs" hidden>
+          <button type="button" id="editBtn">수정</button>
+          <button class="is-danger" type="button" id="cancelBtn">신청 취소</button>
+        </div>
+        <p class="done__hint" id="tailShareHint">입금을 마친 뒤 누르면 이번 달 꼬리물기가 대화창에 바로 들어갑니다. 카톡·오픈채팅방을 골라 주세요.</p>
         <textarea class="done__tail" id="tailShareText" rows="8" readonly hidden aria-label="이번 달 꼬리물기 글"></textarea>
         <button class="done__adm" type="button" id="tailFromDone" hidden>꼬리물기 명단 편집(관리자)</button>
       </section>
@@ -794,6 +823,7 @@ p{margin:0}
   /* ---------------- 신청 폼 ----------------
      구분을 고르면 필요한 칸만 보이고, 입금액은 그 자리에서 크게 바뀐다. */
   var state = { kind: "", round: "", finisher: null, teatime: null };
+  var SUBMIT_LABEL = "입금완료 후 신청서 보내기";
 
   var tiles = Array.prototype.slice.call(document.querySelectorAll("#kindTiles .tile"));
   var roundChips = Array.prototype.slice.call(document.querySelectorAll("#roundChips .chip2"));
@@ -975,11 +1005,12 @@ p{margin:0}
     setTimeout(function () { try { $("fName").focus({ preventScroll: true }); } catch (e) {} }, 380);
   });
 
-  /* ---------------- 제출 ---------------- */
+  /* ---------------- 제출 · 수정 ---------------- */
   var form = $("applyForm");
   var msgEl = $("formMsg");
   var submitBtn = $("submitBtn");
   var submitting = false;
+  var editing = null;   /* 수정 중일 때만 { id, token, month } */
 
   function fail(msg) {
     if (msgEl) msgEl.textContent = msg;
@@ -1002,45 +1033,63 @@ p{margin:0}
     var phone = String(phoneEl.value || "").trim();
     if (!/^01[016789]-\d{3,4}-\d{4}$/.test(phone)) { phoneEl.focus(); return fail("연락처를 010-0000-0000 형식으로 적어 주세요."); }
 
-    var payload = {
+    /* 이 기기에 남겨 둘 신청 내용 — 수정 화면을 다시 채울 때 그대로 쓴다. */
+    var formPayload = {
       kind: state.kind,
       round: state.round || "",
       name: name,
       phone: phone,
       teatime: state.kind === "teatime" ? true : state.teatime === true,
-      memo: String($("fMemo").value || "").trim(),
-      hp: ""
+      memo: String($("fMemo").value || "").trim()
     };
-    if (state.kind === "teatime") payload.finisher = state.finisher === true;
+    if (state.kind === "teatime") formPayload.finisher = state.finisher === true;
+
+    var payload = {};
+    for (var k in formPayload) if (Object.prototype.hasOwnProperty.call(formPayload, k)) payload[k] = formPayload[k];
+    payload.hp = "";
+
+    var method = "POST", url = API;
+    if (editing) {
+      method = "PATCH";
+      url = API + "?id=" + encodeURIComponent(editing.id);
+      payload.id = editing.id;
+      payload.editToken = editing.token;
+    }
 
     submitting = true;
     if (msgEl) msgEl.textContent = "";
     submitBtn.disabled = true;
-    submitBtn.textContent = "보내는 중…";
+    submitBtn.textContent = method === "PATCH" ? "수정 저장 중…" : "보내는 중…";
 
-    fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    fetch(url, {
+      method: method,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload)
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
     }).then(function (r) {
       if (!r.res.ok || !r.data || r.data.ok !== true) {
-        throw new Error((r.data && r.data.message) || "신청서를 보내지 못했습니다.");
+        if (r.res.status === 409) showMine();   /* 중복 — 이 기기에 신청이 남아 있으면 바로 수정·취소로 */
+        throw new Error((r.data && r.data.message) || (method === "PATCH" ? "수정을 저장하지 못했습니다." : "신청서를 보내지 못했습니다."));
       }
-      showDone(payload, r.data);
-      track("challenge_submit", { kind: payload.kind });
+      var done = r.data;
+      var wasEdit = method === "PATCH";
+      if (done.id && done.editToken) mineSave(done.id, done.editToken, done.month, formPayload);
+      setEditMode(false);
+      showMine();
+      showDone(formPayload, done, wasEdit ? "신청 내용을 수정했습니다" : "");
+      track(wasEdit ? "challenge_edit" : "challenge_submit", { kind: formPayload.kind });
       loadCounts();
     }).catch(function (err) {
       fail((err && err.message) || "신청서를 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     }).then(function () {
       submitting = false;
       submitBtn.disabled = false;
-      submitBtn.textContent = "신청서 보내기";
+      submitBtn.textContent = editing ? "수정 저장" : SUBMIT_LABEL;
     });
   });
 
-  function showDone(payload, res) {
+  function showDone(payload, res, doneTitle) {
     var fee = (res.application && typeof res.application.fee === "number") ? res.application.fee : feeOf();
     var month = res.month || "";
     var rows = [
@@ -1065,23 +1114,27 @@ p{margin:0}
       pay.hidden = false;
       $("doneTitle").textContent = "신청서가 접수됐습니다";
     }
+    if (doneTitle) $("doneTitle").textContent = doneTitle;
 
     form.hidden = true;
+    if ($("mineBox")) $("mineBox").hidden = true;   /* 완료 화면에서는 상단 안내를 접는다 */
     var box = $("doneBox");
     box.hidden = false;
-    /* 접수 응답에 실린 이번 달 꼬리물기 — 「채팅방 꼬리물기」가 이 글을 그대로 공유한다. */
+    /* 접수 응답에 실린 이번 달 꼬리물기 — 「입금 후 꼬리물기」가 이 글을 그대로 복사해 준다. */
     lastTailText = String(res.tailText || "");
     if ($("tailShare")) $("tailShare").disabled = false;
     if ($("tailShareHint")) $("tailShareHint").hidden = false;
     if ($("tailShareText")) { $("tailShareText").hidden = true; $("tailShareText").value = ""; }
+    /* 이 기기에 이번 달 신청이 남아 있을 때만 수정·취소를 보인다 */
+    if ($("mineActs")) $("mineActs").hidden = !mineThisMonth();
     /* 명단이 나오는 편집 화면은 관리자에게만 보인다 */
     if ($("tailFromDone")) $("tailFromDone").hidden = !ADMIN;
     try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
   }
 
-  /* 「채팅방 꼬리물기」 — 접수 응답의 꼬리물기를 폰 공유 창에 넘긴다.
+  /* 「입금 후 꼬리물기」 — 접수 응답의 꼬리물기를 폰 공유 창에 넘긴다.
      카톡을 고르면 대화창에 글이 바로 들어간다. 공유가 없는 환경(PC 브라우저 등)이나
-     공유가 실패하면 클립보드에 복사하고 오픈채팅방을 연다. */
+     공유가 실패하면 클립보드에 복사하고 오픈채팅방을 연다. 복사도 막히면 글상자로 펼친다. */
   var lastTailText = "";
 
   function copyTailText(text) {
@@ -1203,14 +1256,142 @@ p{margin:0}
     });
   })();
 
-  $("againBtn").addEventListener("click", function () {
-    $("doneBox").hidden = true;
-    form.hidden = false;
+  /* ---------------- 내 신청 기억 · 수정 · 취소 ----------------
+     접수·수정 응답의 id·editToken 을 이 기기(localStorage)에만 둔다. 새로고침해도 이번 달
+     내 신청을 「수정」「신청 취소」할 수 있다. 남의 기기에는 남지 않고, 서버도 공개하지 않는다. */
+  var MINE_KEY = "zlbu_challenge_mine";
+
+  function kstMonthNow() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    var m = d.getUTCMonth() + 1;
+    return d.getUTCFullYear() + "-" + (m < 10 ? "0" + m : m);
+  }
+  function mineRead() {
+    try {
+      var raw = localStorage.getItem(MINE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || !d.id || !d.token) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function mineSave(id, token, month, payload) {
+    try {
+      localStorage.setItem(MINE_KEY, JSON.stringify({
+        v: 1, id: id, token: token, month: month || kstMonthNow(), at: Date.now(), payload: payload || {}
+      }));
+    } catch (e) {}
+  }
+  function mineClear() { try { localStorage.removeItem(MINE_KEY); } catch (e) {} }
+  /* 이번 달 신청만 — 지난달 기록은 새 신청을 막지 않게 보여 주지 않는다. */
+  function mineThisMonth() {
+    var d = mineRead();
+    if (!d) return null;
+    if (d.month && d.month !== kstMonthNow()) return null;
+    return d;
+  }
+  function showMine() {
+    var box = $("mineBox");
+    if (!box) return;
+    var mine = mineThisMonth();
+    box.hidden = !mine;
+    if (!mine) return;
+    var p = mine.payload || {};
+    if ($("mineWho")) {
+      $("mineWho").textContent = (p.name ? p.name + " 님 — " : "") + "이 기기에서만 보이는 내 신청입니다.";
+    }
+  }
+  function setEditMode(on) {
+    var mine = on ? mineThisMonth() : null;
+    editing = mine ? { id: mine.id, token: mine.token, month: mine.month } : null;
+    if (submitBtn) submitBtn.textContent = editing ? "수정 저장" : SUBMIT_LABEL;
+    if ($("editNote")) $("editNote").hidden = !editing;
+  }
+  /* 저장해 둔 신청 내용으로 폼을 다시 채운다. */
+  function fillFormFrom(p) {
+    if (!p || !p.kind) return;
+    state = {
+      kind: p.kind,
+      round: p.round || "",
+      finisher: (p.finisher === true || p.finisher === false) ? p.finisher : null,
+      teatime: (p.teatime === true || p.teatime === false) ? p.teatime : null
+    };
+    if (state.kind === "teatime") state.teatime = true;
+    paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
+    $("fName").value = p.name || "";
+    phoneEl.value = p.phone || "";
+    $("fMemo").value = p.memo || "";
+    if ($("cafeBox")) { $("cafeBox").hidden = true; $("cafeBox").innerHTML = ""; }
+  }
+  function resetForm() {
     form.reset();
     state = { kind: "", round: "", finisher: null, teatime: null };
     paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
+    if (msgEl) msgEl.textContent = "";
+    if ($("cafeBox")) { $("cafeBox").hidden = true; $("cafeBox").innerHTML = ""; }
+  }
+  function startEdit() {
+    var mine = mineThisMonth();
+    if (!mine) { toast("이번 달 신청 기록이 이 기기에 없습니다.", true); return; }
+    setEditMode(true);
+    $("doneBox").hidden = true;
+    form.hidden = false;
+    $("mineBox").hidden = true;
+    fillFormFrom(mine.payload || {});
+    if (msgEl) msgEl.textContent = "";
     try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
-  });
+    toast("신청 내용을 불러왔습니다. 고친 뒤 「수정 저장」을 누르세요.");
+  }
+  function stopEdit() {
+    setEditMode(false);
+    resetForm();
+    showMine();
+    try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  }
+  function cancelMine() {
+    var mine = mineThisMonth();
+    if (!mine) { toast("이번 달 신청 기록이 이 기기에 없습니다.", true); return; }
+    var who = (mine.payload && mine.payload.name) ? mine.payload.name + " 님의 " : "";
+    if (!window.confirm(who + "이번 달 신청을 취소할까요?\n취소하면 이번 달 명단에서도 빠지고, 다시 신청해야 합니다.")) return;
+
+    var btns = [$("cancelBtn"), $("mineCancel"), $("editBtn"), $("mineEdit")];
+    btns.forEach(function (b) { if (b) b.disabled = true; });
+    fetch(API + "?id=" + encodeURIComponent(mine.id), {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ id: mine.id, editToken: mine.token })
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (r) {
+        if (!r.d || r.d.ok !== true) throw new Error((r.d && r.d.message) || "신청을 취소하지 못했습니다.");
+        mineClear();
+        setEditMode(false);
+        $("doneBox").hidden = true;
+        $("mineBox").hidden = true;
+        form.hidden = false;
+        resetForm();
+        loadCounts();
+        if (msgEl) msgEl.textContent = "이번 달 신청을 취소했습니다. 다시 신청하시면 명단에 새로 올라갑니다.";
+        toast("신청을 취소했습니다. 다시 신청하실 수 있습니다.");
+        try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      })
+      .catch(function (err) {
+        toast((err && err.message) || "신청을 취소하지 못했습니다. 잠시 뒤 다시 시도해 주세요.", true);
+      })
+      .then(function () { btns.forEach(function (b) { if (b) b.disabled = false; }); });
+  }
+
+  (function mineWiring() {
+    var pairs = [
+      ["editBtn", startEdit], ["mineEdit", startEdit],
+      ["cancelBtn", cancelMine], ["mineCancel", cancelMine],
+      ["editStop", stopEdit]
+    ];
+    pairs.forEach(function (p) {
+      var b = $(p[0]);
+      if (b) b.addEventListener("click", p[1]);
+    });
+  })();
 
   $("copyAcct").addEventListener("click", function () {
     var btn = $("copyAcct");
@@ -1468,12 +1649,10 @@ p{margin:0}
   function tailNameOf(p) {
     return p.nickname + "(" + (p.total == null ? "신규" : p.total + "회") + ")";
   }
+  /* 꼬리물기 상태 — 2026-12-12 사용자 지시로 신청서를 낸 사람은 모두 「입완」으로 통일한다.
+     (예전에는 입금확인·검산도표 표시에 따라 입완/입금/신청으로 갈렸다. 그 구분은 관리자 화면에서만 본다.) */
   function tailStatusOf(p) {
-    var a = p.app;
-    if (!a) return "신청";
-    if (a.depositChecked && a.chartChecked) return "입완";
-    if (a.depositChecked) return "입금";
-    return "신청";
+    return "입완";
   }
   function tailJoinOf(p) { return (p.join === "불참" || p.join === "참여") ? p.join : "참여"; }
 
@@ -1993,6 +2172,7 @@ p{margin:0}
   /* 처음 상태 */
   renderConditional();
   loadCounts();
+  showMine();   /* 이 기기에 이번 달 내 신청이 남아 있으면 수정·취소 안내 */
 
   /* 주소에 ?admin=zlbu 가 있거나 저장된 열쇠가 있으면 관리자로 연다.
      열쇠가 틀리면 loadAdmin 이 관리자 모드를 스스로 닫는다. */
