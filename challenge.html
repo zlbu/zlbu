@@ -1691,6 +1691,11 @@ p{margin:0}
     if (mo < 1) { mo = 12; y -= 1; }
     return y + "-" + pad2(mo);
   }
+  function nextMonthOf(m) {
+    var y = Number(m.slice(0, 4)), mo = Number(m.slice(5, 7)) + 1;
+    if (mo > 12) { mo = 1; y += 1; }
+    return y + "-" + pad2(mo);
+  }
   /* 1회차 = 2024년 6월 → 2026년 12월 = 31회차 */
   function roundOf(m) { return (Number(m.slice(0, 4)) - 2024) * 12 + Number(m.slice(5, 7)) - 6 + 1; }
   function monthWord(m) { return Number(m.slice(5, 7)) + "월"; }
@@ -1754,13 +1759,16 @@ p{margin:0}
   }
 
   function buildTailText() {
-    var cur = (tailPeople && tailPeople.month) || admCur || monthOf(new Date());
-    var prev = prevMonthOf(cur);
+    var cur = (tailPeople && tailPeople.month) || admCur || kstMonthNow();
+    var next = nextMonthOf(cur);
     var g = tailGroups();
     var out = [];
 
-    out.push(monthWord(prev) + " " + roundOf(prev) + "회 완주 검산");
-    out.push(monthWord(cur) + " " + roundOf(cur) + "회 신청 꼬리물기");
+    /* 맨 위 두 줄은 화면 맨 상단 헤더(이번 달 완주 검산 / 다음 달 챌린지 신청)와 같은 기준이다.
+       2026-12-12 지시로 한 달 앞당겼다 — 1행 이번 달 검산, 2행 다음 달 신청 꼬리물기.
+       예) 2026년 12월 → 「12월 31회 완주 검산」 / 「1월 32회 신청 꼬리물기」 */
+    out.push(monthWord(cur) + " " + roundOf(cur) + "회 완주 검산");
+    out.push(monthWord(next) + " " + roundOf(next) + "회 신청 꼬리물기");
     out.push("");
     out.push("명예의 전당");
     out.push(((tailPeople && tailPeople.hall) || []).join(" "));
@@ -1806,7 +1814,7 @@ p{margin:0}
 
   function renderTailSrc() {
     if (!tailPeople) { setTailSrc("아직 불러온 신청 명단이 없습니다"); return; }
-    var cur = tailPeople.month || admCur || monthOf(new Date());
+    var cur = tailPeople.month || admCur || kstMonthNow();
     var list = tailApplicants();
     var g = tailGroups();
     var cnt = list.length - g.teatime;
