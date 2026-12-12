@@ -784,8 +784,9 @@
     if (apiState === "idle") return ""; /* 법원 미선택·이미 실패한 조회 — 카드 안내로 충분 */
     if (!meta) {
       if (apiState === "fail") {
-        return '<div class="an-notice is-warn"><b>실거래·경매 API 응답이 지연되고 있습니다</b>' +
-          "<p>등록된 확인값으로 먼저 보여 드렸습니다. 잠시 후 [분석하기]를 다시 누르면 실거래·주변시세까지 채워집니다.</p>" +
+        return '<div class="an-notice is-warn"><b>실거래·경매 응답을 받지 못했습니다</b>' +
+          "<p>등록된 확인값으로 먼저 보여 드렸습니다. 아래 버튼을 누르면 국토부 실거래를 다시 부릅니다.</p>" +
+          '<button class="an-retry" type="button" id="anRetryBtn">실거래 다시 조회</button>' +
           noticeLinks(null) + "</div>";
       }
       return "";
@@ -1396,7 +1397,8 @@
         " — 대법원 경매정보·국토부 실거래가를 불러오고 있습니다</p>";
     }
     /* 사건을 채운 카드에서만 안내를 따로 띄웁니다 — 미등록 카드는 본문에 같은 안내가 있습니다 */
-    if (!o.loading && !o.unknown && o.meta) {
+    /* 응답 실패는 meta 가 없어도 안내(다시 조회 버튼)를 띄웁니다 */
+    if (!o.loading && !o.unknown && (o.meta || o.apiState === "fail")) {
       html += kind === "gongmae" ? gongmaeNotice(o.meta) : noticeHtml(o.meta, o.apiState, r);
     }
     html += o.unknown ? unknownHtml(p, o) : (kind === "gongmae" ? gongmaeCardHtml(r, o.apiState) : cardHtml(r, o.apiState));
