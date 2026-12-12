@@ -1362,7 +1362,7 @@
         var ms = (extra && extra.matches) || [];
         if (ms.length) {
           var others = ms.slice(1).map(function (m) { return m.court; });
-          msg("같은 사건번호가 법원 " + ms.length + "곳에 있습니다 — " + ms[0].court + "로 조회합니다" +
+          msg("같은 사건번호가 법원 " + ms.length + "곳에 있습니다 — " + ms[0].court + "에서 조회합니다" +
             (others.length ? " (다른 곳: " + others.join(", ") + ")" : ""));
           fetchApi(p, ms[0].court, itemNo, handleApiResult);
           return;
