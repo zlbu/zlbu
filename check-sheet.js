@@ -456,7 +456,8 @@
     var future = item.saleDate && item.saleDate > todayISO();
     var lines = [];
 
-    var sale = (t.sales || [])[0];
+    /* 매각기일이 앞이면 '낙찰 후 추적'이 아니다 — 개찰 전 계약을 추적으로 부르지 않는다 */
+    var sale = future ? null : (t.sales || [])[0];
     if (sale) {
       var diff = actual > 0 ? sale.manwon - actual : null;
       lines.push('<li>매매 추적 · ' + esc(ym(sale.date)) + ' · ' + esc(manwonText(sale.manwon)) +
@@ -470,7 +471,7 @@
     if (meta.rentKeyRejected) {
       lines.push('<li class="cs-track__empty">임대 추적 · 전월세 실거래 활용신청이 승인되면 채워집니다</li>');
     } else {
-      var rent = (t.rents || [])[0];
+      var rent = future ? null : (t.rents || [])[0];
       if (rent) {
         lines.push('<li>임대 추적 · ' + esc(ym(rent.date)) + ' · ' + esc(rentText(rent)) +
           ' <span>' + esc(floorPhrase(t)) + (rent.exactFloor ? "" : " · 층 미확인") + ' · 환산은 추정</span></li>');
