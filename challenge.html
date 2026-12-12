@@ -82,6 +82,17 @@ p{margin:0}
 .ruler{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .ruler span{font-size:11.5px;font-weight:700;color:var(--gold-light);background:rgba(217,178,106,.1);border:1px solid rgba(217,178,106,.24);border-radius:999px;padding:5px 10px}
 
+/* 처음 온 사람 3단계 */
+.steps{list-style:none;margin:11px 0 0;padding:0;display:grid;gap:7px}
+.steps a,.steps button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line-soft);background:rgba(255,255,255,.03);border-radius:14px;padding:9px 12px;min-height:54px}
+.steps a:active,.steps button:active{transform:scale(.99)}
+.step__n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(217,178,106,.16);border:1px solid rgba(217,178,106,.45);color:var(--gold-light);font-size:12.5px;font-weight:900}
+.step__t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.step__t b{font-size:13.5px;font-weight:900;letter-spacing:-.02em}
+.step__t i{font-style:normal;font-size:10.5px;color:var(--muted-2);font-weight:600;margin-top:1px}
+.step__go{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--gold-light);border:1px solid rgba(217,178,106,.4);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.detaillink{display:block;margin:9px 0 0;font-size:11.5px;font-weight:800;color:var(--gold-light);text-align:center;text-decoration:underline;text-underline-offset:3px}
+
 /* 이번 달 신청 현황 */
 .live{display:flex;gap:6px;margin-top:10px}
 .live__box{flex:1 1 0;min-width:0;border:1px solid var(--line-soft);background:rgba(255,255,255,.022);border-radius:11px;padding:6px 4px;text-align:center}
@@ -145,6 +156,7 @@ p{margin:0}
 .cafe__row:first-of-type{border-top:0}
 .cafe__m{font-weight:800;color:var(--muted);min-width:76px}
 .cafe__p b{color:var(--gold-light);font-variant-numeric:tabular-nums}
+.cafe__p small{margin-left:5px;font-size:10.5px;color:var(--muted-2);font-weight:700}
 .cafe__c{color:var(--muted-2);font-size:11.5px}
 .cafe__v{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--muted)}
 .cafe__row.is-done .cafe__v{border-color:rgba(111,206,158,.6);background:rgba(111,206,158,.16);color:#c9f5e0}
@@ -340,11 +352,25 @@ p{margin:0}
         <p class="eyebrow">2026년 12월 · 물건검색 챌린지</p>
         <h1>이번 달 챌린지 신청</h1>
         <p class="lead">구분 하나 고르고, 이름과 연락처만 적으면 끝입니다.</p>
-        <div class="ruler">
-          <span>매달 1일 시작 · 말일 마감</span>
-          <span>20일 내 15건</span>
-          <span>20일 이내 검산도표</span>
-        </div>
+
+        <ol class="steps">
+          <li><a href="https://cafe.naver.com/zlbu" target="_blank" rel="noopener">
+            <span class="step__n" aria-hidden="true">1</span>
+            <span class="step__t"><b>네이버 카페 가입</b><i>닉네임에 완주 회차를 붙여 통일 — 예: 닉네임(12회)</i></span>
+            <span class="step__go">카페 열기</span>
+          </a></li>
+          <li><a href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">
+            <span class="step__n" aria-hidden="true">2</span>
+            <span class="step__t"><b>챌린지 오픈채팅방 입장</b><i>즐부의 챌린저들 모임 — 오늘 한 줄 남기기</i></span>
+            <span class="step__go">입장</span>
+          </a></li>
+          <li><button type="button" id="stepWrite">
+            <span class="step__n" aria-hidden="true">3</span>
+            <span class="step__t"><b>아래 신청서 작성 → 계좌 입금</b><i>1분이면 끝, 입금 금액은 자동으로 나옵니다</i></span>
+            <span class="step__go">신청서로</span>
+          </button></li>
+        </ol>
+        <a class="detaillink" href="https://cafe.naver.com/zlbu/6222" target="_blank" rel="noopener">챌린지 상세 안내 보기 →</a>
       </div>
 
       <!-- ---------- 신청 폼 ---------- -->
@@ -452,7 +478,7 @@ p{margin:0}
 
         <button class="submit" id="submitBtn" type="submit">신청서 보내기</button>
         <p class="formmsg" id="formMsg" role="status" aria-live="polite"></p>
-        <p class="formnote">보내면 바로 접수됩니다. 입금은 아래 계좌로 하시고, 입금 확인은 관리자가 표시합니다.</p>
+        <p class="formnote">보내면 바로 접수됩니다. 입금은 아래 계좌로 하시고, 입금 확인은 관리자가 표시합니다.<br>완주는 매달 <b>1~20일 안에 물건검색 15건 + 검산도표</b>까지입니다(12회 이상은 말일까지).</p>
       </form>
 
       <!-- 이번 달 신청 현황 — 폼을 다 채운 뒤에 보이는 자리(참고용, 익명 집계) -->
@@ -484,15 +510,25 @@ p{margin:0}
       </section>
 
       <!-- ---------- 컴팩트 안내 ---------- -->
-      <div class="info" style="margin-top:16px">
+      <div class="info" style="margin-top:14px">
         <details class="info">
-          <summary>입금 · 금액 안내 <i>+</i></summary>
+          <summary>완주 기준 · 기한 <i>+</i></summary>
           <div class="info__body">
-            <p><b>지속 완주자</b> 3만 원 · 24회 이상은 <b>무료</b></p>
+            <p>매달 <b>1일~20일 이내</b>에 물건검색 게시판(<b>menu 21</b>)에 <b>15건 이상</b> 올리고
+              최종 검산도표(<b>menu 28</b>)를 <b>20일까지</b> 제출하면 그 달 완주입니다. (하루 최대 2건 인정)</p>
+            <p><b>12회 이상 완주자</b>만 말일(30·31일)까지로 기한이 늘어납니다.</p>
+            <p>24회 이상 완주하면 <b>평생 입금 없이 무료</b>(자율 도전) 트랙입니다.</p>
+            <p><a href="https://cafe.naver.com/zlbu/6222" target="_blank" rel="noopener" style="color:var(--gold-light);font-weight:800">공식 상세 안내 보기 →</a></p>
+          </div>
+        </details>
+        <details class="info">
+          <summary>금액 · 입금 계좌 <i>+</i></summary>
+          <div class="info__body">
             <p><b>신규 · 재도전</b> 10만 원</p>
-            <p><b>티타임만 참석</b> 2.5만 원 · 완주자는 <b>무료</b></p>
-            <p>계좌: 카카오뱅크 <b>3333-31-0426659</b> (박성찬)</p>
-            <p>입금하실 때 이름을 신청서와 같게 적어 주세요. 확인이 어려우면 카톡으로 알려 주세요.</p>
+            <p><b>지속 완주자(1~23회)</b> 3만 원 — 미완주 시 환급 없음</p>
+            <p><b>24회 이상 완주자</b> 평생 <b>무료</b></p>
+            <p><b>티타임만 참석</b> 2.5만 원 · 완주자는 무료</p>
+            <p>계좌: 카카오뱅크 <b>3333-31-0426659</b> (박성찬) — 입금할 때 신청서와 같은 이름으로 적어 주세요.</p>
           </div>
         </details>
         <details class="info">
@@ -507,19 +543,12 @@ p{margin:0}
           </div>
         </details>
         <details class="info">
-          <summary>중단 · 환급 규칙 <i>+</i></summary>
+          <summary>중단 · 환급 <i>+</i></summary>
           <div class="info__body">
-            <p>중단·휴식은 <b>완주자만</b> 개인 카톡으로 환급을 신청할 수 있습니다. 확인이 어려우니 꼭 카톡으로 알려 주세요.</p>
-            <p>미완주자는 중단 환급이 없고, 다시 하실 때 <b>재도전(10만 원)</b>으로 신청하시면 됩니다.</p>
+            <p>그 달 완주자(20일 내 15건 + 검산도표)만 <b>7만 원 환급</b>을 신청할 수 있습니다.
+              개인 카톡으로 꼭 알려 주세요 — 확인이 어렵습니다.</p>
+            <p>미완주자는 중단 환급이 없고, 다시 하실 때 <b>재도전 10만 원</b>으로 신청하시면 됩니다.</p>
             <p>재도전 뒤에는 완주 회차에 따라 지속 신청으로 이어 가시면 됩니다.</p>
-          </div>
-        </details>
-        <details class="info">
-          <summary>챌린지 규칙 <i>+</i></summary>
-          <div class="info__body">
-            <p>매달 <b>1일 시작</b>, <b>말일(31일) 마감</b>.</p>
-            <p>20일 안에 물건 <b>15건 이상</b>, 20일 이내에 <b>검산도표</b>까지 완료하면 완주입니다.</p>
-            <p>완주 회차가 쌓일수록 다음 달 참여가 가벼워집니다(24회 이상 무료).</p>
           </div>
         </details>
       </div>
@@ -810,11 +839,11 @@ p{margin:0}
   function renderCafe(d) {
     var rows = (d.results || []).map(function (r) {
       var nm = r.month.slice(0, 4) + "년 " + Number(r.month.slice(5)) + "월";
-      var v = r.verdict === "done" ? "완주" : r.verdict === "progress" ? "진행중" : "기록 없음";
-      var cls = r.verdict === "done" ? "is-done" : r.verdict === "progress" ? "is-mid" : "is-none";
+      var v = r.verdict === "done" ? "완주" : r.verdict === "late" ? "완주(말일)" : r.verdict === "progress" ? "진행중" : "기록 없음";
+      var cls = (r.verdict === "done" || r.verdict === "late") ? "is-done" : r.verdict === "progress" ? "is-mid" : "is-none";
       return '<div class="cafe__row ' + cls + '">' +
         '<span class="cafe__m">' + esc(nm) + "</span>" +
-        '<span class="cafe__p">물건검색 <b>' + (r.posts || 0) + "</b>건" + (r.partial ? "+" : "") + "</span>" +
+        '<span class="cafe__p">1~20일 <b>' + (r.posts || 0) + "</b>건<small>월 전체 " + (r.postsAll || 0) + "건" + (r.partial ? "+" : "") + "</small></span>" +
         '<span class="cafe__c">' + (r.chart ? "검산도표 ✓" : "검산도표 ✕") + "</span>" +
         '<em class="cafe__v">' + v + "</em></div>";
     }).join("");
@@ -842,6 +871,11 @@ p{margin:0}
     if (d.length > 3 && d.length <= 7) out = d.slice(0, 3) + "-" + d.slice(3);
     else if (d.length > 7) out = d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4);
     phoneEl.value = out;
+  });
+
+  $("stepWrite").addEventListener("click", function () {
+    try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    setTimeout(function () { try { $("fName").focus({ preventScroll: true }); } catch (e) {} }, 380);
   });
 
   /* ---------------- 제출 ---------------- */
@@ -1175,9 +1209,9 @@ p{margin:0}
     }
     var cafeTag = "";
     if (it.cafe && typeof it.cafe.posts === "number") {
-      cafeTag = '<em class="item__cafe' + (it.cafe.verdict === "done" ? " is-done" : "") + '">카페 ' +
+      cafeTag = '<em class="item__cafe' + (it.cafe.verdict === "done" || it.cafe.verdict === "late" ? " is-done" : "") + '">카페 ' +
         (it.cafe.month ? String(it.cafe.month).slice(5) + "월 " : "") + it.cafe.posts + "건" +
-        (it.cafe.chart ? " · 검산✓" : "") + "</em>";
+        (it.cafe.verdict === "late" ? "(말일)" : "") + (it.cafe.chart ? " · 검산✓" : "") + "</em>";
     }
     return '<article class="item' + (it.depositChecked ? " is-dep" : "") + '" data-id="' + esc(it.id) + '">' +
       '<div class="item__head">' +
