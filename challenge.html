@@ -17,7 +17,7 @@
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="물건검색 챌린지 신청 — 즐부">
-<meta property="og:description" content="매달 1일 시작, 말일 마감. 20일 내 물건 15건, 20일 이내 검산도표까지.">
+<meta property="og:description" content="매달 1일 시작, 말일 마감. 20일까지 물건 15건과 검산도표(12회 이상 완주자는 30일까지).">
 <meta property="og:image" content="https://zlbu.github.io/zlbu/assets/og-cover-v2.jpg">
 <meta property="og:url" content="https://zlbu.github.io/zlbu/challenge.html">
 <meta property="og:locale" content="ko_KR">
@@ -214,7 +214,8 @@ p{margin:0}
 .copybtn.is-ok{border-color:rgba(111,206,158,.6);background:rgba(111,206,158,.16);color:#c9f5e0}
 .done__acts{display:flex;gap:8px;margin-top:14px}
 .done__acts a,.done__acts button{flex:1;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.03)}
-.done__acts a.is-gold{background:linear-gradient(160deg,rgba(217,178,106,.24),rgba(217,178,106,.08));border-color:rgba(217,178,106,.5);color:var(--gold-light)}
+.done__note{margin-top:12px;font-size:12px;line-height:1.65;color:var(--muted)}
+.done__note b{color:var(--gold-light);font-weight:800}
 
 /* ---------- 접는 안내 ---------- */
 .info{margin-top:8px}
@@ -228,6 +229,11 @@ p{margin:0}
 .info__body b{color:var(--gold-light);font-weight:800}
 .info__body ul{margin:6px 0 0;padding-left:17px}
 .info__body li+li{margin-top:4px}
+.rule2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}
+.rule2__card{display:flex;flex-direction:column;gap:2px;padding:11px 12px;border-radius:13px;border:1px solid rgba(217,178,106,.28);background:rgba(217,178,106,.07)}
+.rule2__who{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:-.2px}
+.rule2__when{font-size:15.5px;font-weight:900;color:var(--gold-light);letter-spacing:-.4px}
+@media(max-width:370px){.rule2{grid-template-columns:1fr}}
 .joinbox{margin-top:14px;border:1px solid rgba(217,178,106,.3);border-radius:16px;padding:14px 15px;background:linear-gradient(160deg,rgba(217,178,106,.12),rgba(17,29,49,.6))}
 .joinbox p{font-size:13px;color:var(--gold-light);font-weight:800;line-height:1.6}
 .joinbox small{display:block;margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.6}
@@ -340,7 +346,7 @@ p{margin:0}
       <span><strong>즐부</strong><small>물건검색 챌린지</small></span>
     </a>
     <div class="top__acts">
-      <button class="pageShare" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="물건검색 챌린지 신청 — 즐부" data-share-text="매달 1일 시작, 말일 마감. 20일 내 물건 15건, 20일 이내 검산도표까지. 신청서는 여기서 한 번에.">
+      <button class="pageShare" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="물건검색 챌린지 신청 — 즐부" data-share-text="매달 1일 시작, 말일 마감. 20일까지 물건 15건과 검산도표(12회 이상 완주자는 30일까지). 신청서는 여기서 한 번에.">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>공유</span>
       </button>
       <a class="top__back" href="./">도구함</a>
@@ -461,9 +467,9 @@ p{margin:0}
 
         <!-- 티타임 참석 여부 -->
         <div class="field" id="teatimeWrap">
-          <p class="field__label" id="teatimeLabel">티타임 참석 여부 <i>마지막 주 일요일 16시</i></p>
+          <p class="field__label" id="teatimeLabel">티타임 참석 여부 <i>매달 말 오픈채팅방에 줌 링크</i></p>
           <div class="seg" id="teatimeSeg" role="radiogroup" aria-labelledby="teatimeLabel">
-            <button type="button" role="radio" aria-checked="false" data-teatime="true">참석<small>16시</small></button>
+            <button type="button" role="radio" aria-checked="false" data-teatime="true">참석<small>줌</small></button>
             <button type="button" role="radio" aria-checked="false" data-teatime="false">불참</button>
           </div>
         </div>
@@ -482,7 +488,7 @@ p{margin:0}
 
         <button class="submit" id="submitBtn" type="submit">신청서 보내기</button>
         <p class="formmsg" id="formMsg" role="status" aria-live="polite"></p>
-        <p class="formnote">보내면 바로 접수됩니다. 입금은 아래 계좌로 하시고, 입금 확인은 관리자가 표시합니다.<br>완주는 매달 <b>1~20일 안에 물건검색 15건 + 검산도표</b>까지입니다(12회 이상은 말일까지).</p>
+        <p class="formnote">보내면 바로 접수됩니다. 입금은 아래 계좌로 하시고, 입금 확인은 관리자가 표시합니다.<br>완주는 매달 <b>20일까지 물건검색 15건 + 검산도표</b>입니다(12회 이상 완주자는 30일까지, 하루 최대 2건).</p>
       </form>
 
       <!-- 이번 달 신청 현황 — 폼을 다 채운 뒤에 보이는 자리(참고용, 익명 집계) -->
@@ -507,6 +513,7 @@ p{margin:0}
             <button class="copybtn" id="copyAcct" type="button">계좌 복사</button>
           </div>
         </div>
+        <p class="done__note">티타임은 매달 말 챌린지 오픈채팅방에 올라오는 <b>줌(Zoom) 링크</b>로 진행합니다. 오프라인 모임은 비정기적으로 따로 공지합니다.</p>
         <div class="done__acts">
           <a class="is-gold" href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">카톡 오픈채팅</a>
           <button type="button" id="againBtn">다른 신청 하기</button>
@@ -518,10 +525,23 @@ p{margin:0}
         <details class="info">
           <summary>완주 기준 · 기한 <i>+</i></summary>
           <div class="info__body">
-            <p>매달 <b>1일~20일 이내</b>에 물건검색 게시판(<b>menu 21</b>)에 <b>15건 이상</b> 올리고
-              최종 검산도표(<b>menu 28</b>)를 <b>20일까지</b> 제출하면 그 달 완주입니다. (하루 최대 2건 인정)</p>
-            <p><b>12회 이상 완주자</b>만 말일(30·31일)까지로 기한이 늘어납니다.</p>
-            <p>24회 이상 완주하면 <b>평생 입금 없이 무료</b>(자율 도전) 트랙입니다.</p>
+            <div class="rule2">
+              <div class="rule2__card">
+                <span class="rule2__who">일반 · 1~11회</span>
+                <b class="rule2__when">매달 20일까지</b>
+              </div>
+              <div class="rule2__card">
+                <span class="rule2__who">12회 이상 완주자</span>
+                <b class="rule2__when">매달 30일까지</b>
+              </div>
+            </div>
+            <ul>
+              <li><b>물건검색 챌린지 게시판</b>에 물건 분석과 모의입찰가 <b>15건 이상</b> 올리기</li>
+              <li><b>최종 검산도표 게시판</b>에 검산도표 완료하기 (물건과 같은 기한)</li>
+              <li>하루에 올릴 수 있는 물건은 <b>최대 2건</b>까지 인정됩니다.</li>
+            </ul>
+            <p>물건 15건과 검산도표까지 마치면 그 달 완주입니다.
+              24회 이상 완주하면 <b>평생 입금 없이 무료</b>(자율 도전) 트랙입니다.</p>
             <p><a href="https://cafe.naver.com/zlbu/6222" target="_blank" rel="noopener" style="color:var(--gold-light);font-weight:800">공식 상세 안내 보기 →</a></p>
           </div>
         </details>
@@ -539,17 +559,16 @@ p{margin:0}
           <summary>티타임 안내 <i>+</i></summary>
           <div class="info__body">
             <ul>
-              <li>일시: <b>매달 마지막 주 일요일 16시</b></li>
-              <li>장소: <b>서울시 송파구 가락로 71(석촌동 256) 404호</b></li>
+              <li>진행: <b>매달 말 챌린지 오픈채팅방에 줌(Zoom) 링크를 공유</b>하고, 그 링크로 함께 합니다.</li>
+              <li>오프라인 모임은 <b>비정기적으로</b> 따로 열립니다 — 일정이 잡히면 오픈채팅방에 공지합니다.</li>
               <li>비용: 완주자 전원 무료 · 티타임만 참석은 2.5만 원</li>
-              <li>주차: 석촌고분 주차장 공휴일 무료 / 모두의 주차장 가능 건물 / 송파책박물관 1시간 1,500원</li>
             </ul>
           </div>
         </details>
         <details class="info">
           <summary>중단 · 환급 <i>+</i></summary>
           <div class="info__body">
-            <p>그 달 완주자(20일 내 15건 + 검산도표)만 <b>7만 원 환급</b>을 신청할 수 있습니다.
+            <p>그 달 완주자(물건검색 15건 + 검산도표)만 <b>7만 원 환급</b>을 신청할 수 있습니다.
               개인 카톡으로 꼭 알려 주세요 — 확인이 어렵습니다.</p>
             <p>미완주자는 중단 환급이 없고, 다시 하실 때 <b>재도전 10만 원</b>으로 신청하시면 됩니다.</p>
             <p>재도전 뒤에는 완주 회차에 따라 지속 신청으로 이어 가시면 됩니다.</p>
