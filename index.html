@@ -1297,7 +1297,7 @@
 <script src="auctions.js?v=260" defer></script>
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
-<script src="analyze.js?v=20" defer></script>
+<script src="analyze.js?v=21" defer></script>
 <script src="auction.js?v=251" defer></script>
 <script src="app.js?v=260" defer></script>
 <script src="tools.js?v=254" defer></script>
@@ -1343,7 +1343,7 @@
     var objNo = Number(r.objNo) > 0 ? Math.floor(Number(r.objNo)) : 0;
     var addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
     var area = isGongmae
-      ? String((r.address && r.address.area) || "").replace(/\s*\(실거래 기준\)/, "").trim()
+      ? String((r.address && r.address.area) || "").replace(/\s*\([^()]*실거래[^()]*\)/, "").trim()
       : areaText(r);
 
     var lp = [];

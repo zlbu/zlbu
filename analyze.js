@@ -832,13 +832,18 @@
   }
 
   /* 실거래 목록 — API 응답이면 물건 면적과 같은 계약을 먼저 보여 줍니다 */
+  /* "47.33㎡ (103동 실거래 기준)" 같은 문장에서 앞의 숫자만 꺼냅니다(동·호 숫자를 면적으로 읽지 않게) */
+  function firstNumber(v) {
+    var m = String(v == null ? "" : v).match(/[0-9]+(?:\.[0-9]+)?/);
+    return m ? parseFloat(m[0]) : 0;
+  }
   function pickTrades(r) {
     var list = r.trades || [];
     if (r.source !== "api" || !r.address.area) return list;
-    var want = parseFloat(String(r.address.area).replace(/[^0-9.]/g, ""));
+    var want = firstNumber(r.address.area);
     if (!want) return list;
     var same = list.filter(function (t) {
-      var a = parseFloat(String(t.area || "").replace(/[^0-9.]/g, ""));
+      var a = firstNumber(t.area);
       return a && Math.abs(a - want) <= Math.max(6, want * 0.1);
     });
     return same.length ? same : list;
