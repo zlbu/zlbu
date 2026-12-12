@@ -94,8 +94,9 @@ h1 em{font-style:normal;color:var(--gold-light)}
 .card .row span{color:var(--muted);flex:none}
 .card .row b{text-align:right;color:#e9f1fb;font-weight:800}
 .card ul{margin-top:8px;display:flex;flex-direction:column;gap:7px}
-.card li{list-style:none;display:flex;gap:8px;font-size:13.6px;line-height:1.55;color:#d5e0ee;font-weight:650}
-.card li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:8px}
+.card li{list-style:none;position:relative;padding-left:14px;font-size:13.6px;line-height:1.6;color:#d5e0ee;font-weight:650}
+.card li::before{content:"";position:absolute;left:0;top:8.5px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.card li b{color:#f2f7ff;font-weight:850}
 .card p{font-size:13.4px;line-height:1.6;color:#c6d3e3;font-weight:650}
 .card p + p{margin-top:8px}
 .card .acct{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(217,178,106,.08);border:1px solid rgba(217,178,106,.34);border-radius:12px;padding:11px 13px}
