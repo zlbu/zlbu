@@ -75,7 +75,7 @@ p{margin:0}
 @media (max-width:400px){.brand small{display:none}.pageShare span{display:none}.pageShare{padding:0 9px}}
 
 /* ---------- 히어로 ---------- */
-.hero{padding:20px 0 4px}
+.hero{padding:14px 0 2px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
 .eyebrow::before{content:"";width:16px;height:1px;background:var(--gold);display:block}
 .hero p.lead{margin-top:9px;font-size:13.5px;color:var(--muted);line-height:1.65}
@@ -83,10 +83,10 @@ p{margin:0}
 .ruler span{font-size:11.5px;font-weight:700;color:var(--gold-light);background:rgba(217,178,106,.1);border:1px solid rgba(217,178,106,.24);border-radius:999px;padding:5px 10px}
 
 /* 이번 달 신청 현황 */
-.live{display:flex;gap:6px;margin-top:12px}
-.live__box{flex:1 1 0;min-width:0;border:1px solid var(--line-soft);background:rgba(255,255,255,.022);border-radius:12px;padding:9px 6px;text-align:center}
-.live__box b{display:block;font-size:16px;font-weight:900;color:var(--gold-light);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.live__box span{display:block;font-size:10.5px;color:var(--muted-2);font-weight:700}
+.live{display:flex;gap:6px;margin-top:10px}
+.live__box{flex:1 1 0;min-width:0;border:1px solid var(--line-soft);background:rgba(255,255,255,.022);border-radius:11px;padding:6px 4px;text-align:center}
+.live__box b{display:block;font-size:14.5px;font-weight:900;color:var(--gold-light);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.live__box span{display:block;font-size:10px;color:var(--muted-2);font-weight:700}
 
 /* ---------- 카드 ---------- */
 .card{margin-top:14px;background:linear-gradient(180deg,rgba(22,36,58,.92),rgba(17,29,49,.94));border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px 16px;box-shadow:0 18px 42px -26px rgba(0,0,0,.9)}
@@ -158,7 +158,7 @@ p{margin:0}
 .hp-field{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 /* ---------- 결과 ---------- */
-.done{margin-top:14px;border:1.5px solid rgba(111,206,158,.45);background:linear-gradient(180deg,rgba(111,206,158,.12),rgba(17,29,49,.94));border-radius:var(--radius);padding:18px 16px}
+.done{margin-top:14px;scroll-margin-top:70px;border:1.5px solid rgba(111,206,158,.45);background:linear-gradient(180deg,rgba(111,206,158,.12),rgba(17,29,49,.94));border-radius:var(--radius);padding:18px 16px}
 .done__top{display:flex;align-items:center;gap:9px}
 .done__mark{width:26px;height:26px;border-radius:50%;background:rgba(111,206,158,.2);border:1px solid rgba(111,206,158,.6);display:grid;place-items:center;color:#9df0c8;font-weight:900;flex:0 0 26px}
 .done h2{font-size:17px}
@@ -203,8 +203,12 @@ p{margin:0}
 .adm__stat b{display:block;font-size:17px;font-weight:900;color:var(--gold-light);font-variant-numeric:tabular-nums}
 .adm__stat span{display:block;font-size:10px;color:var(--muted-2);font-weight:700;margin-top:1px}
 .adm__filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;align-items:center}
-.adm select{height:38px;border-radius:11px;border:1.5px solid rgba(255,255,255,.14);background:rgba(7,13,23,.7);color:var(--text);font:inherit;font-size:13px;font-weight:700;padding:0 10px}
-.adm__kinds{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.adm select{
+  -webkit-appearance:none;appearance:none;height:38px;padding:0 30px 0 11px;border-radius:11px;
+  border:1.5px solid rgba(255,255,255,.14);color:var(--text);font:inherit;font-size:13px;font-weight:700;color-scheme:dark;
+  background:rgba(7,13,23,.85) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23d9b25f' stroke-width='1.8'/></svg>") no-repeat right 10px center;
+}
+.adm__kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .adm__kinds::-webkit-scrollbar{display:none}
 .adm__kind{flex:0 0 auto;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800}
 .adm__kind[aria-pressed="true"]{border-color:var(--gold);background:rgba(217,178,106,.16);color:var(--gold-light)}
@@ -1016,13 +1020,14 @@ p{margin:0}
     var card = input.closest(".item");
     var id = card && card.getAttribute("data-id");
     if (!id) return;
-    var it = admData.filter(function (x) { return x.id === id; })[0];
+    var it = admAll.filter(function (x) { return x.id === id; })[0];
     if (!it || it.adminNote === input.value) return;
-    patch(id, { adminNote: input.value });
+    it.adminNote = input.value;   /* 목록·CSV 에 바로 반영, 화면은 다시 그리지 않는다(입력 중 blur 사고 방지) */
+    patch(id, { adminNote: input.value }, true);
   });
 
-  function patch(id, body) {
-    var it = admData.filter(function (x) { return x.id === id; })[0];
+  function patch(id, body, quiet) {
+    var it = admAll.filter(function (x) { return x.id === id; })[0];
     if (body.__del) {
       fetch(API + "?id=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Admin-Token": ADMIN_KEY } })
         .then(function (r) { return r.json(); })
@@ -1035,16 +1040,22 @@ p{margin:0}
         .catch(function (e) { toast(e.message || "삭제하지 못했습니다.", true); });
       return;
     }
-    var copy = Object.assign({}, it);
-    Object.keys(body).forEach(function (k) {
-      copy[k] = body[k];
-      if (k === "depositChecked") copy.depositCheckedAt = body[k] ? new Date().toISOString() : null;
-      if (k === "chartChecked") copy.chartCheckedAt = body[k] ? new Date().toISOString() : null;
-    });
-    admData = admData.map(function (x) { return x.id === id ? copy : x; });
-    renderList();
-
     var payload = Object.assign({ id: id }, body);
+    if (!quiet) {
+      var now = new Date().toISOString();
+      admAll = admAll.map(function (x) {
+        if (x.id !== id) return x;
+        var c = Object.assign({}, x);
+        Object.keys(body).forEach(function (k) {
+          c[k] = body[k];
+          if (k === "depositChecked") c.depositCheckedAt = body[k] ? now : null;
+          if (k === "chartChecked") c.chartCheckedAt = body[k] ? now : null;
+        });
+        return c;
+      });
+      renderList();
+    }
+
     fetch(API, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", "X-Admin-Token": ADMIN_KEY },
@@ -1053,7 +1064,7 @@ p{margin:0}
       .then(function (d) {
         if (!d || d.ok !== true) throw new Error((d && d.message) || "저장하지 못했습니다.");
         admAll = admAll.map(function (x) { return x.id === id ? d.application : x; });
-        renderList();
+        if (!quiet) renderList();
         toast("저장했습니다.");
       })
       .catch(function (e) { toast(e.message || "저장하지 못했습니다.", true); loadAdmin(); });
@@ -1110,7 +1121,7 @@ p{margin:0}
     var csv = "\uFEFF" + [head].concat(rows).map(function (r) {
       return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(",");
     }).join("\r\n");
-    var month = admState.month || "";
+    var month = monthShown();
     var name = "즐부챌린지_신청" + (month ? "_" + month : "_전체") + ".csv";
     var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a");
