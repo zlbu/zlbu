@@ -415,8 +415,8 @@ p{margin:0}
         <div class="two" style="margin-top:14px">
           <div class="field">
             <div class="field__row">
-              <label class="field__label" for="fName">이름 · 카페 닉네임</label>
-              <button class="mini" id="cafeBtn" type="button">완주 여부 확인</button>
+              <label class="field__label" for="fName">이름 · 닉네임</label>
+              <button class="mini" id="cafeBtn" type="button">완주 확인</button>
             </div>
             <input class="input" id="fName" name="name" type="text" maxlength="20" autocomplete="nickname" placeholder="예: 닉네임" required>
           </div>
@@ -804,7 +804,7 @@ p{margin:0}
       .catch(function (e) {
         box.innerHTML = '<p class="cafe__bad">' + esc((e && e.message) || "확인하지 못했습니다.") + "</p>";
       })
-      .then(function () { cafeBusy = false; btn.disabled = false; btn.textContent = "완주 여부 확인"; });
+      .then(function () { cafeBusy = false; btn.disabled = false; btn.textContent = "완주 확인"; });
   });
 
   function renderCafe(d) {
@@ -831,6 +831,7 @@ p{margin:0}
       chooseKind(s.kind);
       toast("완주 확인 — " + (s.kind === "continue" ? "지속 완주자" : "신규·재도전") + "로 골랐습니다.");
     }
+    try { $("cafeBox").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
   }
 
   /* 연락처 자동 하이픈 — 숫자만 받아 010-0000-0000 으로 */
@@ -1369,9 +1370,9 @@ p{margin:0}
       lnRow("기존 완주자 입금", (L.continueCount || 0) + "명", L.continueFee, "3만 · 24회 이상 무료"),
       lnRow("신규·재도전 입금", (L.newCount || 0) + "명", L.newFee, "10만"),
       lnRow("티타임만 참석", (L.teatimeCount || 0) + "명", L.teatimeFee, "2.5만 · 완주자 무료"),
-      lnRow("중단 회급", (L.pauseCount || 0) + "명", -(L.refund || 0), "1인 7만"),
+      lnRow("중단 환급", (L.pauseCount || 0) + "명", -(L.refund || 0), "1인 7만"),
       lnRow("실수익금", "", L.income, (m || "전체") + " 정산"),
-      lnRow("전체 누적 실수익금", (ovL.continueCount || 0) + "명 기준", ovL.income, "기간 전체")
+      lnRow("전체 누적 실수익금", "", ovL.income, "기간 전체")
     ];
 
     /* 인원별 누적 — 이름+연락처 */
