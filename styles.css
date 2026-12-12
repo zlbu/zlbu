@@ -826,7 +826,7 @@ a.tool--live:hover { border-color: var(--line); }
 }
 .hall__list li {
   flex: 1 1 92px;
-  max-width: 128px;
+  max-width: 104px;
   padding: 10px 6px;
   border-radius: 11px;
   text-align: center;
