@@ -641,7 +641,16 @@
     if (typeof a.itemCount === "number" && a.itemCount > 0) rep.itemCount = a.itemCount;
     if (a.households) rep.households = a.households;
 
-    if (a.address) assignIf(rep.address, a.address, ["lot", "road", "building", "area"]);
+    if (a.address) {
+      /* API 가 다른 물건(예: 같은 사건 1번 토지 vs 5번 아파트)을 돌려주면
+         즐부 등록 확인값의 건물명·동·면적이 남아 섞입니다 — 주소가 다르면 먼저 지웁니다. */
+      if (a.address.lot && rep.address.lot && String(a.address.lot).trim() !== String(rep.address.lot).trim()) {
+        rep.address.building = "";
+        rep.address.area = "";
+        rep.dong = "";
+      }
+      assignIf(rep.address, a.address, ["lot", "road", "building", "area"]);
+    }
     if (a.rights) {
       assignIf(rep.rights, a.rights, ["base", "baseNote", "assumeNote"]);
       if (a.rights.assume) rep.rights.assume = a.rights.assume;
@@ -696,6 +705,8 @@
     }
     /* 대출상담 서식이 함께 쓰는 값 — 최근 3개월 실거래 · KB시세 */
     if (a.trades3m) rep.trades3m = a.trades3m;
+    /* 4~7번 실거래 종류(아파트·토지·상가…) — 화면이 라벨·상태를 그대로 씁니다 */
+    if (a.market && typeof a.market === "object") rep.market = a.market;
     if (a.kbPrice) rep.kbPrice = a.kbPrice;
     if (typeof a.kbNote === "string") rep.kbNote = a.kbNote;
 
@@ -799,7 +810,8 @@
     var scope = String(meta.tradeScope || "");
     if (scope.indexOf("찾지 못함") !== -1 && !(r && r.trades && r.trades.length)) {
       return '<div class="an-notice"><b>같은 단지 실거래를 찾지 못했습니다</b>' +
-        "<p>" + esc(scope) + " — 국토부 아파트 매매 실거래에 이 단지가 없거나(지식산업센터·오피스텔은 집계 대상 아님) 단지명·지번이 달라 이어 붙이지 못했습니다. 아실에서 단지명으로 직접 확인해 보세요.</p>" +
+        "<p>" + esc(scope) + " — 국토부 " + esc(r ? marketLabel(r) : "아파트 매매") +
+        " 실거래에 이 물건이 없거나(유형·단지명·지번이 달라 이어 붙지 못함) 최근 12개월 계약이 없습니다. 아실에서 단지명으로 직접 확인해 보세요.</p>" +
         noticeLinks(meta) + "</div>";
     }
     return "";
@@ -815,8 +827,25 @@
       "</div></li>";
   }
 
-  function pendingHtml(text) {
-    return '<span class="an-pending">' + text + "</span>";
+  function pendingHtml(text, variant) {
+    return '<span class="an-pending' + (variant ? " is-" + variant : "") + '">' + text + "</span>";
+  }
+
+  /* 4~7번 행의 지금 상태 — 미연결 안내 대신 실제 상태를 구분해 씁니다.
+     live: 국토부 실거래 응답을 받아 그린 카드 / loading: 조회 중 / fail: 응답 실패
+     off: 서버 주소 없음 / empty: 응답은 왔는데 병합할 값이 없음 / registered: 즐부 등록 확인값 */
+  function marketPhase(r) {
+    if (r && r.source === "api") return "live";
+    if (state.apiState === "loading") return "loading";
+    if (state.apiState === "fail") return "fail";
+    if (state.apiState === "ok") return "empty";
+    if (state.apiState === "off") return "off";
+    return "registered";
+  }
+
+  /* API가 알려 준 실거래 종류(아파트·토지·상가…) — 없으면 예전과 같이 아파트 */
+  function marketLabel(r) {
+    return (r && r.market && r.market.label) || "아파트 매매";
   }
 
   function barsHtml(vol) {
@@ -907,12 +936,24 @@
     return '<ol class="an-rows">' + rows.join("") + "</ol>";
   }
 
-  /* 4~7번(실거래·거래량·주변 시세) — 경매·공매 카드가 같은 문장을 씁니다 */
+  /* 4~7번(실거래·거래량·주변 시세) — 경매·공매 카드가 같은 문장을 씁니다.
+     미연결 안내 문구는 쓰지 않습니다 — 지금 실제 상태(조회 중·실거래·0건·실패)를
+     그대로 보여 주고, 값이 없으면 왜 없는지(같은 단지 계약 없음 / 유형 비교 거래 없음)를 적습니다. */
   function marketRows(r, caution) {
     var rows = [];
     /* 아파트 매매 실거래는 아파트만 집계합니다 — 지식산업센터·상가는 제외 */
     var aptOnly = r.source === "api" && String(r.address.area || "").indexOf("㎡") === -1;
     var caut = caution ? "<br>" + esc(caution) : "";
+    var phase = marketPhase(r);
+    var mkt = marketLabel(r);
+    var mktUnit = (r.market && r.market.unit) || "단지";
+    var mktNote = (r.market && r.market.note) || "같은 " + mktUnit + " 최근 계약(면적 함께 표시)";
+    var fallbackNote = r.market && r.market.fallbackNote ? esc(r.market.fallbackNote) : "";
+    /* 이 물건 유형 실거래를 아예 못 부른 경우(공공데이터포털 활용신청 전) — 0건으로 단정하지 않고 이유와 신청 링크를 적습니다 */
+    var typeOff = !!(r.market && r.market.typeUnavailable);
+    var applyLink = r.market && r.market.needApply
+      ? '<a class="an-apply" href="' + esc(r.market.needApply.url) + '" target="_blank" rel="noopener">' + esc(r.market.needApply.label) + ' 활용신청</a>'
+      : "";
 
     /* 국토부 최근 실거래가 */
     var tradeList = pickTrades(r);
@@ -925,15 +966,31 @@
           (t.area ? " · " + esc(t.area) : "") +
           (t.memo ? " · " + esc(t.memo) : "") + "</span></span>";
       }).join("");
-      tradeSub = r.source === "api"
-        ? "국토교통부 실거래 공개분 · 같은 단지 최근 계약(면적 함께 표시)" + caut
-        : "국토교통부 실거래 공개분 · 계약일과 평형이 같은 건만 표시";
-    } else if (r.source === "api") {
-      tradeValue = pendingHtml("같은 단지 거래 없음");
-      tradeSub = "국토부 실거래에 이 단지의 계약이 없거나 단지명이 달라 붙지 못했습니다 — 아실에서 단지명으로 확인";
+      tradeSub = phase === "live"
+        ? "국토부 " + esc(mkt) + " 실거래 공개분 · " + esc(mktNote) + fallbackNote + caut
+        : "즐부 등록 확인값 · [분석하기]를 누르면 국토부 실거래 최신 계약으로 바뀝니다";
+    } else if (typeOff) {
+      tradeValue = pendingHtml(esc(mkt) + " 실거래 조회 전", "off");
+      tradeSub = "국토부 " + esc(mkt) + " 실거래는 공공데이터포털 활용신청(자동승인) 후 채워집니다" +
+        (applyLink ? " — " + applyLink : "") +
+        "<br>지금은 아래 6·7번 주변 시세를 아파트 매매 실거래로 계산해 두었습니다 — " +
+        (r.market && r.market.lookup ? esc(r.market.lookup) : "아실에서 확인");
+    } else if (phase === "live") {
+      tradeValue = pendingHtml("최근 12개월 계약 0건", "zero");
+      tradeSub = "국토부 " + esc(mkt) + " 실거래에 이 " + esc(mktUnit) + "의 최근 12개월 계약이 없습니다" +
+        fallbackNote + " — " + (r.market && r.market.lookup ? esc(r.market.lookup) : "아실에서 단지명으로 확인");
+    } else if (phase === "loading") {
+      tradeValue = pendingHtml("실거래 조회 중…", "loading");
+      tradeSub = "국토부 " + esc(mkt) + " 실거래를 불러오고 있습니다 — 보통 5~10초 걸립니다";
+    } else if (phase === "fail") {
+      tradeValue = pendingHtml("실거래 조회 실패", "fail");
+      tradeSub = "국토부 실거래 응답을 받지 못했습니다 · 아래 [실거래 다시 조회]를 누르면 다시 부릅니다";
+    } else if (phase === "off") {
+      tradeValue = pendingHtml("실거래 조회 불가", "off");
+      tradeSub = "이 화면에는 실거래 서버 주소가 설정되어 있지 않습니다";
     } else {
-      tradeValue = pendingHtml("API 연결 중");
-      tradeSub = "국토부 실거래 API가 연결되면 동일 단지·유사 평형 최근 계약이 자동 표시됩니다";
+      tradeValue = pendingHtml("실거래 확인값 없음", "zero");
+      tradeSub = "즐부 등록 확인값이 없는 사건입니다 · [분석하기]를 누르면 국토부 실거래를 조회합니다";
     }
     rows.push(rowHtml(4, "국토부 최근 실거래가", tradeValue, tradeSub));
 
@@ -945,42 +1002,89 @@
       volValue = '<span class="an-pair"><b>' + vol.total + "건</b>" +
         '<span class="an-dim">2026.' + vol.from + "~" + vol.to + (vol.to === 12 ? " (12월 진행 중)" : "") + "</span></span>" +
         barsHtml(vol);
-      volSub = "확인된 " + vol.months + "개월 · 월평균 " + vol.avg.toFixed(1) + "건" +
-        (vol.months < 12 && !vol.api ? " · 1년 전체는 API 연결 후 자동 집계" : "");
+      volSub = "확인된 " + vol.months + "개월 · 월평균 " + vol.avg.toFixed(1) + "건";
     } else if (vol.total || vol.range12m) {
       volValue = "<b>" + vol.total + "건</b>" +
-        (vol.avg ? '<span class="an-dim"> · 월평균 ' + vol.avg.toFixed(1) + "건</span>" : "");
-      volSub = (vol.api ? "국토부 실거래 " : "") + "최근 12개월 매매 건수 · 같은 단지 기준" + caut;
+        (vol.avg ? '<span class="an-dim"> · 월평균 ' + vol.avg.toFixed(1) + "건</span>" : "") +
+        '<span class="an-dim"> · 최근 12개월</span>';
+      volSub = "국토부 " + esc(mkt) + " 실거래 · 같은 " + esc(mktUnit) + " 기준 최근 12개월 매매 건수" +
+        (fallbackNote ? "<br>" + fallbackNote : "") + caut;
       if (vol.api && !vol.total && aptOnly) volSub += " (아파트 매매 실거래만 집계 · 지식산업센터·상가는 대상 아님)";
+    } else if (typeOff) {
+      volValue = pendingHtml(esc(mkt) + " 거래량 조회 전", "off");
+      volSub = "국토부 " + esc(mkt) + " 실거래 활용신청 후 최근 12개월 매매 건수가 채워집니다" +
+        (applyLink ? " — " + applyLink : "");
+    } else if (phase === "live") {
+      volValue = pendingHtml("최근 1년 거래 0건", "zero");
+      volSub = "국토부 " + esc(mkt) + " 실거래에 이 " + esc(mktUnit) + "의 최근 12개월 매매가 없습니다" + fallbackNote;
+    } else if (phase === "loading") {
+      volValue = pendingHtml("거래량 조회 중…", "loading");
+      volSub = "국토부 실거래에서 최근 12개월 매매 건수를 세는 중입니다";
+    } else if (phase === "fail") {
+      volValue = pendingHtml("거래량 조회 실패", "fail");
+      volSub = "국토부 실거래 응답을 받지 못했습니다 · 아래 [실거래 다시 조회]로 재시도";
+    } else if (phase === "off") {
+      volValue = pendingHtml("거래량 조회 불가", "off");
+      volSub = "이 화면에는 실거래 서버 주소가 설정되어 있지 않습니다";
     } else {
-      volValue = pendingHtml(r.source === "api" ? "같은 단지 거래 없음" : "API 연결 중");
-      volSub = r.source === "api"
-        ? "국토부 실거래에 이 단지의 최근 12개월 매매가 없습니다"
-        : "국토부 실거래 API가 연결되면 최근 12개월 매매 건수가 표시됩니다";
+      volValue = pendingHtml("거래량 확인값 없음", "zero");
+      volSub = "즐부 등록 확인값이 없는 사건입니다 · [분석하기]로 국토부 실거래를 조회하세요";
     }
     rows.push(rowHtml(5, "최근 1년 거래량", volValue, volSub));
 
     /* 주변 50km 유사 매물 평균 */
     var nb = r.nearby || { avg: "", count: 0, scope: "" };
-    var nbValue = nb.avg
-      ? '<b class="an-min">' + esc(won(nb.avg)) + "</b>" +
-        (nb.count ? '<span class="an-dim"> · 표본 ' + Number(nb.count).toLocaleString() + "건</span>" : "")
-      : pendingHtml("API 연결 중");
-    var nbSub = r.source === "api" && nb.scope
-      ? esc(nb.scope) + (aptOnly || caution ? "<br>" + esc(caution || "국토부 아파트 매매 실거래 기준입니다 — 지식산업센터·상가 시세와는 다릅니다") : "")
-      : "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 반경 50km 상한 · 유사 면적(±10%)" +
-        (nb.avg ? "" : "<br>지금은 아실·호갱노노에서 같은 생활권 시세를 바로 볼 수 있습니다");
+    var nbValue;
+    var nbSub;
+    if (nb.avg) {
+      nbValue = '<b class="an-min">' + esc(won(nb.avg)) + "</b>" +
+        (nb.count ? '<span class="an-dim"> · 표본 ' + Number(nb.count).toLocaleString() + "건</span>" : "");
+      nbSub = (phase === "live" && nb.scope ? esc(nb.scope) : "비교 범위 " + esc(nb.scope || "같은 시·도")) +
+        (fallbackNote ? "<br>" + fallbackNote : "") + caut;
+    } else if (phase === "live") {
+      nbValue = pendingHtml("비교 거래 0건", "zero");
+      nbSub = "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 최근 6개월 유사 면적 거래가 없습니다" + fallbackNote;
+    } else if (phase === "loading") {
+      nbValue = pendingHtml("주변 시세 조회 중…", "loading");
+      nbSub = "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 반경 50km 상한 · 유사 면적(±10%)";
+    } else if (phase === "fail") {
+      nbValue = pendingHtml("주변 시세 조회 실패", "fail");
+      nbSub = "국토부 실거래 응답을 받지 못했습니다 · 아래 [실거래 다시 조회]로 재시도하거나 아실·호갱노노에서 확인하세요";
+    } else if (phase === "off") {
+      nbValue = pendingHtml("주변 시세 조회 불가", "off");
+      nbSub = "이 화면에는 실거래 서버 주소가 설정되어 있지 않습니다";
+    } else {
+      nbValue = pendingHtml("주변 시세 확인값 없음", "zero");
+      nbSub = "비교 범위 " + esc(nb.scope || "같은 시·도") + " · [분석하기]를 누르면 주변 시세를 계산합니다";
+    }
     rows.push(rowHtml(6, "주변 50km 비슷한 매물 평균가", nbValue, nbSub));
 
     /* 주변 거래량 6개월 평균 */
     var nv = r.nearbyVolume || { avg: 0, months: 6 };
-    var nvValue = nv.avg
-      ? '<b class="an-min">월 ' + esc(nv.avg) + "건</b>" +
-        '<span class="an-dim"> · 최근 ' + nv.months + "개월 평균</span>"
-      : pendingHtml("API 연결 중");
-    var nvSub = r.source === "api"
-      ? "국토부 실거래 · 반경 50km 주변 시군구" + (nv.total ? " · 표본 " + Number(nv.total).toLocaleString() + "건" : "")
-      : "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 최근 6개월 월평균";
+    var nvValue;
+    var nvSub;
+    if (nv.avg) {
+      nvValue = '<b class="an-min">월 ' + esc(nv.avg) + "건</b>" +
+        '<span class="an-dim"> · 최근 ' + nv.months + "개월 평균</span>";
+      nvSub = phase === "live"
+        ? "국토부 " + esc((r.market && r.market.nearbyLabel) || mkt) + " 실거래 · 반경 50km 주변 시군구" + (nv.total ? " · 표본 " + Number(nv.total).toLocaleString() + "건" : "")
+        : "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 최근 6개월 월평균";
+    } else if (phase === "live") {
+      nvValue = pendingHtml("주변 거래 0건", "zero");
+      nvSub = "반경 50km 주변 시군구에 최근 6개월 유사 거래가 없습니다" + fallbackNote;
+    } else if (phase === "loading") {
+      nvValue = pendingHtml("거래량 조회 중…", "loading");
+      nvSub = "비교 범위 " + esc(nb.scope || "같은 시·도") + " · 최근 6개월 월평균";
+    } else if (phase === "fail") {
+      nvValue = pendingHtml("거래량 조회 실패", "fail");
+      nvSub = "국토부 실거래 응답을 받지 못했습니다 · 아래 [실거래 다시 조회]로 재시도";
+    } else if (phase === "off") {
+      nvValue = pendingHtml("거래량 조회 불가", "off");
+      nvSub = "이 화면에는 실거래 서버 주소가 설정되어 있지 않습니다";
+    } else {
+      nvValue = pendingHtml("거래량 확인값 없음", "zero");
+      nvSub = "비교 범위 " + esc(nb.scope || "같은 시·도") + " · [분석하기]를 누르면 주변 거래량을 계산합니다";
+    }
     rows.push(rowHtml(7, "주변 거래량 6개월 평균", nvValue, nvSub));
 
     return rows;
@@ -996,20 +1100,20 @@
 
   function sourceBadge(r, apiState) {
     if (apiState === "loading") {
-      return '<span class="an-src">대법원·국토부 API 조회 중</span>';
+      return '<span class="an-src">대법원·국토부 실거래 조회 중</span>';
     }
     if (apiState === "fail") {
-      return '<span class="an-src">API 응답 지연 · 등록 확인값 표시</span>';
+      return '<span class="an-src">실거래 조회 실패 · 등록 확인값 표시</span>';
     }
     if (r.source === "api") {
-      return '<span class="an-src is-live">대법원·국토부 API 연결됨' +
+      return '<span class="an-src is-live">대법원 경매정보 + 국토부 ' + esc(marketLabel(r)) + ' 실거래' +
         (r.updatedAt ? " · " + esc(r.updatedAt) + " 기준" : "") + "</span>";
     }
     if (apiState === "ok") {
       return '<span class="an-src">법원 자료 없음 · 등록 확인값 표시</span>';
     }
     if (API_BASE) {
-      return '<span class="an-src">등록 확인값 · 실거래 API 연결됨</span>';
+      return '<span class="an-src">등록 확인값 · 실거래는 [분석하기]로 조회</span>';
     }
     return '<span class="an-src">즐부 등록 확인값</span>';
   }
@@ -1146,7 +1250,9 @@
         L.push(" · " + won(t.price) + " (" + tradeDateLabel(t.date) + (t.area ? " · " + t.area : "") + ")");
       });
     } else {
-      L.push(" · " + (r.source === "api" ? "국토부 아파트 실거래에 같은 단지 계약이 없습니다" : "API 연결 중"));
+      L.push(" · " + (r.source === "api"
+        ? "국토부 " + marketLabel(r) + " 실거래에 같은 " + ((r.market && r.market.unit) || "단지") + " 계약 0건"
+        : "실거래 확인값 없음 — 물건분석에서 [분석하기]로 조회"));
     }
 
     L.push("5. 최근 1년 거래량");
@@ -1157,15 +1263,19 @@
     } else if (r.volume.total || r.volume.range12m) {
       L.push(" · " + r.volume.total + "건 (최근 12개월" + (r.volume.avg ? ", 월평균 " + r.volume.avg.toFixed(1) + "건" : "") + ")");
     } else {
-      L.push(" · " + (r.source === "api" ? "같은 단지 최근 12개월 거래 없음" : "API 연결 중"));
+      L.push(" · " + (r.source === "api"
+        ? (r.volume.api && r.volume.range12m ? "같은 " + ((r.market && r.market.unit) || "단지") + " 최근 12개월 0건" : "최근 12개월 거래 0건")
+        : "거래량 확인값 없음 — 물건분석에서 [분석하기]로 조회"));
     }
 
     L.push("6. 주변 50km 비슷한 매물 평균가");
-    L.push(" · " + (r.nearby.avg ? won(r.nearby.avg) + (r.nearby.count ? " (표본 " + Number(r.nearby.count).toLocaleString() + "건)" : "") : "API 연결 중"));
+    L.push(" · " + (r.nearby.avg
+      ? won(r.nearby.avg) + (r.nearby.count ? " (표본 " + Number(r.nearby.count).toLocaleString() + "건)" : "")
+      : (r.source === "api" ? "비교 거래 0건" : "확인값 없음")));
     L.push(" · 비교 범위 " + (r.nearby.scope || "같은 시·도"));
 
     L.push("7. 주변 거래량 6개월 평균");
-    L.push(" · " + (r.nearbyVolume.avg ? "월 " + r.nearbyVolume.avg + "건" : "API 연결 중") +
+    L.push(" · " + (r.nearbyVolume.avg ? "월 " + r.nearbyVolume.avg + "건" : (r.source === "api" ? "주변 거래 0건" : "확인값 없음")) +
       (r.nearbyVolume.total ? " (표본 " + Number(r.nearbyVolume.total).toLocaleString() + "건 / " + r.nearbyVolume.months + "개월)" : ""));
 
     L.push("8. 등기상 특이사항");
@@ -1340,6 +1450,8 @@
     track("analyze_run", { case_no: p.canonical, item_no: itemNo, registered: !!item });
 
     var key = p.canonical + "|" + (court || "") + "|" + itemNo;
+    /* [실거래 다시 조회] 버튼이 같은 사건·물건을 그대로 다시 부를 수 있게 기억합니다 */
+    state.lastRun = { raw: raw, itemNo: itemNo, key: key };
     /* 법원 없이도 대법원 경매정보를 찾을 수 있다 — 서버가 전국 법원을 훑는다(court=auto) */
     var useApi = !!API_BASE && !API_FAILED[key];
     var base = item && !crossCourt ? buildReport(item) : emptyReport(p, court);
@@ -1402,6 +1514,17 @@
       track(apiItem ? "analyze_api_ok" : "analyze_api_fail", { case_no: p.canonical, item_no: itemNo });
       if (typeof opts === "object" && opts && typeof opts.onDone === "function") opts.onDone();
     }
+  }
+
+  /* 실거래 다시 조회 — 실패 기억(API_FAILED)을 지우고 같은 사건·물건을 다시 부릅니다 */
+  function retryMarket() {
+    var last = state.lastRun;
+    if (!last || !String(last.raw || "").trim()) {
+      toast("먼저 타경번호로 분석해 주세요.", false);
+      return;
+    }
+    API_FAILED = {};
+    run(last.raw, { itemNo: last.itemNo, scroll: false });
   }
 
   function share() {
@@ -2383,19 +2506,21 @@
         L.push(" · " + won(t.price) + " (" + tradeDateLabel(t.date) + (t.area ? " · " + t.area : "") + ")");
       });
     } else {
-      L.push(" · " + (r.source === "api" ? "국토부 아파트 실거래에 같은 단지 계약이 없습니다" : "API 연결 중"));
+      L.push(" · " + (r.source === "api"
+        ? "국토부 " + marketLabel(r) + " 실거래에 같은 " + ((r.market && r.market.unit) || "단지") + " 계약 0건"
+        : "실거래 확인값 없음"));
     }
 
     L.push("5. 최근 1년 거래량");
     if (r.volume && r.volume.total) L.push(" · " + r.volume.total + "건" + (r.volume.avg ? " (월평균 " + r.volume.avg.toFixed(1) + "건)" : ""));
-    else L.push(" · 같은 단지 최근 12개월 거래 없음");
+    else L.push(" · 같은 " + ((r.market && r.market.unit) || "단지") + " 최근 12개월 거래 0건");
 
     L.push("6. 주변 50km 비슷한 매물 평균가");
-    L.push(" · " + (r.nearby && r.nearby.avg ? won(r.nearby.avg) + (r.nearby.count ? " (표본 " + Number(r.nearby.count).toLocaleString() + "건)" : "") : "API 연결 중"));
+    L.push(" · " + (r.nearby && r.nearby.avg ? won(r.nearby.avg) + (r.nearby.count ? " (표본 " + Number(r.nearby.count).toLocaleString() + "건)" : "") : "비교 거래 0건"));
     L.push(" · 비교 범위 " + ((r.nearby && r.nearby.scope) || "같은 시·도"));
 
     L.push("7. 주변 거래량 6개월 평균");
-    L.push(" · " + (r.nearbyVolume && r.nearbyVolume.avg ? "월 " + r.nearbyVolume.avg + "건" : "API 연결 중"));
+    L.push(" · " + (r.nearbyVolume && r.nearbyVolume.avg ? "월 " + r.nearbyVolume.avg + "건" : "주변 거래 0건"));
 
     L.push("8. 공매 특이사항");
     (r.registry || []).forEach(function (t) { L.push(" · " + t); });
@@ -2572,6 +2697,7 @@
     resultEl.addEventListener("click", function (ev) {
       var t = ev.target;
       while (t && t !== resultEl) {
+        if (t.id === "anRetryBtn") { retryMarket(); return; }
         if (t.id === "anShareBtn" || (t.classList && t.classList.contains("an-share"))) { share(); return; }
         if (t.id === "anCopyBtn" || (t.classList && t.classList.contains("an-copy"))) { copyOnly(); return; }
         if (t.id === "anSaveBtn" || (t.classList && t.classList.contains("an-save"))) { saveCurrent(); return; }
