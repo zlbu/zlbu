@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>물건분석 — 즐부</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1220">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<style>
+:root{--navy:#070d17;--gold:#d9b25f;--gold-light:#f3dda6;--muted:#9aa9bf;
+  --font:"Pretendard","Noto Sans KR","Noto Sans CJK KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(900px 420px at 88% -8%,rgba(217,178,106,.14),transparent 62%),var(--navy);
+  color:#eef3fa;font-family:var(--font);line-height:1.5;text-align:center}
+.box{max-width:360px}
+.mark{width:52px;height:52px;margin:0 auto 14px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(160deg,#1b2c49,#0d1729);border:1px solid rgba(217,178,95,.45);
+  color:var(--gold-light);font-size:20px;font-weight:900}
+h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em}
+p{margin:8px 0 18px;font-size:13px;color:var(--muted);font-weight:650}
+a.go{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;
+  border-radius:14px;background:linear-gradient(180deg,#f4e0ae,#d9b26a);color:#0a1220;
+  font-size:15px;font-weight:900;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="mark" aria-hidden="true">검</div>
+  <h1>물건분석으로 이동합니다</h1>
+  <p>잠시만 기다려 주세요. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</p>
+  <a class="go" id="go" href="index.html#analyze">물건분석 열기 →</a>
+</div>
+<script>
+(function () {
+  "use strict";
+  /* check-sheet 등에서 analyze.html?caseNo=2026타경219-2&court=…&itemNo=2 로 들어오면
+     허브의 물건분석 탭(index.html#analyze)으로 같은 값을 넘겨 바로 조회되게 합니다. */
+  var q = window.location.search || "";
+  var target = "index.html" + (q ? q : "") + "#analyze";
+  var a = document.getElementById("go");
+  if (a) a.setAttribute("href", target);
+  try { window.location.replace(target); } catch (e) { /* 자동 이동이 막히면 버튼으로 */ }
+})();
+</script>
+</body>
+</html>

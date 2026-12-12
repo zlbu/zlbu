@@ -425,6 +425,18 @@
   /* ------------------------------------------------------------
      물건 추적 (국토부 매매·전월세)
      ------------------------------------------------------------ */
+  /* 이 회차 물건을 물건분석 탭에서 이어서 보기 — 같은 값으로 바로 조회되게 넘깁니다 */
+  function analyzeHref(r, i) {
+    var cn = parseCaseNo(r && r.caseNo);
+    var q = ["caseNo=" + encodeURIComponent(cn ? cn.canonical : String((r && r.caseNo) || "").trim())];
+    var court = (r && r.court) || state.court;
+    if (court) q.push("court=" + encodeURIComponent(court));
+    var n = itemNoOf(r);
+    if (n > 1) q.push("itemNo=" + n);
+    if (i >= 0) q.push("slot=" + (i + 1));
+    return "analyze.html?" + q.join("&");
+  }
+
   function floorPhrase(t) {
     var known = t && t.item && t.item.floor != null;
     return known ? "동일 단지·평형·층 기준" : "동일 단지·평형 기준";
@@ -450,6 +462,7 @@
     var r = state.rounds[i];
     var box = el.querySelector("[data-track]");
     if (!box) return;
+    var anLink = '<a class="cs-anlink" href="' + esc(analyzeHref(r, i)) + '">물건분석 열기 →</a>';
 
     if (!r.caseNo) {
       box.innerHTML = '<p class="cs-track__t">물건 추적 <em>국토부 실거래</em></p>' +
@@ -461,13 +474,15 @@
     if (!t) {
       box.innerHTML = '<p class="cs-track__t">물건 추적 <em>국토부 실거래</em></p>' +
         '<p class="cs-track__empty">아직 조회 전입니다.</p>' +
-        '<button class="cs-refresh" type="button" data-act="refresh">다시 확인</button>';
+        '<button class="cs-refresh" type="button" data-act="refresh">다시 확인</button>' +
+        anLink;
       return;
     }
     if (t.ok === false) {
       box.innerHTML = '<p class="cs-track__t">물건 추적 <em>국토부 실거래</em></p>' +
         '<p class="cs-track__empty">' + esc(t.message || "추적하지 못했습니다.") + '</p>' +
-        '<button class="cs-refresh" type="button" data-act="refresh">다시 확인</button>';
+        '<button class="cs-refresh" type="button" data-act="refresh">다시 확인</button>' +
+        anLink;
       return;
     }
 
@@ -515,7 +530,8 @@
       '<p class="cs-track__t">물건 추적 <em>' + esc(item.name || "국토부 실거래") + when + '</em></p>' +
       '<ul>' + lines.join("") + '</ul>' +
       '<p class="cs-track__note">국토부 실거래는 동·호수를 공개하지 않습니다 — ' + esc(floorPhrase(t)) + '으로 맞춘 값이고, 전월세 환산은 월세×100 추정입니다.</p>' +
-      '<button class="cs-refresh" type="button" data-act="refresh">다시 확인</button>';
+      '<button class="cs-refresh" type="button" data-act="refresh">다시 확인</button>' +
+      anLink;
   }
 
   function trackOne(i, opts) {
@@ -1628,6 +1644,28 @@
     updateSummary();
     var sd = $("saveState");
     if (sd && state.savedAt) sd.textContent = "저장본 불러옴 · " + clockText(new Date(state.savedAt));
+
+    /* 물건분석에서 [검산도표에 넣기]로 들어왔을 때 — 그 회차를 짚어 준다 */
+    var filled = 0;
+    try { filled = parseInt(new URLSearchParams(window.location.search || "").get("filled"), 10) || 0; } catch (e) {}
+    if (filled > 0 && filled <= MAX_ROUNDS) {
+      if (filled > state.count) {
+        state.count = MAX_ROUNDS;
+        save(true);
+        renderCards();
+        updateSummary();
+      }
+      setTimeout(function () {
+        var el = cardEl(filled - 1);
+        if (el) {
+          el.classList.add("is-new");
+          el.scrollIntoView({ block: "center" });
+          setTimeout(function () { el.classList.remove("is-new"); }, 7000);
+        }
+        say(filled + "회차에 물건분석 결과를 넣었습니다 — 낙찰예상가·메모만 채우세요", 4600);
+      }, 350);
+      try { window.history.replaceState(null, "", window.location.pathname); } catch (e) {}
+    }
 
     /* 페이지를 열면 저장된 타경번호의 추적을 최신으로 — 오래된 것만, 조용히 */
     var hasCase = state.rounds.slice(0, state.count).some(function (r) { return r && r.caseNo; });

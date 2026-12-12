@@ -1033,6 +1033,7 @@
       cardRows(r) +
       '<div class="an-savebar">' +
         '<button class="an-save" type="button" id="anSaveBtn">📌 관심물건 저장</button>' +
+        '<button class="an-tosheet" type="button" id="anSheetBtn" title="분석한 값을 검산도표 회차 칸에 넣습니다">🧾 검산도표에 넣기</button>' +
         '<span class="an-savebar__hint">메모·입찰가와 함께<br>이 기기에 저장</span>' +
       "</div>" +
       '<footer class="an-card__foot">' +
@@ -1798,6 +1799,130 @@
     toast("관심물건 " + savedItems.length + "건" + (added ? " (새로 " + added + "건)" : "") + "으로 복원했습니다", true);
   }
 
+  /* ------------------------------------------------------------
+     검산도표에 넣기 — 분석 결과를 check-sheet 의 저장소(zlbu_check_sheet_v1)에 적고
+     check-sheet.html?filled=N 으로 넘겨 그 회차를 채워 보여 줍니다.
+     ------------------------------------------------------------ */
+  var SHEET_KEY = "zlbu_check_sheet_v1";
+
+  /* "1억 5,900만" → 15900 (만원) */
+  function manwonOf(text) {
+    var s = String(text == null ? "" : text).replace(/\s+/g, "");
+    var v = 0;
+    var hit = false;
+    var eok = s.match(/([\d,]+)억/);
+    if (eok) { v += Number(eok[1].replace(/,/g, "")) * 10000; hit = true; }
+    var man = s.match(/([\d,]+)만/);
+    if (man) { v += Number(man[1].replace(/,/g, "")); hit = true; }
+    if (!hit) {
+      var d = s.replace(/[^0-9]/g, "");
+      v = d ? Number(d) : 0;
+    }
+    return v > 0 ? Math.round(v) : 0;
+  }
+
+  /* 진행상태 → 검산도표 기타사항(없음·유찰·변경·취소·개찰전) */
+  function sheetExtraOf(r) {
+    var s = String((r && r.status) || "");
+    if (/취소/.test(s)) return "취소";
+    if (/변경/.test(s)) return "변경";
+    var d = String((r && r.date) || "");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      if (d > today) return "개찰전";
+    }
+    if (/유찰/.test(s)) return "유찰";
+    return "";
+  }
+
+  function sheetSlotFromUrl() {
+    try {
+      var n = parseInt(new URLSearchParams(window.location.search || "").get("slot"), 10);
+      return n > 0 && n <= 20 ? n : 0;
+    } catch (e) { return 0; }
+  }
+
+  function sendToSheet() {
+    var r = state.report;
+    if (!r || !String(r.caseNo || "").trim()) {
+      toast("분석 결과가 없어 검산도표에 넣을 수 없습니다", false);
+      return;
+    }
+    if (state.mode === "gongmae") {
+      toast("공매는 타경번호가 없어 검산도표에 넣을 수 없습니다", false);
+      return;
+    }
+    var p = parseCaseNo(r.caseNo);
+    var base = p ? p.canonical : String(r.caseNo).trim();
+    var itemNo = Number(r.objNo) > 0
+      ? Math.floor(Number(r.objNo))
+      : (itemNoFromField() || (p && p.itemNo) || 1);
+    var court = String(r.court || "").trim() || (courtSel ? courtSel.value : "");
+
+    var store = null;
+    try { store = JSON.parse(localStorage.getItem(SHEET_KEY) || "null"); } catch (e) { store = null; }
+    if (!store || typeof store !== "object") store = {};
+    if (!Array.isArray(store.rounds)) store.rounds = [];
+    var count = Number(store.count) === 20 ? 20 : 15;
+    for (var i = 0; i < 20; i++) {
+      if (!store.rounds[i] || typeof store.rounds[i] !== "object") store.rounds[i] = {};
+    }
+
+    /* slot 이 있으면 그 회차, 없으면 지금 입력이 가장 적은(비어 있는) 첫 회차 */
+    var slot = sheetSlotFromUrl();
+    var idx = -1;
+    if (slot) {
+      idx = slot - 1;
+    } else {
+      for (var j = 0; j < count; j++) {
+        var rr = store.rounds[j];
+        if (!(rr.caseNo || rr.expected || rr.actual)) { idx = j; break; }
+      }
+      if (idx < 0) idx = count - 1;
+    }
+    if (idx >= count) { count = 20; store.count = 20; }
+
+    var t = store.rounds[idx];
+    t.caseNo = base;
+    t.itemNo = itemNo > 1 ? String(itemNo) : "";
+    if (court) t.court = court;
+    var addr = String((r.address && (r.address.lot || r.address.road)) || "").trim();
+    if (addr) t.address = addr;
+    var ap = manwonOf(r.appraisal && r.appraisal.value);
+    if (ap > 0) t.appraisal = String(ap);
+    var mn = manwonOf(r.appraisal && r.appraisal.minPrice);
+    if (mn > 0) t.minBid = String(mn);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || ""))) t.saleDate = r.date;
+    t.analyzedCaseNo = base;
+    t.analyzedItemNo = itemNo;
+    var extra = sheetExtraOf(r);
+    if (extra) {
+      t.extra = extra;
+      t.autoExtra = false;
+      /* 유찰·취소·개찰전은 낙찰가가 없는 회차 — 남아 있던 실제 낙찰가는 비웁니다 */
+      if (extra !== "없음") t.actual = "";
+    } else if (t.extra && t.autoExtra) {
+      t.extra = "";
+      t.autoExtra = false;
+    }
+    t.track = null;
+    t.trackAt = 0;
+    store.rounds[idx] = t;
+    store.v = 1;
+    store.count = count;
+    store.savedAt = Date.now();
+
+    try {
+      localStorage.setItem(SHEET_KEY, JSON.stringify(store));
+    } catch (e) {
+      toast("이 기기에 저장하지 못했습니다 — 저장 공간을 확인해 주세요", false);
+      return;
+    }
+    track("analyze_to_sheet", { case_no: base, item_no: itemNo, slot: idx + 1 });
+    toast((idx + 1) + "회차에 넣었습니다 — 검산도표로 이동합니다", true);
+    window.location.href = "check-sheet.html?filled=" + (idx + 1);
+  }
+
   /* 메모·예상 입찰가는 치는 대로 저장 (450ms 묶어서) */
   var savedFieldTimer = 0;
   if (savedListEl) {
@@ -2431,6 +2556,7 @@
         if (t.id === "anShareBtn" || (t.classList && t.classList.contains("an-share"))) { share(); return; }
         if (t.id === "anCopyBtn" || (t.classList && t.classList.contains("an-copy"))) { copyOnly(); return; }
         if (t.id === "anSaveBtn" || (t.classList && t.classList.contains("an-save"))) { saveCurrent(); return; }
+        if (t.id === "anSheetBtn" || (t.classList && t.classList.contains("an-tosheet"))) { sendToSheet(); return; }
         t = t.parentNode;
       }
     });
@@ -2745,6 +2871,39 @@
   renderSaved();
   syncSaveBtn();
   askInit();
+
+  /* 다른 화면(검산도표)에서 analyze.html?caseNo=…&court=…&itemNo=… 로 들어오면 여기서 바로 조회합니다.
+     analyze.html 은 이 주소로 넘겨 주고, 이 값이 있을 때만 자동 조회합니다. */
+  (function autoFromQuery() {
+    var q;
+    try { q = new URLSearchParams(window.location.search || ""); } catch (e) { return; }
+    var cno = String(q.get("caseNo") || q.get("case_no") || q.get("q") || "").trim();
+    if (!cno) return;
+    var court = String(q.get("court") || "").trim();
+    var itemNo = String(q.get("itemNo") || q.get("item_no") || "").replace(/[^0-9]/g, "");
+    if (court && courtSel) {
+      /* “수원지방법원 여주지원”과 “수원지법 여주지원”을 같은 법원으로 봅니다 */
+      var want = court.replace(/\s+/g, "").replace(/지방법원/g, "지법");
+      var found = "";
+      Array.prototype.forEach.call(courtSel.options, function (o) {
+        if (!o.value) return;
+        var v = String(o.value).replace(/\s+/g, "").replace(/지방법원/g, "지법");
+        if (v === want) found = o.value;
+        else if (!found && (v.slice(-want.length) === want || want.slice(-v.length) === v)) found = o.value;
+      });
+      if (found) courtSel.value = found;
+      else {
+        var opt = document.createElement("option");
+        opt.value = court;
+        opt.textContent = court;
+        courtSel.appendChild(opt);
+        courtSel.value = court;
+      }
+    }
+    if (input) input.value = cno;
+    if (itemNo && itemNoInput) itemNoInput.value = itemNo;
+    run(cno, { itemNo: itemNo });
+  })();
 
   /* 앱 곳곳에서 바로 열 수 있게 */
   window.ZLBU_ANALYZE = {

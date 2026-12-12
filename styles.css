@@ -3363,6 +3363,29 @@ body.is-panel { overflow: hidden; }
   line-height: 1.4;
   color: var(--muted-2);
 }
+/* 물건분석 → 검산도표에 넣기 */
+.an-tosheet {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 178, 106, 0.55);
+  background: rgba(217, 178, 106, 0.14);
+  color: #f3dda6;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.an-tosheet:active { transform: translateY(1px); }
+@media (max-width: 560px) {
+  .an-tosheet { width: 100%; }
+}
 @media (max-width: 380px) {
   .an-savebar { flex-direction: column; align-items: stretch; gap: 6px; }
   .an-savebar__hint { text-align: center; }
