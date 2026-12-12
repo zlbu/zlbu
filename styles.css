@@ -884,64 +884,70 @@ a.tool--live:hover { border-color: var(--line); }
   padding-top: 1px;
 }
 
-.cta-stack { display: grid; gap: 10px; margin-top: 26px; }
-.cta {
+/* ---------------- 챌린지 탭 4버튼 — 한 세트 (2026-12-12 사용자 지시) ----------------
+   뼈대: 아이콘 뱃지 · 제목 · 한두 줄 부제 · 원형 화살표. 높이는 grid-auto-rows:1fr로 네 개가 같다.
+   색은 신청서(주 동작)만 금색, 나머지 셋은 같은 다크 카드 + 금색 아이콘 뱃지. */
+.chalpick-set {
   display: grid;
-  grid-template-columns: 1fr 16px;
-  grid-template-areas: "t a" "s a";
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  margin-top: 22px;
+}
+.chalpick {
+  display: grid;
+  grid-template-columns: 33px minmax(0, 1fr) 29px;
   align-items: center;
-  gap: 3px 12px;
-  padding: 17px 18px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(150deg, rgba(30, 46, 72, 0.95), rgba(17, 29, 49, 0.95));
-  border: 1px solid var(--line);
-  transition: transform .15s, border-color .2s;
+  gap: 11px;
+  padding: 14px;
+  min-height: 84px;
+  border-radius: 16px;
+  border: 1px solid rgba(217, 178, 95, 0.30);
+  background: linear-gradient(135deg, rgba(217, 178, 95, 0.10), rgba(17, 29, 49, 0.94) 58%);
+  color: inherit;
+  text-decoration: none;
+  transition: transform .12s, border-color .2s, background .2s, box-shadow .2s;
 }
-.cta:first-child {
-  background: linear-gradient(150deg, #f6e1ad, var(--gold) 62%, #c69a45);
-  border-color: transparent;
-  box-shadow: 0 16px 32px -22px rgba(217, 178, 95, 0.9);
-}
-.cta:first-child strong { color: #241a06; }
-.cta:first-child span { color: #4a3a16; }
-.cta:first-child svg { color: #241a06; }
-.cta:active { transform: translateY(1px); }
-.cta strong { grid-area: t; font-size: 14.5px; letter-spacing: -0.02em; }
-.cta span { grid-area: s; font-size: 11.8px; color: var(--muted); line-height: 1.55; }
-.cta svg { grid-area: a; width: 16px; height: 16px; color: var(--gold-light); }
-
-/* ---------------- 처음 오신 분 · 상세 안내 큰 금색 버튼 (challenge.html과 동일) ---------------- */
-.bigguide {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 0 0;
-  padding: 17px 15px 17px 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(243, 221, 166, 0.85);
-  background: linear-gradient(158deg, #f3dda6, #d9b25f 54%, #b8903f);
-  color: #11202f;
-  box-shadow: 0 18px 36px -20px rgba(217, 178, 106, 0.95);
-  transition: transform .1s, box-shadow .15s;
-}
-.bigguide:hover { box-shadow: 0 20px 40px -18px rgba(217, 178, 106, 1); }
-.bigguide:active { transform: scale(.985); }
-.bigguide__t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.bigguide__t b { font-size: 15.5px; font-weight: 900; letter-spacing: -.03em; line-height: 1.3; }
-.bigguide__t i { font-style: normal; margin-top: 4px; font-size: 11.5px; font-weight: 800; color: rgba(17, 32, 47, 0.72); line-height: 1.4; }
-.bigguide__go {
-  flex: 0 0 auto;
+.chalpick:hover { border-color: rgba(217, 178, 95, 0.62); background: linear-gradient(135deg, rgba(217, 178, 95, 0.18), rgba(21, 34, 55, 0.95) 60%); }
+.chalpick:active { transform: scale(.99); }
+.chalpick__ico {
+  width: 33px; height: 33px;
   display: grid; place-items: center;
-  width: 38px; height: 38px;
-  border-radius: 50%;
-  background: #11202f;
-  color: #f3dda6;
-  font-size: 17px; font-weight: 900; line-height: 1;
-  font-family: inherit;
+  border-radius: 11px;
+  border: 1px solid rgba(217, 178, 95, 0.32);
+  background: rgba(217, 178, 95, 0.14);
+  color: var(--gold-light);
 }
-@media (max-width: 420px) {
-  .bigguide { gap: 10px; padding: 15px 13px 15px 14px; }
-  .bigguide__t b { font-size: 14.5px; }
+.chalpick__ico svg { width: 18px; height: 18px; }
+.chalpick__txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; word-break: keep-all; }
+.chalpick__txt b { font-size: 14px; font-weight: 800; letter-spacing: -.02em; line-height: 1.32; color: #f6faff; }
+.chalpick__txt span { font-size: 11.2px; font-weight: 600; line-height: 1.45; color: var(--muted); }
+.chalpick__go {
+  width: 29px; height: 29px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 178, 95, 0.34);
+  background: rgba(217, 178, 95, 0.10);
+  color: var(--gold);
+}
+.chalpick__go svg { width: 15px; height: 15px; }
+/* 주 동작 — 이번 달 챌린지 신청서만 금색 */
+.chalpick--key {
+  border-color: rgba(243, 221, 166, 0.88);
+  background: linear-gradient(158deg, #f3dda6, #d9b25f 56%, #bf9843);
+  box-shadow: 0 16px 34px -22px rgba(217, 178, 106, 0.95);
+}
+.chalpick--key:hover { border-color: #f7e6bd; background: linear-gradient(158deg, #f7e6bd, #e0bb6b 56%, #c8a04a); }
+.chalpick--key .chalpick__ico { border-color: rgba(17, 32, 47, 0.26); background: rgba(17, 32, 47, 0.10); color: #2b1f07; }
+.chalpick--key .chalpick__txt b { color: #241a06; }
+.chalpick--key .chalpick__txt span { color: #4a3a16; font-weight: 700; }
+.chalpick--key .chalpick__go { border-color: #11202f; background: #11202f; color: #f3dda6; }
+@media (max-width: 380px) {
+  .chalpick { grid-template-columns: 30px minmax(0, 1fr) 28px; gap: 10px; padding: 13px 13px; }
+  .chalpick__ico { width: 30px; height: 30px; border-radius: 10px; }
+  .chalpick__ico svg { width: 16px; height: 16px; }
+  .chalpick__txt b { font-size: 13px; }
+  .chalpick__txt span { font-size: 10.6px; }
+  .chalpick__go { width: 28px; height: 28px; }
 }
 
 /* ---------------- 하단 탭 ---------------- */
@@ -1070,9 +1076,7 @@ a.tool--live:hover { border-color: var(--line); }
   .book__cover { width: 132px; }
   .books { grid-template-columns: 1fr 1fr; gap: 16px; }
 
-  .cta-stack { grid-template-columns: repeat(3, 1fr); }
-  .cta { grid-template-columns: 1fr; grid-template-areas: "t" "s" "a"; }
-  .cta svg { display: none; }
+  .chalpick-set { grid-template-columns: 1fr 1fr; max-width: 760px; }
 
   .install-card { margin-top: 34px; }
 
@@ -2197,10 +2201,15 @@ body.is-panel { overflow: hidden; }
 .auc-cta small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
 .auc-cta svg { width: 22px; height: 22px; color: var(--gold); flex: 0 0 auto; }
 
+/* 홈 — 메인 축 = 추천경매(이 도구함의 대표) · 챌린지 신청. 이 둘만 진한 금색 + 빛나는 테두리 (2026-12-12 사용자 지시) */
 .hero__tool--main {
-  border-color: rgba(217, 178, 95, 0.45) !important;
-  background: linear-gradient(135deg, rgba(217, 178, 95, 0.18), rgba(217, 178, 95, 0.05)) !important;
+  border-color: rgba(243, 221, 166, 0.78) !important;
+  background: linear-gradient(135deg, rgba(233, 198, 124, 0.62) 0%, rgba(186, 141, 63, 0.54) 42%, rgba(108, 80, 34, 0.78) 76%, rgba(38, 29, 16, 0.94) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 218, 0.34), 0 0 0 1px rgba(243, 221, 166, 0.30), 0 0 24px -4px rgba(217, 178, 95, 0.68), 0 12px 26px -18px rgba(217, 178, 95, 0.95) !important;
 }
+.hero__tool--main svg { color: #ffeebd; }
+.hero__tool--main b { color: #fff8e8; }
+.hero__tool--main span { color: #e2cda2; }
 
 @media (min-width: 820px) {
   .auc-hero { padding: 44px 40px 32px; }
@@ -2486,6 +2495,39 @@ body.is-panel { overflow: hidden; }
   font-size: 11.5px;
   line-height: 1.5;
 }
+/* 4~7번 상태 칩 — 조회 중(점선) / 0건·확인값 없음(회색) / 실패(붉은 기운) / 조회 불가 */
+.an-pending.is-zero {
+  border-style: solid;
+  border-color: rgba(154, 169, 191, 0.45);
+  background: rgba(154, 169, 191, 0.12);
+  color: #c6d2e2;
+}
+.an-pending.is-fail {
+  border-style: solid;
+  border-color: rgba(233, 132, 122, 0.55);
+  background: rgba(233, 132, 122, 0.12);
+  color: #f0b3ad;
+}
+.an-pending.is-off {
+  border-style: solid;
+  border-color: rgba(154, 169, 191, 0.3);
+  background: rgba(154, 169, 191, 0.06);
+  color: #93a2b8;
+}
+.an-retry {
+  margin: 4px 0 2px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 178, 95, 0.55);
+  background: rgba(217, 178, 95, 0.14);
+  color: #f3dda6;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.an-retry:active { transform: scale(0.985); }
 .an-pair { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .an-tag {
   font-style: normal;
