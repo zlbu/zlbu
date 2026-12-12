@@ -413,8 +413,33 @@ p{margin:0}
   <div id="publicApp">
     <div class="wrap">
       <div class="hero">
-        <p class="eyebrow">2026년 12월 · 물건검색 챌린지</p>
-        <h1>이번 달 챌린지 신청</h1>
+        <p class="eyebrow" id="heroEyebrow">26년 12월 완주 검산</p>
+        <h1 id="heroTitle">27년 1월 챌린지 신청</h1>
+        <script>
+        /* 맨 상단 두 줄은 한국 시간(Asia/Seoul) 기준으로 자동 계산한다.
+           윗줄 = 이번 달 「{YY}년 {M}월 완주 검산」, 큰 제목 = 다음 달 「{YY}년 {M}월 챌린지 신청」.
+           예) 2026년 12월 → 「26년 12월 완주 검산」 / 「27년 1월 챌린지 신청」 */
+        function zlbuChallengeTopMonth(nowMs) {
+          var d = new Date((nowMs == null ? Date.now() : nowMs) + 9 * 3600 * 1000);
+          var cy = d.getUTCFullYear(), cm = d.getUTCMonth() + 1;
+          var ny = cy, nm = cm + 1; /* 다음 달 */
+          if (nm > 12) { nm = 1; ny += 1; }
+          function yy(y) { return ("0" + (y % 100)).slice(-2); }
+          return {
+            year: ny, month: nm,
+            eyebrow: yy(cy) + "년 " + cm + "월 완주 검산",
+            title: yy(ny) + "년 " + nm + "월 챌린지 신청"
+          };
+        }
+        function zlbuPaintChallengeMonth(nowMs) {
+          var t = zlbuChallengeTopMonth(nowMs);
+          var e = document.getElementById("heroEyebrow"), h = document.getElementById("heroTitle");
+          if (e) e.textContent = t.eyebrow;
+          if (h) h.textContent = t.title;
+          if (e) e.setAttribute("data-challenge-month", t.year + "-" + (t.month < 10 ? "0" + t.month : t.month));
+        }
+        zlbuPaintChallengeMonth();
+        </script>
         <p class="lead">참여 방식을 고르고 이름·연락처만 적으면 끝입니다.</p>
 
         <ol class="steps">
