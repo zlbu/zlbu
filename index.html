@@ -241,12 +241,14 @@
           <h1 class="hero__title">경매·임대·셀프등기<br><em>계산부터 등기까지</em></h1>
           <p class="hero__desc">경매 사이트 보다가 바로 쓰세요. 회원가입 없이, 입력값은 이 기기에만 남습니다.</p>
 
-          <!-- 대표님 전용 — 챌린지 관리자 (일반 방문자에게는 hidden 으로 안 보임) -->
+          <!-- 홈 「챌린지 관리자」 버튼은 잠시 가려 둠(2026-12-13 대표님: "관리자버튼 필요없겠어 아직 가려둬").
+               다시 켤 때는 아래 주석을 풀고 index.html 아래 스크립트의 HOME_BTN 값을 true 로 바꾸면 된다.
           <a class="homeAdmin" id="chAdminBtn" href="challenge.html?admin=zlbu" hidden>
             <span class="homeAdmin__ico" aria-hidden="true">관리</span>
             <span class="homeAdmin__t"><b>챌린지 관리자</b><small>신청 명단 · 입금 확인 · 검산도표 · 꼬리물기</small></span>
             <svg aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
+          -->
 
           <!-- ① 추천경매 — 맨 위 독립 카드 -->
           <div class="hero__group">
@@ -1402,14 +1404,16 @@
 <script src="tools.js?v=255" defer></script>
 <script src="deed.js?v=235" defer></script>
 <script>
-/* 대표님 전용 — 챌린지 관리자 입구 (일반 방문자에게는 절대 안 보입니다)
+/* 대표님 전용 — 관리자 열쇠를 이 기기에 기억시켜 두는 입구
+   (홈 화면의 「챌린지 관리자」 버튼은 2026-12-13 대표님 지시로 가려 둠 — 아래 HOME_BTN = false)
    1) 주소에 ?admin=zlbu 로 한 번 들어오면 이 기기에 열쇠를 기억합니다.
-   2) 홈 왼쪽 위 '즐' 로고를 3번 연속 누르면 열쇠 입력창이 뜨고, 맞으면 기억합니다.
+   2) 홈 왼쪽 위 '즐' 로고를 3번 연속 누르면 열쇠 입력창이 뜨고, 맞으면 기억한 뒤 챌린지 관리자로 넘어갑니다.
       (홈 화면에 설치한 PWA처럼 주소창을 쓸 수 없을 때 이 길로 한 번만 풀면 됩니다.)
    3) 열쇠는 challenge.html 과 같은 localStorage 키(zlbu_challenge_admin)를 써서,
-      챌린지 페이지 하단 「관리자」로 들어가도 홈에 버튼이 같이 켜집니다. */
+      챌린지 페이지를 열면 그 열쇠로 관리자 화면이 열립니다. */
 (function () {
   "use strict";
+  var HOME_BTN = false;   /* 홈 「챌린지 관리자」 버튼 — 지금은 가려 둠. 다시 켤 때 true 로. */
   var KEY = "zlbu_challenge_admin";
   var OWNER_KEY = "zlbu_owner_stats";
   var API = "https://zlbu-auction-api.vercel.app/api/challenge";
@@ -1420,6 +1424,7 @@
   var gate = null, gateInput = null, gateMsg = null;
 
   function paint() {
+    if (!HOME_BTN) return;   /* 홈 버튼은 가려 둠 — 열쇠가 저장된 기기에서도 띄우지 않는다 */
     if (!btn) btn = document.getElementById("chAdminBtn");
     if (!btn) return;
     var on = unlocked();
@@ -1447,7 +1452,7 @@
     gate.innerHTML =
       '<form class="admGate__box" novalidate>' +
       '<p class="admGate__t">관리자 열쇠</p>' +
-      '<p class="admGate__s">대표님만 여는 문입니다. 열쇠를 넣으면 홈에 「챌린지 관리자」 버튼이 생깁니다.</p>' +
+      '<p class="admGate__s">대표님만 여는 문입니다. 열쇠를 넣으면 이 기기에서 챌린지를 관리자로 열 수 있습니다.</p>' +
       '<input class="admGate__in" type="password" autocomplete="current-password" maxlength="64" placeholder="관리자 열쇠" aria-label="관리자 열쇠">' +
       '<p class="admGate__m" role="status" aria-live="polite"></p>' +
       '<div class="admGate__acts"><button class="admGate__no" type="button">닫기</button><button class="admGate__ok" type="submit">확인</button></div>' +
@@ -1470,8 +1475,8 @@
             lsSet(OWNER_KEY, "1");
             closeGate();
             paint();
-            toast("관리자 열쇠를 기억했습니다. 위에 「챌린지 관리자」 버튼이 생겼습니다.");
-            try { if (btn) btn.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
+            toast("관리자 열쇠를 기억했습니다. 챌린지 관리자로 들어갑니다.");
+            window.location.href = "challenge.html";
           } else {
             gateMsg.textContent = "열쇠가 맞지 않습니다.";
           }
@@ -1729,8 +1734,10 @@
   .hero__group .hero__quadCard--axis .hero__quadIco svg{color:#fff2cf}
   .hero__group .hero__quadCard--axis b{color:#fff8e8}
   .hero__group .hero__quadCard--axis small{color:#f4e6c6}
-  /* 홈 — 대표님 전용 「챌린지 관리자」 버튼 (hidden 기본, 열쇠를 기억한 기기에서만 나온다) */
-  .homeAdmin{display:flex;align-items:center;gap:11px;margin:12px 0 0;padding:11px 13px;border-radius:14px;border:1px solid rgba(217,178,95,.55);background:linear-gradient(135deg,rgba(217,178,95,.2),rgba(9,16,28,.8) 70%);text-decoration:none;color:inherit;box-shadow:0 0 0 1px rgba(243,221,166,.14),0 10px 22px -16px rgba(217,178,95,.9)}
+  /* 홈 「챌린지 관리자」 버튼 — 2026-12-13 대표님 지시로 가려 둠(아직 필요 없다).
+     어떤 경우에도 그리지 않게 display:none 을 못 박아 둔다. 다시 켤 때 이 두 줄을 지우고
+     index.html 의 HOME_BTN 을 true 로, 위 hero 안의 주석 처리된 버튼 마크업을 풀면 된다. */
+  .homeAdmin{display:none !important}
   .homeAdmin[hidden]{display:none}
   .homeAdmin:active{transform:scale(.99)}
   .homeAdmin__ico{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#221a08;font-size:11.5px;font-weight:900;letter-spacing:-.02em}
