@@ -57,10 +57,21 @@ ul,ol{padding:0}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}
 .brand__mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#1b2c49,#0d1729);border:1px solid rgba(217,178,95,.45);color:var(--gold-light);font-size:13px;font-weight:800}
 .brand small{display:block;font-size:10px;color:var(--muted-2);font-weight:600;line-height:1.2}
-.top__acts{display:flex;align-items:center;gap:7px}
-.top__back{font-size:12.5px;font-weight:800;color:#0b1424;background:linear-gradient(180deg,#f0d79b,#d9b26a);border-radius:999px;padding:8px 14px;white-space:nowrap}
-.top__share{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(217,178,106,.06);color:var(--gold-light);display:grid;place-items:center}
-.top__share svg{width:17px;height:17px}
+.top__acts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.top__back{font-size:12.5px;font-weight:800;color:#0b1424;background:linear-gradient(180deg,#f0d79b,#d9b26a);border-radius:999px;padding:8px 12px;white-space:nowrap}
+/* 상단 [공유] — 아이콘 + 글자 */
+.pageShare{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:999px;
+  border:1px solid rgba(217,178,106,.62);background:rgba(217,178,106,.16);color:var(--gold-light);
+  font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+.pageShare svg{width:14px;height:14px;flex:0 0 14px}
+.pageShare:active{transform:scale(.97)}
+.pageShare.is-copied{border-color:rgba(111,206,158,.7);background:rgba(111,206,158,.16);color:#c9f5e0}
+@media (max-width:400px){
+  .top__in{padding:0 14px;gap:7px}
+  .brand small{display:none}
+  .pageShare{padding:0 10px}
+  .top__back{padding:8px 10px;font-size:12px}
+}
 
 /* 히어로 */
 .hero{padding:26px 0 6px}
@@ -147,10 +158,10 @@ h1 em{font-style:normal;color:var(--gold-light)}
       <span>즐부<small>최종 검산도표</small></span>
     </a>
     <div class="top__acts">
-      <button class="top__share" id="pageShare" type="button" aria-label="이 페이지 공유하기"
+      <button class="pageShare" id="pageShare" type="button" aria-label="이 페이지 공유하기"
         data-share-title="검산도표 작성 방법 — 즐부"
         data-share-text="타경번호(물건번호 포함) 넣고 자동채움 → 도표 2개 → 카페 이미지까지 6단계.">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>공유</span>
       </button>
       <a class="top__back" href="check-sheet.html">← 검산도표로</a>
     </div>
@@ -288,7 +299,7 @@ h1 em{font-style:normal;color:var(--gold-light)}
       <div><dt>사업장 주소</dt><dd>서울특별시 송파구 가락로 71, 4층 403호(석촌동)</dd></div>
       <div><dt>문의</dt><dd>카카오톡 채널 @즐부 · <a href="mailto:iuuime@naver.com">iuuime@naver.com</a></dd></div>
     </dl>
-    <p class="note"><a href="check-sheet.html">검산도표</a> · <a href="challenge.html">챌린지 신청</a> · <a href="challenge-guide.html">신청 방법</a> · <a href="./">도구함</a></p>
+    <p class="note"><a href="check-sheet.html">검산도표</a> · <a href="challenge.html">챌린지 신청</a> · <a href="challenge-guide.html">신청 방법 + 검산도표 한 페이지</a> · <a href="./">도구함</a></p>
   </footer>
 </main>
 
