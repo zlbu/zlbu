@@ -19,6 +19,7 @@
   var API_BASE = String(window.ZLBU_ANALYZE_API || window.ZLBU_LOAN_API || "https://zlbu-auction-api.vercel.app").replace(/\/+$/, "");
   var STORE_KEY = "zlbu_interior_inquiry_v1";
   var LOAN_KEY = "zlbu_loan_consult_v1";
+  var STORE_TTL_MS = 24 * 60 * 60 * 1000; /* 24시간 뒤 자동 삭제 (loan.js와 같은 기준) */
   /* 예전 테스트로 저장했던 물건(원베일리101동1001호) — 어느 경로로 들어와도 화면에 다시 뜨지 않게 건다 */
   var STALE_RE = /원베일리/;
 
@@ -90,7 +91,7 @@
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   function toast(msg, ok) {
@@ -159,6 +160,7 @@
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
+        savedAt: Date.now(),
         address: state.address, trade: state.trade, area: state.area,
         work: state.work, when: state.when, memo: state.memo,
         autoAddress: state.autoAddress, autoArea: state.autoArea
@@ -171,6 +173,11 @@
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return;
       var s = JSON.parse(raw) || {};
+      /* 24시간 자동 삭제: 저장 시각이 없거나(구버전 데이터) 24시간이 지났으면 삭제하고 불러오지 않는다 */
+      if (typeof s.savedAt !== "number" || Date.now() - s.savedAt > STORE_TTL_MS) {
+        try { localStorage.removeItem(STORE_KEY); } catch (e2) {}
+        return;
+      }
       ["address", "trade", "area", "work", "when", "memo"].forEach(function (k) {
         if (typeof s[k] === "string") state[k] = s[k];
       });
@@ -192,6 +199,10 @@
       if (!raw) return;
       var d = JSON.parse(raw);
       if (!d || typeof d !== "object") return;
+      if (typeof d.savedAt !== "number" || Date.now() - d.savedAt > STORE_TTL_MS) {
+        try { localStorage.removeItem(LOAN_KEY); } catch (e2) {}
+        return;
+      }
       var info = d.propInfo || null;
       var stale = isStale(d.propQuery) || isStale(d.basic) ||
         (info && (isStale(info.addr) || isStale(info.name) || isStale(info.caseNo)));
@@ -244,7 +255,13 @@
       var raw = localStorage.getItem(LOAN_KEY);
       if (!raw) return null;
       var d = JSON.parse(raw);
-      return d && typeof d === "object" ? d : null;
+      if (!d || typeof d !== "object") return null;
+      /* 대출 저장값도 24시간이 지났으면 삭제하고 읽지 않는다 */
+      if (typeof d.savedAt !== "number" || Date.now() - d.savedAt > STORE_TTL_MS) {
+        try { localStorage.removeItem(LOAN_KEY); } catch (e2) {}
+        return null;
+      }
+      return d;
     } catch (e) { return null; }
   }
 
