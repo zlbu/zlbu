@@ -100,7 +100,7 @@ h1 em{font-style:normal;color:var(--gold-light)}
 
 /* 단계 */
 .steps{margin-top:18px;display:flex;flex-direction:column;gap:26px}
-.step{border-top:1px solid var(--line);padding-top:20px}
+.step{border-top:1px solid var(--line);padding-top:20px;scroll-margin-top:118px}
 .step__head{display:flex;align-items:center;gap:10px}
 .step__no{flex:none;display:inline-flex;align-items:baseline;gap:4px;background:linear-gradient(180deg,#f2dca6,#d9b26a);color:#0a1220;font-weight:900;border-radius:9px;padding:5px 10px;font-size:13px}
 .step__no small{font-size:10px;opacity:.6;font-weight:800}
@@ -187,7 +187,10 @@ h1 em{font-style:normal;color:var(--gold-light)}
   h1{font-size:25px}
   .partnav__in{padding:7px 14px}
   .partnav a{font-size:12px;padding:9px 6px}
+}
+@media (max-width:359px){
   .partnav a i{display:none}
+  .partnav a{font-size:11.6px}
 }
 </style>
 </head>
