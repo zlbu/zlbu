@@ -1299,7 +1299,9 @@ body.is-admin #adminApp{order:-1}
   function shareTextNow(text) {
     var t = String(text || "");
     if (!t.trim()) { toast("보낼 꼬리물기 글이 없습니다. 먼저 만들어 주세요.", true); return false; }
-    if (navigator.share && (!navigator.canShare || navigator.canShare({ text: t }))) {
+    var can = true;
+    try { if (navigator.canShare) can = !!navigator.canShare({ text: t }); } catch (e) { can = true; }
+    if (navigator.share && can) {
       var p = null;
       try { p = navigator.share({ text: t }); } catch (e) { p = null; }
       if (!p || !p.then) { tailShareFallback(t); return true; }
