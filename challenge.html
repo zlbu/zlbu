@@ -1516,9 +1516,9 @@ body.is-admin #adminApp{order:-1}
         mineClear();
         setEditMode(false);
         $("doneBox").hidden = true;
-        $("mineBox").hidden = true;
         form.hidden = false;
         resetForm();
+        showMine();   /* 취소로 기록이 지워졌다 — 「내 신청 수정·취소」 안내로 돌아간다 */
         if (msgEl) {
           msgEl.classList.add("is-ok");
           msgEl.textContent = gone
