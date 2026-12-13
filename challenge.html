@@ -111,9 +111,15 @@ p{margin:0}
 .step__t i{font-style:normal;font-size:10.5px;color:var(--muted-2);font-weight:600;margin-top:1px}
 .step__go{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--gold-light);border:1px solid rgba(217,178,106,.4);border-radius:999px;padding:5px 9px;white-space:nowrap}
 
-/* 이번 달 신청 현황 — 관리자 화면에서만 보인다 */
+/* 이번 달 신청 현황 — 신청서 아래에 누구에게나 보인다(관리자 화면 위에도 같은 4칸) */
 .live{display:flex;gap:6px;margin-top:10px}
 .live--adm{margin:0 0 9px}
+.live__cap{margin:6px 2px 0;font-size:10.5px;color:var(--muted-2);font-weight:600;text-align:center}
+/* 관리자로 열면 관리자 화면을 맨 위에 두고, 신청서 화면도 그대로 아래에 함께 보인다 */
+body.is-admin main{display:flex;flex-direction:column}
+body.is-admin #adminApp{order:-1}
+.adminjump{display:flex;justify-content:flex-end;margin:0 0 8px}
+.adminjump button{border:1px solid rgba(217,178,106,.42);background:rgba(217,178,106,.1);border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:800;color:var(--gold-light)}
 .live__box{flex:1 1 0;min-width:0;border:1px solid var(--line-soft);background:rgba(255,255,255,.022);border-radius:11px;padding:6px 4px;text-align:center}
 .live__box b{display:block;font-size:14.5px;font-weight:900;color:var(--gold-light);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .live__box span{display:block;font-size:10px;color:var(--muted-2);font-weight:700}
@@ -489,11 +495,14 @@ p{margin:0}
       <!-- ---------- 신청 폼 ---------- -->
       <!-- 이 기기에 이번 달 내 신청이 남아 있으면 여기서 바로 수정·취소 -->
       <div class="mine" id="mineBox" hidden aria-live="polite">
-        <div class="mine__t"><b>이번 달 신청이 이 기기에 남아 있습니다</b><small id="mineWho">내 신청만 고치거나 취소할 수 있습니다.</small></div>
+        <div class="mine__t"><b id="mineTitle">내 신청 수정 · 취소</b><small id="mineWho">이 기기에 이번 달 신청 기록이 있으면 바로 고치거나 취소할 수 있습니다.</small></div>
         <div class="mine__acts">
           <button type="button" id="mineEdit">내 신청 수정</button>
           <button type="button" id="mineCancel">신청 취소</button>
         </div>
+      </div>
+      <div class="adminjump" id="adminJump" hidden>
+        <button type="button" id="admToPanel">관리자 화면 맨 위로 ↑</button>
       </div>
       <form class="card card--gold" id="applyForm" novalidate>
         <div class="card__head">
@@ -606,6 +615,15 @@ p{margin:0}
         <p class="formmsg" id="formMsg" role="status" aria-live="polite"></p>
         <p class="formnote">입금을 마친 뒤 보내면 바로 접수됩니다. 계좌는 위 「계좌 복사」로 한 번에 복사됩니다.<br>완주는 매달 <b>20일까지 물건검색 15건 + 검산도표</b>입니다(12회 이상 완주자는 30일까지, 하루 최대 2건).</p>
       </form>
+
+      <!-- 이번 달 신청 현황 — 신청서 아래(참고용, 익명 집계) -->
+      <div class="live" id="liveBox" aria-live="polite">
+        <div class="live__box"><b id="liveTotal">–</b><span>이번 달 신청</span></div>
+        <div class="live__box"><b id="liveContinue">–</b><span>지속</span></div>
+        <div class="live__box"><b id="liveNew">–</b><span>신규·재도전</span></div>
+        <div class="live__box"><b id="liveTeatime">–</b><span>티타임 참석</span></div>
+      </div>
+      <p class="live__cap">이번 달 신청 현황입니다 · 이름은 공개되지 않습니다</p>
 
       <!-- ---------- 접수 완료 ---------- -->
       <section class="done" id="doneBox" hidden aria-live="polite">
@@ -771,14 +789,15 @@ p{margin:0}
           <div class="adm__title">오픈채팅 꼬리물기</div>
           <div class="tail__src" id="tailSrc">신청 명단 불러오는 중…</div>
         </div>
-        <p class="card__hint" id="tailHow">한 번 누르면 이번 달 회차·월이 채워진 문구를 만들고 클립보드에 복사한 뒤 오픈채팅방을 엽니다. 명단은 <b>이번 달 허브 신청서로 신청한 사람</b>만 들어가고, 이름 옆 괄호는 그 사람의 누적 완주 횟수입니다. 방에 붙여넣고 전송만 하세요.</p>
+        <p class="card__hint" id="tailHow">한 번 누르면 이번 달 회차·월이 채워진 문구를 만들고 클립보드에 복사한 뒤 오픈채팅방을 엽니다. 명단은 <b>이번 달 허브 신청서로 신청한 사람</b>만 들어가고, 이름 옆 괄호는 그 사람의 누적 완주 횟수입니다. <b>「채팅방으로 보내기」</b>를 누르면 폰 공유창이 열려 보낼 채팅방을 고를 수 있습니다.</p>
         <div class="adm__acts">
           <button class="adm__btn is-gold" id="tailMake" type="button">이번 달 꼬리물기 만들기</button>
         </div>
         <p class="tail__warn" id="tailWarn" hidden></p>
         <textarea class="tail__text" id="tailText" rows="18" spellcheck="false" aria-label="꼬리물기 문구" placeholder="위 버튼을 누르면 문구가 여기에 만들어집니다."></textarea>
         <div class="adm__acts">
-          <button class="adm__btn is-gold" id="tailCopy" type="button">복사</button>
+          <button class="adm__btn is-gold" id="tailShareNow" type="button">채팅방으로 보내기(공유창)</button>
+          <button class="adm__btn" id="tailCopy" type="button">복사</button>
           <button class="adm__btn" id="tailOpen" type="button">오픈채팅 열기</button>
         </div>
         <p class="adm__msg" id="tailMsg" role="status" aria-live="polite"></p>
@@ -1154,6 +1173,7 @@ p{margin:0}
       showMine();
       showDone(formPayload, done, wasEdit ? "신청 내용을 수정했습니다" : "");
       track(wasEdit ? "challenge_edit" : "challenge_submit", { kind: formPayload.kind });
+      loadCounts();
     }).catch(function (err) {
       if (err && err.status === 404 && editing) {
         /* 서버에서 이 신청이 이미 지워졌다(관리자 삭제·다른 기기에서 취소 등) — 기억을 지우고 새 신청으로 */
@@ -1273,22 +1293,41 @@ p{margin:0}
     });
   }
 
-  function shareTail() {
-    var text = String(lastTailText || "");
-    if (!text.trim()) { openChatRoom(); return; }
-    if (navigator.share) {
+  /* 받은 글을 폰 공유창으로 넘긴다 — 카톡을 고르면 보낼 채팅방을 고르는 화면이 뜬다.
+     주소(url)·제목은 일부러 넣지 않는다(넣으면 카톡이 링크 미리보기로 바꿔 버린다).
+     공유창이 없거나 실패하면 복사 + 오픈채팅방 안내로 물러난다. */
+  function shareTextNow(text) {
+    var t = String(text || "");
+    if (!t.trim()) { toast("보낼 꼬리물기 글이 없습니다. 먼저 만들어 주세요.", true); return false; }
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ text: t }))) {
       var p = null;
-      try { p = navigator.share({ text: text }); } catch (e) { p = null; }
-      if (!p || !p.then) { tailShareFallback(text); return; }
+      try { p = navigator.share({ text: t }); } catch (e) { p = null; }
+      if (!p || !p.then) { tailShareFallback(t); return true; }
       p.then(function () {
-        toast("오픈채팅방에서 전송만 누르세요.");
+        toast("오픈채팅방에서 보낼 채팅방을 고르고 전송만 누르세요.");
       }, function (err) {
         if (err && err.name === "AbortError") return;   /* 공유 창을 닫았다 — 그냥 둔다 */
-        tailShareFallback(text);
+        tailShareFallback(t);
       });
+      return true;
+    }
+    tailShareFallback(t);
+    return true;
+  }
+
+  function shareTail() {
+    var text = String(lastTailText || "");
+    if (!text.trim()) {
+      /* 글을 아직 못 받은 상태 — 관리자면 꼬리물기 카드로 안내, 방문자는 오픈채팅방으로 */
+      if (ADMIN) {
+        toast("꼬리물기를 먼저 만들어 주세요. 아래 「이번 달 꼬리물기 만들기」를 눌러 주세요.", true);
+        try { $("tailCard").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      } else {
+        openChatRoom();
+      }
       return;
     }
-    tailShareFallback(text);
+    shareTextNow(text);
   }
 
   (function () {
@@ -1310,9 +1349,17 @@ p{margin:0}
   })();
 
   (function tailWiring() {
-    var make = $("tailMake"), copy = $("tailCopy"), open = $("tailOpen"), formBtn = $("admForm"), pplSave = $("tailPplSave");
+    var make = $("tailMake"), copy = $("tailCopy"), open = $("tailOpen"), formBtn = $("admForm"), pplSave = $("tailPplSave"), shareNow = $("tailShareNow");
     if (make) make.addEventListener("click", function () { makeTail(); });
     if (pplSave) pplSave.addEventListener("click", function () { saveTailEdit(); });
+    /* 관리자 화면의 "채팅방으로 보내기" — 폰 공유창으로 꼬리물기를 넘긴다 */
+    if (shareNow) shareNow.addEventListener("click", function () {
+      if (!ADMIN) return;
+      var ta = $("tailText");
+      var text = ta && ta.value ? ta.value : lastTailText;
+      if (!String(text || "").trim()) { tailMsgShow("먼저 「이번 달 꼬리물기 만들기」를 눌러 주세요.", true); return; }
+      shareTextNow(String(text));
+    });
     if (copy) copy.addEventListener("click", function () {
       if (!ADMIN) return;
       var ta = $("tailText");
@@ -1330,11 +1377,13 @@ p{margin:0}
     });
     if (formBtn) formBtn.addEventListener("click", function () {
       if (!ADMIN) return;
-      adminApp.hidden = true;
-      publicApp.hidden = false;
-      try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
-      window.scrollTo(0, 0);
-      toast("관리자로 신청서 화면을 봅니다.");
+      /* 관리자 화면 아래에 신청서 화면이 그대로 있다 — 그 자리로 내려간다 */
+      try { (($("applyForm") || publicApp).scrollIntoView({ behavior: "smooth", block: "start" })); } catch (e) {}
+      toast("아래에 신청서 화면이 그대로 있습니다.");
+    });
+    var toPanel = $("admToPanel");
+    if (toPanel) toPanel.addEventListener("click", function () {
+      try { adminApp.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
     });
   })();
 
@@ -1376,11 +1425,19 @@ p{margin:0}
     var box = $("mineBox");
     if (!box) return;
     var mine = mineThisMonth();
-    box.hidden = !mine;
-    if (!mine) return;
-    var p = mine.payload || {};
+    /* 접수 완료 화면(form 이 접힌 때)에서는 그 화면의 수정·취소를 쓴다.
+       신청서 단계에서는 기록이 없어도 이 줄을 늘 보여 준다(2026-12-13 지시). */
+    var onDone = !!(form && form.hidden);
+    box.hidden = onDone;
+    if (onDone) return;
+    if ($("mineTitle")) {
+      $("mineTitle").textContent = mine ? "이번 달 신청이 이 기기에 남아 있습니다" : "내 신청 수정 · 취소";
+    }
     if ($("mineWho")) {
-      $("mineWho").textContent = (p.name ? p.name + " 님 — " : "") + "이 기기에서만 보이는 내 신청입니다.";
+      var p = (mine && mine.payload) || {};
+      $("mineWho").textContent = mine
+        ? ((p.name ? p.name + " 님 — " : "") + "이 기기에서만 보이는 내 신청입니다.")
+        : "이 기기에 이번 달 신청 기록이 있으면 이름이 뜨고 바로 고치거나 취소할 수 있습니다. 없다면 신청했던 기기·브라우저에서 열어 주세요.";
     }
   }
   function setEditMode(on) {
@@ -1415,9 +1472,13 @@ p{margin:0}
   }
   function startEdit() {
     var mine = mineThisMonth();
-    if (!mine) { toast("이번 달 신청 기록이 이 기기에 없습니다.", true); return; }
+    if (!mine) {
+      toast("이 기기에 이번 달 신청 기록이 없습니다. 신청했던 기기·브라우저에서 열어 주세요.", true);
+      try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      return;
+    }
     setEditMode(true);
-    $("doneBox").hidden = true;
+    if ($("doneBox")) $("doneBox").hidden = true;
     form.hidden = false;
     $("mineBox").hidden = true;
     fillFormFrom(mine.payload || {});
@@ -1433,7 +1494,11 @@ p{margin:0}
   }
   function cancelMine() {
     var mine = mineThisMonth();
-    if (!mine) { toast("이번 달 신청 기록이 이 기기에 없습니다.", true); return; }
+    if (!mine) {
+      toast("이 기기에 이번 달 신청 기록이 없습니다. 신청했던 기기·브라우저에서 취소할 수 있습니다.", true);
+      try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      return;
+    }
     var who = (mine.payload && mine.payload.name) ? mine.payload.name + " 님의 " : "";
     if (!window.confirm(who + "이번 달 신청을 취소할까요?\n취소하면 이번 달 명단에서도 빠지고, 다시 신청해야 합니다.")) return;
 
@@ -1461,6 +1526,7 @@ p{margin:0}
             : "이번 달 신청을 취소했습니다. 다시 신청하시면 명단에 새로 올라갑니다.";
         }
         toast(gone ? "이미 취소된 신청입니다. 다시 신청하실 수 있습니다." : "신청을 취소했습니다. 다시 신청하실 수 있습니다.");
+        loadCounts();
         try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
       })
       .catch(function (err) {
@@ -1507,16 +1573,29 @@ p{margin:0}
   wireCopy("copyAcct");
   wireCopy("copyPay");
 
-  /* ---------------- 이번 달 신청 현황 (관리자만) ----------------
-     2026-12-13 지시: 이 수치는 대표님에게만 보이게. 신청서 화면에서는 그리지 않고,
-     관리자 열쇠를 통과한 관리자 응답(counts)으로만 채운다. */
+  /* ---------------- 이번 달 신청 현황 (익명 집계) ----------------
+     2026-12-13 지시: 이 4칸 수치는 신청서 화면에서 누구나 보던 대로 다시 둔다.
+     관리자 화면 맨 위의 같은 4칸도 같은 값으로 채운다. */
   function renderCounts(c) {
     if (!c) return;
     var put = function (id, v) { var el = $(id); if (el) el.textContent = (v == null ? 0 : v); };
+    put("liveTotal", c.total || 0);
+    put("liveContinue", c.continue || 0);
+    put("liveNew", c.newRetry || 0);
+    put("liveTeatime", c.teatimeYes || 0);
     put("admLiveTotal", c.total || 0);
     put("admLiveContinue", c.continue || 0);
     put("admLiveNew", c.newRetry || 0);
     put("admLiveTeatime", c.teatimeYes || 0);
+  }
+  function loadCounts() {
+    fetch(API, { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.ok !== true || !d.counts) return;
+        renderCounts(d.counts);
+      })
+      .catch(function () {});
   }
 
   function esc(s) {
@@ -1541,8 +1620,12 @@ p{margin:0}
 
   function adminOn(key) {
     ADMIN = true; ADMIN_KEY = key || "";
-    publicApp.hidden = true;
+    /* 관리자 화면을 맨 위에, 신청서 화면은 일반 방문자와 똑같이 아래에 그대로 둔다
+       (2026-12-13 지시 — 폰·PWA에서도 신청서가 사라지지 않게) */
+    document.body.classList.add("is-admin");
+    publicApp.hidden = false;
     adminApp.hidden = false;
+    if ($("adminJump")) $("adminJump").hidden = false;
     try {
       var u = new URL(window.location.href);
       if (ADMIN_KEY === "zlbu") u.searchParams.set("admin", "zlbu");
@@ -1551,14 +1634,18 @@ p{margin:0}
     } catch (e) {}
     window.scrollTo(0, 0);
     loadAdmin();
+    showMine();
+    loadCounts();
   }
 
   function adminOff() {
     ADMIN = false; ADMIN_KEY = "";
     setAdminKey("");
+    document.body.classList.remove("is-admin");
     adminApp.hidden = true;
     publicApp.hidden = false;
     tailPeople = null;
+    if ($("adminJump")) $("adminJump").hidden = true;
     if ($("tailText")) $("tailText").value = "";
     if ($("tailMsg")) $("tailMsg").textContent = "";
     if ($("tailFromDone")) $("tailFromDone").hidden = true;
@@ -1961,12 +2048,12 @@ p{margin:0}
       navigator.clipboard.writeText(text).then(function () {}, function () {});
     }
     renderTailSrc();
-    tailMsgShow(ok ? "문구를 만들어 복사했습니다. 오픈채팅방에 붙여넣고 전송만 하세요." : "문구를 만들었습니다. 복사가 막혔으니 글자를 길게 눌러 복사하세요.", !ok);
-    toast(ok ? "꼬리물기를 복사했습니다. 붙여넣고 전송만 하세요." : "문구를 만들었습니다. 길게 눌러 복사하세요.", !ok);
-    var w = null;
-    try { w = window.open(CHAT_URL, "_blank"); } catch (e) { w = null; }
-    if (w) { try { w.opener = null; } catch (e) {} }
-    else tailMsgShow("오픈채팅 새 창이 막혔습니다. 「오픈채팅 열기」를 누르면 열립니다.", true);
+    /* 2026-12-13 지시 — 꼬리물기는 오픈채팅방을 바로 여는 대신 공유창으로 보낼 채팅방을 고르게 한다.
+       만들 때는 문구만 만들어 두고, 보내기는 「채팅방으로 보내기(공유창)」과 「오픈채팅 열기」로 나눈다. */
+    tailMsgShow(ok
+      ? "문구를 만들었습니다. 「채팅방으로 보내기(공유창)」를 누르면 보낼 채팅방을 고를 수 있습니다."
+      : "문구를 만들었습니다. 복사가 막혔으니 「채팅방으로 보내기」나 글자 길게 눌러 복사로 보내세요.", !ok);
+    toast(ok ? "꼬리물기를 만들었습니다. 아래 「채팅방으로 보내기」를 누르세요." : "문구를 만들었습니다. 아래 「채팅방으로 보내기」를 누르세요.", !ok);
   }
 
   function wonExact(n) {
@@ -2233,9 +2320,10 @@ p{margin:0}
   if (adminBtn) {
     adminBtn.addEventListener("click", function () {
       if (ADMIN) {
-        /* 관리자면: 신청서 화면을 보다가 누르면 관리자 화면으로 돌아간다 */
+        /* 관리자면: 맨 위 관리자 화면으로 올라가 안내한다(해제는 관리자 화면의 「관리자 해제」) */
         if (adminApp && adminApp.hidden) { adminOn(ADMIN_KEY); return; }
-        adminOff();
+        try { adminApp.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+        toast("관리자 화면입니다. 해제는 위 「관리자 해제」를 누르세요.");
         return;
       }
       var open = adminBox.hidden;
@@ -2271,7 +2359,8 @@ p{margin:0}
 
   /* 처음 상태 */
   renderConditional();
-  showMine();   /* 이 기기에 이번 달 내 신청이 남아 있으면 수정·취소 안내 */
+  loadCounts();   /* 이번 달 신청 현황 4칸 — 신청서 화면에도 보인다 */
+  showMine();   /* 신청서 단계에서도 내 신청 수정·취소 줄을 보여 준다 */
 
   /* 주소에 ?admin=zlbu 가 있거나 저장된 열쇠가 있으면 관리자로 연다.
      열쇠가 틀리면 loadAdmin 이 관리자 모드를 스스로 닫는다. */
