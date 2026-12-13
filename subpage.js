@@ -14,6 +14,35 @@
 
   var SHARE_PARAMS = ["caseNo", "case", "court", "itemNo", "addr", "address", "area"];
 
+  /* 홈(허브)에서 탭을 열어 둔 채 공유하면 그 탭 주소(#auction·#challenge 등)와
+     그 탭에 맞는 제목·안내가 나가게 한다. 홈 화면 그대로면 허브 소개 문구. */
+  var TAB_SHARE = {
+    auction: {
+      title: "추천경매 — 즐부",
+      text: "금액대별로 고른 전국 아파트 경매 물건을 타경번호·감정가·최저가·매각기일까지 한 화면에."
+    },
+    analyze: {
+      title: "타경번호·공매 물건분석 — 즐부",
+      text: "주소·권리·감정가·국토부 실거래·주변 시세·등기까지 한 장으로 정리해 그대로 보낼 수 있습니다."
+    },
+    videos: {
+      title: "유튜브 무료강의 — 즐부",
+      text: "즐부공감 채널에 공개된 실전 강의를 한 곳에 모았습니다. 전부 무료입니다."
+    },
+    deed: {
+      title: "셀프등기 안내 — 즐부",
+      text: "경매·공매·일반매매 유형별 준비서류와 비용, 순서를 한눈에."
+    },
+    lecture: {
+      title: "책·강의·도구 — 즐부",
+      text: "계산기·물건분석·셀프등기 안내는 무료, 책·양식·도구 세트는 이 화면에서 바로 살 수 있습니다."
+    },
+    challenge: {
+      title: "물건검색 챌린지 — 즐부",
+      text: "매달 1일 시작, 말일 마감. 20일까지 물건 15건과 검산도표(12회 이상 완주자는 30일까지). 신청서는 여기서 한 번에."
+    }
+  };
+
   function track(name, params) {
     try {
       if (typeof window.gtag === "function") window.gtag("event", name, params || {});
@@ -89,12 +118,13 @@
     return Promise.resolve(legacyCopy(text));
   }
 
-  /* 이 페이지 주소 — 물건을 함께 보낼 때만 그 값도 붙이고, 홈의 탭(#analyze 등)은 그대로 실어 보낸다 */
+  /* 이 페이지 주소 — 지금 보고 있는 페이지 그대로 보낸다.
+     홈에서 탭을 열어 둔 경우(#challenge·#auction 등)도 그 탭까지 붙여야
+     받는 사람이 같은 화면을 연다. 물건분석에서 넘어온 물건번호·법원·주소는
+     함께 실어 보내고, 이름·소득 같은 입력값은 주소에 담기지 않는다. */
   function shareUrl() {
     var path = window.location.pathname.replace(/index\.html$/, "");
     var url = window.location.origin + path;
-    /* 홈은 탭 해시까지 붙이지 않고 도구함 첫 화면 주소 그대로 공유한다 */
-    if (/^\/zlbu\/?$/.test(path)) return window.location.origin + "/zlbu/";
     var q = [];
     try {
       var s = new URLSearchParams(window.location.search);
@@ -115,6 +145,22 @@
   var baseTitle = btn.getAttribute("data-share-title") || document.title;
   /* 홈처럼 안내멘트를 따로 둔 페이지는 data-share-text 를 싣고, 없으면 페이지 제목을 쓴다 */
   var shareText = btn.getAttribute("data-share-text") || baseTitle;
+
+  /* 홈에서 탭을 열어 둔 채면 그 탭 제목·안내로 바꾼다 (제목은 버튼 클릭 때마다 다시 읽는다) */
+  var HUB_PATH = /^\/zlbu\/?$/.test(window.location.pathname.replace(/index\.html$/, ""));
+  function tabKey() {
+    if (!HUB_PATH) return "";
+    var h = String(window.location.hash || "").replace(/^#/, "");
+    return TAB_SHARE[h] ? h : "";
+  }
+  function currentTitle() {
+    var k = tabKey();
+    return k ? TAB_SHARE[k].title : baseTitle;
+  }
+  function currentText() {
+    var k = tabKey();
+    return k ? TAB_SHARE[k].text : shareText;
+  }
   var timer = 0;
 
   function flashCopied() {
@@ -148,8 +194,8 @@
   btn.addEventListener("click", function () {
     if (navigator.share) {
       var data = {
-        title: baseTitle,
-        text: shareText,
+        title: currentTitle(),
+        text: currentText(),
         url: shareUrl()
       };
       navigator.share(data).then(
