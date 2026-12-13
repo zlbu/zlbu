@@ -111,8 +111,9 @@ p{margin:0}
 .step__t i{font-style:normal;font-size:10.5px;color:var(--muted-2);font-weight:600;margin-top:1px}
 .step__go{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--gold-light);border:1px solid rgba(217,178,106,.4);border-radius:999px;padding:5px 9px;white-space:nowrap}
 
-/* 이번 달 신청 현황 */
+/* 이번 달 신청 현황 — 관리자 화면에서만 보인다 */
 .live{display:flex;gap:6px;margin-top:10px}
+.live--adm{margin:0 0 9px}
 .live__box{flex:1 1 0;min-width:0;border:1px solid var(--line-soft);background:rgba(255,255,255,.022);border-radius:11px;padding:6px 4px;text-align:center}
 .live__box b{display:block;font-size:14.5px;font-weight:900;color:var(--gold-light);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .live__box span{display:block;font-size:10px;color:var(--muted-2);font-weight:700}
@@ -606,14 +607,6 @@ p{margin:0}
         <p class="formnote">입금을 마친 뒤 보내면 바로 접수됩니다. 계좌는 위 「계좌 복사」로 한 번에 복사됩니다.<br>완주는 매달 <b>20일까지 물건검색 15건 + 검산도표</b>입니다(12회 이상 완주자는 30일까지, 하루 최대 2건).</p>
       </form>
 
-      <!-- 이번 달 신청 현황 — 폼을 다 채운 뒤에 보이는 자리(참고용, 익명 집계) -->
-      <div class="live" id="liveBox" aria-live="polite">
-        <div class="live__box"><b id="liveTotal">–</b><span>이번 달 신청</span></div>
-        <div class="live__box"><b id="liveContinue">–</b><span>지속</span></div>
-        <div class="live__box"><b id="liveNew">–</b><span>신규·재도전</span></div>
-        <div class="live__box"><b id="liveTeatime">–</b><span>티타임 참석</span></div>
-      </div>
-
       <!-- ---------- 접수 완료 ---------- -->
       <section class="done" id="doneBox" hidden aria-live="polite">
         <div class="done__top">
@@ -721,6 +714,12 @@ p{margin:0}
             <button class="adm__off" id="admForm" type="button">신청서 화면</button>
             <button class="adm__off" id="admOff" type="button">관리자 해제</button>
           </span>
+        </div>
+        <div class="live live--adm" id="admLive" aria-label="이번 달 신청 현황 (관리자만)">
+          <div class="live__box"><b id="admLiveTotal">–</b><span>이번 달 신청</span></div>
+          <div class="live__box"><b id="admLiveContinue">–</b><span>지속</span></div>
+          <div class="live__box"><b id="admLiveNew">–</b><span>신규·재도전</span></div>
+          <div class="live__box"><b id="admLiveTeatime">–</b><span>티타임 참석</span></div>
         </div>
         <div class="adm__stats" id="admStats">
           <div class="adm__stat"><b id="sTotal">0</b><span>신청</span></div>
@@ -1155,7 +1154,6 @@ p{margin:0}
       showMine();
       showDone(formPayload, done, wasEdit ? "신청 내용을 수정했습니다" : "");
       track(wasEdit ? "challenge_edit" : "challenge_submit", { kind: formPayload.kind });
-      loadCounts();
     }).catch(function (err) {
       if (err && err.status === 404 && editing) {
         /* 서버에서 이 신청이 이미 지워졌다(관리자 삭제·다른 기기에서 취소 등) — 기억을 지우고 새 신청으로 */
@@ -1456,7 +1454,6 @@ p{margin:0}
         $("mineBox").hidden = true;
         form.hidden = false;
         resetForm();
-        loadCounts();
         if (msgEl) {
           msgEl.classList.add("is-ok");
           msgEl.textContent = gone
@@ -1510,18 +1507,16 @@ p{margin:0}
   wireCopy("copyAcct");
   wireCopy("copyPay");
 
-  /* ---------------- 이번 달 신청 현황 (익명 집계) ---------------- */
-  function loadCounts() {
-    fetch(API, { headers: { Accept: "application/json" } })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || d.ok !== true || !d.counts) return;
-        $("liveTotal").textContent = d.counts.total || 0;
-        $("liveContinue").textContent = d.counts.continue || 0;
-        $("liveNew").textContent = d.counts.newRetry || 0;
-        $("liveTeatime").textContent = d.counts.teatimeYes || 0;
-      })
-      .catch(function () {});
+  /* ---------------- 이번 달 신청 현황 (관리자만) ----------------
+     2026-12-13 지시: 이 수치는 대표님에게만 보이게. 신청서 화면에서는 그리지 않고,
+     관리자 열쇠를 통과한 관리자 응답(counts)으로만 채운다. */
+  function renderCounts(c) {
+    if (!c) return;
+    var put = function (id, v) { var el = $(id); if (el) el.textContent = (v == null ? 0 : v); };
+    put("admLiveTotal", c.total || 0);
+    put("admLiveContinue", c.continue || 0);
+    put("admLiveNew", c.newRetry || 0);
+    put("admLiveTeatime", c.teatimeYes || 0);
   }
 
   function esc(s) {
@@ -1601,6 +1596,7 @@ p{margin:0}
         adSums = r.d.sums || null;
         adLedger = r.d.ledger || null;
         adPeople = r.d.people || [];
+        renderCounts(r.d.counts);
         setAdminKey(ADMIN_KEY);
         fillMonths(r.d.months || [], admCur);
         renderList();
@@ -2275,7 +2271,6 @@ p{margin:0}
 
   /* 처음 상태 */
   renderConditional();
-  loadCounts();
   showMine();   /* 이 기기에 이번 달 내 신청이 남아 있으면 수정·취소 안내 */
 
   /* 주소에 ?admin=zlbu 가 있거나 저장된 열쇠가 있으면 관리자로 연다.
