@@ -768,6 +768,37 @@
     });
   }
 
+  /* 법원 이름("광주지방법원 순천지원")을 선택칸 값("광주지법 순천지원")으로 맞춥니다 */
+  function courtOptionFor(name) {
+    if (!courtSel || !name) return "";
+    var want = String(name).replace(/\s+/g, "").replace(/지방법원/g, "지법");
+    var found = "";
+    Array.prototype.forEach.call(courtSel.options, function (o) {
+      if (!o.value) return;
+      var v = String(o.value).replace(/\s+/g, "").replace(/지방법원/g, "지법");
+      if (v === want) found = o.value;
+      else if (!found && (v.slice(-want.length) === want || want.slice(-v.length) === v)) found = o.value;
+    });
+    return found;
+  }
+
+  /* 전국 자동(court=auto) 조회로 사건의 법원을 찾았으면 그 법원을 선택칸에 채웁니다.
+     채우지 않으면 결과 카드 아래에 "법원을 고르면 자동 조회됩니다" 안내가 남아
+     방금 찾은 결과와 어긋납니다. */
+  function selectCourtName(name) {
+    if (!courtSel || !name || courtSel.value) return false;
+    var found = courtOptionFor(name);
+    if (!found) {
+      found = String(name);
+      var opt = document.createElement("option");
+      opt.value = found;
+      opt.textContent = found;
+      courtSel.appendChild(opt);
+    }
+    courtSel.value = found;
+    return true;
+  }
+
   /* ------------------------------------------------------------
      렌더
      ------------------------------------------------------------ */
@@ -802,7 +833,8 @@
     }
 
     var court = courtSel ? courtSel.value : "";
-    if (!court) {
+    /* 전국 자동 조회로 이미 찾은 결과가 있으면 이 안내를 띄우지 않습니다 */
+    if (!court && !(r && (r.source === "api" || String(r.court || "").trim()))) {
       return '<div class="an-notice"><b>법원을 고르면 자동 조회됩니다</b>' +
         "<p>사건번호만으로는 관할 법원을 특정할 수 없어 대법원 경매정보를 조회하지 않았습니다. 위 법원 선택에서 관할 법원을 고르면 실거래·주변시세까지 채워집니다.</p>" +
         noticeLinks(meta) + "</div>";
@@ -1502,6 +1534,8 @@
       }
       var merged = item && !crossCourt ? buildReport(item) : emptyReport(p, court);
       if (apiItem) mergeApi(merged, apiItem);
+      /* 자동 조회로 찾은 법원을 선택칸에도 채운다 — 안내와 결과가 어긋나지 않게 */
+      if (apiItem && merged.court) selectCourtName(merged.court);
       /* 건물명이 없는 토지 물건은 이름이 비어도 주소를 받아 왔으면 카드로 보여 줍니다 */
       var gotApi = merged.source === "api";
       paint(merged, p, {
