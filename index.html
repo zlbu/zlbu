@@ -63,7 +63,7 @@
 <meta name="twitter:description" content="수익률계산, 대출상담사, 인테리어 자동 연결, 물건 추천·물건분석 자동화 툴입니다. 편하게 쓰세요. 홈 화면에 설치하기 누르시면 됩니다.">
 <meta name="twitter:image" content="https://zlbu.github.io/zlbu/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.github.io/zlbu/">
-<link rel="stylesheet" href="styles.css?v=294">
+<link rel="stylesheet" href="styles.css?v=295">
 <link rel="stylesheet" href="deed.css?v=233">
 </head>
 <body>
@@ -295,7 +295,7 @@
           <!-- 챌린지 · 물건분석 · 검산도표 · 1:1 상담 — 2열 한 세트 (2026-12-12 사용자 지시) -->
           <div class="hero__group">
           <div class="hero__quad" role="group" aria-label="챌린지 신청 · 물건분석 · 최종 검산도표 · 1:1 상담 신청">
-            <a class="hero__quadCard hero__quadCard--axis" href="challenge.html" data-stat="link-challenge-form">
+            <a class="hero__quadCard" href="challenge.html" data-stat="link-challenge-form">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-search"/></svg></span>
               <b>챌린지 신청</b>
               <small>매일 1건 · 매달 1일 시작</small>
@@ -319,10 +319,11 @@
           </div>
           </div>
 
-          <a data-stat="books-direct" href="books.html" style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.07);text-decoration:none">
-            <span style="flex:1 1 auto;min-width:0;line-height:1.35">
-              <b style="display:block;font-size:13.5px;font-weight:800;color:#f3dda6">즐부 책 PDF 직접 구매</b>
-              <small style="display:block;font-size:11.5px;font-weight:600;color:#9aa9bf">경매근육 7,000원 · 임대근육 7,000원 · 서울 서울 서울 7,000원 · 세트 11,000원(도구 3종 포함) · 계약서 10종 3,000원 · 도구 3종 5,000원 · 셀프등기 3종 10,000원 · 실행팩 19,000원 — 교보 정가보다 싸게, 카드로 결제하면 바로 내려받기</small>
+          <!-- 「책 PDF 직접 구매」— 모바일 첫 화면(390×844) 안에 들어오도록 한 줄 요약만 두고, 상세 가격표는 books.html 로 (2026-12-13 대표님 지시) -->
+          <a data-stat="books-direct" href="books.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 12px;border-radius:13px;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.07);text-decoration:none">
+            <span style="flex:1 1 auto;min-width:0;line-height:1.32">
+              <b style="display:block;font-size:13px;font-weight:800;color:#f3dda6">즐부 책 PDF 직접 구매</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#9aa9bf">경매근육·임대근육·서울 서울 서울 각 7,000원<br>세트 11,000원 · 실행팩 19,000원 · 바로 다운로드</small>
             </span>
             <svg width="16" height="16" style="flex:0 0 16px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
@@ -1674,16 +1675,28 @@
   @media (prefers-reduced-motion:reduce){.cs,.cs-ov{animation:none}}
 
   /* 홈 — 도구 그룹(추천경매 / 실전 계산·안내 / 연결·상담 / 챌린지·분석·상담) 구분 */
-  .hero__group + .hero__group{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+  .hero__group + .hero__group{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)}
   .hero__group .hero__tools,.hero__group .hero__link2,.hero__group .hero__quad{margin-top:0}
   .hero__tool--wide{width:100%;grid-template-columns:26px 1fr;column-gap:11px;padding:13px 14px}
   .hero__tool--wide b{font-size:13.5px}
   .hero__tool--wide span{font-size:11px}
 
-  /* 홈 — 세트 버튼 크기 통일(가로 171 × 세로 62), 세로 여백·줄수 최소 */
+  /* 홈 — 첫 화면 압축(2026-12-13 대표님 지시): 히어로 위 여백·부제 줄수만 조금 줄여
+     390×844 첫 화면에 「책 PDF 직접 구매」 버튼까지 들어오게 한다. */
+  @media (max-width:899px){
+    .hero--tools{padding-top:16px;padding-bottom:18px}
+    .hero--tools .eyebrow{margin-bottom:6px}
+    .hero--tools .hero__desc{margin-bottom:10px;max-width:none}
+  }
+  /* 360~380px 폰에서도 「책 PDF 직접 구매」가 첫 화면에 남도록 — 대출·인테리어 두 버튼은 좌우 한 줄로 */
+  @media (max-width:899px) and (min-width:340px){
+    .hero__group .hero__link2{grid-template-columns:1fr 1fr}
+  }
+
+  /* 홈 — 세트 버튼 크기 통일(가로 171 × 세로 56), 세로 여백·줄수 최소 */
   .hero__group .hero__tools,.hero__group .hero__link2,.hero__group .hero__quad{grid-auto-rows:1fr;gap:8px}
   .hero__group .hero__tool,.hero__group .hero__link2Btn,.hero__group .hero__quadCard{
-    display:grid;height:62px;min-height:62px;padding:8px 11px;border-radius:12px;overflow:hidden;
+    display:grid;height:56px;min-height:56px;padding:7px 11px;border-radius:12px;overflow:hidden;
     grid-template-columns:22px minmax(0,1fr);column-gap:9px;row-gap:1px;
     align-items:center;align-content:center;
   }
@@ -1703,7 +1716,7 @@
   .hero__group .hero__quadCard b{grid-area:t;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero__group .hero__quadCard small{grid-area:s;font-size:9.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero__group .hero__quadBadge{margin-left:4px;padding:0 5px;font-size:9px;line-height:13px;height:13px;vertical-align:1px}
-  .hero__tool--wide{grid-template-columns:22px minmax(0,1fr)!important;height:62px;min-height:62px}
+  .hero__tool--wide{grid-template-columns:22px minmax(0,1fr)!important;height:56px;min-height:56px}
   .hero__tool--wide b{font-size:12.5px}
   .hero__tool--wide span{font-size:10px}
   /* 홈 — 챌린지 신청 · 물건분석 · 최종 검산도표 · 1:1 상담 (2열 한 세트) */
@@ -1720,21 +1733,9 @@
   @media (max-width:339px){.hero__quad{grid-template-columns:1fr}}
   @media (min-width:900px){.hero__quad{max-width:720px}}
 
-  /* 홈 — 메인 축(추천경매·챌린지 신청)만 진한 금색 + 은은한 금색 빛 테두리, 나머지는 차분한 다크 (2026-12-12 사용자 지시) */
-  .hero__group .hero__quadCard.hero__quadCard--axis{
-    border-color:rgba(243,221,166,.82);
-    background:linear-gradient(135deg,rgba(233,198,124,.56) 0%,rgba(191,146,67,.56) 52%,rgba(126,95,42,.84) 86%,rgba(52,40,20,.96) 100%);
-    box-shadow:inset 0 1px 0 rgba(255,246,218,.34),0 0 0 1px rgba(243,221,166,.30),0 0 24px -4px rgba(217,178,95,.68),0 12px 26px -18px rgba(217,178,95,.95);
-  }
-  .hero__group .hero__quadCard.hero__quadCard--axis:hover{
-    border-color:rgba(250,235,196,.95);
-    background:linear-gradient(135deg,rgba(240,208,140,.68) 0%,rgba(198,152,70,.58) 42%,rgba(120,90,40,.80) 76%,rgba(46,35,20,.94) 100%);
-    box-shadow:inset 0 1px 0 rgba(255,248,224,.42),0 0 0 1px rgba(250,235,196,.40),0 0 28px -3px rgba(217,178,95,.78),0 14px 28px -18px rgba(217,178,95,1);
-  }
-  .hero__group .hero__quadCard--axis .hero__quadIco{border-color:rgba(250,235,196,.55);background:rgba(255,242,208,.22)}
-  .hero__group .hero__quadCard--axis .hero__quadIco svg{color:#fff2cf}
-  .hero__group .hero__quadCard--axis b{color:#fff8e8}
-  .hero__group .hero__quadCard--axis small{color:#f4e6c6}
+  /* 홈 — 금색 강조는 「추천경매」 하나만 남긴다(2026-12-13 대표님 지시).
+     「챌린지 신청」은 다른 세트 버튼(물건분석·검산도표·1:1 상담)과 똑같은 차분한 다크로 맞췄고,
+     예전의 금색 「메인 축(--axis)」 규칙은 지웠다. */
   /* 홈 「챌린지 관리자」 버튼 — 2026-12-13 대표님 지시로 가려 둠(아직 필요 없다).
      어떤 경우에도 그리지 않게 display:none 을 못 박아 둔다. 다시 켤 때 이 두 줄을 지우고
      index.html 의 HOME_BTN 을 true 로, 위 hero 안의 주석 처리된 버튼 마크업을 풀면 된다. */
