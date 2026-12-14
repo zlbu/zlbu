@@ -26,6 +26,26 @@
   var state = { user: null, busy: false, syncing: false, listeners: [] };
   var pushTimer = null;
   var lastPushAt = 0;
+  var DEBUG = false;
+
+  /* 로그인 왕복 점검용 — 주소에 ?authdebug=1 로 들어오면 결과를 화면 아래에 남긴다 */
+  function debug(text) {
+    var on = false;
+    try {
+      on = DEBUG || sessionStorage.getItem("zlbu_auth_debug") === "1";
+    } catch (e) {
+      on = DEBUG;
+    }
+    if (!on) return;
+    var el = document.getElementById("zlbuAuthDebug");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "zlbuAuthDebug";
+      el.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:8px 10px;border-radius:10px;background:#1b2b46;color:#ffe9b0;font:11px/1.5 monospace;white-space:pre-wrap;border:1px solid #d9b25f66";
+      document.body.appendChild(el);
+    }
+    el.textContent = (el.textContent ? el.textContent + "\n" : "") + text;
+  }
 
   /* ---------- 작은 도구 ---------- */
 
@@ -320,6 +340,7 @@
     var back = location.pathname + location.search;
     try {
       sessionStorage.setItem("zlbu_auth_back", back);
+      if (DEBUG) sessionStorage.setItem("zlbu_auth_debug", "1");
     } catch (e) {}
     location.href = API + "/api/auth/" + provider;
   }
@@ -565,6 +586,7 @@
     }
     var login = (/[?&]login=([a-z]+)/.exec(search) || [])[1] || "";
     var reason = (/[?&]reason=([a-z_]+)/.exec(search) || [])[1] || "";
+    debug("[return] login=" + (login || "-") + " reason=" + (reason || "-") + " tok=" + (tok ? "yes" : "no"));
 
     if (tok) {
       write(TOKEN_KEY, tok);
@@ -591,6 +613,7 @@
     }
     if (tok || login === "ok") {
       return refreshMe().then(function (u) {
+        debug("[me] " + (u ? "ok " + (u.name || "") : "fail (" + (token() ? "토큰 있음" : "토큰 없음") + ")"));
         if (u) {
           toast((u.name || "회원") + "님, 로그인했습니다. 찜·메모가 이 계정에 이어집니다.");
           return pullSaved();
@@ -701,6 +724,9 @@
 
   function start() {
     ensureStyle();
+    try {
+      DEBUG = /[?&]authdebug=1/.test(location.search);
+    } catch (e) {}
     state.user = storedUser();
     render();
     watchSavedWrites();
