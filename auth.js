@@ -151,7 +151,7 @@
     ".authBtn img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#16253f}",
     ".authBtn__dot{width:6px;height:6px;border-radius:50%;background:#4ecb8b;box-shadow:0 0 0 2px rgba(78,203,139,.22)}",
     ".authBtn.is-busy{opacity:.6;pointer-events:none}",
-    ".authFloat{position:fixed;top:10px;right:10px;z-index:60;box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}",
+    ".authFloat{position:fixed;top:64px;right:10px;z-index:60;box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}",
     ".authSheet{position:fixed;inset:0;z-index:900;display:none;align-items:flex-end;justify-content:center;",
     "background:rgba(4,8,15,.66);backdrop-filter:blur(3px);padding:0}",
     ".authSheet.is-on{display:flex}",
@@ -212,7 +212,7 @@
   function headerHost() {
     return (
       document.querySelector(".topbar__acts") ||
-      document.querySelector(".topbar") ||
+      document.querySelector(".top__acts") ||
       null
     );
   }
@@ -230,7 +230,7 @@
         if (state.user) openSheet();
         else openSheet();
       });
-      if (host && host.classList && host.classList.contains("topbar__acts")) {
+      if (host && host.classList && (host.classList.contains("topbar__acts") || host.classList.contains("top__acts"))) {
         host.insertBefore(btn, host.firstChild);
       } else if (host) {
         host.appendChild(btn);
