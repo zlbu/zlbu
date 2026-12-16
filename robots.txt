@@ -1,2 +1,27 @@
+# 즐부 허브 — 공개 페이지입니다. 검색과 AI 크롤러 모두 허용합니다.
 User-agent: *
 Allow: /
+
+# AI 검색·답변 크롤러 (명시 허용)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+Sitemap: https://zlbu.github.io/zlbu/sitemap.xml
