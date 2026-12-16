@@ -611,13 +611,14 @@ body.is-locked .toast.is-on{transform:translate(-50%,0)}
       badge: "실전 도구", badgeType: "on" },
 
     /* 2026-12-11 교보 eBook 등록완료(판매중) — 서울 25개 자치구를 걸으며 쓴 도보 답사기.
-       교보 POD 종이책(1400001338024)은 아직 신청완료 대기라 종이책 링크는 승인 뒤에 붙인다. */
+       2026-12-16 교보 POD 종이책(상품코드 1400001338024 · ISBN 979-11-999929-7-9) 승인(판매중) — 종이책 링크 추가. */
     { id: "seoul", cat: "travel", state: "on", price: 7000, listPrice: 12000, listSrc: "교보 eBook",
       title: "서울 서울 서울", sub: "골목의 이름, 집값, 하룻밤의 방 — 스물다섯 구를 걸으며 쓴 도시 안내",
       meta: ["229쪽", "25개 구", "성곽길·왕릉 특별장"], cover: "assets/book-seoul.jpg?v=1",
-      badge: "판매 중", badgeType: "on", storeLabel: "",   // 서점 링크 하나뿐이라 작은 라벨은 생략
+      badge: "판매 중", badgeType: "on", storeLabel: "",   // 링크 글자에 eBook·종이책이 다 들어 있어 작은 라벨은 생략
       stores: [
-        ["교보 eBook (12,000원)", "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013942406"]
+        ["교보 eBook (12,000원)", "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013942406"],
+        ["교보문고 (22,000원)", "https://product.kyobobook.co.kr/detail/S000222243060"]
       ] },
 
     { id: "am", cat: "essay", state: "on", price: 7000, listPrice: 10000, listSrc: "교보 eBook",
