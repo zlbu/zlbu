@@ -68,6 +68,36 @@
     var n = Number(s);
     return Number.isFinite(n) ? n : 0;
   }
+  /* 금액 입력을 만원 단위로 통일 — "128,999,900원"·"1억 2,900만"·원 단위 큰 숫자 모두 만원으로 환산 */
+  function priceManwon(v, refAp) {
+    var raw = String(v == null ? "" : v).trim();
+    if (!raw) return 0;
+    var s = raw.replace(/[\s,]/g, "");
+    if (/억|만/.test(s)) {
+      var total = 0;
+      var mEok = s.match(/([0-9]+(?:\.[0-9]+)?)억/);
+      if (mEok) {
+        total += Number(mEok[1]) * 10000;
+        s = s.slice(mEok.index + mEok[0].length);
+      }
+      var mMan = s.match(/([0-9]+(?:\.[0-9]+)?)만(?:원)?/);
+      if (mMan) {
+        total += Number(mMan[1]);
+        s = s.slice(mMan.index + mMan[0].length);
+      }
+      var tail = num(s);
+      if (tail > 0) {
+        if (mMan || /원/.test(s)) total += tail / 10000;
+        else total += tail;
+      }
+      return Number.isFinite(total) ? total : 0;
+    }
+    var n = num(s);
+    if (!n) return 0;
+    if (/원/.test(s)) return n / 10000;
+    if (n >= 10000000 || (refAp > 0 && n >= 1000000 && n / refAp > 20)) return n / 10000;
+    return n;
+  }
   function round1(n) { return Math.round(n * 10) / 10; }
   function manwonText(n) {
     var v = Math.round(Number(n));
@@ -188,7 +218,7 @@
      계산 — 엑셀 수식 그대로
      ------------------------------------------------------------ */
   function calc(r) {
-    var ap = num(r.appraisal), ex = num(r.expected), ac = num(r.actual);
+    var ap = priceManwon(r.appraisal), ex = priceManwon(r.expected, ap), ac = priceManwon(r.actual, ap);
     var hasAp = ap > 0, hasEx = ex > 0, hasAc = ac > 0;
     var statusRound = !!(r.extra && r.extra !== "없음");
     var result = "";
@@ -401,9 +431,10 @@
     if (!el) return;
     var c = calc(state.rounds[i]);
     var box = el.querySelector("[data-vals]");
+    var minBid = priceManwon(state.rounds[i].minBid, c.ap);
     var items = [
       { k: "감정가", v: c.ap != null ? manwonText(c.ap) : "—", cls: c.ap != null ? "" : "is-empty" },
-      { k: "최저가", v: num(state.rounds[i].minBid) > 0 ? manwonText(num(state.rounds[i].minBid)) : "—", cls: num(state.rounds[i].minBid) > 0 ? "" : "is-empty" },
+      { k: "최저가", v: minBid > 0 ? manwonText(minBid) : "—", cls: minBid > 0 ? "" : "is-empty" },
       { k: "실낙찰", v: c.ac != null ? manwonText(c.ac) : "—", cls: c.ac != null ? "" : "is-empty" },
       { k: "차이", v: c.diff != null ? signed(c.diff) : "—", cls: c.diff != null ? "is-diff" : "is-empty" },
       { k: "오차", v: c.err != null ? pctText(c.err) : "—", cls: c.err != null ? "is-err" : "is-empty" },
@@ -491,7 +522,7 @@
 
     var item = t.item || {};
     var meta = t.meta || {};
-    var actual = num(r.actual);
+    var actual = priceManwon(r.actual, priceManwon(r.appraisal));
     var future = item.saleDate && item.saleDate > todayISO();
     var lines = [];
 
@@ -600,8 +631,9 @@
   function amwonMsg(r) {
     var note = [];
     if (r.address) note.push("주소");
-    if (r.appraisal) note.push("감정가 " + manwonText(num(r.appraisal)));
-    if (r.minBid) note.push("최저가 " + manwonText(num(r.minBid)));
+    var ap = priceManwon(r.appraisal);
+    if (r.appraisal) note.push("감정가 " + manwonText(ap));
+    if (r.minBid) note.push("최저가 " + manwonText(priceManwon(r.minBid, ap)));
     if (r.extra) note.push("기타사항 " + r.extra);
     return (note.length ? note.join(" · ") + " 자동 입력" : "채울 값이 없습니다") +
       (r.court ? " · " + r.court : "");
@@ -644,7 +676,7 @@
     var after = r.saleDate || (r.track && r.track.item && r.track.item.saleDate) || "";
     var url = API + "/api/analyze?kind=track&caseNo=" + encodeURIComponent(cn.canonical) +
       "&court=" + (court ? encodeURIComponent(court) : "auto") + "&itemNo=" + (itemNoOf(r) || 1) +
-      "&after=" + encodeURIComponent(after) + "&price=" + encodeURIComponent(num(r.actual) || "");
+      "&after=" + encodeURIComponent(after) + "&price=" + encodeURIComponent(priceManwon(r.actual, priceManwon(r.appraisal)) || "");
 
     return fetchJson(url, 60000).then(function (json) {
       if (!json || json.ok === false) {
@@ -1115,7 +1147,7 @@
       syncInputs(i);
       updateSummary();
       cardMsg(i, (note.length ? note.join(" · ") + " 자동 입력" : "사건은 찾았지만 채울 값이 없습니다") +
-        (num(r.actual) > 0 ? "" : " · 실제 낙찰가는 개찰 뒤 직접 입력하세요"), note.length ? "is-ok" : "");
+        (priceManwon(r.actual, priceManwon(r.appraisal)) > 0 ? "" : " · 실제 낙찰가는 개찰 뒤 직접 입력하세요"), note.length ? "is-ok" : "");
       track("check_sheet_fill", { ok: true, filled: note.length });
       /* 채운 김에 물건 추적까지 */
       trackOne(i, { silent: true });
@@ -1403,7 +1435,7 @@
           row.i + 1 + "회차",
           caseNoText(row.r) || "—",
           c.ap != null ? manwonText(c.ap) : "—",
-          num(row.r.minBid) > 0 ? manwonText(num(row.r.minBid)) : "—",
+          priceManwon(row.r.minBid, c.ap) > 0 ? manwonText(priceManwon(row.r.minBid, c.ap)) : "—",
           c.ex != null ? manwonText(c.ex) : "—",
           c.ac != null ? manwonText(c.ac) : "—",
           c.diff != null ? signed(c.diff) : "—",
