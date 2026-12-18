@@ -147,7 +147,7 @@
   var shareText = btn.getAttribute("data-share-text") || baseTitle;
 
   /* 홈에서 탭을 열어 둔 채면 그 탭 제목·안내로 바꾼다 (제목은 버튼 클릭 때마다 다시 읽는다) */
-  var HUB_PATH = /^\/zlbu\/?$/.test(window.location.pathname.replace(/index\.html$/, ""));
+  var HUB_PATH = /^\/(?:zlbu\/?)?$/.test(window.location.pathname.replace(/index\.html$/, ""));
   function tabKey() {
     if (!HUB_PATH) return "";
     var h = String(window.location.hash || "").replace(/^#/, "");

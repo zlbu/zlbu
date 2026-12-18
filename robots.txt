@@ -24,4 +24,4 @@ Allow: /
 User-agent: Yeti
 Allow: /
 
-Sitemap: https://zlbu.github.io/zlbu/sitemap.xml
+Sitemap: https://zlbu.kr/sitemap.xml

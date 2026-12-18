@@ -1473,7 +1473,7 @@
     ctx.fillText("감정가·최저가: 대법원 경매정보 · 매매·전월세: 국토부 실거래(같은 단지·평형·층 기준, 동·호수 미공개) · 환산보증금은 월세×100 추정", P, y + 24);
     ctx.fillStyle = "#d9b25f";
     ctx.font = "900 15px " + FONT;
-    ctx.fillText("즐부 물건검색 챌린지 · zlbu.github.io/zlbu/check-sheet.html", P, y + 50);
+    ctx.fillText("즐부 물건검색 챌린지 · zlbu.kr/check-sheet.html", P, y + 50);
 
     return cv;
   }

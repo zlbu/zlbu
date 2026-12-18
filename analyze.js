@@ -26,7 +26,7 @@
 
   var DATA = window.ZLBU_AUCTIONS || { items: [] };
   var API_BASE = String(window.ZLBU_ANALYZE_API || "").replace(/\/+$/, "");
-  var SHARE_URL = "https://zlbu.github.io/zlbu/#analyze";
+  var SHARE_URL = "https://zlbu.kr/#analyze";
   var API_TIMEOUT = 30000; /* 대법원 경매정보 왕복 9~10초 + 국토부 실거래 조회 */
   var API_WAIT_TEXT = "조회 중… 약 5~10초 소요";
 

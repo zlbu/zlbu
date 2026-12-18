@@ -298,7 +298,7 @@
   /* ---------- 초대·공유 링크 (앱·허브 모두 같은 허브 주소) ---------- */
   /* 앱 안에서도 설치 링크가 아니라 즐부 허브 웹 주소를 복사·공유합니다.
      아이톄·안드로이드 상관없이 받는 사람이 브라우저에서 바로 열고 홈 화면에 추가할 수 있습니다. */
-  var HUB_URL = "https://zlbu.github.io/zlbu/";
+  var HUB_URL = "https://zlbu.kr/";
   var SHARE_URL = HUB_URL;
   var SHARE_LABEL = "즐부 허브 링크 복사";
   var COPIED_LABEL = "즐부 허브 링크가 복사되었어요!";
