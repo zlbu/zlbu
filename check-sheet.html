@@ -138,6 +138,7 @@
 
 /* 버튼 */
 .cs-acts { display: grid; gap: 7px; padding: 12px 13px 14px; }
+.cs-acts .cs-hint { margin: -1px 1px 2px; }
 .cs-acts__row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .cs-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -483,7 +484,12 @@ a.cs-btn { text-decoration: none; }
           </figure>
         </div>
         <div class="cs-acts">
-          <button class="cs-btn is-gold" id="savePng" type="button">도표 이미지 저장 (PNG)</button>
+          <button class="cs-btn is-gold" id="saveGraph" type="button">📸 그래프 캡쳐 · 보내기</button>
+          <p class="cs-hint">휴대폰은 공유 창에서 카페·카톡·블로그로 바로 보냅니다. PC는 이미지가 저장되고 클립보드에도 복사되어 바로 붙여넣기(Ctrl+V) 됩니다.</p>
+          <div class="cs-acts__row">
+            <button class="cs-btn" id="saveGraphFile" type="button">그래프 이미지 저장</button>
+            <button class="cs-btn" id="savePng" type="button">도표 이미지 저장 (PNG)</button>
+          </div>
           <div class="cs-acts__row">
             <button class="cs-btn" id="copySummary" type="button">요약 복사</button>
             <a class="cs-btn" href="check-guide.html">작성 방법 보기</a>
@@ -509,7 +515,7 @@ a.cs-btn { text-decoration: none; }
 <div class="cs-status" id="csStatus" role="status" aria-live="polite"></div>
 
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
-<script src="check-sheet.js?v=7" defer></script>
+<script src="check-sheet.js?v=8" defer></script>
 <script src="subpage.js?v=6" defer></script>
 <script src="auth.js?v=3" defer></script>
 </body>
