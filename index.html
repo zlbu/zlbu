@@ -503,12 +503,12 @@
           <!-- 챌린지 · 물건분석 · 검산도표 · 1:1 상담 — 2열 한 세트 (2026-12-12 사용자 지시) -->
           <div class="hero__group">
           <div class="hero__quad" role="group" aria-label="챌린지 신청 · 물건분석 · 최종 검산도표 · 1:1 상담 신청">
-            <a class="hero__quadCard" href="challenge.html" data-stat="link-challenge-form">
+            <a class="hero__quadCard hero__quadCard--main" href="challenge.html" data-stat="link-challenge-form">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-search"/></svg></span>
               <b>챌린지 신청</b>
               <small>매일 1건 · 매달 1일 시작</small>
             </a>
-            <button class="hero__quadCard" type="button" data-go="analyze" data-stat="ui-analyze">
+            <button class="hero__quadCard hero__quadCard--main" type="button" data-go="analyze" data-stat="ui-analyze">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-analyze"/></svg></span>
               <b>물건분석</b>
               <small>타경번호·공매 8항목</small>
@@ -1984,9 +1984,17 @@
   @media (max-width:339px){.hero__quad{grid-template-columns:1fr}}
   @media (min-width:900px){.hero__quad{max-width:720px}}
 
-  /* 홈 — 금색 강조는 「추천경매」 하나만 남긴다(2026-12-13 대표님 지시).
-     「챌린지 신청」은 다른 세트 버튼(물건분석·검산도표·1:1 상담)과 똑같은 차분한 다크로 맞췄고,
-     예전의 금색 「메인 축(--axis)」 규칙은 지웠다. */
+  /* 홈 — 「챌린지 신청」·「물건분석」도 「추천경매」(.hero__tool--main)와 똑같은 빛나는 금색으로 (2026-12-19 대표님 지시).
+     최종 검산도표·1:1 상담 신청은 기존 다크 스타일 그대로. */
+  .hero__group .hero__quadCard--main{border-color:rgba(243,221,166,.78) !important;background:linear-gradient(135deg,rgba(233,198,124,.58) 0%,rgba(191,146,67,.56) 52%,rgba(126,95,42,.84) 86%,rgba(52,40,20,.96) 100%) !important;box-shadow:inset 0 1px 0 rgba(255,246,218,.34),0 0 0 1px rgba(243,221,166,.30),0 0 24px -4px rgba(217,178,95,.68),0 12px 26px -18px rgba(217,178,95,.95) !important}
+  .hero__group .hero__quadCard--main:hover{border-color:rgba(250,235,196,.95) !important;box-shadow:inset 0 1px 0 rgba(255,248,224,.42),0 0 0 1px rgba(250,235,196,.40),0 0 28px -3px rgba(217,178,95,.78),0 14px 28px -18px rgba(217,178,95,1) !important}
+  .hero__group .hero__quadCard--main .hero__quadIco{background:rgba(255,246,218,.16);border-color:rgba(255,238,189,.55)}
+  .hero__group .hero__quadCard--main .hero__quadIco svg{color:#ffeebd}
+  .hero__group .hero__quadCard--main b{color:#fff8e8}
+  .hero__group .hero__quadCard--main small{color:#f4e6c6}
+
+  /* 홈 — 금색 강조(2026-12-13 지시로 「추천경매」 하나만 → 2026-12-19 지시로 「챌린지 신청」·「물건분석」까지 셋).
+     나머지 세트 버튼(검산도표·1:1 상담)은 차분한 다크 그대로다. */
   /* 홈 「챌린지 관리자」 버튼 — 2026-12-13 대표님 지시로 가려 둠(아직 필요 없다).
      어떤 경우에도 그리지 않게 display:none 을 못 박아 둔다. 다시 켤 때 이 두 줄을 지우고
      index.html 의 HOME_BTN 을 true 로, 위 hero 안의 주석 처리된 버튼 마크업을 풀면 된다. */
