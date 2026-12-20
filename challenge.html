@@ -610,18 +610,25 @@ body.is-admin #adminApp{order:-1}
           </div>
         </div>
 
-        <!-- 이름·연락처 -->
+        <!-- 이름·신청회차 + 연락처 -->
         <div class="two" style="margin-top:14px">
           <div class="field">
             <div class="field__row">
               <label class="field__label" for="fName">이름 · 닉네임</label>
             </div>
-            <input class="input" id="fName" name="name" type="text" maxlength="20" autocomplete="nickname" placeholder="예: 닉네임(12회)" required>
+            <input class="input" id="fName" name="name" type="text" maxlength="20" autocomplete="nickname" placeholder="예: 즐부" required>
           </div>
-          <div class="field">
-            <label class="field__label" for="fPhone">연락처</label>
-            <input class="input" id="fPhone" name="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" required>
+          <div class="field" id="roundCountWrap">
+            <div class="field__row">
+              <label class="field__label" for="fRoundCount">신청 회차 <i>필수</i></label>
+            </div>
+            <input class="input" id="fRoundCount" name="roundCount" type="number" min="1" max="999" inputmode="numeric" placeholder="예: 24">
           </div>
+        </div>
+        <p id="roundCountHint" style="margin:-4px 0 12px;font-size:12px;color:var(--muted)">신청회차를 적어야 합니다. 닉네임 뒤 괄호 대신 숫자만 적어 주세요.</p>
+        <div class="field">
+          <label class="field__label" for="fPhone">연락처</label>
+          <input class="input" id="fPhone" name="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" required>
         </div>
 
         <!-- 카페 완주 점검 -->
@@ -1031,6 +1038,9 @@ body.is-admin #adminApp{order:-1}
   function renderConditional() {
     var isContinueLike = state.kind === "continue" || state.kind === "pause";
     $("roundWrap").hidden = !isContinueLike;
+    if ($("roundCountWrap")) $("roundCountWrap").hidden = !isContinueLike;
+    if ($("roundCountHint")) $("roundCountHint").hidden = !isContinueLike;
+    if ($("fRoundCount")) $("fRoundCount").required = isContinueLike;
     $("finisherWrap").hidden = state.kind !== "teatime";
     /* 티타임만 참석은 티타임이 목적이므로 참석 여부를 묻지 않는다 */
     $("teatimeWrap").hidden = state.kind === "teatime" || state.kind === "";
@@ -1164,6 +1174,16 @@ body.is-admin #adminApp{order:-1}
 
     var name = String($("fName").value || "").trim();
     if (!name) { $("fName").focus(); return fail("이름(닉네임)을 적어 주세요."); }
+    var roundCount = null;
+    if (state.kind === "continue" || state.kind === "pause") {
+      var rcRaw = String(($("fRoundCount") && $("fRoundCount").value) || "").trim();
+      var rcNum = Number(rcRaw);
+      if (!rcRaw || !Number.isFinite(rcNum) || rcNum < 1 || rcNum > 999 || Math.floor(rcNum) !== rcNum) {
+        if ($("fRoundCount")) $("fRoundCount").focus();
+        return fail("신청회차를 적어야 합니다. 숫자만 입력해 주세요. (예: 24)");
+      }
+      roundCount = rcNum;
+    }
     var phone = String(phoneEl.value || "").trim();
     if (!/^01[016789]-\d{3,4}-\d{4}$/.test(phone)) { phoneEl.focus(); return fail("연락처를 010-0000-0000 형식으로 적어 주세요."); }
 
@@ -1171,6 +1191,7 @@ body.is-admin #adminApp{order:-1}
     var formPayload = {
       kind: state.kind,
       round: state.round || "",
+      roundCount: roundCount,
       name: name,
       phone: phone,
       teatime: state.kind === "teatime" ? true : state.teatime === true,
@@ -1503,6 +1524,13 @@ body.is-admin #adminApp{order:-1}
     if (state.kind === "teatime") state.teatime = true;
     paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
     $("fName").value = p.name || "";
+    if ($("fRoundCount")) {
+      if (p.roundCount != null && p.roundCount !== "") $("fRoundCount").value = String(p.roundCount);
+      else {
+        var mCount = String(p.name || "").match(/(\d{1,3})\s*회/);
+        $("fRoundCount").value = mCount ? mCount[1] : "";
+      }
+    }
     phoneEl.value = p.phone || "";
     var memoEl = $("fMemo");
     if (memoEl) memoEl.value = p.memo || "";
