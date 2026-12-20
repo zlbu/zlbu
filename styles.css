@@ -1646,6 +1646,51 @@ body.is-panel { overflow: hidden; }
   border-bottom: 1px dashed rgba(255, 255, 255, 0.055);
 }
 .adminChRow:last-child { border-bottom: 0; }
+.adminChActions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.adminChBtn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #dbe4f2;
+  border-radius: 7px;
+  padding: 4px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adminChBtn.is-del {
+  border-color: rgba(255, 130, 110, 0.35);
+  color: #ffb8ac;
+  background: rgba(255, 130, 110, 0.08);
+}
+.adminChBtn.is-save {
+  border-color: rgba(217, 178, 106, 0.55);
+  color: #f6e0ae;
+  background: rgba(217, 178, 106, 0.18);
+}
+.adminChBtn:disabled { opacity: 0.45; cursor: default; }
+.adminChEdit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 4px 10px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+}
+.adminChInp, .adminChSel {
+  flex: 1 1 110px;
+  min-width: 0;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 16, 28, 0.7);
+  color: #eef3fb;
+  font-size: 12px;
+  padding: 0 8px;
+}
 .adminChBadge {
   flex: 0 0 auto;
   padding: 2px 7px;

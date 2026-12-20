@@ -600,6 +600,22 @@
   var chCache = loadChCache();
   var chLoading = false;
   var chNote = "";
+  var chEditingKey = "";
+  var chBusyKey = "";
+
+  function chKeyOf(e) {
+    return String(e.id || "") + "|" + String(e.action || "") + "|" + String(e.at || "");
+  }
+
+  function chAuthHeaders(withJson) {
+    var headers = { Accept: "application/json" };
+    if (withJson) headers["Content-Type"] = "application/json";
+    var tok = lsGet(TOKEN_KEY);
+    if (tok) headers["Authorization"] = "Bearer " + tok;
+    var adm = lsGet(CH_ADMIN_KEY);
+    if (adm) headers["X-Admin-Token"] = adm;
+    return headers;
+  }
 
   function loadChCache() {
     var empty = { at: 0, summary: null, events: [] };
@@ -656,7 +672,10 @@
       if (e.month) meta.push(String(e.month).replace("-", "."));
       var fee = Number(e.fee) || 0;
       var when = kstShort(e.at) || String(e.at || "");
-      html += '<div class="adminChRow">' +
+      var key = chKeyOf(e);
+      var isEd = chEditingKey === key;
+      var isBusy = chBusyKey === key;
+      html += '<div class="adminChRow" data-ch-key="' + escHtml(key) + '">' +
         '<span class="adminChBadge is-' + act + '">' + (act === "cancel" ? "취소" : "신청") + "</span>" +
         '<span class="adminChMain">' +
           '<b class="adminChName">' + escHtml(e.name || "") + "</b>" +
@@ -666,9 +685,124 @@
           '<span class="adminChWhen">' + escHtml(when) + "</span>" +
           '<span class="adminChFee">' + (fee > 0 ? fmt(fee) + "원" : "무료") + "</span>" +
         "</span>" +
+        '<span class="adminChActions">' +
+          '<button type="button" class="adminChBtn" data-ch-edit="' + escHtml(key) + '"' + (isBusy ? " disabled" : "") + '>' + (isEd ? "닫기" : "수정") + "</button>" +
+          '<button type="button" class="adminChBtn is-del" data-ch-del="' + escHtml(key) + '"' + (isBusy ? " disabled" : "") + ">삭제</button>" +
+        "</span>" +
         "</div>";
+      if (isEd) {
+        var curKind = e.kind || "continue";
+        var curRound = e.round || "24";
+        html += '<div class="adminChEdit" data-ch-form="' + escHtml(key) + '">' +
+          '<input type="text" class="adminChInp" data-ch-f="name" value="' + escHtml(e.name || "") + '" maxlength="20" placeholder="이름·닉네임">' +
+          '<select class="adminChSel" data-ch-f="kind">' +
+            '<option value="continue"' + (curKind === "continue" ? " selected" : "") + '>지속 완주자</option>' +
+            '<option value="new"' + (curKind === "new" ? " selected" : "") + '>신규·재도전</option>' +
+            '<option value="pause"' + (curKind === "pause" ? " selected" : "") + '>중단·휴식</option>' +
+            '<option value="teatime"' + (curKind === "teatime" ? " selected" : "") + '>티타임만 참석</option>' +
+          "</select>" +
+          '<select class="adminChSel" data-ch-f="round"' + (curKind === "new" || curKind === "teatime" ? " disabled" : "") + '>' +
+            '<option value="24"' + (curRound === "24" ? " selected" : "") + '>24회 이상 (무료)</option>' +
+            '<option value="20"' + (curRound === "20" ? " selected" : "") + '>20회 이상</option>' +
+            '<option value="12"' + (curRound === "12" ? " selected" : "") + '>12회 이상</option>' +
+            '<option value="6"' + (curRound === "6" ? " selected" : "") + '>6회 이상</option>' +
+            '<option value="3"' + (curRound === "3" ? " selected" : "") + '>3~5회</option>' +
+            '<option value="1"' + (curRound === "1" ? " selected" : "") + '>1~2회</option>' +
+          "</select>" +
+          '<button type="button" class="adminChBtn is-save" data-ch-save="' + escHtml(key) + '"' + (isBusy ? " disabled" : "") + '>저장</button>' +
+        "</div>";
+      }
     }
     chHistBox.innerHTML = html;
+  }
+
+  function findChEventByKey(key) {
+    var list = chCache.events || [];
+    for (var i = 0; i < list.length; i++) {
+      if (chKeyOf(list[i]) === key) return list[i];
+    }
+    return null;
+  }
+
+  if (chHistBox) {
+    chHistBox.addEventListener("change", function (ev) {
+      var sel = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-ch-f") === "kind" ? ev.target : null;
+      if (!sel) return;
+      var formBox = sel.closest ? sel.closest(".adminChEdit") : null;
+      var rSel = formBox ? formBox.querySelector('[data-ch-f="round"]') : null;
+      if (rSel) rSel.disabled = (sel.value === "new" || sel.value === "teatime");
+    });
+
+    chHistBox.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!btn) return;
+      var edKey = btn.getAttribute("data-ch-edit");
+      if (edKey) {
+        chEditingKey = (chEditingKey === edKey) ? "" : edKey;
+        renderChallenge(false);
+        return;
+      }
+      var delKey = btn.getAttribute("data-ch-del");
+      if (delKey) {
+        var eDel = findChEventByKey(delKey);
+        if (!eDel) return;
+        if (!window.confirm((eDel.name || "이 기록") + " (" + (eDel.action === "cancel" ? "취소" : "신청") + ") 내역을 완전히 삭제할까요?\n유효 신청이면 이번 달 신청에서도 함께 지워집니다.")) return;
+        chBusyKey = delKey;
+        renderChallenge(false);
+        fetch(CH_API + "?admin=1", {
+          method: "DELETE",
+          headers: chAuthHeaders(true),
+          body: JSON.stringify({ id: eDel.id, action: eDel.action, at: eDel.at, purgeEvent: true })
+        }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+          .then(function (res) {
+            chBusyKey = "";
+            if (res.s !== 200 || !res.d || !res.d.ok) {
+              window.alert((res.d && res.d.message) || "삭제하지 못했습니다.");
+              renderChallenge(false);
+              return;
+            }
+            if (chEditingKey === delKey) chEditingKey = "";
+            loadChallengeHistory(true);
+          }).catch(function () {
+            chBusyKey = "";
+            window.alert("삭제 중 네트워크 오류가 발생했습니다.");
+            renderChallenge(false);
+          });
+        return;
+      }
+      var saveKey = btn.getAttribute("data-ch-save");
+      if (saveKey) {
+        var eSave = findChEventByKey(saveKey);
+        if (!eSave) return;
+        var formBox = btn.closest ? btn.closest(".adminChEdit") : null;
+        if (!formBox) return;
+        var nVal = String((formBox.querySelector('[data-ch-f="name"]') || {}).value || "").trim();
+        var kVal = String((formBox.querySelector('[data-ch-f="kind"]') || {}).value || "continue");
+        var rVal = String((formBox.querySelector('[data-ch-f="round"]') || {}).value || "");
+        if (!nVal) { window.alert("이름·닉네임을 적어 주세요."); return; }
+        chBusyKey = saveKey;
+        renderChallenge(false);
+        fetch(CH_API + "?admin=1", {
+          method: "PATCH",
+          headers: chAuthHeaders(true),
+          body: JSON.stringify({ id: eSave.id, action: eSave.action, at: eSave.at, eventEdit: true, name: nVal, kind: kVal, round: rVal })
+        }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+          .then(function (res) {
+            chBusyKey = "";
+            if (res.s !== 200 || !res.d || !res.d.ok) {
+              window.alert((res.d && res.d.message) || "수정하지 못했습니다.");
+              renderChallenge(false);
+              return;
+            }
+            chEditingKey = "";
+            loadChallengeHistory(true);
+          }).catch(function () {
+            chBusyKey = "";
+            window.alert("수정 중 네트워크 오류가 발생했습니다.");
+            renderChallenge(false);
+          });
+      }
+    });
   }
 
   function loadChallengeHistory(force) {
