@@ -1529,7 +1529,8 @@
             <div class="adminStat"><span>중단휴식</span><b id="chPause">–</b></div>
           </div>
           <div class="adminStats is-sub">
-            <div class="adminStat"><span>이번 달 입금액 합계</span><b id="chFeeSum">–</b></div>
+            <div class="adminStat"><span>이번 달 입금액</span><b id="chFeeSum">–</b></div>
+            <div class="adminStat"><span>이번 달 환급액</span><b id="chRefundSum">–</b></div>
           </div>
           <h3 class="adminCard__sub">최근 신청·취소</h3>
           <div class="adminChList" id="adminChHistory"><p class="adminChEmpty">불러오는 중…</p></div>
@@ -1804,7 +1805,7 @@
   window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) paint(); });
 })();
 </script>
-<script src="stats.js?v=10" defer></script>
+<script src="stats.js?v=11" defer></script>
 <script src="subpage.js?v=6" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->

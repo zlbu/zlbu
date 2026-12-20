@@ -98,6 +98,7 @@
   var chContinueEl = document.getElementById("chContinue");
   var chPauseEl = document.getElementById("chPause");
   var chFeeSumEl = document.getElementById("chFeeSum");
+  var chRefundSumEl = document.getElementById("chRefundSum");
   var chHistBox = document.getElementById("adminChHistory");
 
   /* 챌린지 신청·취소 누적 내역 — 서버(/api/challenge?admin=1&history=1)가 비공개 Blob 에 기록한 것
@@ -664,6 +665,7 @@
     if (chContinueEl) chContinueEl.textContent = mb && typeof mb.continue === "number" ? fmt(mb.continue) : (busy ? "…" : "–");
     if (chPauseEl) chPauseEl.textContent = mb && typeof mb.pause === "number" ? fmt(mb.pause) : (busy ? "…" : "–");
     if (chFeeSumEl) chFeeSumEl.textContent = s && typeof s.monthFeeSum === "number" ? fmt(s.monthFeeSum) + "원" : (busy ? "…" : "–");
+    if (chRefundSumEl) chRefundSumEl.textContent = s && typeof s.monthRefundSum === "number" ? fmt(s.monthRefundSum) + "원" : (busy ? "…" : "–");
     if (!chHistBox) return;
     var list = chCache.events || [];
     if (!list.length) {
