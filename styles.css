@@ -3307,9 +3307,9 @@ body.is-owner .tabbar { grid-template-columns: repeat(8, 1fr); }
 /* 카드 제목의 동·호수는 줄바꿈하지 않음 */
 .an-card__head .an-dong { white-space: nowrap; }
 
-/* 상단 메뉴 7개: 좁은 데스크톱에서 줄바꿈 없이 한 줄로 */
+/* 상단 메뉴 7개: 좁은 데스크톱에서 줄바꿈 없이 한 줄로 (1520px까지 — 그 위로는 내용이 넘쳐 가로 스크롤이 생겼다) */
 .topnav__btn { white-space: nowrap; }
-@media (min-width: 900px) and (max-width: 1240px) {
+@media (min-width: 900px) and (max-width: 1520px) {
   .topnav { gap: 0; padding: 3px; }
   .topnav__btn { padding: 8px 10px; font-size: 12.5px; }
   .brand__text small { display: none; }

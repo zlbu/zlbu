@@ -2604,7 +2604,7 @@ body.is-admin #adminApp{order:-1}
       var rs = $("roundSentence");
       if (rs) rs.innerHTML = "<b>회차·기간</b> — " + esc(t.roundSentence) + ". 신청 및 완주 검산은 매달 <b>20일 ~ 말일(또는 1일)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.";
       var at = $("admMonthTitle");
-      if (at && !admCur) at.textContent = t.curMonthKey.replace("-", "년 ") + "월";
+      if (at && !admCur) at.textContent = t.curYear + "년 " + t.curMonth + "월";
     } catch (e) {}
   }
 
