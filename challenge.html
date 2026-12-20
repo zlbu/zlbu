@@ -505,7 +505,7 @@ body.is-admin #adminApp{order:-1}
         <ol class="steps">
           <li><a href="https://cafe.naver.com/zlbu" target="_blank" rel="noopener">
             <span class="step__n" aria-hidden="true">1</span>
-            <span class="step__t"><b>네이버 카페 가입</b><i>닉네임에 완주 회차를 붙여 통일 — 예: 닉네임(12회)</i></span>
+            <span class="step__t"><b>네이버 카페 가입</b><i>카페 닉네임 그대로 가입 · 완주 횟수는 신청서에 따로 적어요</i></span>
             <span class="step__go">카페 열기</span>
           </a></li>
           <li><a href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">
@@ -611,7 +611,7 @@ body.is-admin #adminApp{order:-1}
           </div>
         </div>
 
-        <!-- 이름·신청회차 + 연락처 -->
+        <!-- 이름·완주 횟수 + 연락처 -->
         <div class="two" style="margin-top:14px">
           <div class="field">
             <div class="field__row">
@@ -856,7 +856,7 @@ body.is-admin #adminApp{order:-1}
         <details class="info" id="tailPplBox" style="margin-top:12px">
           <summary>누적 완주·참여 직접 고치기 <i>+</i></summary>
           <div class="info__body">
-            <p class="muted" style="font-size:11.5px;margin-bottom:2px">신청서에 적은 <b>(N회)</b>와 그 뒤 허브에 남은 완주 기록으로 매긴 누적입니다. 틀린 값은 여기서 고치면 저장돼 다음 달에도 이어집니다. 비우면 자동으로 돌아갑니다.</p>
+            <p class="muted" style="font-size:11.5px;margin-bottom:2px">신청서에 적은 <b>완주 횟수</b>(예전 신청은 닉네임 괄호)와 그 뒤 허브에 남은 완주 기록으로 매긴 누적입니다. 틀린 값은 여기서 고치면 저장돼 다음 달에도 이어집니다. 비우면 자동으로 돌아갑니다.</p>
             <div class="tailppl" id="tailPplList"></div>
             <div class="adm__acts">
               <button class="adm__btn" id="tailPplSave" type="button">누적 저장</button>
@@ -1264,7 +1264,8 @@ body.is-admin #adminApp{order:-1}
     var rows = [
       ["참여 방식", KIND_LABEL[payload.kind] || payload.kind],
       ["완주 회차", payload.round ? (ROUND_LABEL[payload.round] || "") : "–"],
-      ["이름(닉네임)", payload.name],
+      ["완주 횟수", payload.roundCount != null && payload.roundCount !== "" ? payload.roundCount + "회" : "–"],
+      ["이름 · 닉네임", payload.name],
       ["연락처", payload.phone],
       ["티타임", payload.kind === "teatime" ? "참석 (티타임만)" : (payload.teatime ? "참석" : "불참")],
       ["입금 금액", payload.kind === "pause" ? "입금 없음" : won(fee)]
