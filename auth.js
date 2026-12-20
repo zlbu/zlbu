@@ -174,9 +174,11 @@
     ".authPick button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;",
     "border:0;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}",
     ".authPick .kakao{background:#fee500;color:#1a1a1a}",
+    ".authPick .naver{background:#03c75a;color:#fff}",
     ".authPick .google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}",
     ".authPick .google svg{width:18px;height:18px}",
     ".authPick .kakao svg{width:18px;height:18px}",
+    ".authPick .naver svg{width:16px;height:16px}",
     ".authPick button:disabled{opacity:.55;cursor:default}",
     ".authSheet__foot{margin-top:13px;font-size:11.5px;line-height:1.65;color:#7b8aa2}",
     ".authSheet__foot a{color:#9aa9bf}",
@@ -210,6 +212,9 @@
   }
   function iconKakao() {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.1-9 6.9 0 2.5 1.6 4.6 4.1 5.9l-.9 3.2c-.1.4.3.7.6.5l3.6-2.3c.5.1 1 .1 1.6.1 5 0 9-3.1 9-6.9s-4-7.4-9-7.4Z" fill="#1a1a1a"/></svg>';
+  }
+  function iconNaver() {
+    return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.6 10.6 6.1 0H0v20h6.4V9.4L13.9 20H20V0h-6.4z" fill="#fff"/></svg>';
   }
   function iconGoogle() {
     return '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.7H9v3.3h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5Z"/><path fill="#34A853" d="M9 18c2.4 0 4.5-.8 6-2.2l-2.9-2.2c-.8.5-1.8.9-3.1.9-2.4 0-4.4-1.6-5.1-3.8H.9v2.3A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.9 10.7a5.4 5.4 0 0 1 0-3.4V5H.9a9 9 0 0 0 0 8l3-2.3Z"/><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 .9 5l3 2.3C4.6 5.1 6.6 3.6 9 3.6Z"/></svg>';
@@ -301,6 +306,7 @@
       '<p>로그인하면 <b>찜한 물건·메모·최근 본 물건</b>이 계정에 붙어 다른 기기에서도 그대로 이어집니다. 로그인하지 않아도 지금처럼 이 기기에 저장됩니다.</p>' +
       '<div class="authPick">' +
       '<button type="button" class="kakao" data-auth="kakao">' + iconKakao() + "카카오로 시작하기</button>" +
+      '<button type="button" class="naver" data-auth="naver">' + iconNaver() + "네이버로 시작하기</button>" +
       '<button type="button" class="google" data-auth="google">' + iconGoogle() + "Google로 시작하기</button>" +
       "</div>" +
       '<div class="authSheet__foot">처음 오셨다면 이 버튼이 곧 가입입니다. 이름·프로필 사진만 받고, 광고 문자는 보내지 않습니다. · <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></div>' +
@@ -313,7 +319,7 @@
     var face = u.picture
       ? '<img src="' + esc(u.picture) + '" alt="">'
       : '<span class="av">' + esc((u.name || "?").slice(0, 1)) + "</span>";
-    var provider = u.provider === "kakao" ? "카카오 로그인" : "Google 로그인";
+    var provider = u.provider === "kakao" ? "카카오 로그인" : u.provider === "naver" ? "네이버 로그인" : "Google 로그인";
     return (
       '<div class="authSheet__card">' +
       '<button class="authSheet__x" type="button" data-auth="close" aria-label="닫기">✕</button>' +
@@ -707,13 +713,18 @@
       var ko = {
         google_off: "구글 로그인이 아직 설정되지 않았습니다.",
         kakao_off: "카카오 로그인이 아직 설정되지 않았습니다.",
+        naver_off: "네이버 로그인이 아직 설정되지 않았습니다.",
         google_denied: "구글 로그인이 취소되었습니다.",
         kakao_denied: "카카오 로그인이 취소되었습니다.",
+        naver_denied: "네이버 로그인이 취소되었습니다.",
         google_state: "로그인 확인 시간이 지났습니다. 다시 눌러 주세요.",
         kakao_state: "로그인 확인 시간이 지났습니다. 다시 눌러 주세요.",
+        naver_state: "로그인 확인 시간이 지났습니다. 다시 눌러 주세요.",
         google_token: "구글 인증을 마치지 못했습니다. 잠시 뒤 다시 눌러 주세요.",
         kakao_token: "카카오 인증을 마치지 못했습니다. 잠시 뒤 다시 눌러 주세요.",
-        kakao_profile: "카카오 프로필을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요."
+        naver_token: "네이버 인증을 마치지 못했습니다. 잠시 뒤 다시 눌러 주세요.",
+        kakao_profile: "카카오 프로필을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.",
+        naver_profile: "네이버 프로필을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요."
       };
       toast(ko[reason] || "로그인을 마치지 못했습니다. 다시 눌러 주세요.", false);
       return Promise.resolve(false);
@@ -806,6 +817,7 @@
       var act = el.getAttribute("data-auth");
       if (act === "close") closeSheet();
       else if (act === "kakao") go("kakao");
+      else if (act === "naver") go("naver");
       else if (act === "google") go("google");
       else if (act === "logout") logout();
       else if (act === "sync") {
