@@ -1140,8 +1140,8 @@
       "</header>" +
       cardRows(r) +
       '<div class="an-savebar">' +
-        '<button class="an-save" type="button" id="anSaveBtn">📌 관심물건 저장</button>' +
-        '<span class="an-savebar__hint">메모·입찰가와 함께<br>이 기기에 저장</span>' +
+        '<button class="an-save" type="button" id="anSaveBtn">📌 내 물건함에 담기</button>' +
+        '<span class="an-savebar__hint">메모·입찰가와 함께<br>내 계정/기기에 저장</span>' +
       "</div>" +
       '<div class="an-sheetrow">' +
         '<button class="an-tosheet" type="button" id="anSheetBtn" title="분석한 타경번호·물건번호·감정가·최저가·상태를 검산도표 회차 칸에 넣습니다">🧾 검산도표에 넣기 (내 기록에 자동 입력)</button>' +
@@ -1787,7 +1787,7 @@
     if (!btn) return;
     var e = currentSaved();
     btn.classList.toggle("is-on", !!e);
-    btn.textContent = e ? "📌 저장됨 · 메모 보기" : "📌 관심물건 저장";
+    btn.textContent = e ? "📌 담김 · 메모 보기" : "📌 내 물건함에 담기";
     btn.title = e ? "저장한 카드로 이동해 메모를 고칩니다" : "메모·입찰가와 함께 이 기기에 저장";
   }
 
@@ -2457,8 +2457,8 @@
       "</header>" +
       gongmaeRows(r) +
       '<div class="an-savebar">' +
-        '<button class="an-save" type="button" id="anSaveBtn">📌 관심물건 저장</button>' +
-        '<span class="an-savebar__hint">메모·입찰가와 함께<br>이 기기에 저장</span>' +
+        '<button class="an-save" type="button" id="anSaveBtn">📌 내 물건함에 담기</button>' +
+        '<span class="an-savebar__hint">메모·입찰가와 함께<br>내 계정/기기에 저장</span>' +
       "</div>" +
       '<footer class="an-card__foot">' +
         '<button class="an-share" type="button" id="anShareBtn">' +

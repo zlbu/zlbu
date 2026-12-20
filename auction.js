@@ -66,6 +66,74 @@
     return item.resultStatus === "낙찰" || !!item.winningPrice;
   }
 
+  var SAVED_KEY = "zlbu_saved_properties_v1";
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function savedRead() {
+    try {
+      var raw = localStorage.getItem(SAVED_KEY);
+      if (!raw) return [];
+      var o = JSON.parse(raw);
+      var list = Array.isArray(o) ? o : (o && o.items) || [];
+      return Array.isArray(list) ? list.filter(function (x) { return x && x.caseNo; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function savedKeyForItem(item) {
+    return [String(item.caseNo || ""), String(item.court || ""), 1].join("|");
+  }
+
+  function isSavedItem(item) {
+    var k = savedKeyForItem(item);
+    return savedRead().some(function (x) { return x.key === k || (x.caseNo === item.caseNo && (!item.court || x.court === item.court)); });
+  }
+
+  function toggleSaveItem(item, btn) {
+    var list = savedRead();
+    var k = savedKeyForItem(item);
+    var idx = list.findIndex(function (x) { return x.key === k || (x.caseNo === item.caseNo && (!item.court || x.court === item.court)); });
+    var on = false;
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      on = false;
+    } else {
+      list.unshift({
+        key: k,
+        caseNo: item.caseNo || "",
+        court: item.court || "",
+        objNo: 1,
+        title: item.title || item.name || item.caseNo || "",
+        address: item.address || "",
+        appraisal: item.appraisal || "",
+        minPrice: item.minPrice || item.minValue || "",
+        minRatio: item.minRatio || "",
+        bidDate: item.bidDate || "",
+        note: item.note || "",
+        source: "추천경매",
+        savedAt: Date.now()
+      });
+      on = true;
+    }
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify({ v: 1, items: list })); } catch (e) {}
+    if (btn) {
+      btn.classList.toggle("is-on", on);
+      btn.textContent = on ? "📌 담김" : "📌 담기";
+    }
+    var logged = window.ZLBU_AUTH && window.ZLBU_AUTH.isLoggedIn && window.ZLBU_AUTH.isLoggedIn();
+    if (on && !logged && window.ZLBU_AUTH && window.ZLBU_AUTH.open) {
+      /* 비로그인 시에도 이 기기에 담기되, 토스트로 로그인 안내 */
+      var t = document.getElementById("toast");
+      if (t) {
+        t.textContent = "내 물건함에 담았습니다 · 로그인하면 계정에 저장됩니다";
+        t.classList.add("is-on");
+        setTimeout(function () { t.classList.remove("is-on"); }, 2800);
+      }
+    }
+  }
+
   function card(item) {
     var el = document.createElement("article");
     var hist = !!item.recommendedAt || !!item.resultStatus;
@@ -139,7 +207,23 @@
         '</dl>' +
         trade +
         '<p class="auc-memo">' + item.note + '</p>' +
+        '<div class="auc-acts">' +
+          '<button type="button" class="auc-save' + (isSavedItem(item) ? ' is-on' : '') + '" data-auc-save="' + esc(item.caseNo || '') + '">' + (isSavedItem(item) ? '📌 담김' : '📌 담기') + '</button>' +
+          '<a class="auc-analyze" href="#analyze" data-auc-case="' + esc(item.caseNo || '') + '">🔍 물건분석</a>' +
+        '</div>' +
       '</div>';
+    var saveBtn = el.querySelector("[data-auc-save]");
+    if (saveBtn) {
+      saveBtn.addEventListener("click", function () {
+        toggleSaveItem(item, saveBtn);
+      });
+    }
+    var anLink = el.querySelector("[data-auc-case]");
+    if (anLink) {
+      anLink.addEventListener("click", function () {
+        try { sessionStorage.setItem("zlbu_prefill_case", String(item.caseNo || "")); } catch (e) {}
+      });
+    }
     return el;
   }
 

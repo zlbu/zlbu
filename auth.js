@@ -21,10 +21,16 @@
   var SAVED_KEY = "zlbu_saved_properties_v1";
   var SAVED_LAST = "zlbu_saved_last_v1";
   var SAVED_TOMB = "zlbu_saved_tomb_v1";
+  var SHEET_KEY = "zlbu_check_sheet_v1";
+  var SHEET_HIST_KEY = "zlbu_check_sheet_history_v1";
+  var SHEET_HIST_TOMB = "zlbu_check_sheet_hist_tomb_v1";
   var PUSH_DELAY = 1600;
 
   var state = { user: null, busy: false, syncing: false, listeners: [] };
   var pushTimer = null;
+  var sheetTimer = null;
+  var histTimer = null;
+  var pullingSheet = false;
   var lastPushAt = 0;
   var DEBUG = false;
 
@@ -493,25 +499,120 @@
     return { items: merged, del: tomb };
   }
 
+  function readJson(k, fallback) {
+    return parse(read(k), fallback);
+  }
+
+  function mergeSheetDoc(remoteDoc) {
+    var local = readJson(SHEET_KEY, null);
+    var lt = local && Number(local.savedAt) ? Number(local.savedAt) : 0;
+    var rt = remoteDoc && Number(remoteDoc.savedAt) ? Number(remoteDoc.savedAt) : 0;
+    if (remoteDoc && rt > lt) {
+      pullingSheet = true;
+      write(SHEET_KEY, JSON.stringify(remoteDoc));
+      pullingSheet = false;
+      try { window.dispatchEvent(new CustomEvent("zlbu:sheet-synced")); } catch (e) {}
+      return false;
+    }
+    return !!(local && lt > rt);
+  }
+
+  function mergeSheetHistory(remoteHist) {
+    var localRaw = readJson(SHEET_HIST_KEY, []);
+    var local = isArr(localRaw) ? localRaw : [];
+    var tomb = readJson(SHEET_HIST_TOMB, {});
+    if (!tomb || typeof tomb !== "object" || isArr(tomb)) tomb = {};
+    var remoteItems = remoteHist && isArr(remoteHist.items) ? remoteHist.items : (isArr(remoteHist) ? remoteHist : []);
+    var remoteDel = remoteHist && remoteHist.del && typeof remoteHist.del === "object" ? remoteHist.del : {};
+    Object.keys(remoteDel).forEach(function (k) {
+      var rt = Number(remoteDel[k]) || 0;
+      if (!tomb[k] || rt > tomb[k]) tomb[k] = rt;
+    });
+    var map = {};
+    function putItem(it) {
+      if (!it || !it.id) return;
+      var k = String(it.id);
+      var st = Number(it.savedAt) || 0;
+      if (!map[k] || st >= (Number(map[k].savedAt) || 0)) map[k] = it;
+    }
+    local.forEach(putItem);
+    remoteItems.forEach(putItem);
+    var merged = [];
+    Object.keys(map).forEach(function (k) {
+      var it = map[k];
+      var t = tomb[k] || 0;
+      if (t && t >= (Number(it.savedAt) || 0)) return;
+      merged.push(it);
+    });
+    merged.sort(function (a, b) { return (Number(b.savedAt) || 0) - (Number(a.savedAt) || 0); });
+    if (merged.length > 40) merged = merged.slice(0, 40);
+    write(SHEET_HIST_TOMB, JSON.stringify(tomb));
+    var prevJson = JSON.stringify(local);
+    var nextJson = JSON.stringify(merged);
+    if (prevJson !== nextJson) {
+      pullingSheet = true;
+      write(SHEET_HIST_KEY, nextJson);
+      pullingSheet = false;
+      try { window.dispatchEvent(new CustomEvent("zlbu:sheet-hist-synced")); } catch (e) {}
+    }
+    return { items: merged, del: tomb };
+  }
+
+  function pushSheetNow() {
+    if (!token()) return Promise.resolve(false);
+    var local = readJson(SHEET_KEY, null);
+    if (!local) return Promise.resolve(false);
+    return Z.pushDoc("check_sheet", local);
+  }
+
+  function pushSheetHistNow() {
+    if (!token()) return Promise.resolve(false);
+    var raw = readJson(SHEET_HIST_KEY, []);
+    var list = isArr(raw) ? raw : [];
+    var tomb = readJson(SHEET_HIST_TOMB, {});
+    if (!tomb || typeof tomb !== "object" || isArr(tomb)) tomb = {};
+    return Z.pushDoc("check_sheet_history", { items: list, del: tomb });
+  }
+
+  function scheduleSheetPush(kind) {
+    if (!token() || pullingSheet) return;
+    if (kind === "sheet") {
+      clearTimeout(sheetTimer);
+      sheetTimer = setTimeout(pushSheetNow, PUSH_DELAY);
+    } else if (kind === "hist") {
+      clearTimeout(histTimer);
+      histTimer = setTimeout(pushSheetHistNow, PUSH_DELAY);
+    }
+  }
+
   function pullSaved() {
     if (!token()) return Promise.resolve(false);
     return api("/api/auth/sync")
       .then(function (r) {
         if (r.status !== 200 || !r.body || !r.body.ok) return false;
-        var doc = (r.body.docs && r.body.docs.saved) || null;
+        var docs = r.body.docs || {};
+        var doc = docs.saved || null;
         var remoteDoc = doc && doc.v ? doc.v : null;
-        if (!remoteDoc) return pushSaved(true).then(function () { return false; });
-        var local = savedList();
-        var merged = mergeSaved(local, remoteDoc, doc.t);
-        var localJson = JSON.stringify(local);
-        var mergedJson = JSON.stringify(merged.items);
-        saveTombstones(merged.del);
-        write(SAVED_LAST, mergedJson);
-        if (mergedJson !== localJson) {
-          savedWriteLocal(merged.items);
-          var added = merged.items.length - local.length;
-          if (added > 0) toast("다른 기기에서 찜한 물건 " + added + "개를 이어받았습니다.");
+        if (!remoteDoc) {
+          pushSaved(true);
+        } else {
+          var local = savedList();
+          var merged = mergeSaved(local, remoteDoc, doc.t);
+          var localJson = JSON.stringify(local);
+          var mergedJson = JSON.stringify(merged.items);
+          saveTombstones(merged.del);
+          write(SAVED_LAST, mergedJson);
+          if (mergedJson !== localJson) {
+            savedWriteLocal(merged.items);
+            var added = merged.items.length - local.length;
+            if (added > 0) toast("다른 기기에서 찜한 물건 " + added + "개를 이어받았습니다.");
+          }
         }
+        var csDoc = docs.check_sheet && docs.check_sheet.v ? docs.check_sheet.v : null;
+        if (mergeSheetDoc(csDoc)) pushSheetNow();
+        var chDoc = docs.check_sheet_history && docs.check_sheet_history.v ? docs.check_sheet_history.v : null;
+        mergeSheetHistory(chDoc);
+        if (!chDoc && readJson(SHEET_HIST_KEY, []).length) pushSheetHistNow();
         return true;
       })
       .catch(function () {
@@ -565,10 +666,14 @@
     localStorage.setItem = function (k, v) {
       var out = orig.apply(localStorage, arguments);
       if (k === SAVED_KEY) schedulePush();
+      else if (k === SHEET_KEY) scheduleSheetPush("sheet");
+      else if (k === SHEET_HIST_KEY) scheduleSheetPush("hist");
       return out;
     };
     window.addEventListener("storage", function (ev) {
       if (ev.key === SAVED_KEY) schedulePush();
+      else if (ev.key === SHEET_KEY) scheduleSheetPush("sheet");
+      else if (ev.key === SHEET_HIST_KEY) scheduleSheetPush("hist");
     });
   }
 
@@ -618,7 +723,7 @@
       return refreshMe().then(function (u) {
         debug("[me] " + (u ? "ok " + (u.name || "") : "fail (" + (token() ? "토큰 있음" : "토큰 없음") + ")"));
         if (u) {
-          toast((u.name || "회원") + "님, 로그인했습니다. 찜·메모가 이 계정에 이어집니다.");
+          toast((u.name || "회원") + "님, 로그인했습니다. 찜·물건분석·검산도표 기록이 계정에 이어집니다.");
           return pullSaved();
         }
         return false;

@@ -4488,3 +4488,94 @@ body.is-ask .toast {
   cursor: pointer;
 }
 .an-gm__more:disabled { opacity: .6; cursor: default; }
+
+/* 추천경매 카드 담기 · 물건분석 버튼 */
+.auc-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+.auc-save, .auc-analyze {
+  flex: 1 1 0;
+  min-height: 36px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.auc-save {
+  border: 1px solid rgba(217, 178, 95, 0.42);
+  background: rgba(217, 178, 95, 0.1);
+  color: var(--gold-light);
+}
+.auc-save.is-on {
+  border-color: rgba(111, 206, 158, 0.6);
+  background: rgba(111, 206, 158, 0.16);
+  color: #b7f5d6;
+}
+.auc-analyze {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #dbe6f5;
+}
+
+/* 검산도표 누적 기록 */
+.cs-hist {
+  margin: 6px 0 8px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 18, 32, 0.45);
+}
+.cs-hist__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.cs-hist__head b { color: var(--gold-light); }
+.cs-hist__head span { color: var(--muted-2); font-weight: 700; }
+.cs-hist__empty { font-size: 11.5px; color: var(--muted-2); margin: 4px 0; line-height: 1.5; }
+.cs-hist__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.07);
+}
+.cs-hist__row:first-child { border-top: 0; }
+.cs-hist__info { min-width: 0; flex: 1 1 auto; }
+.cs-hist__info b {
+  display: block;
+  font-size: 12px;
+  color: #eef3fb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-hist__info small { display: block; font-size: 10.5px; color: var(--muted-2); margin-top: 2px; }
+.cs-hist__acts { display: flex; gap: 5px; flex: 0 0 auto; }
+.cs-hist__btn {
+  border: 1px solid rgba(217, 178, 95, 0.42);
+  background: rgba(217, 178, 95, 0.12);
+  color: var(--gold-light);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cs-hist__btn.is-del {
+  border-color: rgba(255, 130, 110, 0.35);
+  background: rgba(255, 130, 110, 0.08);
+  color: #ffb8ac;
+}
+

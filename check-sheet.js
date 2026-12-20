@@ -22,6 +22,8 @@
 
   var API = String(window.ZLBU_ANALYZE_API || "https://zlbu-auction-api.vercel.app").replace(/\/+$/, "");
   var KEY = "zlbu_check_sheet_v1";
+  var HIST_KEY = "zlbu_check_sheet_history_v1";
+  var HIST_TOMB = "zlbu_check_sheet_hist_tomb_v1";
   var MAX_ROUNDS = 20;
   var BASE_ROUNDS = 15;
   var STALE_MS = 1000 * 60 * 60 * 6; /* 6시간 지나면 페이지를 열 때 추적을 다시 받아 옵니다 */
@@ -2048,6 +2050,151 @@
         " — 오래된 것은 열 때·[전체 추적 새로고침]으로 최신 실거래를 다시 받습니다.";
       setTimeout(function () { refreshAll(true); }, 700);
     }
+
+    initHistory();
+  }
+
+  /* ------------------------------------------------------------
+     검산도표 누적 기록 (로그인 시 서버 동기화)
+     ------------------------------------------------------------ */
+  function readHistory() {
+    try {
+      var raw = localStorage.getItem(HIST_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+
+  function writeHistory(list) {
+    try {
+      localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 40)));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function escHist(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderHistory() {
+    var box = $("csHistoryList");
+    var cnt = $("csHistoryCount");
+    if (!box) return;
+    var list = readHistory();
+    if (cnt) cnt.textContent = list.length + "건";
+    if (!list.length) {
+      box.innerHTML = '<p class="cs-hist__empty">아직 누적 저장된 검산도표가 없습니다. 위 버튼을 누르면 로그인 계정에 차곡차곡 쌓입니다.</p>';
+      return;
+    }
+    var html = "";
+    list.forEach(function (h) {
+      var dt = h.savedAt ? new Date(h.savedAt) : null;
+      var ds = dt && !isNaN(dt.getTime())
+        ? (dt.getMonth() + 1) + "." + dt.getDate() + " " + String(dt.getHours()).padStart(2, "0") + ":" + String(dt.getMinutes()).padStart(2, "0")
+        : "";
+      var title = (h.label || "검산도표") + (h.nick ? " · " + h.nick : "");
+      var sub = "입력 " + (h.filled || 0) + "/" + (h.count || 15) + "건 · 낙찰 " + (h.nak || 0) + " · 패찰 " + (h.pae || 0) + (ds ? " · " + ds : "");
+      html += '<div class="cs-hist__row">' +
+        '<div class="cs-hist__info"><b>' + escHist(title) + '</b><small>' + escHist(sub) + '</small></div>' +
+        '<div class="cs-hist__acts">' +
+          '<button type="button" class="cs-hist__btn" data-hist-load="' + escHist(h.id) + '">불러오기</button>' +
+          '<button type="button" class="cs-hist__btn is-del" data-hist-del="' + escHist(h.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function saveToHistory() {
+    var filled = 0, nak = 0, pae = 0;
+    state.rounds.slice(0, state.count).forEach(function (r) {
+      if (!r) return;
+      if (r.caseNo || r.addr || r.appraisal || r.expected || r.actual) filled += 1;
+      var c = calc(r);
+      if (c && c.result === "낙찰") nak += 1;
+      else if (c && c.result === "패찰") pae += 1;
+    });
+    if (!filled) {
+      say("먼저 타경번호나 물건 내용을 1건 이상 입력해 주세요", 3200);
+      return;
+    }
+    var list = readHistory();
+    var now = Date.now();
+    var item = {
+      id: "cs_" + now + "_" + Math.random().toString(36).slice(2, 6),
+      nick: state.nick || "",
+      label: state.label || "",
+      count: state.count,
+      filled: filled,
+      nak: nak,
+      pae: pae,
+      rounds: JSON.parse(JSON.stringify(state.rounds)),
+      savedAt: now
+    };
+    list.unshift(item);
+    writeHistory(list);
+    renderHistory();
+    var loggedIn = window.ZLBU_AUTH && window.ZLBU_AUTH.isLoggedIn && window.ZLBU_AUTH.isLoggedIn();
+    say(loggedIn ? "내 계정 누적 기록에 저장했습니다 (" + filled + "건)" : "이 기기에 누적 저장했습니다 · 로그인하면 계정에 이어집니다", 3600);
+  }
+
+  function initHistory() {
+    renderHistory();
+    var saveBtn = $("saveHistoryBtn");
+    if (saveBtn) saveBtn.addEventListener("click", saveToHistory);
+    var box = $("csHistoryList");
+    if (box) {
+      box.addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+        if (!btn) return;
+        var loadId = btn.getAttribute("data-hist-load");
+        if (loadId) {
+          var list = readHistory();
+          var hit = list.find(function (x) { return x && x.id === loadId; });
+          if (!hit) return;
+          state.nick = hit.nick || "";
+          state.label = hit.label || state.label;
+          state.count = Number(hit.count) === MAX_ROUNDS ? MAX_ROUNDS : 15;
+          state.rounds = [];
+          for (var i = 0; i < MAX_ROUNDS; i++) {
+            var src = (hit.rounds && hit.rounds[i]) || {};
+            var base = blankRound();
+            Object.keys(base).forEach(function (k) {
+              if (src[k] !== undefined && src[k] !== null) base[k] = src[k];
+            });
+            state.rounds.push(base);
+          }
+          if ($("csNick")) $("csNick").value = state.nick;
+          if ($("csLabel")) $("csLabel").value = state.label;
+          save(true);
+          renderCards();
+          updateSummary();
+          say("저장된 검산도표를 불러왔습니다", 3000);
+          return;
+        }
+        var delId = btn.getAttribute("data-hist-del");
+        if (delId) {
+          try {
+            var tombRaw = localStorage.getItem(HIST_TOMB);
+            var tomb = tombRaw ? JSON.parse(tombRaw) : {};
+            if (!tomb || typeof tomb !== "object") tomb = {};
+            tomb[delId] = Date.now();
+            localStorage.setItem(HIST_TOMB, JSON.stringify(tomb));
+          } catch (e) {}
+          writeHistory(readHistory().filter(function (x) { return x && x.id !== delId; }));
+          renderHistory();
+          say("저장된 기록을 지웠습니다", 2400);
+        }
+      });
+    }
+    window.addEventListener("zlbu:sheet-synced", function () {
+      loadState();
+      if ($("csNick")) $("csNick").value = state.nick;
+      if ($("csLabel")) $("csLabel").value = state.label;
+      renderCards();
+      updateSummary();
+    });
+    window.addEventListener("zlbu:sheet-hist-synced", renderHistory);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
