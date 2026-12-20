@@ -1967,7 +1967,7 @@
     track("buy_now_click", { item: id, place: "hub" });
     toast("결제창을 여는 중…", true);
 
-    var h = card.querySelector ? card.querySelector("h3, .book__title, .tool__name") : null;
+    var h = card.querySelector ? card.querySelector("h3, .book__title, .tool__name, .tool__head strong") : null;
     var title = h && h.textContent ? h.textContent.trim() : "전자책";
     var ready = window.zlbuBuyer && typeof window.zlbuBuyer.ask === "function"
       ? window.zlbuBuyer.ask({ items: [title] })
