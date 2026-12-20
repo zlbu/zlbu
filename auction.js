@@ -188,7 +188,7 @@
     summaryEl.innerHTML =
       '<span class="auc-summary__item">누적 <b>' + total + '</b>건</span>' +
       '<span class="auc-summary__item">낙찰 <b class="is-win">' + won + '</b>건</span>' +
-      '<span class="auc-summary__item">유찰/기타 <b>' + other + '</b>건</span>' +
+      (other > 0 ? '<span class="auc-summary__item">취하/기타 <b>' + other + '</b>건</span>' : '') +
       checked;
   }
 

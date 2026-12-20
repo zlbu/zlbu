@@ -17,7 +17,7 @@
      note      특이사항
    history 필드 (기일이 지난 지난 추천 물건 — resultStatus가 있으면 history 항목)
      recommendedAt  추천일 (예: "2026-12-13")
-     resultStatus   실제 매각 결과 "낙찰" | "유찰" | "변경" | "취하"
+     resultStatus   실제 매각 결과 "낙찰" | "변경" | "취하" (유찰 물건은 다음 기일 기준으로 items에 남김)
      winningPrice / winningRate   실제 낙찰가 / 낙찰가율(매각가율) — 낙찰된 경우만
      nextDate / nextMinPrice / nextRate   유찰 시 다음 매각기일 · 다음 최저가
    ============================================================ */
@@ -103,6 +103,27 @@ window.ZLBU_AUCTIONS = {
       trade: "12월 2,500만 · 11월 2,500만·3,000만·3,400만 · 10월 2,500만·3,250만·4,400만",
       img: "assets/auction/samju-gangbyeon1220.jpg",
       note: "873세대·1994년 준공. 최저가 2,310만 원은 KB시세 3,000만 원보다 23% 낮습니다. 보증금 전액 변제·소액 보증금 임차인 표시가 있어 인수 보증금을 확인하세요."
+    },
+    {
+      band: "00",
+      caseNo: "2025타경562",
+      court: "김천지원",
+      name: "고아에덴타운",
+      region: "경상북도 구미시 고아읍",
+      dong: "3동 11층 1108호",
+      appraisal: "5,300만",
+      minPrice: "2,597만",
+      rate: "49%",
+      minValue: 2597,
+      households: 946,
+      area: "전용 60.00㎡ (18.15평)",
+      date: "2027-01-20",
+      time: "10:00",
+      status: "유찰 2회",
+      recommendedAt: "2026-12-13",
+      trade: "12월 4,100만 · 10월 5,600만 · 9월 5,400만",
+      img: "assets/auction/goaeden1213.jpg",
+      note: "946세대·1999년 준공. 최저가 2,597만 원은 KB시세 5,000만 원보다 48% 낮습니다. 대항력 임차인 표시 없음(입찰 전 매각물건명세서로 확인). 2026.12.16 기일 유찰(2회)로 최저가가 내려왔습니다."
     },
     {
       band: "00",
@@ -229,6 +250,27 @@ window.ZLBU_AUCTIONS = {
       img: "assets/auction/sekyung1213.jpg",
       note: "1,186세대·2002년 준공. 최저가 4,550만 원은 KB시세 5,450만 원보다 17% 낮습니다. 대항력 임차인 표시 없음(입찰 전 매각물건명세서로 확인).",
       recommendedAt: "2026-12-20"
+    },
+    {
+      band: "05",
+      caseNo: "2026타경50017",
+      court: "광주지법 순천지원",
+      name: "성호아파트",
+      region: "전라남도 광양시 중동",
+      dong: "105동 15층 1508호",
+      appraisal: "6,300만",
+      minPrice: "3,528만",
+      rate: "56%",
+      minValue: 3528,
+      households: 1362,
+      area: "전용 59.94㎡ (18.13평)",
+      date: "2027-01-25",
+      time: "10:00",
+      status: "유찰 2회",
+      recommendedAt: "2026-12-13",
+      trade: "12월 4,900만 · 11월 5,200만 · 10월 6,250만",
+      img: "assets/auction/sungho-gwangyang-1213.jpg",
+      note: "1,362세대. 최저가 3,528만 원은 KB시세 5,350만 원보다 34% 낮습니다. 대항력 있는 임차인 표시가 있어 인수 보증금을 확인하세요. 2026.12.14 기일 유찰(2회)로 최저가가 내려왔습니다."
     },
     {
       band: "05",
@@ -674,31 +716,6 @@ window.ZLBU_AUCTIONS = {
   ],
   history: [
     {
-      band: "00",
-      caseNo: "2025타경562",
-      court: "김천지원",
-      name: "고아에덴타운",
-      region: "경상북도 구미시 고아읍",
-      dong: "3동 11층 1108호",
-      appraisal: "5,300만",
-      minPrice: "3,710만",
-      rate: "70%",
-      minValue: 3710,
-      households: 946,
-      area: "전용 60.00㎡ (18.15평)",
-      date: "2026-12-16",
-      time: "10:00",
-      status: "유찰 2회",
-      resultStatus: "유찰",
-      nextDate: "2027-01-20",
-      nextMinPrice: "2,597만",
-      nextRate: "49%",
-      recommendedAt: "2026-12-13",
-      trade: "12월 4,100만 · 10월 5,600만 · 9월 5,400만",
-      img: "assets/auction/goaeden1213.jpg",
-      note: "946세대·1999년 준공. 최저가 3,710만 원은 KB시세 5,000만 원보다 26% 낮습니다. 대항력 임차인 표시 없음(입찰 전 매각물건명세서로 확인). 2026.12.16 매각기일 유찰(2회) — 다음 기일 2027.01.20, 최저 2,597만 원(49%)."
-    },
-    {
       band: "59",
       caseNo: "2026타경20239",
       court: "남양주지원",
@@ -913,31 +930,6 @@ window.ZLBU_AUCTIONS = {
       trade: "12월 4,500만 · 11월 6,300만 · 10월 5,200만",
       img: "assets/auction/changsin-hwangje-1213.jpg",
       note: "1,112세대·1996년 준공. 최저가 4,480만 원은 KB시세 5,750만 원보다 22% 낮습니다. 대항력 임차인 표시 없음(입찰 전 매각물건명세서로 확인)."
-    },
-    {
-      band: "05",
-      caseNo: "2026타경50017",
-      court: "광주지법 순천지원",
-      name: "성호아파트",
-      region: "전라남도 광양시 중동",
-      dong: "105동 15층 1508호",
-      appraisal: "6,300만",
-      minPrice: "4,410만",
-      rate: "70%",
-      minValue: 4410,
-      households: 1362,
-      area: "전용 59.94㎡ (18.13평)",
-      date: "2026-12-14",
-      time: "10:00",
-      status: "유찰 2회",
-      resultStatus: "유찰",
-      nextDate: "2027-01-25",
-      nextMinPrice: "3,528만",
-      nextRate: "56%",
-      recommendedAt: "2026-12-13",
-      trade: "12월 4,900만 · 11월 5,200만 · 10월 6,250만",
-      img: "assets/auction/sungho-gwangyang-1213.jpg",
-      note: "1,362세대. 최저가 4,410만 원은 KB시세 5,350만 원보다 18% 낮습니다. 대항력 있는 임차인 표시가 있어 인수 보증금을 확인하세요. 2026.12.14 매각기일 유찰(2회) — 다음 기일 2027.01.25, 최저 3,528만 원(56%)."
     }
   ]
 };
