@@ -691,6 +691,8 @@
       if (e.roundLabel) meta.push(e.roundLabel);
       if (e.month) meta.push(String(e.month).replace("-", "."));
       var fee = Number(e.fee) || 0;
+      var feeTxt = e.kind === "pause" ? "-70,000원" : (fee > 0 ? fmt(fee) + "원" : "무료");
+      var feeCls = e.kind === "pause" ? "adminChFee is-refund" : "adminChFee";
       var when = kstShort(e.at) || String(e.at || "");
       var key = chKeyOf(e);
       var isEd = chEditingKey === key;
@@ -703,7 +705,7 @@
         "</span>" +
         '<span class="adminChSide">' +
           '<span class="adminChWhen">' + escHtml(when) + "</span>" +
-          '<span class="adminChFee">' + (fee > 0 ? fmt(fee) + "원" : "무료") + "</span>" +
+          '<span class="' + feeCls + '">' + feeTxt + "</span>" +
         "</span>" +
         '<span class="adminChActions">' +
           '<button type="button" class="adminChBtn" data-ch-edit="' + escHtml(key) + '"' + (isBusy ? " disabled" : "") + '>' + (isEd ? "닫기" : "수정") + "</button>" +
