@@ -75,14 +75,16 @@ window.ZLBU_PRODUCTS = [
       meta: ["361쪽", "공저 리원"], cover: "assets/book-am.jpg",
       badge: "판매 중", badgeType: "on" },
 
-    { id: "1eok", kind: "book", cat: "realty", state: "on", price: 7000, listPrice: 19800, listSrc: "교보 종이책",
-      title: "1억 근육", sub: "그 어떤 상황에서도 다시 일어설 수 있는 부의 기초 체력 — 쏭북스 출간본 PDF",
-      meta: ["296쪽", "PDF", "쏭북스 출간"], cover: "assets/book-1eok.jpg",
-      badge: "판매 중", badgeType: "on",
+    /* 2026-12-20 전자책(PDF) 판매 중지 — 종이책 서점 링크만 표기한다(state "store").
+       기존 PDF 구매자의 다운로드 링크는 서버(api/_lib/books.js)의 1eok 레코드로 계속 열린다. */
+    { id: "1eok", kind: "book", cat: "realty", state: "store",
+      title: "1억 근육", sub: "그 어떤 상황에서도 다시 일어설 수 있는 부의 기초 체력 — 쏭북스 출간 종이책",
+      meta: ["296쪽", "종이책", "쏭북스 출간"], cover: "assets/book-1eok.jpg",
+      badge: "종이책", badgeType: "out", storeLabel: "종이책 구매",
       stores: [
-        ["교보문고", "https://product.kyobobook.co.kr/detail/S000216210464"],
-        ["알라딘", "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644"],
-        ["예스24", "https://www.yes24.com/product/goods/144484222"]
+        ["교보문고 (19,800원)", "https://product.kyobobook.co.kr/detail/S000216210464"],
+        ["알라딘 (19,800원)", "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=362152644"],
+        ["예스24 (19,800원)", "https://www.yes24.com/product/goods/144484222"]
       ] },
 
     /* 2026-12-20 입시·수능 신간 4종 — 교보 eBook·예스24·부크크에 올린 전자책 PDF(컬러)와 같은 파일. 허브 판매가 7,000원. */

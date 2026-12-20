@@ -33,6 +33,8 @@
     { productId: "zlbu_pdf_imdae", id: "imdae", won: 7000, title: "임대근육" },
     { productId: "zlbu_pdf_set", id: "set", won: 11000, title: "근육 2부작 세트" },
     { productId: "zlbu_pdf_am", id: "am", won: 7000, title: "아무것도 아닌 암(앎)" },
+    /* 2026-12-20 『1억 근육』 전자책 판매 중지 — 새 구매 버튼은 books.html PLAY_PIDS 에서 뺐다.
+       이미 산 사람의 구매 복원(restore)이 깨지지 않도록 이 상품 ID 매핑만 남긴다. */
     { productId: "zlbu_pdf_1eok", id: "1eok", won: 7000, title: "1억 근육" }
   ];
 
