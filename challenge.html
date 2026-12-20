@@ -1875,8 +1875,21 @@ body.is-admin #adminApp{order:-1}
     return false;
   }
 
+  var TAIL_ROUND_MAP = { "24": "24", "20": "20", "12": "12", "6": "6", "3": "3", "1": "2" };
+  var TAIL_ROUND_TEXT = { "24": "24회 이상", "20": "20회 이상", "12": "12회 이상", "6": "6회 이상", "3": "3~5회", "1": "1~2회" };
+
+  function tailBandForPerson(p) {
+    var b = tailBandOf(p && p.total);
+    if (b) return b;
+    var r = p && p.app && p.app.kind !== "new" ? String(p.app.round || "") : "";
+    return TAIL_ROUND_MAP[r] || null;
+  }
+
   function tailNameOf(p) {
-    return p.nickname + "(" + (p.total == null ? "신규" : p.total + "회") + ")";
+    if (p.total != null) return p.nickname + "(" + p.total + "회)";
+    var r = p && p.app && p.app.kind !== "new" ? String(p.app.round || "") : "";
+    if (TAIL_ROUND_TEXT[r]) return p.nickname + "(" + TAIL_ROUND_TEXT[r] + ")";
+    return p.nickname + "(신규)";
   }
   /* 꼬리물기 상태 — 2026-12-12 사용자 지시로 신청서를 낸 사람은 모두 「입완」으로 통일한다.
      (예전에는 입금확인·검산도표 표시에 따라 입완/입금/신청으로 갈렸다. 그 구분은 관리자 화면에서만 본다.) */
@@ -1898,7 +1911,7 @@ body.is-admin #adminApp{order:-1}
       if (kind === "teatime") { g.teatime += 1; return; }
       if (isHallName(p.nickname) || isHallName(p.name)) { g.hall.push(p); return; }
       if (kind === "new") { g.new.push(p); return; }
-      var b = tailBandOf(p.total);
+      var b = tailBandForPerson(p);
       if (!b) { g.new.push(p); g.noCount.push(p.nickname); return; }
       g[b].push(p);
     });
