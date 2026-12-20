@@ -298,12 +298,45 @@
     document.documentElement.style.overflow = "";
   }
 
+  function isInAppBrowser() {
+    var ua = navigator.userAgent || "";
+    return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|DaumApps|Line\/|BAND|everytimeApp|;\s*wv\)/i.test(ua);
+  }
+
+  function isAndroid() {
+    return /Android/i.test(navigator.userAgent || "");
+  }
+
+  function openExternalBrowser() {
+    var href = location.href;
+    if (isAndroid()) {
+      var noProto = href.replace(/^https?:\/\//i, "");
+      location.href = "intent://" + noProto + "#Intent;scheme=https;package=com.android.chrome;end";
+      return;
+    }
+    try {
+      window.open(href, "_blank");
+    } catch (e) {}
+    toast("오른쪽 위 또는 아래 [다른 브라우저(사파리·크롬)로 열기]를 눌러 주세요.", false);
+  }
+
   function signedOutHtml() {
+    var inApp = isInAppBrowser();
+    var inAppBox = inApp
+      ? '<div style="margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12.5px;line-height:1.5">' +
+        '<b>카카오톡·네이버 앱 안에서는 Google 로그인이 차단됩니다.</b><br>' +
+        '<b>카카오 로그인</b>을 쓰시거나 외부 브라우저에서 열어 주세요.' +
+        (isAndroid()
+          ? ' <button type="button" data-auth="ext" style="margin-top:6px;display:inline-block;padding:5px 10px;border-radius:8px;border:1px solid #fb923c;background:#fff;color:#9a3412;font-weight:700;cursor:pointer">크롬으로 열기</button>'
+          : " (메뉴 ⋮ → 다른 브라우저로 열기)") +
+        "</div>"
+      : "";
     return (
       '<div class="authSheet__card">' +
       '<button class="authSheet__x" type="button" data-auth="close" aria-label="닫기">✕</button>' +
       '<h3 id="zlbuAuthTitle">로그인</h3>' +
       '<p>로그인하면 <b>찜한 물건·메모·최근 본 물건</b>이 계정에 붙어 다른 기기에서도 그대로 이어집니다. 로그인하지 않아도 지금처럼 이 기기에 저장됩니다.</p>' +
+      inAppBox +
       '<div class="authPick">' +
       '<button type="button" class="kakao" data-auth="kakao">' + iconKakao() + "카카오로 시작하기</button>" +
       '<button type="button" class="naver" data-auth="naver">' + iconNaver() + "네이버로 시작하기</button>" +
@@ -347,6 +380,11 @@
   /* ---------- 로그인·로그아웃 ---------- */
 
   function go(provider) {
+    if (provider === "google" && isInAppBrowser()) {
+      toast("카톡·네이버 앱에서는 Google 로그인이 차단됩니다. 크롬·사파리로 열거나 카카오 로그인을 이용해 주세요.", false);
+      if (isAndroid()) openExternalBrowser();
+      return;
+    }
     state.busy = true;
     render();
     var back = location.pathname + location.search;
@@ -819,6 +857,7 @@
       else if (act === "kakao") go("kakao");
       else if (act === "naver") go("naver");
       else if (act === "google") go("google");
+      else if (act === "ext") openExternalBrowser();
       else if (act === "logout") logout();
       else if (act === "sync") {
         state.syncing = true;
