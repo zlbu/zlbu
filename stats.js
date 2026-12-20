@@ -94,6 +94,10 @@
   var chAppliedEl = document.getElementById("chApplied");
   var chCancelledEl = document.getElementById("chCancelled");
   var chActiveEl = document.getElementById("chActive");
+  var chNewEl = document.getElementById("chNew");
+  var chContinueEl = document.getElementById("chContinue");
+  var chPauseEl = document.getElementById("chPause");
+  var chFeeSumEl = document.getElementById("chFeeSum");
   var chHistBox = document.getElementById("adminChHistory");
 
   /* 챌린지 신청·취소 누적 내역 — 서버(/api/challenge?admin=1&history=1)가 비공개 Blob 에 기록한 것
@@ -652,9 +656,14 @@
 
   function renderChallenge(busy) {
     var s = chCache.summary;
+    var mb = s && s.monthBreakdown ? s.monthBreakdown : null;
     if (chAppliedEl) chAppliedEl.textContent = s && typeof s.applied === "number" ? fmt(s.applied) : (busy ? "…" : "–");
     if (chCancelledEl) chCancelledEl.textContent = s && typeof s.cancelled === "number" ? fmt(s.cancelled) : (busy ? "…" : "–");
     if (chActiveEl) chActiveEl.textContent = s && typeof s.monthActive === "number" ? fmt(s.monthActive) : (busy ? "…" : "–");
+    if (chNewEl) chNewEl.textContent = mb && typeof mb.new === "number" ? fmt(mb.new) : (busy ? "…" : "–");
+    if (chContinueEl) chContinueEl.textContent = mb && typeof mb.continue === "number" ? fmt(mb.continue) : (busy ? "…" : "–");
+    if (chPauseEl) chPauseEl.textContent = mb && typeof mb.pause === "number" ? fmt(mb.pause) : (busy ? "…" : "–");
+    if (chFeeSumEl) chFeeSumEl.textContent = s && typeof s.monthFeeSum === "number" ? fmt(s.monthFeeSum) + "원" : (busy ? "…" : "–");
     if (!chHistBox) return;
     var list = chCache.events || [];
     if (!list.length) {
@@ -666,8 +675,17 @@
     for (var i = 0; i < list.length; i++) {
       var e = list[i] || {};
       var act = e.action === "cancel" ? "cancel" : "apply";
+      var badgeCls = act === "cancel" ? "is-cancel"
+        : e.kind === "pause" ? "is-pause"
+        : e.kind === "new" ? "is-new"
+        : e.kind === "teatime" ? "is-teatime"
+        : "is-apply";
+      var badgeTxt = act === "cancel" ? "취소"
+        : e.kind === "pause" ? "중단휴식"
+        : e.kind === "new" ? "신규재도전"
+        : e.kind === "teatime" ? "티타임"
+        : "지속완주";
       var meta = [];
-      if (e.kindLabel) meta.push(e.kindLabel);
       if (e.roundLabel) meta.push(e.roundLabel);
       if (e.month) meta.push(String(e.month).replace("-", "."));
       var fee = Number(e.fee) || 0;
@@ -676,7 +694,7 @@
       var isEd = chEditingKey === key;
       var isBusy = chBusyKey === key;
       html += '<div class="adminChRow" data-ch-key="' + escHtml(key) + '">' +
-        '<span class="adminChBadge is-' + act + '">' + (act === "cancel" ? "취소" : "신청") + "</span>" +
+        '<span class="adminChBadge ' + badgeCls + '">' + badgeTxt + "</span>" +
         '<span class="adminChMain">' +
           '<b class="adminChName">' + escHtml(e.name || "") + "</b>" +
           '<span class="adminChMeta">' + escHtml(meta.join(" · ")) + "</span>" +

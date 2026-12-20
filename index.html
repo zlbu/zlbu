@@ -63,7 +63,7 @@
 <meta name="twitter:description" content="이론 말고 등기·명도까지 실제로 끝내는 실전 경·공매 코치 즐부. 추천경매·물건분석·낙찰가 계산기·셀프등기 안내를 무료 실전 도구함에서 쓰고, 1:1 코칭으로 내 물건을 함께 봅니다.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=301">
+<link rel="stylesheet" href="styles.css?v=302">
 <link rel="stylesheet" href="deed.css?v=233">
   <script type="application/ld+json">
   {
@@ -1523,6 +1523,14 @@
             <div class="adminStat"><span>누적 취소</span><b id="chCancelled">–</b></div>
             <div class="adminStat"><span>이번 달 유효</span><b id="chActive">–</b></div>
           </div>
+          <div class="adminStats is-sub">
+            <div class="adminStat"><span>신규재도전</span><b id="chNew">–</b></div>
+            <div class="adminStat"><span>지속완주</span><b id="chContinue">–</b></div>
+            <div class="adminStat"><span>중단휴식</span><b id="chPause">–</b></div>
+          </div>
+          <div class="adminStats is-sub">
+            <div class="adminStat"><span>이번 달 입금액 합계</span><b id="chFeeSum">–</b></div>
+          </div>
           <h3 class="adminCard__sub">최근 신청·취소</h3>
           <div class="adminChList" id="adminChHistory"><p class="adminChEmpty">불러오는 중…</p></div>
         </section>
@@ -1796,7 +1804,7 @@
   window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) paint(); });
 })();
 </script>
-<script src="stats.js?v=9" defer></script>
+<script src="stats.js?v=10" defer></script>
 <script src="subpage.js?v=6" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->
