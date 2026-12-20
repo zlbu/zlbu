@@ -15,7 +15,7 @@
       만원 단위로 바꿔 넣고, 채운 값은 사용자가 언제든 고칠 수 있습니다.
    3) [전체 추적 새로고침] / 카드 [다시 확인] → /api/analyze?kind=track (국토부 매매·전월세)
       낙찰(매각)일 이후 같은 단지·평형·층 계약을 다시 받아 옵니다.
-   4) localStorage 저장 · 15건 ↔ 20건 전환 · 도표 2개 실시간 · 결과 카드 PNG.
+   4) localStorage 저장 · 15건 ↔ 20건 전환 · 도표 2개 실시간 · 낙찰가율 그래프 PNG · 전체회차 요약 PNG.
    ============================================================ */
 (function () {
   "use strict";
@@ -1206,7 +1206,7 @@
   }
 
   /* ------------------------------------------------------------
-     결과 카드 PNG
+     전체회차 요약 PNG · 낙찰가율 그래프 PNG
      ------------------------------------------------------------ */
   function pngName() {
     var nick = (state.nick || "챌린저").replace(/[\\/:*?"<>|]/g, "").slice(0, 14);
@@ -1245,26 +1245,50 @@
     }
   }
 
-  function buildPng() {
-    var s = summarize();
-    var rows = [];
-    for (var i = 0; i < state.count; i++) {
-      var r = state.rounds[i];
-      if (!r) continue;
-      if (!(r.caseNo || r.expected || r.actual || r.appraisal || r.memo)) continue;
-      rows.push({ i: i, r: r, c: calc(r) });
+  /* PNG 머리 — 챌린저 닉네임 · 월회차 · 날짜 · 건수 (두 저장 이미지가 같은 머리를 쓴다) */
+  function drawPngHeader(ctx, W, P, CW, subtitle) {
+    var nick = String(state.nick || "").trim();
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#d9b25f";
+    ctx.font = "900 20px " + FONT;
+    ctx.fillText("즐부 · 물건검색 챌린지", P, P + 20);
+
+    /* 오른쪽 — 월·회차 · 날짜 · 건수 */
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#f3dda6";
+    ctx.font = "900 20px " + FONT;
+    var rightLabel = state.label || monthLabel();
+    ctx.fillText(rightLabel, W - P, P + 20);
+    var rightW = ctx.measureText(rightLabel).width;
+    ctx.fillStyle = "#9aa9bf";
+    ctx.font = "800 18px " + FONT;
+    var dateStr = todayISO().replace(/-/g, ".");
+    var countStr = "물건 " + state.count + "건 기준";
+    ctx.fillText(dateStr, W - P, P + 50);
+    ctx.fillText(countStr, W - P, P + 80);
+    rightW = Math.max(rightW, ctx.measureText(dateStr).width, ctx.measureText(countStr).width);
+
+    /* 제목 — 닉네임이 있으면 "닉네임 · 최종 검산도표", 오른쪽 글자와 겹치지 않게 폭에 맞춰 줄인다 */
+    var title = nick ? nick + " · 최종 검산도표" : "최종 검산도표";
+    var maxW = CW - rightW - 28;
+    var size = 46;
+    ctx.textAlign = "left";
+    ctx.font = "900 " + size + "px " + FONT;
+    while (size > 22 && ctx.measureText(title).width > maxW) {
+      size -= 2;
+      ctx.font = "900 " + size + "px " + FONT;
     }
-    var W = 1080, P = 56, CW = W - P * 2;
-    var rowH = 40, headH = 44;
-    var tableH = rows.length ? headH + rows.length * rowH : 0;
-    var H = P + 116 + 122 + 438 + 92 + (tableH ? tableH + 28 : 0) + 96;
+    ctx.fillStyle = "#eef3fa";
+    ctx.fillText(title, P, P + 76);
+    ctx.fillStyle = "#9aa9bf";
+    ctx.font = "800 20px " + FONT;
+    ctx.fillText(subtitle, P, P + 108);
+    return P + 132;
+  }
 
-    var cv = document.createElement("canvas");
-    cv.width = W;
-    cv.height = H;
-    var ctx = cv.getContext("2d");
-
-    /* 배경 */
+  /* 배경 — 허브 화면과 같은 남색 + 금빛 */
+  function drawPngBackdrop(ctx, W, H) {
     var g = ctx.createLinearGradient(0, 0, W * 0.4, H);
     g.addColorStop(0, "#0a1220");
     g.addColorStop(0.55, "#0b1626");
@@ -1276,26 +1300,10 @@
     glow.addColorStop(1, "rgba(217,178,106,0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
+  }
 
-    var y = P;
-    /* 머리 */
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#d9b25f";
-    ctx.font = "900 20px " + FONT;
-    ctx.fillText("즐부 · 최종 검산도표", P, y + 18);
-    ctx.fillStyle = "#eef3fa";
-    ctx.font = "900 46px " + FONT;
-    ctx.fillText(state.nick || "챌린저", P, y + 74);
-    ctx.fillStyle = "#9aa9bf";
-    ctx.font = "800 20px " + FONT;
-    ctx.textAlign = "right";
-    ctx.fillText((state.label || "") + "  ·  " + todayISO().replace(/-/g, "."), W - P, y + 18);
-    ctx.fillText("물건 " + state.count + "건 기준", W - P, y + 50);
-    ctx.textAlign = "left";
-    y += 116;
-
-    /* KPI */
+  /* 요약 수치 4칸 — 낙찰 · 패찰 · 유찰·취소 · 개찰전 */
+  function drawPngKpis(ctx, s, P, CW, y, kpiH) {
     var kpis = [
       { label: "낙찰", value: s.nak, color: COLORS.nak },
       { label: "패찰", value: s.pae, color: COLORS.pae },
@@ -1306,11 +1314,11 @@
     kpis.forEach(function (k, idx) {
       var x = P + idx * (bw + 18);
       ctx.fillStyle = "rgba(255,255,255,.045)";
-      roundRect(ctx, x, y, bw, 104, 16);
+      roundRect(ctx, x, y, bw, kpiH, 16);
       ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,.08)";
       ctx.lineWidth = 1;
-      roundRect(ctx, x, y, bw, 104, 16);
+      roundRect(ctx, x, y, bw, kpiH, 16);
       ctx.stroke();
       ctx.fillStyle = k.color;
       ctx.font = "900 40px " + FONT;
@@ -1321,80 +1329,52 @@
       ctx.fillText(k.label, x + bw / 2, y + 84);
     });
     ctx.textAlign = "left";
+  }
+
+  /* ------------------------------------------------------------
+     전체회차 요약 PNG — 닉네임 · 월회차 · 요약 수치 · 전체 회차별 표
+     그래프(원형 도표)는 넣지 않는다. 1회차부터 15(20)회차까지 전부 담는다.
+     ------------------------------------------------------------ */
+  function buildSummaryPng() {
+    var s = summarize();
+    var rows = [];
+    for (var i = 0; i < state.count; i++) {
+      var r = state.rounds[i] || blankRound();
+      rows.push({ i: i, r: r, c: calc(r), empty: !(r.caseNo || r.expected || r.actual || r.appraisal || r.memo || r.extra) });
+    }
+    var W = 1080, P = 56, CW = W - P * 2;
+    var rowH = 40, headH = 44;
+    var tableH = rows.length ? headH + rows.length * rowH : 0;
+    var H = P + 132 + 122 + 62 + (tableH ? tableH + 20 : 0) + 96;
+
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+
+    drawPngBackdrop(ctx, W, H);
+    var y = drawPngHeader(ctx, W, P, CW, "전체 회차별 요약");
+
+    /* 요약 수치 */
+    drawPngKpis(ctx, s, P, CW, y, 104);
     y += 122;
 
-    /* 도표 2개 */
-    var rParts = [
-      { label: "낙찰", value: s.nak, color: COLORS.nak },
-      { label: "패찰", value: s.pae, color: COLORS.pae },
-      { label: "유찰·취소·변경", value: s.etc, color: COLORS.etc },
-      { label: "개찰전", value: s.before, color: COLORS.before }
-    ];
-    var dParts = [
-      { label: "5% 이내", value: s.b1, color: COLORS.o1 },
-      { label: "5%초과~10%", value: s.b2, color: COLORS.o2 },
-      { label: "10% 초과", value: s.b3, color: COLORS.o3 },
-      { label: "기타(미계산)", value: s.other, color: COLORS.o4 }
-    ];
-    var boxW = (CW - 24) / 2, boxH = 438;
-    var charts = [
-      { title: "1. 챌린지 결과", sub: "낙·패찰 건수", parts: rParts, donut: true },
-      { title: "2. 낙찰가율 차이 분석", sub: "예상가 오차 구간", parts: dParts, donut: false }
-    ];
-    charts.forEach(function (ch, idx) {
-      var x = P + idx * (boxW + 24);
-      ctx.fillStyle = "rgba(255,255,255,.035)";
-      roundRect(ctx, x, y, boxW, boxH, 18);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.07)";
-      ctx.stroke();
-      ctx.fillStyle = "#eef3fa";
-      ctx.font = "900 22px " + FONT;
-      ctx.textAlign = "left";
-      ctx.fillText(ch.title, x + 22, y + 36);
-      ctx.fillStyle = "#7b8aa2";
-      ctx.font = "800 14px " + FONT;
-      ctx.fillText(ch.sub, x + 22, y + 58);
-      var total = ch.parts.reduce(function (a, p) { return a + p.value; }, 0);
-      var cy = y + 78 + 132;
-      var noErr = !ch.donut && s.b1 + s.b2 + s.b3 === 0;
-      drawPieAt(ctx, x + boxW / 2, cy, 132, noErr ? [] : ch.parts, noErr ? 0 : total, { donut: ch.donut, shadow: !ch.donut });
-      /* 범례 */
-      var ly = y + 78 + 274;
-      var colW = (boxW - 44) / 2;
-      ch.parts.forEach(function (p, k) {
-        var lx = x + 22 + (k % 2) * colW;
-        var line = Math.floor(k / 2);
-        var yy = ly + line * 26;
-        ctx.fillStyle = p.color;
-        roundRect(ctx, lx, yy - 11, 12, 12, 3);
-        ctx.fill();
-        ctx.fillStyle = "#cfd9e8";
-        ctx.font = "800 15px " + FONT;
-        ctx.textAlign = "left";
-        ctx.fillText(p.label, lx + 20, yy);
-        var share = total > 0 ? Math.round((p.value / total) * 100) : 0;
-        ctx.fillStyle = "#eef3fa";
-        ctx.font = "900 15px " + FONT;
-        ctx.textAlign = "right";
-        ctx.fillText(p.value + "건", lx + colW - 44, yy);
-        ctx.fillStyle = "#7b8aa2";
-        ctx.font = "700 13px " + FONT;
-        ctx.fillText(share + "%", lx + colW - 10, yy);
-        ctx.textAlign = "left";
-      });
-    });
-    y += boxH + 4;
-
-    /* 구간 요약 */
-    ctx.fillStyle = "#9aa9bf";
-    ctx.font = "800 18px " + FONT;
+    /* 낙찰가율 차이 요약 — 그래프 없이 글줄로만 */
+    ctx.textBaseline = "alphabetic";
     ctx.textAlign = "left";
+    ctx.fillStyle = "#9aa9bf";
     var avgTxt = s.avg != null ? "  ·  평균 오차 " + pctText(s.avg) : "";
-    ctx.fillText("낙찰가율 차이 5% 이내 " + s.b1 + " · 5~10% " + s.b2 + " · 10% 초과 " + s.b3 + " · 기타 " + s.other + avgTxt + "   (물건 " + state.count + "건 기준)", P, y + 52);
-    y += 92;
+    var sumLine = "낙찰가율 차이 5% 이내 " + s.b1 + " · 5~10% " + s.b2 + " · 10% 초과 " + s.b3 + " · 기타 " + s.other + avgTxt + "   (물건 " + state.count + "건 기준)";
+    var sumSize = 18;
+    ctx.font = "800 " + sumSize + "px " + FONT;
+    while (sumSize > 12 && ctx.measureText(sumLine).width > CW) {
+      sumSize -= 1;
+      ctx.font = "800 " + sumSize + "px " + FONT;
+    }
+    ctx.fillText(sumLine, P, y + 36);
+    y += 62;
 
-    /* 회차 표 */
+    /* 회차 표 — 1회차부터 전체 */
     if (rows.length) {
       var cols = [
         { k: "회차", w: 66, align: "left" },
@@ -1447,9 +1427,9 @@
         vals.forEach(function (v, k) {
           var col = cols[k];
           var isResult = k === 8;
-          ctx.fillStyle = isResult
+          ctx.fillStyle = row.empty ? "#55647c" : (isResult
             ? (c.result === "낙찰" ? "#9af0c4" : c.result === "패찰" ? "#ffc0a0" : c.result ? "#cfd9e8" : "#55647c")
-            : (k === 6 && c.diff != null ? "#f3dda6" : k === 7 && c.err != null ? "#9af0c4" : "#cfd9e8");
+            : (k === 6 && c.diff != null ? "#f3dda6" : k === 7 && c.err != null ? "#9af0c4" : "#cfd9e8"));
           ctx.font = (isResult || k === 1 ? "900 15px " : "700 15px ") + FONT;
           ctx.textAlign = col.align;
           var tx = col.align === "right" ? xs[k] + col.w * scale - 8 : xs[k] + 8;
@@ -1506,7 +1486,7 @@
     var btn = $("savePng");
     if (btn) btn.disabled = true;
     try {
-      var cv = buildPng();
+      var cv = buildSummaryPng();
       cv.toBlob(function (blob) {
         if (!blob) { say("이미지를 만들지 못했습니다"); if (btn) btn.disabled = false; return; }
         var name = pngName();
@@ -1514,7 +1494,7 @@
         try { file = new File([blob], name, { type: "image/png" }); } catch (e) { file = null; }
         var fallback = function () {
           downloadBlob(blob, name);
-          say("결과 카드 이미지를 저장했습니다 · " + name, 3200);
+          say("전체회차 요약 이미지를 저장했습니다 · " + name, 3200);
           if (btn) btn.disabled = false;
         };
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1533,8 +1513,8 @@
   }
 
   /* ------------------------------------------------------------
-     그래프만 캡쳐 — 제목 · 요약 수치 · 도표 2개 (1080px PNG)
-     카페·블로그에 바로 올릴 수 있게 표·닉네임·주소 같은 개인정보는 넣지 않는다.
+     낙찰가율 그래프 PNG — 챌린저 닉네임 · 월회차 · 요약 수치 · 원형 그래프 2개 (1080px PNG)
+     전체회차 표는 넣지 않는다 — 표는 [전체회차 요약 저장]에만 담는다.
      ------------------------------------------------------------ */
   function graphName() {
     return "검산도표-그래프-" + todayISO().replace(/-/g, "") + ".png";
@@ -1554,72 +1534,16 @@
     var ctx = cv.getContext("2d");
 
     /* 배경 — 허브 화면과 같은 남색 + 금빛 */
-    var g = ctx.createLinearGradient(0, 0, W * 0.4, H);
-    g.addColorStop(0, "#0a1220");
-    g.addColorStop(0.55, "#0b1626");
-    g.addColorStop(1, "#070d17");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-    var glow = ctx.createRadialGradient(W * 0.9, -50, 40, W * 0.9, -50, 640);
-    glow.addColorStop(0, "rgba(217,178,106,.20)");
-    glow.addColorStop(1, "rgba(217,178,106,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
+    drawPngBackdrop(ctx, W, H);
 
-    var y = P;
-    /* 제목 */
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#d9b25f";
-    ctx.font = "900 20px " + FONT;
-    ctx.fillText("즐부 · 물건검색 챌린지", P, y + 20);
-    ctx.fillStyle = "#eef3fa";
-    ctx.font = "900 46px " + FONT;
-    ctx.fillText("최종 검산도표", P, y + 76);
-    ctx.fillStyle = "#9aa9bf";
-    ctx.font = "800 20px " + FONT;
-    ctx.fillText("챌린지 결과 · 낙찰가율 차이 분석", P, y + 108);
-
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#f3dda6";
-    ctx.font = "900 20px " + FONT;
-    ctx.fillText(state.label || monthLabel(), W - P, y + 20);
-    ctx.fillStyle = "#9aa9bf";
-    ctx.font = "800 18px " + FONT;
-    ctx.fillText(todayISO().replace(/-/g, "."), W - P, y + 50);
-    ctx.fillText("물건 " + state.count + "건 기준", W - P, y + 80);
-    ctx.textAlign = "left";
-    y += headH;
+    /* 머리 — 챌린저 닉네임 · 월회차 · 날짜 · 건수 */
+    var y = drawPngHeader(ctx, W, P, CW, "챌린지 결과 · 낙찰가율 차이 분석");
 
     /* 요약 수치 */
-    var kpis = [
-      { label: "낙찰", value: s.nak, color: COLORS.nak },
-      { label: "패찰", value: s.pae, color: COLORS.pae },
-      { label: "유찰·취소", value: s.etc, color: COLORS.etc },
-      { label: "개찰전", value: s.before, color: COLORS.before }
-    ];
-    var bw = (CW - 18 * 3) / 4;
-    kpis.forEach(function (k, idx) {
-      var x = P + idx * (bw + 18);
-      ctx.fillStyle = "rgba(255,255,255,.045)";
-      roundRect(ctx, x, y, bw, kpiH, 16);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.08)";
-      ctx.lineWidth = 1;
-      roundRect(ctx, x, y, bw, kpiH, 16);
-      ctx.stroke();
-      ctx.fillStyle = k.color;
-      ctx.font = "900 42px " + FONT;
-      ctx.textAlign = "center";
-      ctx.fillText(String(k.value), x + bw / 2, y + 58);
-      ctx.fillStyle = "#9aa9bf";
-      ctx.font = "800 16px " + FONT;
-      ctx.fillText(k.label, x + bw / 2, y + 84);
-    });
-    ctx.textAlign = "left";
+    drawPngKpis(ctx, s, P, CW, y, kpiH);
     y += kpiH + 26;
 
-    /* 도표 2개 */
+    /* 원형 그래프 2개 */
     var rParts = [
       { label: "낙찰", value: s.nak, color: COLORS.nak },
       { label: "패찰", value: s.pae, color: COLORS.pae },
@@ -1655,28 +1579,49 @@
       var total = ch.parts.reduce(function (a, p) { return a + p.value; }, 0);
       var noErr = !ch.donut && s.b1 + s.b2 + s.b3 === 0;
       drawPieAt(ctx, x + boxW / 2, y + 218, 138, noErr ? [] : ch.parts, noErr ? 0 : total, { donut: ch.donut, shadow: !ch.donut });
-      /* 범례 */
-      var ly = y + 370;
-      var colW = (boxW - 48) / 2;
+
+      /* 범례 — 글자 폭을 재어 "15건"과 "100%"가 붙지 않게 간격을 둔다 */
+      var ly = y + 376;
+      var colW = (boxW - 36) / 2;
       ch.parts.forEach(function (p, k) {
-        var lx = x + 22 + (k % 2) * colW;
+        var lx = x + 18 + (k % 2) * colW;
         var line = Math.floor(k / 2);
-        var yy = ly + line * 28;
+        var yy = ly + line * 30;
         ctx.fillStyle = p.color;
         roundRect(ctx, lx, yy - 12, 13, 13, 3);
         ctx.fill();
-        ctx.fillStyle = "#cfd9e8";
-        ctx.font = "800 15px " + FONT;
-        ctx.textAlign = "left";
-        ctx.fillText(p.label, lx + 21, yy);
         var share = total > 0 ? Math.round((p.value / total) * 100) : 0;
-        ctx.fillStyle = "#eef3fa";
-        ctx.font = "900 15px " + FONT;
-        ctx.textAlign = "right";
-        ctx.fillText(p.value + "건", lx + colW - 52, yy);
-        ctx.fillStyle = "#7b8aa2";
+        var pctTxt = share + "%";
+        var cntTxt = p.value + "건";
+        ctx.font = "700 12.5px " + FONT;
+        var pctW = ctx.measureText(pctTxt).width;
         ctx.font = "700 13px " + FONT;
-        ctx.fillText(share + "%", lx + colW - 10, yy);
+        var dotW = ctx.measureText("·").width;
+        ctx.font = "900 14.5px " + FONT;
+        var cntW = ctx.measureText(cntTxt).width;
+        /* 오른쪽 끝에서부터 퍼센트 — 점(·) — 건수 순서로 8px씩 띄운다 */
+        var pctRight = lx + colW;
+        var dotRight = pctRight - pctW - 8;
+        var cntRight = dotRight - dotW - 8;
+        var labelMax = cntRight - cntW - 8 - (lx + 21);
+        ctx.fillStyle = "#cfd9e8";
+        ctx.font = "800 14px " + FONT;
+        ctx.textAlign = "left";
+        var label = String(p.label);
+        if (ctx.measureText(label).width > labelMax) {
+          while (label.length > 1 && ctx.measureText(label + "…").width > labelMax) label = label.slice(0, -1);
+          label += "…";
+        }
+        ctx.fillText(label, lx + 21, yy);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#7b8aa2";
+        ctx.font = "700 12.5px " + FONT;
+        ctx.fillText(pctTxt, pctRight, yy);
+        ctx.font = "700 13px " + FONT;
+        ctx.fillText("·", dotRight, yy);
+        ctx.fillStyle = "#eef3fa";
+        ctx.font = "900 14.5px " + FONT;
+        ctx.fillText(cntTxt, cntRight, yy);
         ctx.textAlign = "left";
       });
     });
@@ -1688,7 +1633,13 @@
     ctx.font = "800 18px " + FONT;
     ctx.textAlign = "left";
     var avgTxt = s.avg != null ? "  ·  평균 오차 " + pctText(s.avg) : "";
-    ctx.fillText("낙찰가율 차이 5% 이내 " + s.b1 + " · 5~10% " + s.b2 + " · 10% 초과 " + s.b3 + " · 기타 " + s.other + avgTxt, P, y + 42);
+    var sumLine = "낙찰가율 차이 5% 이내 " + s.b1 + " · 5~10% " + s.b2 + " · 10% 초과 " + s.b3 + " · 기타 " + s.other + avgTxt;
+    var sumSize = 18;
+    while (sumSize > 12 && ctx.measureText(sumLine).width > CW) {
+      sumSize -= 1;
+      ctx.font = "800 " + sumSize + "px " + FONT;
+    }
+    ctx.fillText(sumLine, P, y + 42);
     y += sumH;
 
     /* 꼬리 */
@@ -1720,7 +1671,7 @@
     });
   }
 
-  /* 그래프 캡쳐 — 공유 시트(휴대폰) 또는 저장 + 클립보드 복사(PC) */
+  /* 낙찰가율 그래프 캡처 — 공유 시트(휴대폰) 또는 저장 + 클립보드 복사(PC) */
   function captureGraph(btn) {
     var cv;
     try { cv = buildGraphPng(); } catch (e) { cv = null; }
@@ -1732,15 +1683,15 @@
     var name = graphName();
     var done = function () { if (btn) btn.disabled = false; };
     cv.toBlob(function (blob) {
-      if (!blob) { say("그래프 이미지를 만들지 못했습니다"); done(); return; }
+      if (!blob) { say("낙찰가율 그래프를 만들지 못했습니다"); done(); return; }
       var file = null;
       try { file = new File([blob], name, { type: "image/png" }); } catch (e) { file = null; }
       var fallback = function () {
         downloadBlob(blob, name);
         copyCanvasPng(cv).then(function (ok) {
           say(ok
-            ? "그래프 이미지를 저장하고 클립보드에 복사했습니다 — 바로 붙여넣기(Ctrl+V)"
-            : "그래프 이미지를 저장했습니다 · " + name, 4200);
+            ? "낙찰가율 그래프를 저장하고 클립보드에 복사했습니다 — 바로 붙여넣기(Ctrl+V)"
+            : "낙찰가율 그래프를 저장했습니다 · " + name, 4200);
           done();
         });
       };
@@ -1759,7 +1710,7 @@
     }, "image/png");
   }
 
-  /* 그래프 이미지 저장만 */
+  /* 낙찰가율 그래프 저장만 — 닉네임 · 원형 그래프 2개 */
   function saveGraphFile(btn) {
     var cv;
     try { cv = buildGraphPng(); } catch (e) { cv = null; }
@@ -1771,9 +1722,9 @@
     var name = graphName();
     cv.toBlob(function (blob) {
       if (btn) btn.disabled = false;
-      if (!blob) { say("그래프 이미지를 만들지 못했습니다"); return; }
+      if (!blob) { say("낙찰가율 그래프를 만들지 못했습니다"); return; }
       downloadBlob(blob, name);
-      say("그래프 이미지를 저장했습니다 · " + name, 3400);
+      say("낙찰가율 그래프를 저장했습니다 · " + name, 3400);
       track("check_sheet_graph", { mode: "file", rows: state.count });
     }, "image/png");
   }
@@ -1977,7 +1928,7 @@
     if (copy) {
       copy.addEventListener("click", function () {
         copyText(summaryText()).then(function (ok) {
-          say(ok ? "요약을 복사했습니다 — 카페·카톡에 붙여넣기" : "복사하지 못했습니다", 3000);
+          say(ok ? "검산도표 제목글을 복사했습니다 — 카페·카톡에 붙여넣기" : "복사하지 못했습니다", 3000);
         });
       });
     }
