@@ -374,7 +374,7 @@ body.is-admin #adminApp{order:-1}
 .tail__hint{margin-top:7px;font-size:11px;color:var(--muted-2);line-height:1.55}
 .tail__warn{margin-top:7px;font-size:11.5px;font-weight:700;color:#ffd9a8;line-height:1.55}
 .tail__warn[hidden]{display:none}
-/* 꼬리물기 — 누적·참여 직접 고치기 */
+/* 꼬리물기 — 누적·참석 직접 고치기 */
 .tpp__empty{margin:6px 0;font-size:11.5px;color:var(--muted-2)}
 .tailppl{display:grid;gap:6px;margin-top:8px}
 .tpp{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:11px;border:1px solid rgba(255,255,255,.10);background:rgba(7,13,23,.55)}
@@ -854,7 +854,7 @@ body.is-admin #adminApp{order:-1}
         <p class="adm__msg" id="tailMsg" role="status" aria-live="polite"></p>
         <p class="tail__hint">복사가 안 되면 위 글자를 길게 눌러 전체 선택 → 복사하세요. 보낸 뒤에는 이 화면에서 고쳐 다시 복사할 수 있습니다.</p>
         <details class="info" id="tailPplBox" style="margin-top:12px">
-          <summary>누적 완주·참여 직접 고치기 <i>+</i></summary>
+          <summary>누적 완주·참석 직접 고치기 <i>+</i></summary>
           <div class="info__body">
             <p class="muted" style="font-size:11.5px;margin-bottom:2px">신청서에 적은 <b>완주 횟수</b>(예전 신청은 닉네임 괄호)와 그 뒤 허브에 남은 완주 기록으로 매긴 누적입니다. 틀린 값은 여기서 고치면 저장돼 다음 달에도 이어집니다. 비우면 자동으로 돌아갑니다.</p>
             <div class="tailppl" id="tailPplList"></div>
@@ -2027,7 +2027,7 @@ body.is-admin #adminApp{order:-1}
     warn.hidden = !notes.length;
   }
 
-  /* 누적·참여여부 손수정 — 자동 누적이 틀렸을 때 그 자리에서 바로잡는다. */
+  /* 누적·참석여부 손수정 — 자동 누적이 틀렸을 때 그 자리에서 바로잡는다. */
   function renderTailEdit() {
     var box = $("tailPplList");
     if (!box) return;
@@ -2043,7 +2043,7 @@ body.is-admin #adminApp{order:-1}
         '<input class="tpp__n" type="number" min="0" max="999" inputmode="numeric" step="1" data-key="' + esc(p.key) + '" value="' + (p.total == null ? "" : esc(String(p.total))) + '" placeholder="자동" aria-label="' + esc(p.nickname) + ' 누적 완주 횟수">' +
         '<select class="tpp__j" data-key="' + esc(p.key) + '" aria-label="' + esc(p.nickname) + ' 참석 여부">' +
           '<option value=""' + (p.manualJoin ? "" : " selected") + '>자동</option>' +
-          '<option value="참여"' + (p.manualJoin === "참여" ? " selected" : "") + '>참석</option>' +
+          '<option value="참석"' + ((p.manualJoin === "참석" || p.manualJoin === "참여") ? " selected" : "") + '>참석</option>' +
           '<option value="불참"' + (p.manualJoin === "불참" ? " selected" : "") + '>불참</option>' +
         '</select>' +
       "</div>";
