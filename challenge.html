@@ -350,6 +350,7 @@ body.is-admin #adminApp{order:-1}
 .item__fee{font-size:13.5px;font-weight:900;color:var(--gold-light);white-space:nowrap;font-variant-numeric:tabular-nums}
 .item__fee.is-free{color:#9df0c8}
 .item__tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(217,178,106,.16);color:var(--gold-light);border:1px solid rgba(217,178,106,.3);flex:0 0 auto}
+.item__nick{font-style:normal;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.14);flex:0 0 auto;white-space:nowrap}
 .item__meta{margin-top:6px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .item__meta a{color:var(--gold-light);font-weight:800;font-variant-numeric:tabular-nums}
 .item__memo{margin-top:6px;font-size:11.5px;color:var(--muted-2);line-height:1.5;border-left:2px solid rgba(217,178,106,.3);padding-left:8px}
@@ -2171,7 +2172,7 @@ body.is-admin #adminApp{order:-1}
   function itemHtml(it) {
     var feeTxt = it.kind === "pause" ? "입금 없음" : won(it.fee);
     var meta = [];
-    meta.push('<a href="tel:' + esc(it.phone) + '">' + esc(it.phone) + "</a>");
+    if (it.phone) meta.push('<a href="tel:' + esc(it.phone) + '">' + esc(it.phone) + "</a>");
     if (it.roundLabel) meta.push(esc(it.roundLabel));
     meta.push(it.teatime ? "티타임 참석" : "티타임 불참");
     var d = new Date(it.createdAt);
@@ -2184,9 +2185,11 @@ body.is-admin #adminApp{order:-1}
         (it.cafe.month ? String(it.cafe.month).slice(5) + "월 " : "") + it.cafe.posts + "건" +
         (it.cafe.verdict === "late" ? "(말일)" : "") + (it.cafe.chart ? " · 검산✓" : "") + "</em>";
     }
+    /* 실명(name)과 표기 닉네임(nickname)이 다르면 이름 옆에 닉네임 칩으로 함께 보여 준다 — 꼬리물기에는 닉네임이 나간다. */
+    var nickChip = (it.nickname && it.nickname !== it.name) ? '<em class="item__nick">닉네임 ' + esc(it.nickname) + "</em>" : "";
     return '<article class="item' + (it.depositChecked ? " is-dep" : "") + '" data-id="' + esc(it.id) + '">' +
       '<div class="item__head">' +
-        '<div class="item__name"><span>' + esc(it.name) + '</span><em class="item__tag">' + esc(it.kindLabel) + "</em></div>" +
+        '<div class="item__name"><span>' + esc(it.name) + '</span>' + nickChip + '<em class="item__tag">' + esc(it.kindLabel) + "</em></div>" +
         '<div class="item__fee' + (it.fee === 0 || it.kind === "pause" ? " is-free" : "") + '">' + esc(feeTxt) + "</div>" +
       "</div>" +
       '<div class="item__meta">' + meta.map(function (m) { return "<span>" + m + "</span>"; }).join("") + cafeTag + "</div>" +

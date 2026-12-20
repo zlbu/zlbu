@@ -688,6 +688,7 @@
         : e.kind === "teatime" ? "티타임"
         : "지속완주";
       var meta = [];
+      if (e.nickname && e.nickname !== e.name) meta.push("닉네임 " + e.nickname);
       if (e.roundLabel) meta.push(e.roundLabel);
       if (e.month) meta.push(String(e.month).replace("-", "."));
       var fee = Number(e.fee) || 0;
