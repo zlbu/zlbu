@@ -13,7 +13,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>챌린지 신청 방법 · 검산도표 작성법 — 즐부 물건검색 챌린지</title>
-<meta name="description" content="즐부 물건검색 챌린지 안내 한 페이지 — 신청 6단계(카페 가입·오픈채팅방·신청서·계좌 입금·꼬리물기·수정/취소)와 검산도표 작성 6단계(타경번호·물건번호 자동채움 → 낙찰예상가·메모 → 도표 2개 → PNG 저장·카페 업로드), 완주 기준(15건+검산도표)·금액·환급·티타임까지 화면 그대로 따라 합니다.">
+<meta name="description" content="즐부 물건검색 챌린지 안내 한 페이지 — 신청 6단계(카페 가입·오픈채팅방·신청서·계좌 입금·꼬리물기·수정/취소)와 검산도표 작성 6단계(타경번호 자동채움 → 물건 추적 → 도표 2개 → 그래프 캡처·보내기 · PNG 저장 · 내 계정 누적 저장), 완주 기준(15건+검산도표)·회차·기간·금액·환급·티타임까지 화면 그대로 따라 합니다.">
 <meta name="theme-color" content="#070d17">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
@@ -265,7 +265,7 @@ h1 em{font-style:normal;color:var(--gold-light)}
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">물건검색 챌린지 · 27년 1월</p>
+    <p class="eyebrow" id="guideEyebrow">물건검색 챌린지 · 27년 1월 · 32회차</p>
     <h1>챌린지 <em>신청 방법</em>과<br>검산도표 하는 법</h1>
     <p class="lead">신청부터 검산도표 제출까지 이 한 페이지에서 끝납니다. 위 <b>1부 · 2부</b>를 눌러 바로 넘어가도 되고, 그냥 위에서부터 따라 내려가도 됩니다. 그림은 실제 화면을 그대로 캡처해 어디를 누르는지 표시한 것입니다.</p>
     <div class="quick">
@@ -273,6 +273,7 @@ h1 em{font-style:normal;color:var(--gold-light)}
       <span><b>2부</b>검산도표 6단계</span>
       <span><b>완주</b>물건 15건 + 검산도표</span>
     </div>
+    <p class="note" id="guideRoundNote"><b>회차·기간</b> — 12월은 31회차 완주 검산, 1월은 32회차 신청을 받습니다. 신청 및 완주 검산은 매달 <b>20일 ~ 말일(또는 1일)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.</p>
   </section>
 
   <!-- ===================== 1부. 신청 방법 ===================== -->
@@ -386,7 +387,7 @@ h1 em{font-style:normal;color:var(--gold-light)}
   <!-- ===================== 2부. 검산도표 하는 법 ===================== -->
   <section class="part" id="check">
     <div class="part__h"><span class="part__no">2부</span><h2 class="part__t">검산도표 하는 법</h2></div>
-    <p class="part__s">회차마다 <b>타경번호 · 낙찰예상가 · 메모</b>만 넣으면 됩니다. 감정가·최저가·진행상태는 타경번호로 자동으로 채워지고, 아래에 낙찰가율 차이 도표 2개와 카페에 올릴 결과 카드 이미지(PNG)가 나옵니다. 입력값은 이 기기에만 저장됩니다(로그인 없음).</p>
+    <p class="part__s">회차마다 <b>타경번호 · 낙찰예상가 · 메모</b>만 넣으면 됩니다. 타경번호 [자동채움]으로 감정가·최저가·진행상태가 채워지고, <b>물건 추적</b>(국토부 실거래)과 <b>도표 2개</b>(챌린지 결과 · 낙찰가율 차이)가 입력하는 대로 바로 바뀝니다. <b>📸 그래프 캡처·보내기</b>·<b>도표 이미지 저장(PNG)</b>·<b>요약 복사</b>로 카페에 올리고, <b>💾 내 계정에 누적 저장</b>으로 월별 기록을 쌓아 두었다가 다시 불러올 수 있습니다. 입력값은 이 기기에 저장됩니다(로그인 없음 — 로그인하면 계정에 이어짐).</p>
 
     <div class="steps">
       <section class="step" id="check1">
@@ -396,7 +397,7 @@ h1 em{font-style:normal;color:var(--gold-light)}
           alt="검산 정보 카드 — 챌린저 닉네임과 월·회차만 있고, 바로 아래로 회차별 기록이 이어지는 화면"></div>
         <ul class="step__list">
           <li><b>1</b><span><i>챌린저 닉네임</i> — 카페에 쓰는 닉네임 그대로</span></li>
-          <li><b>2</b><span><i>월 · 회차</i> — 예: 26년 12월 31회</span></li>
+          <li><b>2</b><span><i>월 · 회차</i> — 예: <span id="guideRoundEx">26년 12월 31회</span></span></li>
           <li><b>3</b><span><i>법원</i> — 적지 않습니다. 타경번호만 넣으면 전국 법원에서 찾고, 같은 타경번호가 여러 법원에 있으면 카드 안에서 주소를 보고 고를 수 있습니다.</span></li>
         </ul>
       </section>
@@ -440,13 +441,15 @@ h1 em{font-style:normal;color:var(--gold-light)}
       </section>
 
       <section class="step" id="check5">
-        <div class="step__head"><span class="step__no">STEP 5<small>/ 6</small></span><h3 class="step__t">결과 카드 이미지(PNG) 저장 → 카페</h3></div>
-        <p class="step__s">도표 아래 <b>[도표 이미지 저장 (PNG)]</b>을 누르면 챌린저 이름·회차·도표·회차 표가 한 장에 담긴 결과 카드가 만들어집니다. 카페 <b>최종 검산도표 게시판</b>에는 이 이미지를 올리면 됩니다.</p>
+        <div class="step__head"><span class="step__no">STEP 5<small>/ 6</small></span><h3 class="step__t">그래프 캡처·보내기 · 이미지 저장 → 카페 · 누적 저장</h3></div>
+        <p class="step__s">도표 아래 <b>[📸 그래프 캡처 · 보내기]</b>를 누르면 제목·요약 수치·도표 2개만 담은 고해상도 그래프(1080px PNG)가 만들어집니다. 휴대폰은 공유 창으로 카톡·블로그·카페에 바로 보내고, PC에서는 저장과 동시에 클립보드에 복사됩니다. <b>[그래프 이미지 저장]</b>은 사진첩 저장용, <b>[도표 이미지 저장 (PNG)]</b>는 챌린저 이름·회차·도표·회차 표가 한 장에 담긴 결과 카드입니다. 카페 <b>최종 검산도표 게시판</b>에는 이 이미지를 올리면 됩니다.</p>
         <div class="step__img"><img src="assets/check-guide/step-05.png?v=2" width="780" height="1578" loading="lazy" decoding="async"
           alt="도표 아래 도표 이미지 저장(PNG)·요약 복사 버튼"></div>
         <ul class="step__list">
-          <li><b>1</b><span><i>도표 이미지 저장 (PNG)</i> — 휴대폰은 공유 창이 열리면 ‘이미지 저장’을 고르세요. 파일 이름은 <b>검산도표_닉네임_회차.png</b></span></li>
-          <li><b>2</b><span><i>요약 복사</i> — 카톡·오픈채팅방에 글으로 붙여넣을 때</span></li>
+          <li><b>1</b><span><i>📸 그래프 캡처 · 보내기</i> — 휴대폰 공유 창(카톡·블로그·카페) / PC는 저장 + 클립보드 복사(Ctrl+V)</span></li>
+          <li><b>2</b><span><i>그래프 이미지 저장 · 도표 이미지 저장 (PNG)</i> — 네이버 카페는 사진첩에 저장한 뒤 글쓰기에서 첨부. 파일 이름은 <b>검산도표-그래프-YYYYMMDD.png</b> / <b>검산도표_닉네임_회차.png</b></span></li>
+          <li><b>3</b><span><i>요약 복사</i> — 카톡·오픈채팅방에 글로 붙여넣을 때</span></li>
+          <li><b>4</b><span><i>💾 내 계정에 검산도표 누적 저장</i> — 누적 저장한 기록(월별 목록)은 <b>불러오기 · 삭제</b>로 다시 열거나 지울 수 있습니다</span></li>
         </ul>
         <p class="note">회차가 16건 이상이면 [20건으로 늘리기]로 칸을 늘려 쓰세요. 15건까지 넣은 값은 그대로 남습니다.</p>
       </section>
@@ -474,12 +477,14 @@ h1 em{font-style:normal;color:var(--gold-light)}
       <div class="section__h"><span></span>검산도표 완주 기준</div>
       <div class="card">
         <div class="row"><span>검산도표</span><b>물건 15건(20건까지) + 도표</b></div>
+        <div class="row"><span>신청·완주 검산</span><b>매달 20일 ~ 말일(또는 1일)</b></div>
+        <div class="row"><span>챌린지 시작</span><b>매달 1일</b></div>
         <div class="row"><span>제출 기한</span><b>매달 20일 (12회 이상 30일)</b></div>
-        <div class="row"><span>값 저장</span><b>이 기기에만 (로그인 없음)</b></div>
+        <div class="row"><span>값 저장</span><b>이 기기에 (로그인하면 계정에 누적)</b></div>
         <ul>
           <li>물건검색 챌린지 게시판에 올린 <b>물건 15건</b>과 같은 사건으로 검산도표를 채웁니다.</li>
-          <li>결과 카드 PNG를 <b>최종 검산도표 게시판</b>에 올리면 그 달 검산이 끝납니다.</li>
-          <li>브라우저를 바꾸거나 기록을 지우면 값이 사라집니다 — 카페에 올린 이미지가 최종 기록입니다.</li>
+          <li><b>📸 그래프 캡처</b> 또는 <b>도표 이미지 PNG</b>를 <b>최종 검산도표 게시판</b>에 올리면 그 달 검산이 끝납니다.</li>
+          <li>브라우저를 바꾸거나 기록을 지우면 값이 사라집니다 — 카페에 올린 이미지가 최종 기록입니다. <b>내 계정에 누적 저장</b>을 해 두면 다시 불러올 수 있습니다.</li>
         </ul>
       </div>
     </section>
@@ -499,9 +504,9 @@ h1 em{font-style:normal;color:var(--gold-light)}
   </section>
 
   <section class="cta">
-    <h2>27년 1월 챌린지 신청</h2>
-    <p>참여 방식을 고르고 이름·카페 닉네임·연락처만 적으면 끝입니다.<br>26년 12월 완주 검산은 매달 20일(12회 이상은 30일)까지입니다.</p>
-    <a class="big" href="challenge.html">27년 1월 챌린지 신청하러 가기 →</a>
+    <h2 id="guideCtaTitle">27년 1월 · 32회차 챌린지 신청</h2>
+    <p id="guideCtaSub">참여 방식을 고르고 이름·카페 닉네임·연락처만 적으면 끝입니다.<br>12월은 31회차 완주 검산, 1월은 32회차 신청입니다 — 신청·완주 검산은 매달 20일 ~ 말일(또는 1일), 챌린지 시작은 매달 1일.</p>
+    <a class="big" id="guideCtaBtn" href="challenge.html">27년 1월 · 32회차 챌린지 신청하러 가기 →</a>
     <a class="ghost" href="check-sheet.html">최종 검산도표 만들기 →</a>
   </section>
 
@@ -518,7 +523,7 @@ h1 em{font-style:normal;color:var(--gold-light)}
   </footer>
 </main>
 
-<div class="sticky-cta"><a href="challenge.html">27년 1월 챌린지 신청하러 가기 →</a></div>
+<div class="sticky-cta"><a id="guideStickyBtn" href="challenge.html">27년 1월 · 32회차 챌린지 신청하러 가기 →</a></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="subpage.js?v=6"></script>
 <script>
@@ -573,6 +578,38 @@ h1 em{font-style:normal;color:var(--gold-light)}
     a.addEventListener("click", function () { setOn(i); });
   });
   update();
+})();
+
+/* 회차·월 문구 — 한국 시간 기준으로 매달 저절로 바뀐다 (1회차 = 2024년 6월)
+   · 예) 2026년 12월 → 12월은 31회차 완주 검산, 1월은 32회차 신청
+   · 신청·완주 검산은 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일 */
+(function () {
+  "use strict";
+  function roundOf(y, m) { return (Number(y) - 2024) * 12 + Number(m) - 6 + 1; }
+  function paint(nowMs) {
+    var d = new Date((nowMs == null ? Date.now() : nowMs) + 9 * 3600 * 1000);
+    var cy = d.getUTCFullYear(), cm = d.getUTCMonth() + 1;
+    var ny = cy, nm = cm + 1;
+    if (nm > 12) { nm = 1; ny += 1; }
+    function yy(y) { return ("0" + (y % 100)).slice(-2); }
+    var cr = roundOf(cy, cm), nr = roundOf(ny, nm);
+    var eb = document.getElementById("guideEyebrow");
+    if (eb) eb.textContent = "물건검색 챌린지 · " + yy(ny) + "년 " + nm + "월 · " + nr + "회차";
+    var nt = document.getElementById("guideRoundNote");
+    if (nt) nt.innerHTML = "<b>회차·기간</b> — " + cm + "월은 " + cr + "회차 완주 검산, " + nm + "월은 " + nr + "회차 신청을 받습니다. 신청 및 완주 검산은 매달 <b>20일 ~ 말일(또는 1일)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.";
+    var ex = document.getElementById("guideRoundEx");
+    if (ex) ex.textContent = yy(cy) + "년 " + cm + "월 " + cr + "회";
+    var ct = document.getElementById("guideCtaTitle");
+    if (ct) ct.textContent = yy(ny) + "년 " + nm + "월 · " + nr + "회차 챌린지 신청";
+    var cs = document.getElementById("guideCtaSub");
+    if (cs) cs.innerHTML = "참여 방식을 고르고 이름·카페 닉네임·연락처만 적으면 끝입니다.<br>" + cm + "월은 " + cr + "회차 완주 검산, " + nm + "월은 " + nr + "회차 신청입니다 — 신청·완주 검산은 매달 20일 ~ 말일(또는 1일), 챌린지 시작은 매달 1일.";
+    var cb = document.getElementById("guideCtaBtn");
+    if (cb) cb.textContent = yy(ny) + "년 " + nm + "월 · " + nr + "회차 챌린지 신청하러 가기 →";
+    var sb = document.getElementById("guideStickyBtn");
+    if (sb) sb.textContent = yy(ny) + "년 " + nm + "월 · " + nr + "회차 챌린지 신청하러 가기 →";
+  }
+  paint();
+  window.zlbuGuidePaint = paint;
 })();
 </script>
 </body>

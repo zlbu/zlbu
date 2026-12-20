@@ -186,7 +186,7 @@
           "타경번호·공매 물건분석 8개 항목 리포트",
           "낙찰가·매매차익 세후 수익률 계산기",
           "등기부 위험신호 5초 체크",
-          "최종 검산도표 15건 → 도표 2개·결과 카드 이미지",
+          "최종 검산도표 15건 → 도표 2개·그래프 캡처·이미지 저장·누적 저장",
           "타경번호로 대출상담사 서식 완성",
           "물건지 지역 인테리어 업체 연결",
           "셀프등기 준비서류·비용 안내",
@@ -233,7 +233,7 @@
             "name": "최종 검산도표는 무엇인가요?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "물건검색 챌린지 참여자가 한 달 동안 검색한 15건(20건까지)을 넣으면 낙찰가율 차이 도표 2개와 카페에 올릴 결과 카드 이미지(PNG)를 만들어 주는 도구입니다. 엑셀이 필요 없습니다."
+              "text": "물건검색 챌린지 참여자가 한 달 동안 검색한 15건(20건까지)을 넣으면 낙찰가율 차이 도표 2개와 카페에 올릴 그래프 캡처·결과 카드 이미지(PNG)를 만들어 주는 도구입니다. 타경번호로 감정가·최저가·진행상태가 자동으로 채워지고, 물건 추적(국토부 실거래)과 내 계정 누적 저장까지 됩니다. 엑셀이 필요 없습니다."
             }
           },
           {
@@ -241,7 +241,7 @@
             "name": "물건검색 챌린지는 어떻게 하나요?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "매달 1일 시작하고, 매일 물건 1건을 검색해 게시판에 인증합니다. 그 달 15건 이상과 최종 검산도표를 채우면 완주입니다. 회비는 신규·재도전 10만 원, 지속 3만 원, 24회 이상은 평생 무료이고 완주자에게 7만 원을 환급합니다."
+              "text": "매달 1일 시작하고, 매일 물건 1건을 검색해 게시판에 인증합니다. 그 달 15건 이상과 최종 검산도표를 채우면 완주입니다. 신청과 완주 검산은 매달 20일부터 말일(또는 1일)까지 받습니다. 회비는 신규·재도전 10만 원, 지속 3만 원, 24회 이상은 평생 무료이고 완주자에게 7만 원을 환급합니다."
             }
           },
           {
@@ -457,15 +457,6 @@
           <h1 class="hero__title">실전 경·공매·셀프등기<br><em>무료 도구함 · 1:1 코칭</em></h1>
           <p class="hero__desc">추천경매·물건분석·낙찰가 계산기·셀프등기 안내까지 무료로. 회원가입 없이 쓰고, 내 물건은 1:1 코칭으로 함께 봅니다.</p>
 
-          <!-- 홈 「챌린지 관리자」 버튼은 잠시 가려 둠(2026-12-13 대표님: "관리자버튼 필요없겠어 아직 가려둬").
-               다시 켤 때는 아래 주석을 풀고 index.html 아래 스크립트의 HOME_BTN 값을 true 로 바꾸면 된다.
-          <a class="homeAdmin" id="chAdminBtn" href="challenge.html?admin=zlbu" hidden>
-            <span class="homeAdmin__ico" aria-hidden="true">관리</span>
-            <span class="homeAdmin__t"><b>챌린지 관리자</b><small>신청 명단 · 입금 확인 · 검산도표 · 꼬리물기</small></span>
-            <svg aria-hidden="true"><use href="#i-arrow"/></svg>
-          </a>
-          -->
-
           <!-- ① 추천경매 — 맨 위 독립 카드 -->
           <div class="hero__group">
             <button class="hero__tool hero__tool--main hero__tool--wide" type="button" data-go="auction" data-free-tool="auction">
@@ -523,7 +514,7 @@
             <a class="hero__quadCard" href="check-sheet.html" data-stat="link-check-sheet-home" data-free-tool="check-sheet">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-doc"/></svg></span>
               <b>최종 검산도표</b>
-              <small>15건 → 도표 2개 · 이미지</small>
+              <small>15건 → 도표 2개 · 그래프 캡처</small>
             </a>
             <!-- 누르면 10만 원 결제 확인 창 → 결제 뒤 카카오톡 1:1 채팅(consult.html) -->
             <button class="hero__quadCard" id="consultCta" type="button" data-stat="link-consult-form" aria-haspopup="dialog">
@@ -816,11 +807,11 @@
             </div>
             <div class="faq__item">
               <h3 class="faq__q">최종 검산도표는 무엇인가요?</h3>
-              <p class="faq__a">물건검색 챌린지 참여자가 한 달 동안 검색한 15건(20건까지)을 넣으면 낙찰가율 차이 도표 2개와 카페에 올릴 결과 카드 이미지(PNG)를 만들어 주는 도구입니다. 엑셀이 필요 없습니다.</p>
+              <p class="faq__a">물건검색 챌린지 참여자가 한 달 동안 검색한 15건(20건까지)을 넣으면 낙찰가율 차이 도표 2개와 카페에 올릴 그래프 캡처·결과 카드 이미지(PNG)를 만들어 주는 도구입니다. 타경번호로 감정가·최저가·진행상태가 자동으로 채워지고, 물건 추적(국토부 실거래)과 내 계정 누적 저장까지 됩니다. 엑셀이 필요 없습니다.</p>
             </div>
             <div class="faq__item">
               <h3 class="faq__q">물건검색 챌린지는 어떻게 하나요?</h3>
-              <p class="faq__a">매달 1일 시작하고, 매일 물건 1건을 검색해 게시판에 인증합니다. 그 달 15건 이상과 최종 검산도표를 채우면 완주입니다. 회비는 신규·재도전 10만 원, 지속 3만 원, 24회 이상은 평생 무료이고 완주자에게 7만 원을 환급합니다.</p>
+              <p class="faq__a">매달 1일 시작하고, 매일 물건 1건을 검색해 게시판에 인증합니다. 그 달 15건 이상과 최종 검산도표를 채우면 완주입니다. 신청과 완주 검산은 매달 20일부터 말일(또는 1일)까지 받습니다. 회비는 신규·재도전 10만 원, 지속 3만 원, 24회 이상은 평생 무료이고 완주자에게 7만 원을 환급합니다.</p>
             </div>
             <div class="faq__item">
               <h3 class="faq__q">책은 어떤 형태로 받나요?</h3>
@@ -1424,7 +1415,7 @@
             <span class="hall__rule">24회 이상 완주</span>
           </div>
           <p class="hall__desc">24회 2년간의 무거운 꾸준함을 증명하신 영웅입니다.</p>
-          <ul class="hall__list">
+          <ul class="hall__list" id="homeHallList">
             <li>행부</li>
             <li>스테파니</li>
             <li>건부</li>
@@ -1449,8 +1440,8 @@
           <a data-stat="link-challenge-form" class="chalpick chalpick--key" href="challenge.html">
             <span class="chalpick__ico" aria-hidden="true"><svg><use href="#i-doc"/></svg></span>
             <span class="chalpick__txt">
-              <b>이번 달 챌린지 신청서 (1분)</b>
-              <span>지속·신규·중단·티타임 중 하나만 고르면 입금 금액이 바로 나옵니다. 매달 1일 시작 · 말일 마감.</span>
+              <b id="chPickTitle">27년 1월 · 32회차 챌린지 신청서 (1분)</b>
+              <span id="chPickSub">지속·신규·중단·티타임 중 하나만 고르면 입금 금액이 바로 나옵니다. 신청·완주 검산 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일.</span>
             </span>
             <span class="chalpick__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
           </a>
@@ -1469,7 +1460,7 @@
             <span class="chalpick__ico" aria-hidden="true"><svg><use href="#i-calc"/></svg></span>
             <span class="chalpick__txt">
               <b>최종 검산도표 만들기 (엑셀 없이)</b>
-              <span>15건 넣으면 낙찰가율 차이 도표 2개와 카페에 올릴 결과 카드 이미지(PNG)까지 바로 나옵니다.</span>
+              <span>15건 넣으면 낙찰가율 차이 도표 2개와 📸 그래프 캡처·보내기, 도표 이미지(PNG)·요약 복사, 내 계정 누적 저장까지 한 화면에서 됩니다.</span>
             </span>
             <span class="chalpick__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
           </a>
@@ -1565,7 +1556,8 @@
           <li><span>회비</span> 신규·재도전 10만 원, 지속(1~23회) 3만 원, 24회 이상은 평생 무료</li>
           <li><span>환급</span> 그 달 완주자만 7만 원 환급 — 미완주에는 환급이 없습니다</li>
           <li><span>티타임</span> 매달 말 줌(Zoom)으로 온라인 진행, 완주자는 무료 · 티타임만 참석은 2.5만 원</li>
-          <li><span>회차</span> 지금은 31회차(2026년 12월) 참여를 받습니다</li>
+          <li><span>기간</span> 신청·완주 검산은 매달 20일 ~ 말일(또는 1일) · 챌린지 시작은 매달 1일</li>
+          <li><span>회차</span> <span id="chRoundRule">12월은 31회차 완주 검산, 1월은 32회차 신청을 받습니다</span></li>
         </ul>
 
         <p class="fineprint">입금 계좌와 회비, 완주 확인은 신청서 한 화면에서 확인됩니다. 이 앱의 안내는 교육·컨설팅이며 법률 자문이 아닙니다. 등기 대행과 소송 대리는 법무사·변호사 영역입니다.</p>
@@ -1773,114 +1765,82 @@
 <script src="tools.js?v=256" defer></script>
 <script src="deed.js?v=235" defer></script>
 <script>
-/* 대표님 전용 — 관리자 열쇠를 이 기기에 기억시켜 두는 입구
-   (홈 화면의 「챌린지 관리자」 버튼은 2026-12-13 대표님 지시로 가려 둠 — 아래 HOME_BTN = false)
-   1) 주소에 ?admin=zlbu 로 한 번 들어오면 이 기기에 열쇠를 기억합니다.
-   2) 홈 왼쪽 위 '즐' 로고를 3번 연속 누르면 열쇠 입력창이 뜨고, 맞으면 기억한 뒤 챌린지 관리자로 넘어갑니다.
-      (홈 화면에 설치한 PWA처럼 주소창을 쓸 수 없을 때 이 길로 한 번만 풀면 됩니다.)
-   3) 열쇠는 challenge.html 과 같은 localStorage 키(zlbu_challenge_admin)를 써서,
-      챌린지 페이지를 열면 그 열쇠로 관리자 화면이 열립니다. */
+/* 대표님 전용 입구 — 주소에 ?admin=zlbu 로 한 번 들어오면 이 기기에 관리자 표시를 기억시킨다.
+   (2026-12-20 지시: 「관리자 해제」 버튼·열쇠(키값) 입력칸은 없앤다. 화면에는 어떤 열쇠 입력칸도 띄우지 않는다.)
+   여기서는 종전처럼 기억만 해 두고, 챌린지 페이지(challenge.html)를 열면 그 기기가 관리자로 인식된다.
+   관리자 화면(입금예정·실수익금·신청자 목록)은 관리자 상태에서만 열린다 — 공개 방문자는 열 수 없다. */
 (function () {
   "use strict";
-  var HOME_BTN = false;   /* 홈 「챌린지 관리자」 버튼 — 지금은 가려 둠. 다시 켤 때 true 로. */
   var KEY = "zlbu_challenge_admin";
   var OWNER_KEY = "zlbu_owner_stats";
-  var API = "https://zlbu-auction-api.vercel.app/api/challenge";
-  function ls(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function unlocked() { return ls(KEY) === "zlbu"; }
-  var btn = document.getElementById("chAdminBtn");
-  var gate = null, gateInput = null, gateMsg = null;
 
-  function paint() {
-    if (!HOME_BTN) return;   /* 홈 버튼은 가려 둠 — 열쇠가 저장된 기기에서도 띄우지 않는다 */
-    if (!btn) btn = document.getElementById("chAdminBtn");
-    if (!btn) return;
-    var on = unlocked();
-    btn.hidden = !on;
-    if (on) btn.setAttribute("data-ready", "1"); else btn.removeAttribute("data-ready");
-  }
-  function toast(msg) {
-    var el = document.getElementById("toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add("is-on");
-    window.clearTimeout(toast._t);
-    toast._t = window.setTimeout(function () { el.classList.remove("is-on"); }, 3200);
-  }
-  function closeGate() { if (gate) gate.hidden = true; }
-  function showGate() {
-    if (unlocked()) { toast("이 기기는 이미 관리자 열쇠를 기억하고 있습니다."); return; }
-    if (gate) {
-      gate.hidden = false;
-      if (gateInput) { gateInput.value = ""; try { gateInput.focus(); } catch (e) {} }
-      return;
-    }
-    gate = document.createElement("div");
-    gate.className = "admGate";
-    gate.innerHTML =
-      '<form class="admGate__box" novalidate>' +
-      '<p class="admGate__t">관리자 열쇠</p>' +
-      '<p class="admGate__s">대표님만 여는 문입니다. 열쇠를 넣으면 이 기기에서 챌린지를 관리자로 열 수 있습니다.</p>' +
-      '<input class="admGate__in" type="password" autocomplete="current-password" maxlength="64" placeholder="관리자 열쇠" aria-label="관리자 열쇠">' +
-      '<p class="admGate__m" role="status" aria-live="polite"></p>' +
-      '<div class="admGate__acts"><button class="admGate__no" type="button">닫기</button><button class="admGate__ok" type="submit">확인</button></div>' +
-      '</form>';
-    document.body.appendChild(gate);
-    gateInput = gate.querySelector(".admGate__in");
-    gateMsg = gate.querySelector(".admGate__m");
-    gate.querySelector(".admGate__no").addEventListener("click", closeGate);
-    gate.addEventListener("click", function (e) { if (e.target === gate) closeGate(); });
-    gate.querySelector("form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var v = String(gateInput.value || "").trim();
-      if (!v) { gateMsg.textContent = "열쇠를 적어 주세요."; return; }
-      gateMsg.textContent = "확인 중…";
-      fetch(API + "?admin=1", { headers: { "X-Admin-Token": v, Accept: "application/json" } })
-        .then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (d) {
-          if (d && d.ok === true) {
-            lsSet(KEY, v);
-            lsSet(OWNER_KEY, "1");
-            closeGate();
-            paint();
-            toast("관리자 열쇠를 기억했습니다. 챌린지 관리자로 들어갑니다.");
-            window.location.href = "challenge.html";
-          } else {
-            gateMsg.textContent = "열쇠가 맞지 않습니다.";
-          }
-        })
-        .catch(function () { gateMsg.textContent = "확인하지 못했습니다. 신호를 확인하고 다시 누르세요."; });
-    });
-    gate.hidden = false;
-    try { gateInput.focus(); } catch (e) {}
-  }
-
-  /* 주소로 열쇠를 한 번 넣은 경우(설치 전 브라우저에서 한 번 쓰면 PWA에도 남는다) */
+  /* 주소로 열쇠를 한 번 넣은 경우(설치 전 브라우저에서 한 번 쓰면 PWA에도 남는다) — 주소창에는 남기지 않는다 */
   try {
     var q = new URLSearchParams(window.location.search);
     var adm = (q.get("admin") || "").toLowerCase();
     if (adm === "zlbu") { lsSet(KEY, "zlbu"); lsSet(OWNER_KEY, "1"); }
+    if (q.has("admin")) {
+      q.delete("admin");
+      var s = q.toString();
+      history.replaceState(null, "", window.location.pathname + (s ? "?" + s : "") + window.location.hash);
+    }
   } catch (e) {}
+})();
+</script>
+<script>
+/* 챌린지 탭 안내 문구 — 한국 시간(Asia/Seoul) 기준으로 매달 저절로 굴러간다.
+   1회차 = 2024년 6월 → 2026년 12월 = 31회차, 2027년 1월 = 32회차.
+   · 회차: 이번 달 N회차 완주 검산, 다음 달 N+1회차 신청
+   · 기간: 신청·완주 검산 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일
+   · 명예의 전당: 서버(GET /api/challenge?hall=1) 명단을 그대로 그린다(바뀌면 자동 반영). */
+(function () {
+  "use strict";
+  var API = "https://zlbu-auction-api.vercel.app/api/challenge";
 
-  /* 왼쪽 위 '즐' 로고 3번 연속 탭 → 열쇠 입력창 */
-  var taps = 0, lastTap = 0;
-  var brand = document.querySelector(".topbar .brand");
-  if (brand) {
-    brand.addEventListener("click", function () {
-      var now = Date.now();
-      if (now - lastTap > 700) taps = 0;
-      lastTap = now;
-      taps += 1;
-      if (taps >= 3) { taps = 0; showGate(); }
-    });
+  function roundOf(y, m) { return (Number(y) - 2024) * 12 + Number(m) - 6 + 1; }
+  function topMonth(nowMs) {
+    var d = new Date((nowMs == null ? Date.now() : nowMs) + 9 * 3600 * 1000);
+    var cy = d.getUTCFullYear(), cm = d.getUTCMonth() + 1, day = d.getUTCDate();
+    var ny = cy, nm = cm + 1;
+    if (nm > 12) { nm = 1; ny += 1; }
+    function yy(y) { return ("0" + (y % 100)).slice(-2); }
+    return {
+      cy: cy, cm: cm, ny: ny, nm: nm, day: day,
+      curRound: roundOf(cy, cm), nextRound: roundOf(ny, nm),
+      yyCur: yy(cy), yyNext: yy(ny)
+    };
   }
+  function paintChallengeWording(nowMs) {
+    var t = topMonth(nowMs);
+    var title = document.getElementById("chPickTitle");
+    var sub = document.getElementById("chPickSub");
+    var rule = document.getElementById("chRoundRule");
+    if (title) title.textContent = t.yyNext + "년 " + t.nm + "월 · " + t.nextRound + "회차 챌린지 신청서 (1분)";
+    if (sub) sub.textContent = "지속·신규·중단·티타임 중 하나만 고르면 입금 금액이 바로 나옵니다. 신청·완주 검산 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일.";
+    if (rule) rule.textContent = t.cm + "월은 " + t.curRound + "회차 완주 검산, " + t.nm + "월은 " + t.nextRound + "회차 신청을 받습니다";
+  }
+  paintChallengeWording();
+  window.zlbuChallengeWording = topMonth;
 
-  paint();
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) paint(); });
-  window.addEventListener("focus", paint);
-  window.addEventListener("pageshow", paint);
-  window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) paint(); });
+  /* 명예의 전당 — 서버 명단(표시 이름만)으로 갱신. 실패하면 HTML의 기본 명단 그대로. */
+  function loadHomeHall() {
+    var box = document.getElementById("homeHallList");
+    if (!box || !window.fetch) return;
+    fetch(API + "?hall=1", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.ok !== true || !Array.isArray(d.hall) || !d.hall.length) return;
+        box.innerHTML = "";
+        d.hall.forEach(function (n) {
+          var li = document.createElement("li");
+          li.textContent = String(n);
+          box.appendChild(li);
+        });
+      })
+      .catch(function () {});
+  }
+  loadHomeHall();
 })();
 </script>
 <script src="stats.js?v=13" defer></script>
@@ -2111,29 +2071,7 @@
 
   /* 홈 — 금색 강조(2026-12-13 지시로 「추천경매」 하나만 → 2026-12-19 지시로 「챌린지 신청」·「물건분석」까지 셋).
      나머지 세트 버튼(검산도표·1:1 상담)은 차분한 다크 그대로다. */
-  /* 홈 「챌린지 관리자」 버튼 — 2026-12-13 대표님 지시로 가려 둠(아직 필요 없다).
-     어떤 경우에도 그리지 않게 display:none 을 못 박아 둔다. 다시 켤 때 이 두 줄을 지우고
-     index.html 의 HOME_BTN 을 true 로, 위 hero 안의 주석 처리된 버튼 마크업을 풀면 된다. */
-  .homeAdmin{display:none !important}
-  .homeAdmin[hidden]{display:none}
-  .homeAdmin:active{transform:scale(.99)}
-  .homeAdmin__ico{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#221a08;font-size:11.5px;font-weight:900;letter-spacing:-.02em}
-  .homeAdmin__t{flex:1 1 auto;min-width:0;display:grid;gap:2px}
-  .homeAdmin__t b{font-size:13.5px;font-weight:900;color:#fff6df}
-  .homeAdmin__t small{font-size:10.5px;font-weight:600;color:#e7d6ac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .homeAdmin > svg{flex:0 0 auto;width:16px;height:16px;color:#f3dda6}
-  /* 관리자 열쇠 입력창 */
-  .admGate{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,15,.8);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-  .admGate[hidden]{display:none}
-  .admGate__box{width:100%;max-width:360px;background:#111d31;border:1px solid rgba(214,178,106,.3);border-radius:18px;padding:18px;color:#eef3fa;font-family:inherit;box-shadow:0 24px 60px -24px rgba(0,0,0,.9)}
-  .admGate__t{margin:0;font-size:16px;font-weight:900}
-  .admGate__s{margin:6px 0 0;font-size:11.8px;line-height:1.55;color:#9aa9bf}
-  .admGate__in{width:100%;margin:12px 0 0;padding:12px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(7,13,23,.7);color:#fff;font:inherit;font-size:15px}
-  .admGate__m{min-height:15px;margin:8px 0 0;font-size:11.5px;font-weight:700;color:#ffb08a}
-  .admGate__acts{display:flex;gap:8px;margin-top:10px}
-  .admGate__acts button{flex:1 1 0;border:0;border-radius:11px;padding:12px 10px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
-  .admGate__no{background:rgba(255,255,255,.07);color:#9aa9bf}
-  .admGate__ok{background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#1a1206}
+
 </style>
 <script>
 /* 1:1 상담 (60분) — 홈 카드 → 확인 창 → 페이앱 10만 원 결제창 */

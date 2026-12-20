@@ -13,12 +13,12 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>물건검색 챌린지 신청 — 즐부</title>
-<meta name="description" content="즐부 물건검색 챌린지 신청서. 지속 완주자·신규·재도전·중단·티타임만 참석 중에서 고르고 이름과 연락처만 적으면 접수됩니다. 매달 1일 시작, 말일 마감.">
+<meta name="description" content="즐부 물건검색 챌린지 신청서. 지속 완주자·신규·재도전·중단·티타임만 참석 중에서 고르고 이름과 연락처만 적으면 접수됩니다. 챌린지 시작은 매달 1일, 신청·완주 검산은 매달 20일 ~ 말일(또는 1일).">
 <meta name="theme-color" content="#070d17">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="물건검색 챌린지 신청 — 즐부">
-<meta property="og:description" content="매달 1일 시작, 말일 마감. 20일까지 물건 15건과 검산도표(12회 이상 완주자는 30일까지).">
+<meta property="og:description" content="매달 1일 시작 · 신청·완주 검산은 매달 20일 ~ 말일(또는 1일). 물건 15건과 최종 검산도표까지.">
 <meta property="og:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <meta property="og:url" content="https://zlbu.kr/challenge.html">
 <meta property="og:locale" content="ko_KR">
@@ -124,6 +124,21 @@ body.is-admin #adminApp{order:-1}
 .live__box{flex:1 1 0;min-width:0;border:1px solid var(--line-soft);background:rgba(255,255,255,.022);border-radius:11px;padding:6px 4px;text-align:center}
 .live__box b{display:block;font-size:14.5px;font-weight:900;color:var(--gold-light);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .live__box span{display:block;font-size:10px;color:var(--muted-2);font-weight:700}
+/* 관리자만 — 인원수(이번 달 신청 현황)를 누르면 맨 위에 「챌린지 신청 관리」가 열린다 */
+.live.is-clickable{cursor:pointer;border-radius:12px}
+.live.is-clickable .live__box{border-color:rgba(217,178,106,.42);background:rgba(217,178,106,.07)}
+.live.is-clickable:active{transform:scale(.99)}
+.live.is-clickable:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+
+/* 명예의 전당 — index.html 챌린지 탭과 같은 카드 (2026-12-20 지시로 신청서 상단에도) */
+.hall{margin:16px 0 0;padding:15px 15px 16px;border-radius:15px;border:1px solid var(--line);background:radial-gradient(130% 150% at 0% 0%,rgba(217,178,95,.15),transparent 58%),linear-gradient(160deg,rgba(30,46,72,.94),rgba(13,23,41,.94));box-shadow:0 18px 42px -26px rgba(0,0,0,.9)}
+.hall__head{display:flex;align-items:center;gap:8px}
+.hall__title{margin:0;display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--gold-light)}
+.hall__title span{font-size:15px;line-height:1}
+.hall__rule{margin-left:auto;padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;color:#f6e1ad;background:rgba(217,178,95,.12);border:1px solid rgba(217,178,95,.34)}
+.hall__desc{margin:9px 0 12px;font-size:11.8px;line-height:1.6;color:var(--muted)}
+.hall__list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hall__list li{flex:1 1 88px;max-width:100px;padding:10px 6px;border-radius:11px;text-align:center;font-size:12.6px;font-weight:700;letter-spacing:-.01em;color:var(--gold-light);background:linear-gradient(160deg,rgba(217,178,95,.14),rgba(217,178,95,.05));border:1px solid rgba(217,178,95,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 
 /* ---------- 카드 ---------- */
 .card{margin-top:12px;background:linear-gradient(180deg,rgba(22,36,58,.92),rgba(17,29,49,.94));border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px;box-shadow:0 18px 42px -26px rgba(0,0,0,.9)}
@@ -398,12 +413,6 @@ body.is-admin #adminApp{order:-1}
 .foot__biz dd{margin:0}
 .foot__links{display:flex;flex-wrap:wrap;gap:8px 13px;margin-top:12px;font-size:12px;font-weight:700;color:var(--muted)}
 .foot__note{margin-top:10px;font-size:10.5px;color:var(--muted-2);line-height:1.6}
-.foot__adminRow{margin-top:12px}
-.foot__adminBtn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700;color:var(--muted-2)}
-.foot__adminBox{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
-.foot__adminKey{height:38px;padding:0 12px;border-radius:11px;border:1.5px solid rgba(255,255,255,.14);background:rgba(7,13,23,.6);color:var(--text);font:inherit;font-size:14px;flex:1;min-width:130px}
-.foot__adminOk{height:38px;padding:0 14px;border-radius:11px;border:1px solid rgba(217,178,106,.45);background:rgba(217,178,106,.16);color:var(--gold-light);font-size:12.5px;font-weight:800}
-.foot__adminMsg{flex-basis:100%;font-size:11.5px;font-weight:700;color:#ffb4a6;margin:0}
 
 /* ---------- 토스트 ---------- */
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:120;max-width:calc(100% - 32px);padding:12px 16px;border-radius:999px;background:rgba(10,18,32,.97);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)}
@@ -420,7 +429,7 @@ body.is-admin #adminApp{order:-1}
         "@id": "https://zlbu.kr/challenge.html#webpage",
         "url": "https://zlbu.kr/challenge.html",
         "name": "물건검색 챌린지 신청 — 즐부",
-        "description": "즐부 물건검색 챌린지 신청서. 지속 완주자·신규·재도전·중단·티타임만 참석 중에서 고르고 이름과 연락처만 적으면 접수됩니다. 매달 1일 시작, 말일 마감.",
+        "description": "즐부 물건검색 챌린지 신청서. 지속 완주자·신규·재도전·중단·티타임만 참석 중에서 고르고 이름과 연락처만 적으면 접수됩니다. 챌린지 시작은 매달 1일, 신청·완주 검산은 매달 20일 ~ 말일(또는 1일).",
         "inLanguage": "ko-KR",
         "isPartOf": {
           "@id": "https://zlbu.kr/#website"
@@ -463,7 +472,7 @@ body.is-admin #adminApp{order:-1}
       <span><strong>즐부</strong><small>물건검색 챌린지</small></span>
     </a>
     <div class="top__acts">
-      <button class="pageShare" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="물건검색 챌린지 신청 — 즐부" data-share-text="매달 1일 시작, 말일 마감. 20일까지 물건 15건과 검산도표(12회 이상 완주자는 30일까지). 신청서는 여기서 한 번에.">
+      <button class="pageShare" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="물건검색 챌린지 신청 — 즐부" data-share-text="매달 1일 시작 · 신청·완주 검산은 매달 20일 ~ 말일(또는 1일). 물건 15건과 최종 검산도표까지. 신청서는 여기서 한 번에.">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>공유</span>
       </button>
       <a class="top__back" href="./">도구함</a>
@@ -476,22 +485,37 @@ body.is-admin #adminApp{order:-1}
   <div id="publicApp">
     <div class="wrap">
       <div class="hero">
-        <p class="eyebrow" id="heroEyebrow">26년 12월 완주 검산</p>
-        <h1 id="heroTitle">27년 1월 챌린지 신청</h1>
+        <p class="eyebrow" id="heroEyebrow">26년 12월 · 31회차 완주 검산</p>
+        <h1 id="heroTitle">27년 1월 · 32회차 챌린지 신청</h1>
         <script>
         /* 맨 상단 두 줄은 한국 시간(Asia/Seoul) 기준으로 자동 계산한다.
-           윗줄 = 이번 달 「{YY}년 {M}월 완주 검산」, 큰 제목 = 다음 달 「{YY}년 {M}월 챌린지 신청」.
-           예) 2026년 12월 → 「26년 12월 완주 검산」 / 「27년 1월 챌린지 신청」 */
+           윗줄 = 이번 달 「{YY}년 {M}월 · {N}회차 완주 검산」, 큰 제목 = 다음 달 「{YY}년 {M}월 · {N+1}회차 챌린지 신청」.
+           1회차 = 2024년 6월 → 2026년 12월 = 31회차, 2027년 1월 = 32회차.
+           예) 2026년 12월 → 「26년 12월 · 31회차 완주 검산」 / 「27년 1월 · 32회차 챌린지 신청」
+              2027년 1월 → 「27년 1월 · 32회차 완주 검산」 / 「27년 2월 · 33회차 챌린지 신청」
+           신청·완주 검산은 매달 20일 ~ 말일(또는 1일), 챌린지 시작은 매달 1일. */
+        function zlbuChallengeRoundOf(y, m) {
+          return (Number(y) - 2024) * 12 + Number(m) - 6 + 1;
+        }
         function zlbuChallengeTopMonth(nowMs) {
           var d = new Date((nowMs == null ? Date.now() : nowMs) + 9 * 3600 * 1000);
-          var cy = d.getUTCFullYear(), cm = d.getUTCMonth() + 1;
+          var cy = d.getUTCFullYear(), cm = d.getUTCMonth() + 1, day = d.getUTCDate();
           var ny = cy, nm = cm + 1; /* 다음 달 */
           if (nm > 12) { nm = 1; ny += 1; }
           function yy(y) { return ("0" + (y % 100)).slice(-2); }
+          function p2(n) { return (n < 10 ? "0" : "") + n; }
+          var curRound = zlbuChallengeRoundOf(cy, cm);
+          var nextRound = zlbuChallengeRoundOf(ny, nm);
           return {
             year: ny, month: nm,
-            eyebrow: yy(cy) + "년 " + cm + "월 완주 검산",
-            title: yy(ny) + "년 " + nm + "월 챌린지 신청"
+            curYear: cy, curMonth: cm, nextYear: ny, nextMonth: nm, day: day,
+            curMonthKey: cy + "-" + p2(cm), nextMonthKey: ny + "-" + p2(nm),
+            curRound: curRound, nextRound: nextRound,
+            applyOpen: day >= 20,
+            eyebrow: yy(cy) + "년 " + cm + "월 · " + curRound + "회차 완주 검산",
+            title: yy(ny) + "년 " + nm + "월 · " + nextRound + "회차 챌린지 신청",
+            period: "신청·완주 검산 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일",
+            roundSentence: cm + "월은 " + curRound + "회차 완주 검산, " + nm + "월은 " + nextRound + "회차 신청을 받습니다"
           };
         }
         function zlbuPaintChallengeMonth(nowMs) {
@@ -499,11 +523,35 @@ body.is-admin #adminApp{order:-1}
           var e = document.getElementById("heroEyebrow"), h = document.getElementById("heroTitle");
           if (e) e.textContent = t.eyebrow;
           if (h) h.textContent = t.title;
-          if (e) e.setAttribute("data-challenge-month", t.year + "-" + (t.month < 10 ? "0" + t.month : t.month));
+          if (e) e.setAttribute("data-challenge-month", t.nextMonthKey);
+          if (e) e.setAttribute("data-challenge-cur", t.curMonthKey);
+          var p = document.getElementById("heroRulerPeriod");
+          if (p) p.textContent = t.period;
         }
         zlbuPaintChallengeMonth();
         </script>
         <p class="lead">참여 방식을 고르고 이름·연락처만 적으면 끝입니다.</p>
+        <div class="ruler" aria-label="챌린지 기간">
+          <span id="heroRulerPeriod">신청·완주 검산 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일</span>
+        </div>
+
+        <!-- 명예의 전당 — index.html 챌린지 탭 상단과 같은 명단 (GET /api/challenge?hall=1 로 갱신) -->
+        <section class="hall" aria-labelledby="hall-title">
+          <div class="hall__head">
+            <h2 class="hall__title" id="hall-title"><span aria-hidden="true">🏆</span>명예의 전당</h2>
+            <span class="hall__rule">24회 이상 완주</span>
+          </div>
+          <p class="hall__desc">24회 2년간의 무거운 꾸준함을 증명하신 영웅입니다.</p>
+          <ul class="hall__list" id="hallList">
+            <li>행부</li>
+            <li>스테파니</li>
+            <li>건부</li>
+            <li>양효숙</li>
+            <li>나피디</li>
+            <li>이혜진</li>
+            <li>이양희</li>
+          </ul>
+        </section>
 
         <ol class="steps">
           <li><a href="https://cafe.naver.com/zlbu" target="_blank" rel="noopener">
@@ -533,7 +581,7 @@ body.is-admin #adminApp{order:-1}
           <span class="cslink__ico" aria-hidden="true">🧾</span>
           <span class="cslink__t">
             <b>최종 검산도표 · 물건 추적</b>
-            <i>타경번호(물건번호 포함) 한 번으로 감정가·최저가 자동채움 → 도표 2개 → 카페 이미지</i>
+            <i>타경번호 한 번으로 감정가·최저가 자동채움 → 도표 2개 → 그래프 캡처·보내기(공유·저장) → 내 계정 누적 저장</i>
           </span>
           <span class="cslink__go" aria-hidden="true">열기<svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
@@ -674,7 +722,7 @@ body.is-admin #adminApp{order:-1}
         <button class="submit" id="submitBtn" type="submit">입금완료 후 신청서 보내기</button>
         <p class="editnote" id="editNote" hidden>지금은 <b>이번 달 내 신청</b>을 고치는 중입니다. <button type="button" id="editStop">수정 그만두기</button></p>
         <p class="formmsg" id="formMsg" role="status" aria-live="polite"></p>
-        <p class="formnote">입금을 마친 뒤 보내면 바로 접수됩니다. 계좌는 위 「계좌 복사」로 한 번에 복사됩니다.<br>완주는 매달 <b>20일까지 물건검색 15건 + 검산도표</b>입니다(12회 이상 완주자는 30일까지, 하루 최대 2건).</p>
+        <p class="formnote">입금을 마친 뒤 보내면 바로 접수됩니다. 계좌는 위 「계좌 복사」로 한 번에 복사됩니다.<br>챌린지 시작은 매달 <b>1일</b>, 신청·완주 검산은 매달 <b>20일 ~ 말일(또는 1일)</b>입니다 — 물건검색 15건 + 검산도표(하루 최대 2건, 12회 이상 완주자는 30일까지).</p>
       </form>
 
       <!-- 이번 달 신청 현황 — 신청서 아래(참고용, 익명 집계) -->
@@ -684,7 +732,7 @@ body.is-admin #adminApp{order:-1}
         <div class="live__box"><b id="liveNew">–</b><span>신규·재도전</span></div>
         <div class="live__box"><b id="liveTeatime">–</b><span>티타임 참석</span></div>
       </div>
-      <p class="live__cap">이번 달 신청 현황입니다 · 이름은 공개되지 않습니다</p>
+      <p class="live__cap" id="liveCap">이번 달 신청 현황입니다 · 이름은 공개되지 않습니다</p>
 
       <!-- ---------- 접수 완료 ---------- -->
       <section class="done" id="doneBox" hidden aria-live="polite">
@@ -718,6 +766,7 @@ body.is-admin #adminApp{order:-1}
         <details class="info">
           <summary>완주 기준 · 기한 <i>+</i></summary>
           <div class="info__body">
+            <p id="roundSentence"><b>회차·기간</b> — 12월은 31회차 완주 검산, 1월은 32회차 신청을 받습니다. 신청 및 완주 검산은 매달 <b>20일 ~ 말일(또는 1일)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.</p>
             <div class="rule2">
               <div class="rule2__card">
                 <span class="rule2__who">일반 · 1~11회</span>
@@ -735,7 +784,7 @@ body.is-admin #adminApp{order:-1}
             </ul>
             <p>물건 15건과 검산도표까지 마치면 그 달 완주입니다.
               24회 이상 완주하면 <b>평생 입금 없이 무료</b>(자율 도전) 트랙입니다.</p>
-            <p><a href="check-sheet.html" style="color:var(--gold-light);font-weight:800">최종 검산도표 만들기 (엑셀 없이) →</a> — 15건(20건까지)을 넣으면 낙찰가율 차이 도표 2개와 카페에 올릴 결과 카드 이미지가 바로 나옵니다. 타경번호를 넣으면 감정가·최저가가 자동으로 채워집니다.</p>
+            <p><a href="check-sheet.html" style="color:var(--gold-light);font-weight:800">최종 검산도표 만들기 (엑셀 없이) →</a> — 회차마다 <b>타경번호 · 낙찰예상가 · 메모</b>만 넣습니다. 타경번호 [자동채움]으로 감정가·최저가·진행상태가 채워지고, <b>물건 추적</b>(국토부 실거래)과 <b>도표 2개</b>(챌린지 결과 · 낙찰가율 차이)가 바로 나옵니다. <b>📸 그래프 캡처·보내기</b>(휴대폰 공유창·PC 저장+클립보드 복사), <b>그래프 이미지 저장</b>, <b>도표 이미지 저장(PNG)</b>, <b>요약 복사</b>, <b>내 계정에 누적 저장</b>(월별 기록 불러오기)까지 한 화면에서 됩니다. 15건 → 20건까지 늘려 쓸 수 있습니다.</p>
             <p><a href="challenge-guide.html" style="color:var(--gold-light);font-weight:800">공식 상세 안내 보기 (신청 방법 + 검산도표 하는 법) →</a></p>
           </div>
         </details>
@@ -788,10 +837,9 @@ body.is-admin #adminApp{order:-1}
 
       <div class="card">
         <div class="adm__top">
-          <div class="adm__title" id="admMonthTitle">2026년 12월</div>
+          <div class="adm__title" id="admMonthTitle">이번 달</div>
           <span style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="adm__off" id="admForm" type="button">신청서 화면</button>
-            <button class="adm__off" id="admOff" type="button">관리자 해제</button>
+            <button class="adm__off" id="admForm" type="button">← 신청서 화면</button>
           </span>
         </div>
         <div class="live live--adm" id="admLive" aria-label="이번 달 신청 현황 (관리자만)">
@@ -911,15 +959,6 @@ body.is-admin #adminApp{order:-1}
       <a href="support.html">즐부 응원하기</a>
       <a href="https://open.kakao.com/o/gnIONDXg" target="_blank" rel="noopener">카톡 오픈채팅</a>
     </nav>
-    <div class="foot__adminRow">
-      <button class="foot__adminBtn" id="adminBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="adminBox">관리자</button>
-      <form class="foot__adminBox" id="adminBox" hidden novalidate>
-        <label class="sr" for="adminKey">관리자 열쇠</label>
-        <input class="foot__adminKey" id="adminKey" type="password" autocomplete="current-password" maxlength="64" placeholder="관리자 열쇠">
-        <button class="foot__adminOk" type="submit">확인</button>
-        <p class="foot__adminMsg" id="adminMsg"></p>
-      </form>
-    </div>
     <p class="foot__note">© 2026 주식회사 즐부. 신청서에 적은 이름·연락처는 챌린지 운영(입금 확인·연락)에만 쓰고, 화면에 공개하지 않습니다.</p>
   </div>
 </footer>
@@ -1479,7 +1518,7 @@ body.is-admin #adminApp{order:-1}
       if (!ADMIN) return;
       $("doneBox").hidden = true;
       form.hidden = false;
-      adminOn(ADMIN_KEY);
+      openAdminPanel();
       setTimeout(function () { makeTail(); }, 60);
     });
   })();
@@ -1513,9 +1552,8 @@ body.is-admin #adminApp{order:-1}
     });
     if (formBtn) formBtn.addEventListener("click", function () {
       if (!ADMIN) return;
-      /* 관리자 화면 아래에 신청서 화면이 그대로 있다 — 그 자리로 내려간다 */
-      try { (($("applyForm") || publicApp).scrollIntoView({ behavior: "smooth", block: "start" })); } catch (e) {}
-      toast("아래에 신청서 화면이 그대로 있습니다.");
+      /* 관리자 화면을 접고 신청서 화면으로 돌아간다 (인원수를 다시 누르면 위에 열린다) */
+      closeAdminPanel(true);
     });
     var toPanel = $("admToPanel");
     if (toPanel) toPanel.addEventListener("click", function () {
@@ -1764,45 +1802,110 @@ body.is-admin #adminApp{order:-1}
     try { if (k) localStorage.setItem(ADMIN_STORE, k); else localStorage.removeItem(ADMIN_STORE); } catch (e) {}
   }
 
+  /* ---------- 관리자 모드 (대표님 기기에서만) ----------
+     2026-12-20 지시: 「챌린지 신청 관리」는 신청서와 인원수(이번 달 신청 현황)가 겹치므로
+     기본 화면에는 보이지 않고, 관리자 상태에서 「이번 달 신청 현황」 인원수를 누르면
+     맨 위에 바로 뜬다. 「관리자 해제」 버튼과 열쇠 입력칸은 없앤다.
+     관리자 상태는 기존 진입 경로(?admin=zlbu 또는 이 기기에 남은 열쇠)를 통과한 때에만 켜진다.
+     공개 방문자는 인원수를 눌러도 아무 일도 일어나지 않는다(ADMIN=false). */
+  var adminPanelShown = false;
+
+  function setLiveVisible(on) {
+    var lb = $("liveBox"), cap = $("liveCap");
+    if (lb) lb.hidden = !on;
+    if (cap) cap.hidden = !on;
+  }
+
+  var LIVE_CAP_DEFAULT = "이번 달 신청 현황입니다 · 이름은 공개되지 않습니다";
+  function armLiveBox() {
+    var lb = $("liveBox"), cap = $("liveCap");
+    if (!lb) return;
+    lb.classList.add("is-clickable");
+    lb.setAttribute("role", "button");
+    lb.setAttribute("tabindex", "0");
+    lb.setAttribute("aria-label", "이번 달 신청 현황 — 눌러서 챌린지 신청 관리 열기");
+    if (cap) cap.textContent = LIVE_CAP_DEFAULT + " · 눌러서 관리자 화면 열기";
+  }
+  function disarmLiveBox() {
+    var lb = $("liveBox"), cap = $("liveCap");
+    if (!lb) return;
+    lb.classList.remove("is-clickable");
+    lb.removeAttribute("role");
+    lb.removeAttribute("tabindex");
+    lb.removeAttribute("aria-label");
+    if (cap) cap.textContent = LIVE_CAP_DEFAULT;
+  }
+
+  /* 관리자 상태가 열렸을 때 — 데이터만 불러 두고 화면(관리자 카드)은 아직 열지 않는다. */
   function adminOn(key) {
     ADMIN = true; ADMIN_KEY = key || "";
-    /* 관리자 화면을 맨 위에, 신청서 화면은 일반 방문자와 똑같이 아래에 그대로 둔다
-       (2026-12-13 지시 — 폰·PWA에서도 신청서가 사라지지 않게) */
-    document.body.classList.add("is-admin");
-    publicApp.hidden = false;
-    adminApp.hidden = false;
-    if ($("adminJump")) $("adminJump").hidden = false;
+    /* 주소창에는 열쇠값(?admin=zlbu)을 남기지 않는다 */
     try {
       var u = new URL(window.location.href);
-      if (ADMIN_KEY === "zlbu") u.searchParams.set("admin", "zlbu");
-      else u.searchParams.delete("admin");   /* 다른 열쇠는 주소에 남기지 않는다 */
-      history.replaceState(null, "", u.pathname + (u.search || ""));
+      if (u.searchParams.has("admin")) {
+        u.searchParams.delete("admin");
+        history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+      }
     } catch (e) {}
-    window.scrollTo(0, 0);
+    armLiveBox();
+    if ($("adminJump")) $("adminJump").hidden = true;
     loadAdmin();
     showMine();
     loadCounts();
   }
 
-  function adminOff() {
-    ADMIN = false; ADMIN_KEY = "";
-    setAdminKey("");
+  /* 인원수(이번 달 신청 현황)를 누르면 관리자 화면을 맨 위에 연다. */
+  function openAdminPanel() {
+    if (!ADMIN) return;
+    adminPanelShown = true;
+    document.body.classList.add("is-admin");
+    publicApp.hidden = false;
+    adminApp.hidden = false;
+    if ($("adminJump")) $("adminJump").hidden = false;
+    setLiveVisible(false);   /* 인원수 4칸은 관리자 화면 안에 한 번만 보인다 (중복 제거) */
+    window.scrollTo(0, 0);
+    loadAdmin();
+  }
+
+  /* 관리자 화면을 접고 신청서 화면으로 돌아간다. */
+  function closeAdminPanel(toForm) {
+    adminPanelShown = false;
     document.body.classList.remove("is-admin");
     adminApp.hidden = true;
     publicApp.hidden = false;
-    tailPeople = null;
     if ($("adminJump")) $("adminJump").hidden = true;
+    setLiveVisible(true);
+    if (toForm) {
+      try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  /* 열쇠가 맞지 않을 때만 조용히 닫는다(버튼 없음 — 403 응답 시). */
+  function adminOff() {
+    ADMIN = false; ADMIN_KEY = "";
+    setAdminKey("");
+    closeAdminPanel(false);
+    disarmLiveBox();
+    tailPeople = null;
     if ($("tailText")) $("tailText").value = "";
     if ($("tailMsg")) $("tailMsg").textContent = "";
     if ($("tailFromDone")) $("tailFromDone").hidden = true;
     if ($("tailPplList")) $("tailPplList").innerHTML = "";
     if ($("tailPplMsg")) $("tailPplMsg").textContent = "";
-    try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
-    window.scrollTo(0, 0);
-    toast("관리자 모드를 껐습니다.");
   }
 
-  $("admOff").addEventListener("click", adminOff);
+  /* 인원수 4칸 클릭/키보드 — ADMIN 일 때만 관리자 화면을 연다. */
+  (function liveBoxWire() {
+    var lb = $("liveBox");
+    if (!lb) return;
+    lb.addEventListener("click", function () { if (ADMIN) openAdminPanel(); });
+    lb.addEventListener("keydown", function (ev) {
+      if (!ADMIN) return;
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openAdminPanel(); }
+    });
+  })();
 
   function loadAdmin() {
     var q = [];
@@ -1816,7 +1919,7 @@ body.is-admin #adminApp{order:-1}
         if (r.s === 403 || (r.d && r.d.code === "ADMIN_ONLY")) {
           $("admMsg").textContent = "";
           adminOff();
-          toast("관리자 열쇠가 맞지 않습니다.", true);
+          toast("관리자 인증에 실패했습니다.", true);
           return;
         }
         if (!r.d || r.d.ok !== true) {
@@ -2154,7 +2257,7 @@ body.is-admin #adminApp{order:-1}
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
       .then(function (r) {
         if (btn) btn.disabled = false;
-        if (r.s === 403 || (r.d && r.d.code === "ADMIN_ONLY")) { tailEditMsg("관리자 열쇠가 맞지 않습니다.", true); return; }
+        if (r.s === 403 || (r.d && r.d.code === "ADMIN_ONLY")) { tailEditMsg("관리자 인증에 실패했습니다.", true); return; }
         if (!r.d || r.d.ok !== true) { tailEditMsg((r.d && r.d.message) || "저장하지 못했습니다.", true); return; }
         tailPeople = r.d;
         renderTailSrc();
@@ -2479,42 +2582,30 @@ body.is-admin #adminApp{order:-1}
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
 
-  /* 관리자 열쇠 — 서버에 확인한 뒤에만 연다 */
-  var adminBtn = $("adminBtn"), adminBox = $("adminBox"), adminKeyEl = $("adminKey"), adminMsgEl = $("adminMsg");
-  if (adminBtn) {
-    adminBtn.addEventListener("click", function () {
-      if (ADMIN) {
-        /* 관리자면: 맨 위 관리자 화면으로 올라가 안내한다(해제는 관리자 화면의 「관리자 해제」) */
-        if (adminApp && adminApp.hidden) { adminOn(ADMIN_KEY); return; }
-        try { adminApp.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
-        toast("관리자 화면입니다. 해제는 위 「관리자 해제」를 누르세요.");
-        return;
-      }
-      var open = adminBox.hidden;
-      adminBox.hidden = !open;
-      adminBtn.setAttribute("aria-expanded", String(open));
-      if (open) { try { adminKeyEl.focus(); } catch (e) {} }
-    });
+  /* 명예의 전당 — index.html 챌린지 탭 상단과 같은 명단을 서버(GET /api/challenge?hall=1)에서 받아 그린다.
+     명단이 바뀌면 신청서 상단도 다음에 열 때 저절로 바뀐다. 실패하면 HTML에 있는 기본 명단을 그대로 둔다. */
+  function renderHall(list) {
+    var box = $("hallList");
+    if (!box || !list || !list.length) return;
+    box.innerHTML = list.map(function (n) { return "<li>" + esc(String(n)) + "</li>"; }).join("");
   }
-  if (adminBox) {
-    adminBox.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var key = String(adminKeyEl.value || "").trim();
-      if (!key) { adminMsgEl.textContent = "열쇠를 적어 주세요."; return; }
-      adminMsgEl.textContent = "확인 중…";
-      fetch(API + "?admin=1", { headers: { "X-Admin-Token": key } })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d && d.ok === true) {
-            adminMsgEl.textContent = "";
-            adminBox.hidden = true;
-            adminOn(key);
-          } else {
-            adminMsgEl.textContent = "열쇠가 맞지 않습니다.";
-          }
-        })
-        .catch(function () { adminMsgEl.textContent = "확인하지 못했습니다. 잠시 뒤 다시."; });
-    });
+  function loadHall() {
+    fetch(API + "?hall=1", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok === true && Array.isArray(d.hall)) renderHall(d.hall); })
+      .catch(function () {});
+  }
+
+  /* 회차·기간 문구 — 위(hero) 스크립트의 zlbuChallengeTopMonth 와 같은 계산으로 매달 저절로 바뀐다. */
+  function paintPeriodTexts() {
+    try {
+      var t = (typeof zlbuChallengeTopMonth === "function") ? zlbuChallengeTopMonth() : null;
+      if (!t) return;
+      var rs = $("roundSentence");
+      if (rs) rs.innerHTML = "<b>회차·기간</b> — " + esc(t.roundSentence) + ". 신청 및 완주 검산은 매달 <b>20일 ~ 말일(또는 1일)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.";
+      var at = $("admMonthTitle");
+      if (at && !admCur) at.textContent = t.curMonthKey.replace("-", "년 ") + "월";
+    } catch (e) {}
   }
 
   function track(name, params) {
@@ -2525,9 +2616,11 @@ body.is-admin #adminApp{order:-1}
   renderConditional();
   loadCounts();   /* 이번 달 신청 현황 4칸 — 신청서 화면에도 보인다 */
   showMine();   /* 신청서 단계에서도 내 신청 수정·취소 줄을 보여 준다 */
+  loadHall();   /* 명예의 전당 — index.html 챌린지 탭과 같은 서버 명단 */
+  paintPeriodTexts();
 
-  /* 주소에 ?admin=zlbu 가 있거나 저장된 열쇠가 있으면 관리자로 연다.
-     열쇠가 틀리면 loadAdmin 이 관리자 모드를 스스로 닫는다. */
+  /* 주소에 ?admin=zlbu 가 있거나 저장된 열쇠가 있으면 관리자 상태가 된다(화면은 아직 닫힌 채 —
+     인원수를 누르면 위에 열린다). 열쇠가 틀리면 loadAdmin 이 관리자 상태를 스스로 닫는다. */
   (function boot() {
     var qs = new URLSearchParams(window.location.search);
     var fromUrl = qs.get("admin");

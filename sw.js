@@ -1,5 +1,5 @@
 /* 즐부 허브 서비스 워커 — 셸은 캐시, 문서는 네트워크 우선 */
-const VERSION = "zlbu-hub-v2.7.42";
+const VERSION = "zlbu-hub-v2.7.43";
 
 const SHELL = [
   "./",
@@ -15,8 +15,8 @@ const SHELL = [
   "./challenge-guide.html",
   "./check-sheet.html",
   "./check-guide.html",
-  "./check-sheet.js?v=8",
-  "./auth.js?v=4",
+  "./check-sheet.js?v=9",
+  "./auth.js?v=5",
   "./privacy.html",
   "./styles.css?v=304",
   "./app.js?v=264",
@@ -87,9 +87,18 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key !== VERSION).map((key) => caches.delete(key))
-      ))
+      .then((keys) => {
+        /* 이전 버전 캐시(zlbu-hub-v*·예전 이름 캐시 포함)를 전부 지우고 지금 VERSION 하나만 남긴다. */
+        const stale = keys.filter((key) => key !== VERSION);
+        return Promise.all(stale.map((key) => caches.delete(key))).then(() => stale.length);
+      })
+      .then(() => self.clients.claim())
+      .then(() => caches.keys())
+      .then((left) => {
+        /* 남은 캐시가 VERSION 하나뿐인지 확인 — 아직 남으면 한 번 더 지운다 */
+        const rest = left.filter((key) => key !== VERSION);
+        return rest.length ? Promise.all(rest.map((key) => caches.delete(key))) : null;
+      })
       .then(() => self.clients.claim())
   );
 });
