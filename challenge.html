@@ -626,7 +626,7 @@ body.is-admin #adminApp{order:-1}
             <input class="input" id="fRoundCount" name="roundCount" type="number" min="0" max="999" inputmode="numeric" placeholder="예: 24">
           </div>
         </div>
-        <p id="roundCountHint" style="margin:-4px 0 12px;font-size:12px;color:var(--muted)">오른쪽 완주 횟수 칸에 숫자만 적어 주세요. 꼬리물기 때 이름(N회)로 표기됩니다.</p>
+        <p id="roundCountHint" style="margin:-4px 0 12px;font-size:12px;color:var(--muted)">오른쪽 완주 횟수 칸에 숫자만 적어 주세요. 꼬리물기 때 ‘홍길동 12회 입완 참석’처럼 표기됩니다.</p>
         <div class="field">
           <label class="field__label" for="fPhone">연락처</label>
           <input class="input" id="fPhone" name="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" required>
@@ -1917,18 +1917,21 @@ body.is-admin #adminApp{order:-1}
     return TAIL_ROUND_MAP[r] || null;
   }
 
+  /* 꼬리물기 이름 표기 — 2026-12-20 사용자 지시로 괄호 없이 「이름 회차」로 띄워 쓴다.
+     예: 홍길동 12회 · 홍길동 신규 · 홀리세븐 12회 이상 (뒤에 「입완 참석/불참」이 이어진다) */
   function tailNameOf(p) {
-    if (p.total != null) return p.nickname + "(" + p.total + "회)";
+    if (p.total != null) return p.nickname + " " + p.total + "회";
     var r = p && p.app && p.app.kind !== "new" ? String(p.app.round || "") : "";
-    if (TAIL_ROUND_TEXT[r]) return p.nickname + "(" + TAIL_ROUND_TEXT[r] + ")";
-    return p.nickname + "(신규)";
+    if (TAIL_ROUND_TEXT[r]) return p.nickname + " " + TAIL_ROUND_TEXT[r];
+    return p.nickname + " 신규";
   }
   /* 꼬리물기 상태 — 2026-12-12 사용자 지시로 신청서를 낸 사람은 모두 「입완」으로 통일한다.
      (예전에는 입금확인·검산도표 표시에 따라 입완/입금/신청으로 갈렸다. 그 구분은 관리자 화면에서만 본다.) */
   function tailStatusOf(p) {
     return "입완";
   }
-  function tailJoinOf(p) { return (p.join === "불참" || p.join === "참여") ? p.join : "참여"; }
+  /* 꼬리물기 출력은 「참석」/「불참」 — 서버의 예전 값 「참여」도 출력할 때 「참석」으로 바꾼다. */
+  function tailJoinOf(p) { return p.join === "불참" ? "불참" : "참석"; }
 
   /* 이번 달 허브 신청 기록 — 이 사람들만 꼬리물기에 들어간다. */
   function tailApplicants() {
@@ -2038,9 +2041,9 @@ body.is-admin #adminApp{order:-1}
       return '<div class="tpp">' +
         '<span class="tpp__who"><b>' + esc(p.nickname) + '</b><i>' + esc(kindTxt) + ' · ' + esc(from) + '</i></span>' +
         '<input class="tpp__n" type="number" min="0" max="999" inputmode="numeric" step="1" data-key="' + esc(p.key) + '" value="' + (p.total == null ? "" : esc(String(p.total))) + '" placeholder="자동" aria-label="' + esc(p.nickname) + ' 누적 완주 횟수">' +
-        '<select class="tpp__j" data-key="' + esc(p.key) + '" aria-label="' + esc(p.nickname) + ' 참여 여부">' +
+        '<select class="tpp__j" data-key="' + esc(p.key) + '" aria-label="' + esc(p.nickname) + ' 참석 여부">' +
           '<option value=""' + (p.manualJoin ? "" : " selected") + '>자동</option>' +
-          '<option value="참여"' + (p.manualJoin === "참여" ? " selected" : "") + '>참여</option>' +
+          '<option value="참여"' + (p.manualJoin === "참여" ? " selected" : "") + '>참석</option>' +
           '<option value="불참"' + (p.manualJoin === "불참" ? " selected" : "") + '>불참</option>' +
         '</select>' +
       "</div>";
