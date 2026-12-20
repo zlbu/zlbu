@@ -63,7 +63,7 @@
 <meta name="twitter:description" content="이론 말고 등기·명도까지 실제로 끝내는 실전 경·공매 코치 즐부. 추천경매·물건분석·낙찰가 계산기·셀프등기 안내를 무료 실전 도구함에서 쓰고, 1:1 코칭으로 내 물건을 함께 봅니다.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=303">
+<link rel="stylesheet" href="styles.css?v=304">
 <link rel="stylesheet" href="deed.css?v=233">
   <script type="application/ld+json">
   {
@@ -1622,8 +1622,17 @@
         </section>
 
         <section class="adminCard">
-          <h2 class="adminCard__title">구매·전환 링크 클릭</h2>
-          <p class="adminPanel__hint">허브에서 각 판매처·상담 채널로 나간 횟수입니다. 5분마다 갱신되고 대표님 클릭은 빠집니다.</p>
+          <h2 class="adminCard__title">항목별 클릭수 · 실제 구매건수</h2>
+          <p class="adminPanel__hint">왼쪽은 허브에서 각 상품·판매처·상담 채널로 나간 클릭 수, 오른쪽은 허브에서 실제 결제 완료된 건수와 금액입니다. 외부 판매처(교보·예스24·크몽 등)는 클릭만 세고 구매건수는 ‘외부’로 둡니다. 대표님 클릭은 빠집니다.</p>
+          <div class="adminStats" id="adminBuys">
+            <div class="adminStat"><span>전자책 결제완료</span><b id="adminBuyBooks">–</b><i id="adminBuyBooksAmt">–</i></div>
+            <div class="adminStat"><span>응원 결제완료</span><b id="adminBuySupport">–</b><i id="adminBuySupportAmt">–</i></div>
+          </div>
+          <div class="adminStats is-sub">
+            <div class="adminStat"><span>결제 시도(미완료)</span><b id="adminBuyAttempt">–</b><i>전자책 주문 중</i></div>
+            <div class="adminStat"><span>결제 취소·환불</span><b id="adminBuyCancel">–</b><i>누적</i></div>
+          </div>
+          <p class="adminPanel__hint adminBuy__note" id="adminBuyNote">결제완료는 허브 페이앱 결제 기준입니다(교보·예스24·크몽 등 외부 판매처 제외)</p>
           <div class="adminTable" id="adminClicks"></div>
         </section>
 
@@ -1874,7 +1883,7 @@
   window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) paint(); });
 })();
 </script>
-<script src="stats.js?v=12" defer></script>
+<script src="stats.js?v=13" defer></script>
 <script src="subpage.js?v=6" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->

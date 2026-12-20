@@ -50,31 +50,62 @@
     { key: "challenge", label: "챌린지" }
   ];
 
-  /* ================= 클릭 집계 항목 ================= */
+  /* ================= 클릭 집계 항목 =================
+     buy: 오른쪽에 나란히 보여 줄 「실제 구매건수」를 이어 줄 키
+          전자책·도구는 books.js 의 상품 id, 묶음은 "set" · "pack", 응원은 "support"
+          "external" = 외부 판매처·상담·채널(클릭만 집계), "none" = 허브 안 화면 이동·기능(구매 없음) */
   var CLICK_ITEMS = [
-    { g: "책 구매", key: "book-gyeongmae", label: "『경매근육』 종이·PDF" },
-    { g: "책 구매", key: "book-imdae", label: "『임대근육』 세트·출간알림" },
-    { g: "책 구매", key: "book-1eok", label: "『1억 근육』" },
-    { g: "책 구매", key: "book-am", label: "『아무것도 아닌 암(앎)』" },
-    { g: "책 구매", key: "book-set", label: "근육 2부작 세트 안내" },
+    { g: "책 구매", key: "book-gyeongmae", label: "『경매근육』 종이·PDF", buy: "gyeongmae" },
+    { g: "책 구매", key: "book-imdae", label: "『임대근육』 세트·출간알림", buy: "imdae" },
+    { g: "책 구매", key: "book-set", label: "근육 2부작 세트", buy: "set" },
+    { g: "책 구매", key: "book-1eok", label: "『1억 근육』", buy: "1eok" },
+    { g: "책 구매", key: "book-am", label: "『아무것도 아닌 암(앎)』", buy: "am" },
+    { g: "책 구매", key: "book-seoul", label: "『서울 서울 서울』", buy: "seoul" },
+    { g: "책 구매", key: "book-auction30", label: "경매 전과정 실전 30쪽 템플릿", buy: "auction30" },
+    { g: "책 구매", key: "book-contracts10", label: "계약서 템플릿 10종 + 작성법", buy: "contracts10" },
+    { g: "책 구매", key: "book-gs", label: "『GS AI시대의 학생부와 대학입시』", buy: "gs" },
+    { g: "책 구매", key: "book-oral", label: "『AI시대 면접 구술 대비』", buy: "oral" },
+    { g: "책 구매", key: "book-csat-en", label: "『수능영어 29~40번 작살내기』", buy: "csat-en" },
+    { g: "책 구매", key: "book-csat-ko", label: "『10년 수능국어 고전·현대 문학』", buy: "csat-ko" },
+    { g: "책 구매", key: "book-seoul-en", label: "『Seoul, Seoul, Seoul』 English Edition", buy: "seoul-en" },
+    { g: "책 구매", key: "book-comeback", label: "『The Comeback Muscle』 English Edition", buy: "comeback" },
+    { g: "책 구매", key: "link-pack", label: "즐부 실행팩(2부작+계약서10+등기3)", buy: "pack" },
+    { g: "책 구매", key: "link-selfreg3", label: "셀프등기 자동완성 3종 세트", buy: "selfreg3" },
+    { g: "책 구매", key: "link-bonus3", label: "도구 3종 세트(체크리스트·임장표·달력)", buy: "bonus3" },
+    { g: "책 구매", key: "books-direct", label: "책 전체 목록(홈 바로가기)", buy: "none" },
 
-    { g: "서비스·상담", key: "link-kmong", label: "크몽 1:1 컨설팅" },
-    { g: "서비스·상담", key: "link-soomgo", label: "숨고 상담" },
-    { g: "서비스·상담", key: "link-kakao", label: "카카오톡 1:1 상담" },
-    { g: "서비스·상담", key: "link-openchat", label: "카카오톡 오픈채팅" },
-    { g: "서비스·상담", key: "link-consult-form", label: "1:1 상담 결제(10만원)" },
-    { g: "서비스·상담", key: "link-classu", label: "클래스유 수강" },
-    { g: "서비스·상담", key: "link-class101", label: "클래스101 수강" },
+    { g: "서비스·상담", key: "link-kmong", label: "크몽 1:1 컨설팅", buy: "external" },
+    { g: "서비스·상담", key: "link-soomgo", label: "숨고 상담", buy: "external" },
+    { g: "서비스·상담", key: "link-kakao", label: "카카오톡 1:1 상담", buy: "external" },
+    { g: "서비스·상담", key: "link-openchat", label: "카카오톡 오픈채팅", buy: "external" },
+    { g: "서비스·상담", key: "link-consult-form", label: "1:1 상담 결제(10만원)", buy: "external" },
+    { g: "서비스·상담", key: "link-classu", label: "클래스유 수강", buy: "external" },
+    { g: "서비스·상담", key: "link-class101", label: "클래스101 수강", buy: "external" },
+    { g: "서비스·상담", key: "link-challenge-form", label: "챌린지 신청서", buy: "external" },
+    { g: "서비스·상담", key: "link-challenge-guide", label: "챌린지 안내", buy: "external" },
+    { g: "서비스·상담", key: "link-publish-kakao", label: "출판 문의 카카오톡", buy: "external" },
+    { g: "서비스·상담", key: "link-publish-openchat", label: "출판 오픈채팅", buy: "external" },
 
-    { g: "무료강의", key: "link-youtube", label: "유튜브 채널" },
-    { g: "무료강의", key: "link-youtube-videos", label: "유튜브 영상 카드" },
-    { g: "무료강의", key: "link-youtube-playlists", label: "유튜브 재생목록" },
-    { g: "무료강의", key: "link-healu", label: "힐유 수면 채널" },
+    { g: "무료강의", key: "link-youtube", label: "유튜브 채널", buy: "external" },
+    { g: "무료강의", key: "link-youtube-videos", label: "유튜브 영상 카드", buy: "external" },
+    { g: "무료강의", key: "link-youtube-playlists", label: "유튜브 재생목록", buy: "external" },
+    { g: "무료강의", key: "link-healu", label: "힐유 수면 채널", buy: "external" },
+    { g: "무료강의", key: "link-healu-app", label: "힐유 수면 앱", buy: "external" },
 
-    { g: "채널", key: "link-channels", label: "블로그·카페·브런치·티스토리·인스타" },
+    { g: "응원", key: "link-support", label: "응원 페이지(후원하기)", buy: "support" },
+    { g: "응원", key: "link-support-home", label: "홈 응원하기 버튼", buy: "support" },
 
-    { g: "공유·설치", key: "ui-share", label: "허브 링크 공유" },
-    { g: "공유·설치", key: "ui-install", label: "앱 설치" }
+    { g: "채널", key: "link-channels", label: "블로그·카페·브런치·티스토리·인스타", buy: "external" },
+
+    { g: "공유·설치", key: "ui-share", label: "허브 링크 공유", buy: "none" },
+    { g: "공유·설치", key: "ui-install", label: "앱 설치", buy: "none" },
+
+    { g: "무료 도구·이동", key: "ui-loan", label: "대출상담 연결", buy: "none" },
+    { g: "무료 도구·이동", key: "ui-interior", label: "인테리어 연결", buy: "none" },
+    { g: "무료 도구·이동", key: "ui-analyze", label: "물건분석 열기", buy: "none" },
+    { g: "무료 도구·이동", key: "link-check-sheet", label: "셀프등기 체크리스트", buy: "none" },
+    { g: "무료 도구·이동", key: "link-check-sheet-home", label: "체크리스트(홈)", buy: "none" },
+    { g: "무료 도구·이동", key: "check-sheet-analyze-top", label: "체크리스트(물건분석 상단)", buy: "none" }
   ];
 
   var badge = document.getElementById("visitStat");
@@ -100,6 +131,17 @@
   var chFeeSumEl = document.getElementById("chFeeSum");
   var chRefundSumEl = document.getElementById("chRefundSum");
   var chHistBox = document.getElementById("adminChHistory");
+
+  /* 실제 구매건수(결제완료) — 서버(/api/book-order?admin=1&summary=1)가 주문 기록을 집계해 준다 */
+  var ORDER_API = String(window.ZLBU_ORDER_API || "https://zlbu-auction-api.vercel.app/api/book-order").replace(/\/+$/, "");
+  var BUY_CACHE_KEY = "zlbu_admin_buy_v1";
+  var buyBooksEl = document.getElementById("adminBuyBooks");
+  var buyBooksAmtEl = document.getElementById("adminBuyBooksAmt");
+  var buySupportEl = document.getElementById("adminBuySupport");
+  var buySupportAmtEl = document.getElementById("adminBuySupportAmt");
+  var buyAttemptEl = document.getElementById("adminBuyAttempt");
+  var buyCancelEl = document.getElementById("adminBuyCancel");
+  var buyNoteEl = document.getElementById("adminBuyNote");
 
   /* 챌린지 신청·취소 누적 내역 — 서버(/api/challenge?admin=1&history=1)가 비공개 Blob 에 기록한 것
      대표 로그인 토큰(Bearer)으로 인증하고, 없으면 기존 관리자 열쇠(zlbu_challenge_admin)를 보낸다. */
@@ -446,6 +488,24 @@
   var clickActiveLeft = 0;
   var checksBuilt = false;
   var swInfo = { ok: false, v: "–", s: "" };
+  var buyCache = loadBuyCache();
+  var buyLoading = false;
+  var buyNote = "";
+
+  function loadBuyCache() {
+    var empty = { at: 0, summary: null };
+    try {
+      var raw = lsGet(BUY_CACHE_KEY);
+      if (!raw) return empty;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== "object" || !o.summary || typeof o.summary !== "object") return empty;
+      return { at: o.at || 0, summary: o.summary };
+    } catch (e) { return empty; }
+  }
+
+  function saveBuyCache() {
+    try { lsSet(BUY_CACHE_KEY, JSON.stringify({ at: buyCache.at, summary: buyCache.summary })); } catch (e) {}
+  }
 
   function loadClickCache() {
     var empty = { at: 0, values: {} };
@@ -473,34 +533,168 @@
       "</div>";
   }
 
+  function won(n) {
+    if (n === null || typeof n === "undefined" || isNaN(n)) return "–";
+    return fmt(Math.round(Number(n) || 0)) + "원";
+  }
+
+  /* 항목 하나의 실제 결제 결과 — state: ok(집계 있음) · loading · error · ext(외부) · none(구매 없음) */
+  function buyParts(it) {
+    if (!it || !it.buy || it.buy === "none") return { state: "none" };
+    if (it.buy === "external") return { state: "ext" };
+    var s = buyCache.summary;
+    if (!s) return { state: buyLoading ? "loading" : (buyNote ? "error" : "loading") };
+    if (it.buy === "support") {
+      var sp = s.support || {};
+      return { state: "ok", count: Number(sp.paidOrders) || 0, amount: Number(sp.paidRevenue) || 0 };
+    }
+    var items = (s.books && s.books.items) || {};
+    var b = items[it.buy];
+    if (!b) return { state: "ok", count: 0, amount: 0 };
+    return { state: "ok", count: Number(b.paidCount) || 0, amount: Number(b.paidAmount) || 0 };
+  }
+
+  function buyCellHTML(it) {
+    var p = buyParts(it);
+    if (p.state === "ext") return '<span class="adminBuy__ext">외부</span>';
+    if (p.state === "none" || p.state === "error") return '<span class="adminBuy__none">–</span>';
+    if (p.state === "loading") return '<span class="adminBuy__none">…</span>';
+    if (!p.count) return '<b class="adminBuy__n is-zero">0건</b>';
+    return '<b class="adminBuy__n">' + fmt(p.count) + '건</b>' +
+      (p.amount ? '<span class="adminBuy__a">' + won(p.amount) + '</span>' : "");
+  }
+
+  function buyRowHTML(it, hasClick, v, pending) {
+    return '<div class="adminRow adminRow--buy">' +
+      '<span class="adminRow__l">' + it.label + '</span>' +
+      '<span class="adminBuy__c">' + (hasClick ? fmt(v) + "회" : pending) + '</span>' +
+      '<span class="adminBuy__b">' + buyCellHTML(it) + '</span>' +
+      '</div>';
+  }
+
+  function groupBuySum(list) {
+    if (!buyCache.summary) return null;
+    var seen = {};
+    var paid = 0, amount = 0, has = false;
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i].buy;
+      if (!b || b === "external" || b === "none" || seen[b]) continue;
+      var p = buyParts(list[i]);
+      if (p.state !== "ok") continue;
+      seen[b] = 1;
+      has = true;
+      paid += p.count;
+      amount += p.amount;
+    }
+    return has ? { paid: paid, amount: amount } : null;
+  }
+
+  function renderBuySummary() {
+    var s = buyCache.summary;
+    var pending = buyLoading || !s ? "…" : null;
+    var b = s && s.books ? s.books : null;
+    var sp = s && s.support ? s.support : null;
+    if (buyBooksEl) buyBooksEl.textContent = b ? fmt(b.paidOrders) + "건" : (buyNote ? "–" : (pending || "–"));
+    if (buyBooksAmtEl) buyBooksAmtEl.textContent = b ? won(b.paidRevenue) : "–";
+    if (buySupportEl) buySupportEl.textContent = sp ? fmt(sp.paidOrders) + "건" : (buyNote ? "–" : (pending || "–"));
+    if (buySupportAmtEl) buySupportAmtEl.textContent = sp ? won(sp.paidRevenue) : "–";
+    if (buyAttemptEl) buyAttemptEl.textContent = b ? fmt(b.attemptOrders) + "건" : (buyNote ? "–" : (pending || "–"));
+    if (buyCancelEl) buyCancelEl.textContent = b ? fmt(b.cancelledOrders) + "건" : (buyNote ? "–" : (pending || "–"));
+    if (buyNoteEl) {
+      if (buyNote) buyNoteEl.textContent = buyNote;
+      else if (s && s.generatedAt) buyNoteEl.textContent = "결제완료는 허브 페이앱 결제 기준입니다(교보·예스24·크몽 등 외부 판매처 제외) · " + kstStamp(Date.parse(s.generatedAt) || Date.now()) + " 집계";
+      else buyNoteEl.textContent = "결제완료는 허브 페이앱 결제 기준입니다(교보·예스24·크몽 등 외부 판매처 제외)";
+    }
+  }
+
   function renderClicks() {
     if (!clickBox) return;
-    var html = "";
+    renderBuySummary();
+    var html = '<div class="adminClicksHead"><span>항목</span><b>클릭수</b><b>실제 구매(결제완료)</b></div>';
     var group = "";
     var sum = 0;
     var known = 0;
+    var groupItems = [];
     var pending = clickLoading ? "…" : "–";   /* 캐시값은 즉시, 아직 없는 값만 … */
     for (var i = 0; i < CLICK_ITEMS.length; i++) {
       var it = CLICK_ITEMS[i];
       if (it.g !== group) {
         if (group) {
-          html += rowHTML(group + " 합계", known ? fmt(sum) : "–", "", "adminRow--sum");
+          var gs = groupBuySum(groupItems);
+          if (gs) {
+            html += '<div class="adminRow adminRow--sum adminRow--buy">' +
+              '<span class="adminRow__l">' + group + " 합계</span>" +
+              '<span class="adminBuy__c">' + (known ? fmt(sum) + "회" : "–") + '</span>' +
+              '<span class="adminBuy__b"><b class="adminBuy__n">' + fmt(gs.paid) + '건</b>' + (gs.amount ? '<span class="adminBuy__a">' + won(gs.amount) + '</span>' : '') + '</span>' +
+              '</div>';
+          } else {
+            html += rowHTML(group + " 합계", known ? fmt(sum) : "–", "", "adminRow--sum");
+          }
         }
         group = it.g;
         sum = 0;
         known = 0;
+        groupItems = [];
         html += '<div class="adminGroup">' + group + "</div>";
       }
+      groupItems.push(it);
       var v = clickCache.values[it.key];
       var has = typeof v === "number";
       if (has) { sum += v; known += 1; }
-      html += '<div class="adminRow">' +
-        '<span class="adminRow__l">' + it.label + "</span>" +
-        '<b class="adminRow__v">' + (has ? fmt(v) : pending) + "</b>" +
-        "</div>";
+      html += buyRowHTML(it, has, v, pending);
     }
-    if (group) html += rowHTML(group + " 합계", known ? fmt(sum) : "–", "", "adminRow--sum");
+    if (group) {
+      var gl = groupBuySum(groupItems);
+      if (gl) {
+        html += '<div class="adminRow adminRow--sum adminRow--buy">' +
+          '<span class="adminRow__l">' + group + " 합계</span>" +
+          '<span class="adminBuy__c">' + (known ? fmt(sum) + "회" : "–") + '</span>' +
+          '<span class="adminBuy__b"><b class="adminBuy__n">' + fmt(gl.paid) + '건</b>' + (gl.amount ? '<span class="adminBuy__a">' + won(gl.amount) + '</span>' : '') + '</span>' +
+          '</div>';
+      } else {
+        html += rowHTML(group + " 합계", known ? fmt(sum) : "–", "", "adminRow--sum");
+      }
+    }
     clickBox.innerHTML = html;
+  }
+
+  function loadBuys(force) {
+    if (!isOwner()) return;
+    var now = Date.now();
+    var stale = !buyCache.at || now - buyCache.at > CLICK_TTL_MS;
+    if (!force && !stale) return;
+    if (buyLoading) return;
+    buyLoading = true;
+    buyNote = "";
+    renderClicks();
+    var headers = { Accept: "application/json" };
+    var tok = lsGet(TOKEN_KEY);
+    if (tok) headers["Authorization"] = "Bearer " + tok;
+    var adm = lsGet(CH_ADMIN_KEY);
+    if (adm) headers["X-Admin-Token"] = adm;
+    fetch(ORDER_API + "?admin=1&summary=1" + (force ? "&fresh=1" : ""), { headers: headers, cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        buyLoading = false;
+        if (res.s !== 200 || !res.d || res.d.ok !== true || !res.d.summary) {
+          if (!buyCache.summary) {
+            buyNote = (res.s === 401 || res.s === 403)
+              ? "대표 로그인(카카오)으로 들어오면 실제 결제 건수가 보입니다."
+              : "실제 결제 건수를 불러오지 못했습니다.";
+          }
+          renderClicks();
+          return;
+        }
+        buyCache.at = Date.now();
+        buyCache.summary = res.d.summary;
+        saveBuyCache();
+        renderClicks();
+      })
+      .catch(function () {
+        buyLoading = false;
+        if (!buyCache.summary) buyNote = "실제 결제 건수를 불러오지 못했습니다.";
+        renderClicks();
+      });
   }
 
   function loadClicks(force) {
@@ -887,6 +1081,7 @@
     renderAdmin(adminLoading || (force || stale));   /* 열자마자 캐시값(오늘·총·7일·탭) 표시 */
     loadChallengeHistory(force);
     loadClicks(force);
+    loadBuys(force);
     if (!checksBuilt) { checksBuilt = true; loadSw(); }
     renderChecks();
 
@@ -1087,6 +1282,7 @@
       if (!isOwner()) return;
       loadAdmin(true);
       loadClicks(true);
+      loadBuys(true);
       loadSw();
     });
   }
