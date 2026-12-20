@@ -626,7 +626,7 @@ body.is-admin #adminApp{order:-1}
             <input class="input" id="fRoundCount" name="roundCount" type="number" min="0" max="999" inputmode="numeric" placeholder="예: 24">
           </div>
         </div>
-        <p id="roundCountHint" style="margin:-4px 0 12px;font-size:12px;color:var(--muted)">오른쪽 완주 횟수 칸에 숫자만 적어 주세요. 꼬리물기 때 ‘홍길동(12회) 입완 참석’처럼 표기됩니다.</p>
+        <p id="roundCountHint" style="margin:-4px 0 12px;font-size:12px;color:var(--muted)">오른쪽 완주 횟수 칸에 숫자만 적어 주세요. 꼬리물기 때 ‘홍길동(12) 입완 참석’처럼 표기됩니다.</p>
         <div class="field">
           <label class="field__label" for="fPhone">연락처</label>
           <input class="input" id="fPhone" name="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" required>
@@ -1917,10 +1917,10 @@ body.is-admin #adminApp{order:-1}
     return TAIL_ROUND_MAP[r] || null;
   }
 
-  /* 꼬리물기 이름 표기 — 회차는 괄호로 「이름(N회)」, 뒤에 「입완 참석/불참」 (2026-12-20 최종 지시).
-     예: 홍길동(12회) 입완 참석 · 홍길동(신규) 입완 참석 · 홀리세븐(12회 이상) 입완 참석 */
+  /* 꼬리물기 이름 표기 — 2026-12-20 최종: 괄호 안에 숫자만(「회」 뺀다) 「이름(12)」, 뒤에 「입완 참석/불참」.
+     예: 홍길동(12) 입완 참석 · 홍길동(신규) 입완 참석 · 홀리세븐(12회 이상) 입완 참석 */
   function tailNameOf(p) {
-    if (p.total != null) return p.nickname + "(" + p.total + "회)";
+    if (p.total != null) return p.nickname + "(" + p.total + ")";
     var r = p && p.app && p.app.kind !== "new" ? String(p.app.round || "") : "";
     if (TAIL_ROUND_TEXT[r]) return p.nickname + "(" + TAIL_ROUND_TEXT[r] + ")";
     return p.nickname + "(신규)";
