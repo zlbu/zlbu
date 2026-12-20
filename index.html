@@ -468,7 +468,7 @@
 
           <!-- ① 추천경매 — 맨 위 독립 카드 -->
           <div class="hero__group">
-            <button class="hero__tool hero__tool--main hero__tool--wide" type="button" data-go="auction">
+            <button class="hero__tool hero__tool--main hero__tool--wide" type="button" data-go="auction" data-free-tool="auction">
               <svg><use href="#i-doc"/></svg><b>추천경매</b><span>금액대별 아파트 경매물건</span>
             </button>
           </div>
@@ -476,13 +476,13 @@
           <!-- ② 실전 계산·안내 4종 세트 (2×2) — 물건분석은 아래 세트에 -->
           <div class="hero__group">
             <div class="hero__tools" role="group" aria-label="실전 계산·안내">
-              <a class="hero__tool" href="#calc" data-scroll="calc">
+              <a class="hero__tool" href="#calc" data-scroll="calc" data-free-tool="calc">
                 <svg><use href="#i-calc"/></svg><b>낙찰가·매매차익</b><span>세후 수익 계산</span>
               </a>
-              <a class="hero__tool" href="#risk" data-scroll="risk">
+              <a class="hero__tool" href="#risk" data-scroll="risk" data-free-tool="risk">
                 <svg><use href="#i-shield"/></svg><b>등기부 위험신호</b><span>5초 체크</span>
               </a>
-              <button class="hero__tool" type="button" data-go="deed">
+              <button class="hero__tool" type="button" data-go="deed" data-free-tool="deed">
                 <svg><use href="#i-doc"/></svg><b>셀프등기 안내</b><span>준비서류·비용</span>
               </button>
               <button class="hero__tool" type="button" data-go="videos">
@@ -515,12 +515,12 @@
               <b>챌린지 신청</b>
               <small>매일 1건 · 매달 1일 시작</small>
             </a>
-            <button class="hero__quadCard hero__quadCard--main" type="button" data-go="analyze" data-stat="ui-analyze">
+            <button class="hero__quadCard hero__quadCard--main" type="button" data-go="analyze" data-stat="ui-analyze" data-free-tool="analyze">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-analyze"/></svg></span>
               <b>물건분석</b>
               <small>타경번호·공매 8항목</small>
             </button>
-            <a class="hero__quadCard" href="check-sheet.html" data-stat="link-check-sheet-home">
+            <a class="hero__quadCard" href="check-sheet.html" data-stat="link-check-sheet-home" data-free-tool="check-sheet">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-doc"/></svg></span>
               <b>최종 검산도표</b>
               <small>15건 → 도표 2개 · 이미지</small>
@@ -541,6 +541,15 @@
               <small style="display:block;font-size:10.5px;font-weight:600;color:#9aa9bf">전자책·영문판 포함 한 권 7,000원<br>세트 11,000원 · 실행팩 19,000원 · 바로 다운로드</small>
             </span>
             <svg width="16" height="16" style="flex:0 0 16px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+
+          <!-- 「즐부 응원하기」 — 홈에서 바로 후원 페이지로 (2026-12-20 대표님 지시) -->
+          <a data-stat="link-support-home" href="support.html" style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;border-radius:13px;border:1px solid rgba(255,122,60,.45);background:rgba(255,122,60,.09);text-decoration:none">
+            <span style="flex:1 1 auto;min-width:0;line-height:1.32">
+              <b style="display:block;font-size:13px;font-weight:800;color:#ffc6a8">즐부 응원하기 &#10084;</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#c7a99b">무료 도구·강의를 계속 열어 두는 후원 · 커피 한 잔부터</small>
+            </span>
+            <svg width="16" height="16" style="flex:0 0 16px;color:#ff9a6a" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
 
           <div class="hero__share">

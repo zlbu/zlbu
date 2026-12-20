@@ -305,9 +305,10 @@ p{margin:0}
     <h1>계산기부터 강의까지,<br><em>계속 무료</em>로 열어 둡니다</h1>
     <p class="hero__desc">즐부 허브의 도구는 회원가입도, 광고 시청도 없이 그냥 열립니다. 서버와 자료를 갱신하는 비용을 함께해 주시는 분들을 위한 페이지입니다. 금액은 정해져 있지 않고, 보내주신 뒤에 남기는 응원 한 마디가 더 오래 갑니다.</p>
     <div class="hero__stats" role="list">
-      <div class="hero__stat" role="listitem"><b>6종</b><span>무료 도구</span></div>
-      <div class="hero__stat" role="listitem"><b>150편</b><span>유튜브 무료강의</span></div>
-      <div class="hero__stat" role="listitem"><b>4권</b><span>저서</span></div>
+      <!-- 숫자는 스크립트가 실제 원본에서 다시 센다: 무료 도구=index.html 의 data-free-tool, 강의=videos.js(ZLBU_VIDEOS), 저서=books-catalog.js(ZLBU_PRODUCTS, kind "book") -->
+      <div class="hero__stat" role="listitem"><b><span data-tools-count>6</span>종</b><span>무료 도구</span></div>
+      <div class="hero__stat" role="listitem"><b><span data-videos-count>150</span>편</b><span>유튜브 무료강의</span></div>
+      <div class="hero__stat" role="listitem"><b><span data-books-count>11</span>권</b><span>저서</span></div>
     </div>
     <div class="appNote" id="appNote" hidden>
       지금은 <b>즐부 앱 안</b>에서 열렸습니다. 앱에서는 <b>구글 플레이 인앱결제</b>로 응원하실 수 있습니다.
@@ -398,7 +399,7 @@ p{margin:0}
     <ul class="uses">
       <li><i aria-hidden="true">🧮</i><div><b>도구 서버 운영비</b><span>물건분석은 대법원 경매정보와 국토부 실거래가를 실시간으로 불러옵니다. 서버와 도메인 비용이 매달 나갑니다.</span></div></li>
       <li><i aria-hidden="true">📊</i><div><b>경매 자료 갱신</b><span>추천경매 물건은 매주 확인해서 고칩니다. 숫자가 틀리면 도구가 아니라 함정이 되니까요.</span></div></li>
-      <li><i aria-hidden="true">🎬</i><div><b>강의 촬영·편집</b><span>유튜브 150편은 한 편씩 직접 찍고 자릅니다. 응원금은 다음 편을 만드는 시간으로 갑니다.</span></div></li>
+      <li><i aria-hidden="true">🎬</i><div><b>강의 촬영·편집</b><span>유튜브 <span data-videos-count>150</span>편은 한 편씩 직접 찍고 자릅니다. 응원금은 다음 편을 만드는 시간으로 갑니다.</span></div></li>
     </ul>
   </section>
 
@@ -492,6 +493,8 @@ p{margin:0}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="videos.js"></script>
+<script src="books-catalog.js?v=1"></script>
 <script src="billing.js?v=5"></script>
 <script>
 (function () {
@@ -499,6 +502,27 @@ p{margin:0}
 
   var IS_APP = document.documentElement.classList.contains("is-app");
   var PAY = window.ZlbuPay || null;
+
+  /* ---------- 상단 숫자 자동 연동 ----------
+     · 무료 도구   : 홈 도구함(index.html)에서 data-free-tool 이 붙은 도구 수를 직접 센다
+     · 유튜브 강의 : videos.js (window.ZLBU_VIDEOS) 길이
+     · 저서        : books-catalog.js (window.ZLBU_PRODUCTS)에서 state "on" && kind "book" (세트·템플릿·도구 ZIP 제외) */
+  function setCount(sel, n) {
+    if (!(n > 0)) return;
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { el.textContent = String(n); });
+  }
+  function paintCounts() {
+    if (window.ZLBU_VIDEOS && window.ZLBU_VIDEOS.length) setCount("[data-videos-count]", window.ZLBU_VIDEOS.length);
+    var books = (window.ZLBU_PRODUCTS || []).filter(function (p) { return p && p.state === "on" && p.kind === "book"; }).length;
+    setCount("[data-books-count]", books);
+    try {
+      fetch("index.html", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function (t) { var n = (String(t).match(/data-free-tool="/g) || []).length; setCount("[data-tools-count]", n); })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  paintCounts();
 
   function track(name, params) {
     try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {}
