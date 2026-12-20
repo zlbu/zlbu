@@ -63,7 +63,7 @@
 <meta name="twitter:description" content="이론 말고 등기·명도까지 실제로 끝내는 실전 경·공매 코치 즐부. 추천경매·물건분석·낙찰가 계산기·셀프등기 안내를 무료 실전 도구함에서 쓰고, 1:1 코칭으로 내 물건을 함께 봅니다.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=298">
+<link rel="stylesheet" href="styles.css?v=299">
 <link rel="stylesheet" href="deed.css?v=233">
   <script type="application/ld+json">
   {
@@ -310,9 +310,11 @@
       <button class="topnav__btn" type="button" data-tab="deed">셀프등기 안내</button>
       <button class="topnav__btn" type="button" data-tab="lecture">책·강의</button>
       <button class="topnav__btn" type="button" data-tab="challenge">챌린지</button>
+      <!-- 관리자 탭 — 대표님(카카오 로그인 isOwner 또는 대표 기기)에게만 보임 -->
+      <button class="topnav__btn topnav__btn--admin" type="button" data-tab="admin" hidden>관리자</button>
     </nav>
-    <!-- 대표 전용 방문자 배지 (기본 숨김 · 대표 기기에서만 표시) -->
-    <button class="visitstat" id="visitStat" type="button" hidden aria-haspopup="dialog" aria-controls="adminPanel">
+    <!-- 대표 전용 방문자 배지 (기본 숨김 · 대표님 로그인/대표 기기에서만 표시). 누르면 관리자 탭으로 -->
+    <button class="visitstat" id="visitStat" type="button" hidden aria-controls="view-admin">
       <span class="visitstat__row"><span class="visitstat__k">오늘</span><b class="visitstat__v" id="visitToday">–</b></span>
       <span class="visitstat__sep" aria-hidden="true">·</span>
       <span class="visitstat__row"><span class="visitstat__k">총</span><b class="visitstat__v" id="visitTotal">–</b></span>
@@ -1500,6 +1502,49 @@
         <p class="fineprint">입금 계좌와 회비, 완주 확인은 신청서 한 화면에서 확인됩니다. 이 앱의 안내는 교육·컨설팅이며 법률 자문이 아닙니다. 등기 대행과 소송 대리는 법무사·변호사 영역입니다.</p>
       </div>
     </section>
+
+    <!-- ================= 관리자 (대표 전용 · 카카오 로그인 isOwner 또는 대표 기기에서만) ================= -->
+    <section class="view" id="view-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+      <div class="wrap adminView">
+        <header class="adminView__head">
+          <div>
+            <p class="kicker"><span>대표 전용</span> 나만 보임</p>
+            <h1 class="adminView__title">즐부 허브 관리자</h1>
+            <p class="adminView__sub">방문자·탭별 조회수·전환 클릭을 한 화면에서 봅니다. 대표님 접속과 클릭은 집계에서 빠집니다.</p>
+          </div>
+          <button class="btn btn--ghost btn--sm adminView__refresh" id="adminRefresh" type="button">새로고침</button>
+        </header>
+
+        <section class="adminCard">
+          <h2 class="adminCard__title">방문자</h2>
+          <div class="adminStats">
+            <div class="adminStat"><span>오늘 방문자</span><b id="adminToday">–</b></div>
+            <div class="adminStat"><span>총 방문자</span><b id="adminTotal">–</b></div>
+          </div>
+          <h3 class="adminCard__sub">최근 7일 일일 방문자 추이</h3>
+          <div class="adminTrend" id="adminTrend"></div>
+        </section>
+
+        <section class="adminCard">
+          <h2 class="adminCard__title">탭별 조회수</h2>
+          <p class="adminPanel__hint">방문자가 탭을 열 때마다 오늘·누적 조회수를 셉니다. 대표님 조회는 빠집니다.</p>
+          <div class="adminTabs" id="adminTabs"></div>
+        </section>
+
+        <section class="adminCard">
+          <h2 class="adminCard__title">구매·전환 링크 클릭</h2>
+          <p class="adminPanel__hint">허브에서 각 판매처·상담 채널로 나간 횟수입니다. 5분마다 갱신되고 대표님 클릭은 빠집니다.</p>
+          <div class="adminTable" id="adminClicks"></div>
+        </section>
+
+        <section class="adminCard">
+          <h2 class="adminCard__title">허브 기능 점검</h2>
+          <div class="adminTable" id="adminChecks"></div>
+        </section>
+
+        <p class="adminPanel__stamp" id="adminStamp">–</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -1542,44 +1587,11 @@
   <button class="tab" id="tab-challenge" role="tab" aria-selected="false" aria-controls="view-challenge" data-tab="challenge">
     <svg><use href="#i-chat"/></svg><span>챌린지</span>
   </button>
+  <!-- 관리자 탭 — 대표님(카카오 로그인 isOwner 또는 대표 기기)에게만 보임 -->
+  <button class="tab tab--admin" id="tab-admin" role="tab" aria-selected="false" aria-controls="view-admin" data-tab="admin" hidden>
+    <svg><use href="#i-shield"/></svg><span>관리자</span>
+  </button>
 </nav>
-
-<!-- 대표 전용 관리자 점검창 (배지 클릭 시 열림 · 일반 방문자에게는 열리지 않음) -->
-<div class="adminPanel" id="adminPanel" hidden>
-  <div class="adminPanel__scrim" data-admin-close></div>
-  <div class="adminPanel__box" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
-    <div class="adminPanel__head">
-      <div class="adminPanel__title">
-        <p>대표 전용 · 나만 보임</p>
-        <h2 id="adminPanelTitle">즐부 허브 관리자 점검</h2>
-      </div>
-      <button class="adminPanel__x" id="adminPanelClose" type="button" aria-label="닫기" data-admin-close>✕</button>
-    </div>
-    <div class="adminPanel__body">
-      <section class="adminPanel__sec">
-        <h3>방문자</h3>
-        <div class="adminStats">
-          <div class="adminStat"><span>오늘 방문</span><b id="adminToday">–</b></div>
-          <div class="adminStat"><span>총 방문</span><b id="adminTotal">–</b></div>
-        </div>
-      </section>
-      <section class="adminPanel__sec">
-        <h3>구매·전환 링크 클릭</h3>
-        <p class="adminPanel__hint">허브에서 각 판매처·상담 채널로 나간 횟수입니다. 5분마다 갱신되고 대표님 클릭은 빠집니다.</p>
-        <div class="adminTable" id="adminClicks"></div>
-      </section>
-      <section class="adminPanel__sec">
-        <h3>허브 기능 점검</h3>
-        <div class="adminTable" id="adminChecks"></div>
-      </section>
-      <p class="adminPanel__stamp" id="adminStamp">–</p>
-    </div>
-    <div class="adminPanel__foot">
-      <button class="btn btn--ghost btn--sm" id="adminPanelRefresh" type="button">새로고침</button>
-      <button class="btn btn--primary btn--sm" id="adminPanelDone" type="button">닫기</button>
-    </div>
-  </div>
-</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1657,7 +1669,8 @@
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="analyze.js?v=30" defer></script>
 <script src="auction.js?v=252" defer></script>
-<script src="app.js?v=263" defer></script>
+<script src="auth.js?v=4" defer></script>
+<script src="app.js?v=264" defer></script>
 <script src="tools.js?v=256" defer></script>
 <script src="deed.js?v=235" defer></script>
 <script>
@@ -1771,9 +1784,8 @@
   window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) paint(); });
 })();
 </script>
-<script src="stats.js?v=6" defer></script>
+<script src="stats.js?v=7" defer></script>
 <script src="subpage.js?v=6" defer></script>
-<script src="auth.js?v=3" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->
 <script>

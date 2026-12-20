@@ -6,7 +6,7 @@
  *    다시 허브로 돌아오고, 돌아온 주소의 #t=… 토큰을 이 브라우저에만 둔다.
  *
  *  공개 API (다른 스크립트가 쓸 수 있게)
- *    ZLBU_AUTH.user()          지금 로그인한 사람 {name, picture, provider} 또는 null
+ *    ZLBU_AUTH.user()          지금 로그인한 사람 {name, picture, provider, email, isOwner} 또는 null
  *    ZLBU_AUTH.open()          로그인 창 열기
  *    ZLBU_AUTH.syncNow()       지금 바로 동기화
  *    ZLBU_AUTH.onChange(fn)    로그인 상태가 바뀔 때 부를 함수
@@ -574,6 +574,8 @@
 
   /* ---------- 돌아온 로그인 결과 처리 ---------- */
 
+  var redirected = false;
+
   function takeRedirect() {
     var hash = String(location.hash || "");
     var search = String(location.search || "");
@@ -612,6 +614,7 @@
       return Promise.resolve(false);
     }
     if (tok || login === "ok") {
+      redirected = true;
       return refreshMe().then(function (u) {
         debug("[me] " + (u ? "ok " + (u.name || "") : "fail (" + (token() ? "토큰 있음" : "토큰 없음") + ")"));
         if (u) {
@@ -637,7 +640,13 @@
   var Z = {
     user: function () {
       return state.user
-        ? { name: state.user.name, picture: state.user.picture, provider: state.user.provider, email: state.user.email }
+        ? {
+            name: state.user.name,
+            picture: state.user.picture,
+            provider: state.user.provider,
+            email: state.user.email,
+            isOwner: !!state.user.isOwner
+          }
         : null;
     },
     token: token,
@@ -732,7 +741,8 @@
     watchSavedWrites();
     bindSheet();
     takeRedirect().then(function () {
-      if (!state.user && token()) return refreshMe();
+      /* 돌아온 로그인이 아니어도 토큰이 있으면 /me 로 최신 프로필(isOwner 포함)을 받아 갱신한다 */
+      if (!redirected && token()) return refreshMe();
       return null;
     }).then(function () {
       render();

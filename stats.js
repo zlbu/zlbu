@@ -1,9 +1,11 @@
-/* 즐부 허브 — 대표 전용 방문자 통계 · 클릭 집계 · 관리자 점검창
-   - 카운터: abacus.jasoncameron.dev (무료·키 없음·CORS 허용, 응답 {"value":N})
-   - 일반 방문자: 배지 숨김, 하루 1회만 방문 집계, 구매·전환 링크 클릭 집계
-   - 대표 기기(zlbu_owner_stats="1"): 조회만 하므로 대표 접속·클릭으로 수치가 오르지 않음
-   - 대표 지정: ?admin=zlbu · ?owner=1 로 한 번 접속, 또는 좌상단 '즐부' 로고 5회 연속 탭(토글)
-   - 배지(오늘 N · 총 N)를 누르면 관리자 점검창이 열린다 */
+/* 즐부 허브 — 대표 전용 방문자 통계 · 탭별 조회수 · 클릭 집계 · 관리자 탭
+   - 카운터: abacus.jasoncameron.dev (무료·키 없음·CORS 허용, 응답 {"value":N}, 한도 30회/10초)
+   - 일반 방문자: 배지·관리자 탭 숨김, 하루 1회 방문 집계, 탭별 조회수(tab-<name>, tab-<name>-YYYY-MM-DD) 집계,
+     구매·전환 링크 클릭 집계
+   - 대표(카카오 로그인으로 isOwner=true 확인, 또는 이 기기 대표 지정 zlbu_owner_stats="1"): 조회만 하므로
+     대표 접속·탭 이동·클릭으로 수치가 오르지 않음
+   - 대표 지정(옛 방식): ?admin=zlbu · ?owner=1 로 한 번 접속, 또는 좌상단 '즐부' 로고 5회 연속 탭(토글)
+   - 헤더 배지(오늘 N · 총 N)를 누르면 '관리자' 탭(#admin)이 열린다 */
 (function () {
   "use strict";
 
@@ -12,15 +14,41 @@
   var NS = window.ZLBU_STATS_NS || "zlbu.github.io";   /* 카운터 네임스페이스(사이트 도메인) */
   var TOTAL_KEY = "total";                /* 총 방문자 */
   var DAILY_PREFIX = "daily-";            /* 오늘 방문자: daily-YYYY-MM-DD (KST) */
+  var TAB_PREFIX = "tab-";                /* 탭별 조회수: tab-<name> (누적) · tab-<name>-YYYY-MM-DD (일일) */
   var CLICK_PREFIX = "click-";            /* 링크 클릭: click-<key> */
   var OWNER_KEY = "zlbu_owner_stats";
   var VISIT_KEY = "zlbu_visit_day";
+  var TOKEN_KEY = "zlbu_auth_token_v1";
   var REFRESH_MS = 45000;                 /* 배지 자동 갱신 */
   var TAP_GAP_MS = 1500;                  /* 로고 연속 탭 허용 간격 */
-  var PANEL_TTL_MS = 5 * 60 * 1000;       /* 점검창 클릭 수치 캐시 유효시간 */
-  var OPEN_TTL_MS = 60 * 1000;            /* 점검창을 열 때 백그라운드 재확인 기준(1분) */
+  var CLICK_TTL_MS = 5 * 60 * 1000;       /* 클릭 수치 캐시 유효시간 */
+  var OPEN_TTL_MS = 60 * 1000;            /* 관리자 탭을 열 때 백그라운드 재확인 기준(1분) */
   var VISIT_STALE_MS = 24 * 60 * 60 * 1000; /* 방문 수치 캐시는 하루까지 표시용으로만 사용 */
   var CACHE_KEY = "zlbu_clk_cache";
+  var ADMIN_CACHE_KEY = "zlbu_admin_cache_v2";
+  var TREND_DAYS = 7;
+
+  /* abacus 한도는 IP당 30회/10초이고, 서버(Redis)는 '마지막 요청에서 10초를 완전히 쉬어야' 0으로 돌아간다.
+     그래서 조회는 28회씩 몰아 보내고(3개씩 큐), 28회를 채우거나 429 를 받으면 10.2초 멈췄다가 다시 보낸다. */
+  var RL_MAX = 28;
+  var RL_PAUSE_MS = 10200;
+  var READ_PARALLEL = 3;
+  var READ_GAP_MS = 60;
+  var RATE_BLOCK_UNTIL = 0;
+  var READ_TRIES = 4;
+  var burstSent = 0;
+  var lastSentAt = 0;
+
+  /* ================= 관리자 탭에 보여 줄 탭별 조회수 ================= */
+  var TABS = [
+    { key: "home", label: "홈" },
+    { key: "auction", label: "추천경매" },
+    { key: "analyze", label: "물건분석" },
+    { key: "videos", label: "무료강의" },
+    { key: "deed", label: "셀프등기" },
+    { key: "lecture", label: "강의/저서" },
+    { key: "challenge", label: "챌린지" }
+  ];
 
   /* ================= 클릭 집계 항목 ================= */
   var CLICK_ITEMS = [
@@ -54,6 +82,16 @@
   var elTotal = document.getElementById("visitTotal");
   if (!badge || !elToday || !elTotal) return;
 
+  var viewAdmin = document.getElementById("view-admin");
+  var clickBox = document.getElementById("adminClicks");
+  var checkBox = document.getElementById("adminChecks");
+  var pToday = document.getElementById("adminToday");
+  var pTotal = document.getElementById("adminTotal");
+  var pStamp = document.getElementById("adminStamp");
+  var trendBox = document.getElementById("adminTrend");
+  var tabsBox = document.getElementById("adminTabs");
+  var refreshBtn = document.getElementById("adminRefresh");
+
   /* ================= 저장소 (차단 환경에서도 스크립트는 계속 동작) ================= */
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -67,9 +105,20 @@
       }).format(new Date());
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
     } catch (e) {}
-    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return kstDayOffset(0);
+  }
+
+  /* 오늘 기준 offset일 전/후 날짜(KST, YYYY-MM-DD) */
+  function kstDayOffset(off) {
+    var d = new Date(Date.now() + 9 * 3600 * 1000 + off * 86400000);
     function p(n) { return (n < 10 ? "0" : "") + n; }
     return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
+  }
+
+  function recentDays(n) {
+    var out = [];
+    for (var i = n - 1; i >= 0; i--) out.push(kstDayOffset(-i));
+    return out;   /* 오래된 날 → 오늘 */
   }
 
   function kstStamp(ms) {
@@ -83,7 +132,23 @@
     } catch (e) { return today; }
   }
 
-  function isOwner() { return lsGet(OWNER_KEY) === "1"; }
+  /* ================= 대표(소유자) 판별 ================= */
+  function authUser() {
+    try {
+      return window.ZLBU_AUTH && typeof window.ZLBU_AUTH.user === "function" ? window.ZLBU_AUTH.user() : null;
+    } catch (e) { return null; }
+  }
+
+  function isOwner() {
+    var u = authUser();
+    if (u && u.isOwner === true) return true;
+    return lsGet(OWNER_KEY) === "1";
+  }
+
+  function setAdminButtons(on) {
+    var list = document.querySelectorAll('[data-tab="admin"]');
+    for (var i = 0; i < list.length; i++) list[i].hidden = !on;
+  }
 
   function fmt(n) {
     if (n === null || typeof n === "undefined" || isNaN(n)) return "–";
@@ -96,7 +161,7 @@
     return busy ? "…" : "–";
   }
 
-  /* ================= 카운터 API ================= */
+  /* ================= 카운터 API + 레이트리밋 큐 ================= */
   function counter(path, opts) {
     var o = opts || {};
     return fetch(API + path, {
@@ -119,13 +184,65 @@
     return counter("/hit/" + NS + "/" + key, { keepalive: true });
   }
 
-  function read(key, tries) {
-    return counter("/get/" + NS + "/" + key).catch(function () {
-      /* 한도 초과·일시 오류는 한 번만 잠시 뒤 재시도 */
-      if ((tries || 0) > 0) return null;
-      return new Promise(function (res) { window.setTimeout(res, 2500); })
-        .then(function () { return read(key, 1); });
+  function read(key) {
+    return counter("/get/" + NS + "/" + key).catch(function (err) {
+      var m = /HTTP (\d+)/.exec(String(err && err.message ? err.message : err));
+      if (m && m[1] === "429") RATE_BLOCK_UNTIL = Date.now() + RL_PAUSE_MS + 300;  /* 한도 초과 → 10초 넘게 완전히 쉰다 */
+      return null;
     });
+  }
+
+  /* 조회 요청은 모두 이 큐로 — 3개씩 나가되 한 번에 28회를 넘기지 않는다 */
+  var readQueue = [];
+  var readActive = 0;
+  var pumpTimer = 0;
+
+  function rlWait() {
+    var now = Date.now();
+    if (RATE_BLOCK_UNTIL) {
+      if (RATE_BLOCK_UNTIL > now) return RATE_BLOCK_UNTIL - now;
+      RATE_BLOCK_UNTIL = 0;
+      burstSent = 0;
+    }
+    if (burstSent >= RL_MAX) {
+      var wait = lastSentAt + RL_PAUSE_MS - now;
+      if (wait > 0) return wait;
+      burstSent = 0;
+    }
+    return 0;
+  }
+
+  function queueRead(key, cb) {
+    readQueue.push({ key: key, cb: cb, tries: 0 });
+    pumpReads();
+  }
+
+  function pumpReads() {
+    if (pumpTimer) return;
+    while (readActive < READ_PARALLEL && readQueue.length) {
+      var wait = rlWait();
+      if (wait > 0) {
+        pumpTimer = window.setTimeout(function () { pumpTimer = 0; pumpReads(); }, wait + 50);
+        return;
+      }
+      var job = readQueue.shift();
+      readActive += 1;
+      burstSent += 1;
+      lastSentAt = Date.now();
+      (function (j) {
+        read(j.key).then(function (v) {
+          readActive -= 1;
+          if (v === null && j.tries < READ_TRIES) {
+            /* 실패한 요청은 큐 뒤로 다시 넣어 한도가 풀린 뒤 다시 받는다 */
+            j.tries += 1;
+            readQueue.push(j);
+          } else {
+            try { j.cb(v); } catch (e) {}
+          }
+          window.setTimeout(pumpReads, READ_GAP_MS);
+        });
+      })(job);
+    }
   }
 
   /* ================= 방문 집계: 브라우저·날짜당 1회, 대표 모드에서는 조회만 ================= */
@@ -138,8 +255,85 @@
     hit(DAILY_PREFIX + today).catch(function () {});
   }
 
+  var visitTried = false;
+  function tryCountVisit() {
+    if (visitTried) return;
+    visitTried = true;
+    countVisit();
+  }
+
+  function hasAuthToken() {
+    return !!lsGet(TOKEN_KEY);
+  }
+
+  /* ================= 탭별 조회수 집계 (일반 방문자만) ================= */
+  var lastTab = "";
+
+  function isCountedTab(name) {
+    for (var i = 0; i < TABS.length; i++) if (TABS[i].key === name) return true;
+    return false;
+  }
+
+  function countTab(name) {
+    if (!name || name === "admin" || !isCountedTab(name)) return;
+    if (lastTab === name) return;                      /* 같은 세션에서 직전과 같은 탭은 다시 세지 않음 */
+    lastTab = name;
+    if (isOwner()) return;
+    var today = kstToday();
+    hit(TAB_PREFIX + name).catch(function () {});
+    hit(TAB_PREFIX + name + "-" + today).catch(function () {});
+  }
+
+  function currentTabName() {
+    var h = String(window.location.hash || "").replace(/^#/, "");
+    if (isCountedTab(h)) return h;
+    var b = document.querySelector('.topnav__btn.is-active[data-tab], .tab.is-active[data-tab]');
+    var n = b ? b.getAttribute("data-tab") : "home";
+    return isCountedTab(n) ? n : "home";
+  }
+
+  /* ================= 데이터 저장소 (방문자·탭 조회수 캐시 = 관리자 탭 SWR) ================= */
+  function loadAdminCache() {
+    var empty = { at: 0, vAt: 0, days: {}, total: null, tabs: {} };
+    try {
+      var raw = lsGet(ADMIN_CACHE_KEY);
+      if (!raw) return empty;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== "object") return empty;
+      return {
+        at: o.at || 0,
+        vAt: o.vAt || 0,
+        days: o.days && typeof o.days === "object" ? o.days : {},
+        total: typeof o.total === "number" ? o.total : null,
+        tabs: o.tabs && typeof o.tabs === "object" ? o.tabs : {}
+      };
+    } catch (e) { return empty; }
+  }
+
+  var adminData = loadAdminCache();
+  var adminLoading = false;
+  var adminRenderTimer = 0;
+
+  function saveAdminCache() {
+    try { lsSet(ADMIN_CACHE_KEY, JSON.stringify(adminData)); } catch (e) {}
+  }
+
+  function cachedToday() {
+    var v = adminData.days[kstToday()];
+    if (typeof v !== "number") return null;            /* 어제 값은 오늘 방문으로 쓰지 않음 */
+    if (adminData.vAt && Date.now() - adminData.vAt > VISIT_STALE_MS) return null;
+    return v;
+  }
+
+  function cachedTotal() {
+    if (typeof adminData.total !== "number") return null;
+    if (adminData.vAt && Date.now() - adminData.vAt > VISIT_STALE_MS) return null;
+    return adminData.total;
+  }
+
   /* ================= 헤더 배지 ================= */
   var timer = 0;
+  var ownerShown = false;
 
   function paintBadge(todayN, totalN, busy) {
     elToday.textContent = shown(todayN, busy);
@@ -148,25 +342,9 @@
       (typeof todayN === "number" ? todayN + "명" : (busy ? "확인 중" : "집계 중")) +
       ", 총 방문자 " +
       (typeof totalN === "number" ? totalN + "명" : (busy ? "확인 중" : "집계 중")) +
-      " · 관리자 점검창 열기";
+      " · 관리자 탭 열기";
     badge.setAttribute("aria-label", label);
     badge.setAttribute("title", label);
-  }
-
-  /* ================= 마지막 값 바로 표시(SWR) =================
-     localStorage에 남겨 둔 직전 수치를 즉시 보여 주고, 네트워크 응답이 오면
-     조용히 최신값으로 교체한다. 그래서 점검창이 열리는 순간 –로 비어 보이지 않는다. */
-  function cachedToday() {
-    if (clickCache.todayDay !== kstToday()) return null;   /* 어제 값은 오늘 방문으로 쓰지 않음 */
-    if (typeof clickCache.today !== "number") return null;
-    if (clickCache.vAt && Date.now() - clickCache.vAt > VISIT_STALE_MS) return null;
-    return clickCache.today;
-  }
-
-  function cachedTotal() {
-    if (typeof clickCache.total !== "number") return null;
-    if (clickCache.vAt && Date.now() - clickCache.vAt > VISIT_STALE_MS) return null;
-    return clickCache.total;
   }
 
   function paintVisits(busy) {
@@ -175,39 +353,41 @@
     paintBadge(t, n, busy);
     if (pToday) pToday.textContent = shown(t, busy);
     if (pTotal) pTotal.textContent = shown(n, busy);
-    if (pStamp) {
-      if (clickCache.vAt) {
-        pStamp.textContent = kstStamp(clickCache.vAt) + " 기준 · 방문자는 실시간" + (busy ? " · 새로 확인 중" : "");
-      } else {
-        pStamp.textContent = busy ? "확인 중" : "–";
-      }
-    }
-  }
-
-  function applyVisits(todayN, totalN) {
-    if (typeof todayN === "number") { clickCache.today = todayN; clickCache.todayDay = kstToday(); }
-    if (typeof totalN === "number") clickCache.total = totalN;
-    if (typeof todayN === "number" || typeof totalN === "number") {
-      clickCache.vAt = Date.now();
-      saveCache();
-    }
   }
 
   function loadBadge() {
     if (!isOwner()) return Promise.resolve();
     paintVisits(true);                     /* 캐시값 즉시 표시 */
-    return Promise.all([
-      read(DAILY_PREFIX + kstToday()),
-      read(TOTAL_KEY)
-    ]).then(function (r) {
-      applyVisits(r[0], r[1]);             /* 성공한 값만 갱신(실패하면 직전 값 유지) */
-      paintVisits(false);
+    return new Promise(function (resolve) {
+      var pending = 2;
+      function done() {
+        pending -= 1;
+        if (pending <= 0) { paintVisits(false); resolve(); }
+      }
+      queueRead(DAILY_PREFIX + kstToday(), function (v) {
+        if (typeof v === "number") {
+          adminData.days[kstToday()] = v;
+          adminData.vAt = Date.now();
+          saveAdminCache();
+        }
+        done();
+      });
+      queueRead(TOTAL_KEY, function (v) {
+        if (typeof v === "number") {
+          adminData.total = v;
+          adminData.vAt = Date.now();
+          saveAdminCache();
+        }
+        done();
+      });
     });
   }
 
   function show() {
+    ownerShown = true;
     badge.hidden = false;
     document.body.classList.add("is-owner");
+    setAdminButtons(true);
     loadBadge();
     if (!timer) {
       timer = window.setInterval(function () {
@@ -217,9 +397,17 @@
   }
 
   function hide() {
+    ownerShown = false;
     badge.hidden = true;
     document.body.classList.remove("is-owner");
-    closePanel();
+    setAdminButtons(false);
+    var h = String(window.location.hash || "").replace(/^#/, "");
+    if (h === "admin" || (viewAdmin && !viewAdmin.hidden)) {
+      /* 관리자 탭을 보고 있다가 권한이 사라지면 홈으로 */
+      var homeBtn = document.querySelector('.topnav [data-tab="home"], .tabbar [data-tab="home"]');
+      if (homeBtn) homeBtn.click();
+      else window.location.hash = "#home";
+    }
     if (timer) { window.clearInterval(timer); timer = 0; }
   }
 
@@ -236,49 +424,28 @@
     toastTimer = window.setTimeout(function () { el.classList.remove("is-on"); }, 2400);
   }
 
-  /* ================= 관리자 점검창 ================= */
-  var panel = document.getElementById("adminPanel");
-  var clickBox = document.getElementById("adminClicks");
-  var checkBox = document.getElementById("adminChecks");
-  var pToday = document.getElementById("adminToday");
-  var pTotal = document.getElementById("adminTotal");
-  var pStamp = document.getElementById("adminStamp");
-
-  var clickCache = loadCache();
+  /* ================= 클릭 집계 캐시 ================= */
+  var clickCache = loadClickCache();
   var clickLoading = false;
+  var clickActiveLeft = 0;
   var checksBuilt = false;
   var swInfo = { ok: false, v: "–", s: "" };
 
-  function loadCache() {
-    var empty = { at: 0, values: {}, today: null, todayDay: "", total: null, vAt: 0 };
+  function loadClickCache() {
+    var empty = { at: 0, values: {} };
     try {
       var raw = lsGet(CACHE_KEY);
       if (!raw) return empty;
       var o = JSON.parse(raw);
       if (!o || typeof o !== "object" || !o.values) return empty;
       if (o.p !== CLICK_PREFIX) return empty;   /* 키 체계가 바뀐 옛 캐시는 버린다 */
-      return {
-        at: o.at || 0,
-        values: o.values || {},
-        today: typeof o.today === "number" ? o.today : null,
-        todayDay: typeof o.todayDay === "string" ? o.todayDay : "",
-        total: typeof o.total === "number" ? o.total : null,
-        vAt: o.vAt || 0
-      };
+      return { at: o.at || 0, values: o.values || {} };
     } catch (e) { return empty; }
   }
 
   function saveCache() {
     try {
-      lsSet(CACHE_KEY, JSON.stringify({
-        at: clickCache.at,
-        p: CLICK_PREFIX,
-        values: clickCache.values,
-        today: clickCache.today,
-        todayDay: clickCache.todayDay,
-        total: clickCache.total,
-        vAt: clickCache.vAt
-      }));
+      lsSet(CACHE_KEY, JSON.stringify({ at: clickCache.at, p: CLICK_PREFIX, values: clickCache.values }));
     } catch (e) {}
   }
 
@@ -320,39 +487,183 @@
     clickBox.innerHTML = html;
   }
 
-  function loadClicks(force, ttl) {
+  function loadClicks(force) {
+    if (!isOwner()) return;
     var now = Date.now();
-    var stale = !clickCache.at || now - clickCache.at > (ttl || PANEL_TTL_MS);
+    var stale = !clickCache.at || now - clickCache.at > CLICK_TTL_MS;
     if (!force && !stale) { renderClicks(); return; }
     if (clickLoading) return;
     clickCache.at = now;
     clickLoading = true;
-
-    /* 한도(30회/10초) 안에서 3개씩 병렬로 조회 */
-    var idx = 0;
-    var active = 0;
-    function pump() {
-      while (active < 3 && idx < CLICK_ITEMS.length) {
-        (function (key) {
-          active += 1;
-          read(CLICK_PREFIX + key).then(function (v) {
-            if (typeof v === "number") { clickCache.values[key] = v; saveCache(); }   /* 받은 값부터 바로 저장 */
-            active -= 1;
-            renderClicks();
-            window.setTimeout(pump, 90);
-          });
-        })(CLICK_ITEMS[idx++].key);
-      }
-      if (idx >= CLICK_ITEMS.length && active === 0 && clickLoading) {
-        clickLoading = false;
-        saveCache();
-        renderClicks();
-      }
-    }
+    clickActiveLeft = CLICK_ITEMS.length;
     renderClicks();
-    pump();
+    for (var i = 0; i < CLICK_ITEMS.length; i++) {
+      (function (key) {
+        queueRead(CLICK_PREFIX + key, function (v) {
+          if (typeof v === "number") { clickCache.values[key] = v; saveCache(); }
+          clickActiveLeft -= 1;
+          if (clickActiveLeft <= 0) {
+            clickActiveLeft = 0;
+            clickLoading = false;
+            saveCache();
+          }
+          renderClicks();
+        });
+      })(CLICK_ITEMS[i].key);
+    }
   }
 
+  /* ================= 관리자 탭 — 방문자 요약 · 7일 추이 · 탭별 조회수 ================= */
+  function renderSummary(busy) {
+    if (pToday) pToday.textContent = shown(cachedToday(), busy);
+    if (pTotal) pTotal.textContent = shown(cachedTotal(), busy);
+    if (pStamp) {
+      if (adminData.at) {
+        pStamp.textContent = kstStamp(adminData.at) + " 기준 · 방문자·탭 조회수 실시간" + (busy ? " · 새로 확인 중" : "");
+      } else {
+        pStamp.textContent = busy ? "확인 중" : "–";
+      }
+    }
+  }
+
+  function renderTrend(busy) {
+    if (!trendBox) return;
+    var today = kstToday();
+    var days = recentDays(TREND_DAYS);
+    var max = 0;
+    var i, v;
+    for (i = 0; i < days.length; i++) {
+      v = adminData.days[days[i]];
+      if (typeof v === "number" && v > max) max = v;
+    }
+    var html = "";
+    for (i = 0; i < days.length; i++) {
+      var d = days[i];
+      v = adminData.days[d];
+      var has = typeof v === "number";
+      var pct = has && max > 0 ? Math.max(4, Math.round((v / max) * 100)) : 0;
+      var label = d.slice(5).replace("-", ".") + (d === today ? " 오늘" : "");
+      html += '<div class="adminTrend__row' + (d === today ? " is-today" : "") + '">' +
+        '<span class="adminTrend__d">' + label + "</span>" +
+        '<span class="adminTrend__bar"><i style="width:' + pct + '%"></i></span>' +
+        '<b class="adminTrend__v">' + (has ? fmt(v) : (busy ? "…" : "–")) + "</b>" +
+        "</div>";
+    }
+    trendBox.innerHTML = html;
+  }
+
+  function renderTabs(busy) {
+    if (!tabsBox) return;
+    var today = kstToday();
+    var html = '<div class="adminTabRow adminTabRow--head">' +
+      "<span>탭</span><b>오늘</b><b>누적</b></div>";
+    for (var i = 0; i < TABS.length; i++) {
+      var t = TABS[i];
+      var r = adminData.tabs[t.key] || {};
+      var todayV = r.day === today && typeof r.today === "number" ? r.today : null;
+      var totalV = typeof r.total === "number" ? r.total : null;
+      html += '<div class="adminTabRow">' +
+        '<span class="adminTabRow__l">' + t.label + "</span>" +
+        "<b>" + shown(todayV, busy) + "</b>" +
+        "<b>" + shown(totalV, busy) + "</b>" +
+        "</div>";
+    }
+    tabsBox.innerHTML = html;
+  }
+
+  function renderAdmin(busy) {
+    renderSummary(busy);
+    renderTrend(busy);
+    renderTabs(busy);
+  }
+
+  function scheduleAdminRender() {
+    if (adminRenderTimer) return;
+    adminRenderTimer = window.setTimeout(function () {
+      adminRenderTimer = 0;
+      renderAdmin(adminLoading);
+    }, 80);
+  }
+
+  function setTabValue(name, field, v, today) {
+    if (typeof v !== "number") return;
+    var r = adminData.tabs[name];
+    if (!r || typeof r !== "object") r = adminData.tabs[name] = { total: null, today: null, day: today };
+    r[field] = v;
+    if (field === "today") r.day = today;
+  }
+
+  function loadAdmin(force) {
+    if (!isOwner() || !viewAdmin) return;
+    var now = Date.now();
+    var stale = !adminData.at || now - adminData.at > OPEN_TTL_MS;
+
+    renderAdmin(adminLoading || (force || stale));   /* 열자마자 캐시값(오늘·총·7일·탭) 표시 */
+    loadClicks(force);
+    if (!checksBuilt) { checksBuilt = true; loadSw(); }
+    renderChecks();
+
+    if (!force && !stale) return;
+    if (adminLoading) return;
+
+    adminLoading = true;
+    adminData.at = now;
+    scheduleAdminRender();
+
+    var today = kstToday();
+    var jobs = [];
+    var days = recentDays(TREND_DAYS);
+    var justFetched = adminData.vAt && now - adminData.vAt < 15000;
+    var skipToday = justFetched && typeof adminData.days[today] === "number";
+    var skipTotal = justFetched && typeof adminData.total === "number";
+
+    for (var i = 0; i < days.length; i++) {
+      (function (d) {
+        if (d === today && skipToday) return;   /* 방금 배지가 받은 오늘·총 값은 다시 받지 않아 요청을 아낀다 */
+        jobs.push({
+          key: DAILY_PREFIX + d,
+          apply: function (v) { if (typeof v === "number") { adminData.days[d] = v; adminData.vAt = Date.now(); } }
+        });
+      })(days[i]);
+    }
+    if (!skipTotal) {
+      jobs.push({
+        key: TOTAL_KEY,
+        apply: function (v) { if (typeof v === "number") { adminData.total = v; adminData.vAt = Date.now(); } }
+      });
+    }
+    for (var j = 0; j < TABS.length; j++) {
+      (function (name) {
+        jobs.push({
+          key: TAB_PREFIX + name,
+          apply: function (v) { setTabValue(name, "total", v, today); }
+        });
+        jobs.push({
+          key: TAB_PREFIX + name + "-" + today,
+          apply: function (v) { setTabValue(name, "today", v, today); }
+        });
+      })(TABS[j].key);
+    }
+
+    var pending = jobs.length;
+    for (var k = 0; k < jobs.length; k++) {
+      (function (job) {
+        queueRead(job.key, function (v) {
+          job.apply(v);
+          pending -= 1;
+          if (v !== null) saveAdminCache();
+          if (pending <= 0) {
+            pending = 0;
+            adminLoading = false;
+            saveAdminCache();
+          }
+          scheduleAdminRender();
+        });
+      })(jobs[k]);
+    }
+  }
+
+  /* ================= 허브 기능 점검 ================= */
   function checkRows() {
     var rows = [];
 
@@ -469,50 +780,60 @@
     });
   }
 
-  function loadPanel(force) {
+  /* ================= 관리자 탭 열기 (배지 클릭) ================= */
+  function openAdminTab() {
     if (!isOwner()) return;
-    paintVisits(true);        /* 열자마자 직전 캐시값(오늘·총 방문) 표시 */
-    renderClicks();           /* 열자마자 직전 캐시값(클릭 수) 표시 */
-    Promise.all([read(DAILY_PREFIX + kstToday()), read(TOTAL_KEY)]).then(function (r) {
-      applyVisits(r[0], r[1]);
-      paintVisits(false);     /* 최신값으로 매끄럽게 교체 */
+    var btn = document.querySelector('.topnav [data-tab="admin"], .tabbar [data-tab="admin"]');
+    if (btn && !btn.hidden) { btn.click(); return; }
+    window.location.hash = "#admin";
+  }
+
+  if (badge) {
+    badge.addEventListener("click", function (e) {
+      e.preventDefault();
+      openAdminTab();
     });
-    loadClicks(force, OPEN_TTL_MS);   /* 캐시값을 먼저 그리고 뒤에서 최신값으로 교체 */
-    if (!checksBuilt) { checksBuilt = true; loadSw(); }
-    renderChecks();
   }
 
-  function openPanel() {
-    if (!isOwner() || !panel) return;
-    panel.hidden = false;
-    document.body.classList.add("is-panel");
-    loadPanel(false);
-    var x = document.getElementById("adminPanelClose");
-    if (x && x.focus) { try { x.focus(); } catch (e) {} }
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", function () {
+      if (!isOwner()) return;
+      loadAdmin(true);
+      loadClicks(true);
+      loadSw();
+    });
   }
 
-  function closePanel() {
-    if (!panel || panel.hidden) return;
-    panel.hidden = true;
-    document.body.classList.remove("is-panel");
-    loadBadge();
-  }
+  /* ================= 로그인 상태(onChange) 연동 ================= */
+  var authHooked = false;
 
-  if (panel) {
-    var closeEls = panel.querySelectorAll("[data-admin-close]");
-    for (var ci = 0; ci < closeEls.length; ci++) {
-      closeEls[ci].addEventListener("click", closePanel);
+  function onAuthChange() {
+    if (isOwner()) {
+      if (!ownerShown) show();          /* 처음 대표로 확인될 때만 — 페이지 로드 직후 중복 조회 방지 */
+      if (String(window.location.hash || "").replace(/^#/, "") === "admin") loadAdmin(false);
+    } else if (ownerShown) {
+      hide();
     }
-    var rBtn = document.getElementById("adminPanelRefresh");
-    if (rBtn) rBtn.addEventListener("click", function () { loadPanel(true); });
-    var dBtn = document.getElementById("adminPanelDone");
-    if (dBtn) dBtn.addEventListener("click", closePanel);
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" || e.keyCode === 27) closePanel();
-    });
+    tryCountVisit();
   }
 
-  /* ================= 클릭 집계(관리자 본인 클릭 제외) ================= */
+  function hookAuth() {
+    if (authHooked) return true;
+    var A = window.ZLBU_AUTH;
+    if (!A || typeof A.onChange !== "function") return false;
+    authHooked = true;
+    A.onChange(onAuthChange);
+    return true;
+  }
+
+  /* ================= 탭 이동 이벤트 (app.js → zlbu:tab) ================= */
+  window.addEventListener("zlbu:tab", function (ev) {
+    var name = ev && ev.detail;
+    countTab(name);
+    if (name === "admin") loadAdmin(false);
+  });
+
+  /* ================= 클릭 집계(일반 방문자만) ================= */
   document.addEventListener("click", function (e) {
     var el = e.target && e.target.closest ? e.target.closest("[data-stat]") : null;
     if (!el) return;
@@ -550,8 +871,13 @@
     tapCount = 0;
     if (isOwner()) {
       lsDel(OWNER_KEY);
-      hide();
-      toast("대표 전용 표시를 껐습니다", false);
+      var u = authUser();
+      if (u && u.isOwner === true) {
+        toast("카카오 로그인으로 대표님이 확인되어 계속 표시됩니다", true);
+      } else {
+        hide();
+        toast("대표 전용 표시를 껐습니다", false);
+      }
     } else {
       lsSet(OWNER_KEY, "1");
       show();
@@ -563,18 +889,34 @@
   if (brand) brand.addEventListener("click", onBrandTap);
 
   /* ================= 시작 ================= */
-  countVisit();
-  if (isOwner()) show();
+  hookAuth();
+  if (!authHooked) {
+    var hookTries = 0;
+    var hookTimer = window.setInterval(function () {
+      if (hookAuth() || ++hookTries > 20) window.clearInterval(hookTimer);
+    }, 150);
+  }
 
-  badge.addEventListener("click", function (e) {
-    e.preventDefault();
-    if (panel && panel.hidden) openPanel();
-  });
+  if (isOwner()) show();
+  else {
+    badge.hidden = true;
+    document.body.classList.remove("is-owner");
+    setAdminButtons(false);
+  }
+
+  /* 방문 집계 — 로그인 세션이 있으면 /me 로 대표 여부가 확인된 뒤에 센다 */
+  if (hasAuthToken()) window.setTimeout(tryCountVisit, 2500);
+  else tryCountVisit();
+
+  /* 지금 보고 있는 탭 1회 집계 (app.js 의 첫 zlbu:tab 은 이 스크립트보다 먼저 나가므로 직접 센다) */
+  countTab(currentTabName());
+
+  if (isOwner() && String(window.location.hash || "").replace(/^#/, "") === "admin") loadAdmin(false);
 
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && isOwner()) {
       loadBadge();
-      if (panel && !panel.hidden) loadPanel(false);
+      if (viewAdmin && !viewAdmin.hidden) loadAdmin(false);
     }
   });
 })();

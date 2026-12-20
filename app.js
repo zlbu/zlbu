@@ -14,7 +14,7 @@
     /ZlbuHub\//i.test(navigator.userAgent) ||
     /(?:^|[?&])app=1(?:&|$)/.test(window.location.search);
 
-  var TABS = ["auction", "analyze", "home", "videos", "deed", "lecture", "challenge"];
+  var TABS = ["auction", "analyze", "home", "videos", "deed", "lecture", "challenge", "admin"];
   var DEFAULT_TAB = "home";
   var ALIAS = { tools: "home", calc: "home", risk: "home", faq: "home", store: "lecture", books: "lecture" };
   var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
@@ -25,11 +25,27 @@
     videos: document.getElementById("view-videos"),
     deed: document.getElementById("view-deed"),
     lecture: document.getElementById("view-lecture"),
-    challenge: document.getElementById("view-challenge")
+    challenge: document.getElementById("view-challenge"),
+    admin: document.getElementById("view-admin")
   };
 
   function isValid(name) {
     return TABS.indexOf(name) !== -1;
+  }
+
+  /* 관리자 탭 열람 권한 — 카카오 로그인으로 확인된 대표님(isOwner) 또는 이 기기의 대표 지정 */
+  function canSeeAdmin() {
+    try {
+      if (window.ZLBU_AUTH && typeof window.ZLBU_AUTH.user === "function") {
+        var u = window.ZLBU_AUTH.user();
+        if (u && u.isOwner === true) return true;
+      }
+    } catch (e) {}
+    try {
+      return window.localStorage.getItem("zlbu_owner_stats") === "1";
+    } catch (e) {
+      return false;
+    }
   }
 
   function scrollToId(id) {
@@ -42,6 +58,11 @@
   function activate(name, opts) {
     if (ALIAS[name]) name = ALIAS[name];
     if (!isValid(name)) name = DEFAULT_TAB;
+    /* 비관리자가 #admin 으로 직접 들어오면 홈으로 */
+    if (name === "admin" && !canSeeAdmin()) {
+      name = DEFAULT_TAB;
+      try { history.replaceState(null, "", "#" + name); } catch (e) {}
+    }
 
     TABS.forEach(function (key) {
       var view = views[key];
@@ -83,6 +104,9 @@
       window.scrollTo({ top: 0, behavior: "auto" });
     }
     if (push) track("tab_view", { tab_name: name });
+    try {
+      window.dispatchEvent(new CustomEvent("zlbu:tab", { detail: name }));
+    } catch (e) {}
   }
 
   buttons.forEach(function (btn) {

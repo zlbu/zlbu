@@ -1528,6 +1528,159 @@ body.is-panel { overflow: hidden; }
   background: rgba(10, 18, 32, 0.9);
 }
 
+/* ---------- 대표 전용 관리자 탭 (#view-admin) ---------- */
+.adminView__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 4px;
+}
+.adminView__title {
+  margin: 0 0 10px;
+  font-size: 26px;
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+.adminView__sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+  max-width: 46ch;
+}
+.adminView__refresh { flex: 0 0 auto; }
+
+.adminCard {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(217, 178, 95, 0.2);
+  background: linear-gradient(165deg, rgba(19, 32, 58, 0.92), rgba(10, 18, 32, 0.92));
+  box-shadow: var(--shadow);
+}
+.adminCard__title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #e9f0fa;
+}
+.adminCard__title::before {
+  content: "";
+  display: inline-block;
+  width: 3px; height: 13px;
+  margin-right: 8px;
+  border-radius: 2px;
+  vertical-align: -1px;
+  background: linear-gradient(180deg, var(--gold-light), var(--gold-deep));
+}
+.adminCard__sub {
+  margin: 16px 0 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cdd8e6;
+}
+
+.adminTrend { display: flex; flex-direction: column; gap: 6px; }
+.adminTrend__row {
+  display: grid;
+  grid-template-columns: 68px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.adminTrend__d { color: #9fb0c6; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adminTrend__row.is-today .adminTrend__d { color: var(--gold-light); font-weight: 700; }
+.adminTrend__bar {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+.adminTrend__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(217, 178, 95, 0.45), var(--gold));
+}
+.adminTrend__row.is-today .adminTrend__bar i { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.adminTrend__v { text-align: right; color: var(--gold-light); font-variant-numeric: tabular-nums; }
+
+.adminTabs { display: flex; flex-direction: column; }
+.adminTabRow {
+  display: grid;
+  grid-template-columns: 1fr 72px 84px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 1px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.055);
+  font-size: 12.5px;
+}
+.adminTabRow:last-child { border-bottom: 0; }
+.adminTabRow--head {
+  padding-top: 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted-2);
+}
+.adminTabRow--head span, .adminTabRow--head b { color: var(--muted-2); font-size: 10.5px; }
+.adminTabRow__l { color: #dbe4f1; font-weight: 600; }
+.adminTabRow b {
+  text-align: right;
+  color: var(--gold-light);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 관리자 탭 버튼 — 대표에게만 보인다 */
+.topnav__btn--admin {
+  color: var(--gold-light);
+  box-shadow: inset 0 0 0 1px rgba(217, 178, 95, 0.38);
+}
+.tab--admin { color: var(--gold); }
+body.is-owner .tabbar { grid-template-columns: repeat(8, 1fr); }
+
+@media (min-width: 900px) {
+  .adminView__title { font-size: 34px; }
+  .adminCard { padding: 20px 22px; }
+}
+
+@media (min-width: 900px) {
+  /* 대표 화면: 관리자 탭·방문자 배지가 붙어도 상단바가 한 줄에 들어가게 조금 조입니다 */
+  body.is-owner .topbar { gap: 8px; padding-left: 16px; padding-right: 16px; }
+  body.is-owner .brand__text { min-width: 0; }
+  body.is-owner .brand__text small { display: none; }
+  body.is-owner .topnav { gap: 0; padding: 3px; }
+  body.is-owner .topnav__btn { padding: 8px 9px; font-size: 12px; }
+  body.is-owner .visitstat { padding: 5px 8px; }
+  body.is-owner .topbar__acts { gap: 6px; }
+  body.is-owner .shareBtn, body.is-owner .supportBtn { padding: 0 10px; gap: 4px; font-size: 12px; }
+  body.is-owner .authBtn { padding: 0 9px; font-size: 12px; }
+}
+@media (max-width: 430px) {
+  /* 대표 휴대폰: 배지·로그인 버튼이 붙어도 상단바가 넘치지 않게 — 로고 글자와 공유·후원 글자만 접는다 */
+  body.is-owner .topbar { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  body.is-owner .brand { gap: 0; }
+  body.is-owner .brand__text { display: none; }
+  body.is-owner .visitstat { padding: 4px 7px; gap: 3px; }
+  body.is-owner .topbar__acts { gap: 5px; }
+  body.is-owner .shareBtn, body.is-owner .supportBtn { padding: 0 10px; gap: 0; }
+  body.is-owner .shareBtn b, body.is-owner .supportBtn b { display: none; }
+  body.is-owner .authBtn { padding: 0 9px; font-size: 11.5px; gap: 4px; }
+}
+@media (min-width: 900px) and (max-width: 1150px) {
+  body.is-owner .brand__text { display: none; }
+  /* 대표 화면: 관리자 탭·배지·인증 버튼이 붙어 상단 [홈 화면에 추가]까지는 자리가 없다(설치 CTA는 아래 홈 카드에도 있다) */
+  body.is-owner .topbar > .install-btn { display: none; }
+  body.is-owner .topnav__btn { padding: 7px 6px; font-size: 11.5px; }
+  body.is-owner .topbar__acts { gap: 4px; }
+  body.is-owner .shareBtn, body.is-owner .supportBtn { padding: 0 8px; font-size: 11.5px; }
+  body.is-owner .authBtn { padding: 0 8px; font-size: 11.5px; }
+}
+
 /* ---------- 도구 카드 공통 ---------- */
 .toolbox { margin-top: 18px; padding: 20px 16px; overflow: hidden; }
 .toolbox h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.28; letter-spacing: -.03em; }
