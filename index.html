@@ -63,7 +63,7 @@
 <meta name="twitter:description" content="이론 말고 등기·명도까지 실제로 끝내는 실전 경·공매 코치 즐부. 추천경매·물건분석·낙찰가 계산기·셀프등기 안내를 무료 실전 도구함에서 쓰고, 1:1 코칭으로 내 물건을 함께 봅니다.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=297">
+<link rel="stylesheet" href="styles.css?v=298">
 <link rel="stylesheet" href="deed.css?v=233">
   <script type="application/ld+json">
   {
@@ -343,6 +343,11 @@
         </div>
       </div>
       <div class="wrap">
+        <div class="auc-tabs" id="aucTabs" role="tablist" aria-label="추천경매 보기 전환">
+          <button class="auc-tab is-active" type="button" role="tab" aria-selected="true" data-auc-view="items">이번 주 추천 <b id="aucTabItemsN">0</b></button>
+          <button class="auc-tab" type="button" role="tab" aria-selected="false" data-auc-view="history">지난 추천 결과 <b id="aucTabHistoryN">0</b></button>
+        </div>
+        <div class="auc-summary" id="aucSummary" hidden></div>
         <div class="auc-filters" id="aucFilters" role="group" aria-label="금액대 필터"></div>
         <div id="aucBands"></div>
         <p class="auc-note" id="aucNote"></p>
@@ -1647,11 +1652,11 @@
 </div>
 
 <script src="videos.js" defer></script>
-<script src="auctions.js?v=263" defer></script>
+<script src="auctions.js?v=264" defer></script>
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="analyze.js?v=30" defer></script>
-<script src="auction.js?v=251" defer></script>
+<script src="auction.js?v=252" defer></script>
 <script src="app.js?v=263" defer></script>
 <script src="tools.js?v=256" defer></script>
 <script src="deed.js?v=235" defer></script>

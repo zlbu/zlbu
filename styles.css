@@ -2216,6 +2216,171 @@ body.is-panel { overflow: hidden; }
 .auc-cta small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
 .auc-cta svg { width: 22px; height: 22px; color: var(--gold); flex: 0 0 auto; }
 
+/* ---- 추천경매 — 보기 전환 탭 · 지난 추천 결과(2026-12-20) ---- */
+.auc-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 2px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.035);
+}
+.auc-tab {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.auc-tab b {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.auc-tab:hover { color: var(--text); }
+.auc-tab.is-active {
+  color: #0a1220;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  box-shadow: 0 8px 20px -12px rgba(217, 178, 95, 0.9);
+}
+.auc-tab.is-active b { background: rgba(10, 18, 32, 0.18); color: #0a1220; }
+
+.auc-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 12px 0 0;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 178, 95, 0.3);
+  background: rgba(217, 178, 95, 0.08);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cfdaea;
+  line-height: 1.4;
+}
+.auc-summary[hidden] { display: none; }
+.auc-summary__item { white-space: nowrap; }
+.auc-summary__item + .auc-summary__item::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--muted-2);
+}
+.auc-summary__item b { color: var(--gold-light); font-weight: 800; }
+.auc-summary__item b.is-win { color: #9fe6bf; }
+.auc-summary__checked {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.auc-card { position: relative; }
+.auc-card--won {
+  border-color: rgba(217, 178, 95, 0.42);
+  box-shadow: 0 0 0 1px rgba(217, 178, 95, 0.10), var(--shadow);
+}
+.auc-card__head { flex-wrap: wrap; row-gap: 4px; }
+.auc-rec {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+.auc-dday { margin-left: auto; }
+.auc-dday.is-won {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #0a1220;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 6px 16px -10px rgba(217, 178, 95, 0.9);
+}
+.auc-dday.is-lost {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 160, 190, 0.38);
+  color: #a9bbd2;
+  background: rgba(140, 160, 190, 0.08);
+}
+.auc-dday.is-hold {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 178, 95, 0.4);
+  color: var(--gold-light);
+  background: rgba(217, 178, 95, 0.1);
+}
+
+.auc-price__win {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffe8a8;
+  text-shadow: 0 0 16px rgba(243, 208, 124, 0.45);
+  white-space: nowrap;
+}
+.auc-price__win b {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #0a1220;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-right: 6px;
+  align-self: center;
+}
+.auc-price__win em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0a1220;
+  background: var(--gold);
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-left: 5px;
+  align-self: center;
+}
+.auc-price__min.is-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.auc-price__sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
 /* 홈 — 메인 축 = 추천경매(이 도구함의 대표) · 챌린지 신청. 이 둘만 진한 금색 + 빛나는 테두리 (2026-12-12 사용자 지시) */
 .hero__tool--main {
   border-color: rgba(243, 221, 166, 0.78) !important;
