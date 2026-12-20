@@ -91,6 +91,17 @@
   var trendBox = document.getElementById("adminTrend");
   var tabsBox = document.getElementById("adminTabs");
   var refreshBtn = document.getElementById("adminRefresh");
+  var chAppliedEl = document.getElementById("chApplied");
+  var chCancelledEl = document.getElementById("chCancelled");
+  var chActiveEl = document.getElementById("chActive");
+  var chHistBox = document.getElementById("adminChHistory");
+
+  /* 챌린지 신청·취소 누적 내역 — 서버(/api/challenge?admin=1&history=1)가 비공개 Blob 에 기록한 것
+     대표 로그인 토큰(Bearer)으로 인증하고, 없으면 기존 관리자 열쇠(zlbu_challenge_admin)를 보낸다. */
+  var CH_API = String(window.ZLBU_CHALLENGE_API || "https://zlbu-auction-api.vercel.app/api/challenge").replace(/\/+$/, "");
+  var CH_CACHE_KEY = "zlbu_admin_challenge_v1";
+  var CH_ADMIN_KEY = "zlbu_challenge_admin";
+  var CH_LIST_LIMIT = 60;
 
   /* ================= 저장소 (차단 환경에서도 스크립트는 계속 동작) ================= */
   function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -585,6 +596,124 @@
     }, 80);
   }
 
+  /* ================= 챌린지 신청·취소 누적 내역 ================= */
+  var chCache = loadChCache();
+  var chLoading = false;
+  var chNote = "";
+
+  function loadChCache() {
+    var empty = { at: 0, summary: null, events: [] };
+    try {
+      var raw = lsGet(CH_CACHE_KEY);
+      if (!raw) return empty;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== "object") return empty;
+      return {
+        at: o.at || 0,
+        summary: o.summary && typeof o.summary === "object" ? o.summary : null,
+        events: Array.isArray(o.events) ? o.events : []
+      };
+    } catch (e) { return empty; }
+  }
+
+  function saveChCache() {
+    try { lsSet(CH_CACHE_KEY, JSON.stringify(chCache)); } catch (e) {}
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  /* ISO 시각 → KST 「MM.DD HH:MM」 */
+  function kstShort(iso) {
+    var t = Date.parse(iso);
+    if (isNaN(t)) return "";
+    var s = new Date(t + 9 * 3600 * 1000).toISOString();
+    return s.slice(5, 10).replace("-", ".") + " " + s.slice(11, 16);
+  }
+
+  function renderChallenge(busy) {
+    var s = chCache.summary;
+    if (chAppliedEl) chAppliedEl.textContent = s && typeof s.applied === "number" ? fmt(s.applied) : (busy ? "…" : "–");
+    if (chCancelledEl) chCancelledEl.textContent = s && typeof s.cancelled === "number" ? fmt(s.cancelled) : (busy ? "…" : "–");
+    if (chActiveEl) chActiveEl.textContent = s && typeof s.monthActive === "number" ? fmt(s.monthActive) : (busy ? "…" : "–");
+    if (!chHistBox) return;
+    var list = chCache.events || [];
+    if (!list.length) {
+      var msg = chNote || (busy ? "불러오는 중…" : "아직 신청·취소 기록이 없습니다.");
+      chHistBox.innerHTML = '<p class="adminChEmpty">' + escHtml(msg) + "</p>";
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i] || {};
+      var act = e.action === "cancel" ? "cancel" : "apply";
+      var meta = [];
+      if (e.kindLabel) meta.push(e.kindLabel);
+      if (e.roundLabel) meta.push(e.roundLabel);
+      if (e.month) meta.push(String(e.month).replace("-", "."));
+      var fee = Number(e.fee) || 0;
+      var when = kstShort(e.at) || String(e.at || "");
+      html += '<div class="adminChRow">' +
+        '<span class="adminChBadge is-' + act + '">' + (act === "cancel" ? "취소" : "신청") + "</span>" +
+        '<span class="adminChMain">' +
+          '<b class="adminChName">' + escHtml(e.name || "") + "</b>" +
+          '<span class="adminChMeta">' + escHtml(meta.join(" · ")) + "</span>" +
+        "</span>" +
+        '<span class="adminChSide">' +
+          '<span class="adminChWhen">' + escHtml(when) + "</span>" +
+          '<span class="adminChFee">' + (fee > 0 ? fmt(fee) + "원" : "무료") + "</span>" +
+        "</span>" +
+        "</div>";
+    }
+    chHistBox.innerHTML = html;
+  }
+
+  function loadChallengeHistory(force) {
+    if (!isOwner()) return;
+    var now = Date.now();
+    var stale = !chCache.at || now - chCache.at > OPEN_TTL_MS;
+    renderChallenge(chLoading);
+    if (!force && !stale) return;
+    if (chLoading) return;
+    chLoading = true;
+    chNote = "";
+    renderChallenge(true);
+
+    var headers = { Accept: "application/json" };
+    var tok = lsGet(TOKEN_KEY);
+    if (tok) headers["Authorization"] = "Bearer " + tok;
+    var adm = lsGet(CH_ADMIN_KEY);
+    if (adm) headers["X-Admin-Token"] = adm;
+
+    fetch(CH_API + "?admin=1&history=1&limit=" + CH_LIST_LIMIT, { headers: headers, cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        chLoading = false;
+        if (res.s !== 200 || !res.d || res.d.ok !== true) {
+          if ((res.s === 401 || res.s === 403) && !chCache.summary) {
+            chNote = "대표 로그인(카카오)으로 들어오면 챌린지 내역이 보입니다.";
+          } else if (!chCache.summary) {
+            chNote = "챌린지 내역을 불러오지 못했습니다.";
+          }
+          renderChallenge(false);
+          return;
+        }
+        chCache.at = Date.now();
+        chCache.summary = res.d.summary && typeof res.d.summary === "object" ? res.d.summary : null;
+        chCache.events = Array.isArray(res.d.events) ? res.d.events : [];
+        saveChCache();
+        renderChallenge(false);
+      })
+      .catch(function () {
+        chLoading = false;
+        if (!chCache.summary) chNote = "챌린지 내역을 불러오지 못했습니다.";
+        renderChallenge(false);
+      });
+  }
+
   function setTabValue(name, field, v, today) {
     if (typeof v !== "number") return;
     var r = adminData.tabs[name];
@@ -599,6 +728,7 @@
     var stale = !adminData.at || now - adminData.at > OPEN_TTL_MS;
 
     renderAdmin(adminLoading || (force || stale));   /* 열자마자 캐시값(오늘·총·7일·탭) 표시 */
+    loadChallengeHistory(force);
     loadClicks(force);
     if (!checksBuilt) { checksBuilt = true; loadSw(); }
     renderChecks();

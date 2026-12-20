@@ -63,7 +63,7 @@
 <meta name="twitter:description" content="이론 말고 등기·명도까지 실제로 끝내는 실전 경·공매 코치 즐부. 추천경매·물건분석·낙찰가 계산기·셀프등기 안내를 무료 실전 도구함에서 쓰고, 1:1 코칭으로 내 물건을 함께 봅니다.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=299">
+<link rel="stylesheet" href="styles.css?v=300">
 <link rel="stylesheet" href="deed.css?v=233">
   <script type="application/ld+json">
   {
@@ -1516,6 +1516,18 @@
         </header>
 
         <section class="adminCard">
+          <h2 class="adminCard__title">챌린지 신청·취소 내역</h2>
+          <p class="adminPanel__hint">신청과 취소는 서버에 누적 기록으로 남습니다. 취소한 건은 이번 달 유효 인원에서 빠집니다.</p>
+          <div class="adminStats">
+            <div class="adminStat"><span>누적 신청</span><b id="chApplied">–</b></div>
+            <div class="adminStat"><span>누적 취소</span><b id="chCancelled">–</b></div>
+            <div class="adminStat"><span>이번 달 유효</span><b id="chActive">–</b></div>
+          </div>
+          <h3 class="adminCard__sub">최근 신청·취소</h3>
+          <div class="adminChList" id="adminChHistory"><p class="adminChEmpty">불러오는 중…</p></div>
+        </section>
+
+        <section class="adminCard">
           <h2 class="adminCard__title">방문자</h2>
           <div class="adminStats">
             <div class="adminStat"><span>오늘 방문자</span><b id="adminToday">–</b></div>
@@ -1784,7 +1796,7 @@
   window.addEventListener("storage", function (e) { if (!e.key || e.key === KEY) paint(); });
 })();
 </script>
-<script src="stats.js?v=7" defer></script>
+<script src="stats.js?v=8" defer></script>
 <script src="subpage.js?v=6" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->
