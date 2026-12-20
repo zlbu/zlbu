@@ -111,9 +111,17 @@ h1 em{font-style:normal;color:var(--gold-light)}
 .step__img{margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid rgba(217,178,106,.26);box-shadow:0 18px 40px -22px #000;background:#0a1220}
 .step__img img{width:100%;height:auto}
 .step__img + .step__img{margin-top:10px}
+/* 버튼별 결과 이미지 예시 — 낙찰가율 그래프 저장(왼쪽) / 전체회차 요약 저장(오른쪽) */
+.ex-imgs{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ex-imgs figure{margin:0;border-radius:16px;overflow:hidden;border:1px solid rgba(217,178,106,.26);box-shadow:0 18px 40px -22px #000;background:#0a1220}
+.ex-imgs img{width:100%;height:auto;display:block}
+.ex-imgs figcaption{padding:9px 11px 10px;border-top:1px solid rgba(255,255,255,.07);font-size:12.4px;font-weight:800;line-height:1.45;color:#e6eefb}
+.ex-imgs figcaption small{display:block;margin-top:3px;font-size:11px;font-weight:600;line-height:1.5;color:var(--muted-2)}
+@media (max-width:560px){.ex-imgs{grid-template-columns:1fr}}
 .step__list{margin-top:11px;display:flex;flex-direction:column;gap:7px}
 .step__list li{list-style:none;display:flex;gap:8px;font-size:13.2px;color:#d5e0ee;font-weight:650;line-height:1.55}
-.step__list b{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#f2dca6,#d9b26a);color:#101c2e;font-size:11.5px;font-weight:900;display:grid;place-items:center;margin-top:2px}
+.step__list li > b{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#f2dca6,#d9b26a);color:#101c2e;font-size:11.5px;font-weight:900;display:grid;place-items:center;margin-top:2px}
+.step__list li span b{color:#f2f7ff;font-weight:850}
 .step__list li i{font-style:normal;color:#f2f7ff;font-weight:800}
 
 /* 규칙 카드 */
@@ -443,15 +451,26 @@ h1 em{font-style:normal;color:var(--gold-light)}
       <section class="step" id="check5">
         <div class="step__head"><span class="step__no">STEP 5<small>/ 6</small></span><h3 class="step__t">그래프 저장 · 전체회차 요약 저장 → 카페 · 누적 저장</h3></div>
         <p class="step__s">도표 아래 버튼은 세 가지입니다. <b>[📸 그래프 캡처 · 보내기]</b>는 닉네임·월회차·요약 수치·원형 그래프 2개만 담은 고해상도 그래프(1080px PNG)를 휴대폰 공유 창(카톡·블로그·카페)이나 PC 저장+클립보드 복사(Ctrl+V)로 보냅니다. 그 아래 왼쪽 <b>[낙찰가율 그래프 저장]</b>은 같은 그래프를 사진첩에 파일로 저장하고, 오른쪽 <b>[전체회차 요약 저장]</b>은 <b>그래프 없이</b> 닉네임·월회차·요약 수치와 <b>전체 회차별 표(1~15건 또는 20건)</b>만 한 장에 저장합니다. <b>[검산도표 제목글 복사]</b>는 카페·카톡 글에 붙여넣을 제목글을 복사합니다.</p>
-        <div class="step__img"><img src="assets/check-guide/step-05.png?v=2" width="780" height="1578" loading="lazy" decoding="async"
+        <div class="step__img"><img src="assets/check-guide/step-05.png?v=3" width="780" height="1578" loading="lazy" decoding="async"
           alt="도표 아래 검산도표 제목글 복사·작성 방법 보기 버튼, 그 아래 낙찰가율 그래프 저장(왼쪽)·전체회차 요약 저장(오른쪽) 버튼"></div>
+      <div class="ex-imgs" aria-label="버튼을 눌러 저장되는 이미지 예시">
+          <figure>
+            <img src="assets/check-guide/example-graph.png" width="1080" height="952" loading="lazy" decoding="async" alt="낙찰가율 그래프 저장 예시 — 즐부 닉네임과 챌린지 결과·낙찰가율 차이 원형 그래프 2개">
+            <figcaption>왼쪽 버튼 — 낙찰가율 그래프 저장<small>닉네임 · 월회차 · 요약 수치 + 원형 그래프 2개 (1080×952 PNG)</small></figcaption>
+          </figure>
+          <figure>
+            <img src="assets/check-guide/example-summary.png" width="1080" height="1132" loading="lazy" decoding="async" alt="전체회차 요약 저장 예시 — 그래프 없이 요약 수치와 1~15회차 표">
+            <figcaption>오른쪽 버튼 — 전체회차 요약 저장<small>그래프 없이 요약 수치 + 전체 회차별 표 1~15건(20건까지) (1080×1132 PNG)</small></figcaption>
+          </figure>
+        </div>
         <ul class="step__list">
           <li><b>1</b><span><i>📸 그래프 캡처 · 보내기</i> — 휴대폰 공유 창(카톡·블로그·카페) / PC는 저장 + 클립보드 복사(Ctrl+V)</span></li>
-          <li><b>2</b><span><i>낙찰가율 그래프 저장 · 전체회차 요약 저장</i> — 네이버 카페는 사진첩에 저장한 뒤 글쓰기에서 첨부. 위 예시처럼 왼쪽 <b>[낙찰가율 그래프 저장]</b>은 <b>닉네임 + 원형 그래프 2개</b>, 오른쪽 <b>[전체회차 요약 저장]</b>은 <b>그래프 없이 전체 회차별 표</b>만 담깁니다. 파일 이름은 <b>검산도표-그래프-YYYYMMDD.png</b> / <b>검산도표_닉네임_회차.png</b></span></li>
-          <li><b>3</b><span><i>검산도표 제목글 복사</i> — 카페·카톡·오픈채팅방에 글로 붙여넣을 때</span></li>
-          <li><b>4</b><span><i>💾 내 계정에 검산도표 누적 저장</i> — 누적 저장한 기록(월별 목록)은 <b>불러오기 · 삭제</b>로 다시 열거나 지울 수 있습니다</span></li>
+          <li><b>2</b><span><i>낙찰가율 그래프 저장</i> — 왼쪽 버튼. 닉네임·월회차·요약 수치와 <b>원형 그래프 2개</b>만 담아 사진첩에 저장합니다(위 왼쪽 예시).</span></li>
+          <li><b>3</b><span><i>전체회차 요약 저장</i> — 오른쪽 버튼. <b>그래프 없이</b> 닉네임·월회차·요약 수치와 <b>전체 회차별 표(1~15건 또는 20건)</b>를 한 장에 저장합니다(위 오른쪽 예시). 네이버 카페는 사진첩에 저장한 뒤 글쓰기에서 첨부하세요.</span></li>
+          <li><b>4</b><span><i>검산도표 제목글 복사</i> — 카페·카톡·오픈채팅방에 글로 붙여넣을 때</span></li>
+          <li><b>5</b><span><i>💾 내 계정에 검산도표 누적 저장</i> — 누적 저장한 기록(월별 목록)은 <b>불러오기 · 삭제</b>로 다시 열거나 지울 수 있습니다</span></li>
         </ul>
-        <p class="note">회차가 16건 이상이면 [20건으로 늘리기]로 칸을 늘려 쓰세요. 15건까지 넣은 값은 그대로 남습니다.</p>
+        <p class="note">저장되는 파일 이름은 <b>검산도표-그래프-YYYYMMDD.png</b>(낙찰가율 그래프) / <b>검산도표_닉네임_회차.png</b>(전체회차 요약)입니다. 회차가 16건 이상이면 [20건으로 늘리기]로 칸을 늘려 쓰세요. 15건까지 넣은 값은 그대로 남습니다.</p>
       </section>
 
       <section class="step" id="check6">
