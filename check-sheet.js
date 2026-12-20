@@ -15,7 +15,7 @@
       만원 단위로 바꿔 넣고, 채운 값은 사용자가 언제든 고칠 수 있습니다.
    3) [전체 추적 새로고침] / 카드 [다시 확인] → /api/analyze?kind=track (국토부 매매·전월세)
       낙찰(매각)일 이후 같은 단지·평형·층 계약을 다시 받아 옵니다.
-   4) localStorage 저장 · 15건 ↔ 20건 전환 · 도표 2개 실시간 · 낙찰가율 그래프 PNG · 전체회차 요약 PNG.
+   4) localStorage 저장 · 15건 ↔ 20건 전환 · 도표 2개 실시간 · 그래프 저장 PNG · 전체회차 저장 PNG · 공유하기 통합 PNG.
    ============================================================ */
 (function () {
   "use strict";
@@ -1331,219 +1331,88 @@
     ctx.textAlign = "left";
   }
 
-  /* ------------------------------------------------------------
-     전체회차 요약 PNG — 닉네임 · 월회차 · 요약 수치 · 전체 회차별 표
-     그래프(원형 도표)는 넣지 않는다. 1회차부터 15(20)회차까지 전부 담는다.
-     ------------------------------------------------------------ */
-  function buildSummaryPng() {
-    var s = summarize();
-    var rows = [];
-    for (var i = 0; i < state.count; i++) {
-      var r = state.rounds[i] || blankRound();
-      rows.push({ i: i, r: r, c: calc(r), empty: !(r.caseNo || r.expected || r.actual || r.appraisal || r.memo || r.extra) });
-    }
-    var W = 1080, P = 56, CW = W - P * 2;
-    var rowH = 40, headH = 44;
-    var tableH = rows.length ? headH + rows.length * rowH : 0;
-    var H = P + 132 + 122 + 62 + (tableH ? tableH + 20 : 0) + 96;
-
-    var cv = document.createElement("canvas");
-    cv.width = W;
-    cv.height = H;
-    var ctx = cv.getContext("2d");
-
-    drawPngBackdrop(ctx, W, H);
-    var y = drawPngHeader(ctx, W, P, CW, "전체 회차별 요약");
-
-    /* 요약 수치 */
-    drawPngKpis(ctx, s, P, CW, y, 104);
-    y += 122;
-
-    /* 낙찰가율 차이 요약 — 그래프 없이 글줄로만 */
+  /* 회차별 요약 표 — 1회차부터 15(20)회차까지. buildSummaryPng · buildFullSharePng 공용.
+     표 위 headH 짜리 머리줄과 rows.length 개 rgba 행을 그린다. 표 아래 24px 띄운 y를 돌려준다. */
+  function drawPngTable(ctx, rows, P, CW, y, headH, rowH) {
+    if (!rows.length) return y;
     ctx.textBaseline = "alphabetic";
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#9aa9bf";
-    var avgTxt = s.avg != null ? "  ·  평균 오차 " + pctText(s.avg) : "";
-    var sumLine = "낙찰가율 차이 5% 이내 " + s.b1 + " · 5~10% " + s.b2 + " · 10% 초과 " + s.b3 + " · 기타 " + s.other + avgTxt + "   (물건 " + state.count + "건 기준)";
-    var sumSize = 18;
-    ctx.font = "800 " + sumSize + "px " + FONT;
-    while (sumSize > 12 && ctx.measureText(sumLine).width > CW) {
-      sumSize -= 1;
-      ctx.font = "800 " + sumSize + "px " + FONT;
-    }
-    ctx.fillText(sumLine, P, y + 36);
-    y += 62;
+    var cols = [
+      { k: "회차", w: 66, align: "left" },
+      { k: "타경번호", w: 158, align: "left" },
+      { k: "감정가", w: 112, align: "right" },
+      { k: "최저가", w: 108, align: "right" },
+      { k: "낙찰예상가", w: 118, align: "right" },
+      { k: "실제 낙찰가", w: 120, align: "right" },
+      { k: "차이", w: 104, align: "right" },
+      { k: "오차", w: 82, align: "right" },
+      { k: "결과", w: 100, align: "right" }
+    ];
+    var sumW = cols.reduce(function (a, c) { return a + c.w; }, 0);
+    var scale = CW / sumW;
+    var xs = [];
+    var acc = P;
+    cols.forEach(function (c) { xs.push(acc); acc += c.w * scale; });
 
-    /* 회차 표 — 1회차부터 전체 */
-    if (rows.length) {
-      var cols = [
-        { k: "회차", w: 66, align: "left" },
-        { k: "타경번호", w: 158, align: "left" },
-        { k: "감정가", w: 112, align: "right" },
-        { k: "최저가", w: 108, align: "right" },
-        { k: "낙찰예상가", w: 118, align: "right" },
-        { k: "실제 낙찰가", w: 120, align: "right" },
-        { k: "차이", w: 104, align: "right" },
-        { k: "오차", w: 82, align: "right" },
-        { k: "결과", w: 100, align: "right" }
-      ];
-      var sumW = cols.reduce(function (a, c) { return a + c.w; }, 0);
-      var scale = CW / sumW;
-      var xs = [];
-      var acc = P;
-      cols.forEach(function (c) { xs.push(acc); acc += c.w * scale; });
-
-      /* 표 머리 */
-      ctx.fillStyle = "rgba(217,178,106,.16)";
-      roundRect(ctx, P, y, CW, headH, 10);
-      ctx.fill();
-      ctx.fillStyle = "#f3dda6";
-      ctx.font = "900 15px " + FONT;
-      cols.forEach(function (c, k) {
-        ctx.textAlign = c.align;
-        var tx = c.align === "right" ? xs[k] + c.w * scale - 8 : xs[k] + 8;
-        ctx.fillText(c.k, tx, y + 28);
-      });
-      y += headH;
-
-      rows.forEach(function (row, idx) {
-        var c = row.c;
-        if (idx % 2 === 1) {
-          ctx.fillStyle = "rgba(255,255,255,.022)";
-          roundRect(ctx, P, y, CW, rowH, 0);
-          ctx.fill();
-        }
-        var vals = [
-          row.i + 1 + "회차",
-          caseNoText(row.r) || "—",
-          c.ap != null ? manwonText(c.ap) : "—",
-          priceManwon(row.r.minBid, c.ap) > 0 ? manwonText(priceManwon(row.r.minBid, c.ap)) : "—",
-          c.ex != null ? manwonText(c.ex) : "—",
-          c.ac != null ? manwonText(c.ac) : "—",
-          c.diff != null ? signed(c.diff) : "—",
-          c.err != null ? pctText(c.err) : "—",
-          c.result || "미입력"
-        ];
-        vals.forEach(function (v, k) {
-          var col = cols[k];
-          var isResult = k === 8;
-          ctx.fillStyle = row.empty ? "#55647c" : (isResult
-            ? (c.result === "낙찰" ? "#9af0c4" : c.result === "패찰" ? "#ffc0a0" : c.result ? "#cfd9e8" : "#55647c")
-            : (k === 6 && c.diff != null ? "#f3dda6" : k === 7 && c.err != null ? "#9af0c4" : "#cfd9e8"));
-          ctx.font = (isResult || k === 1 ? "900 15px " : "700 15px ") + FONT;
-          ctx.textAlign = col.align;
-          var tx = col.align === "right" ? xs[k] + col.w * scale - 8 : xs[k] + 8;
-          var text = String(v);
-          if (k === 1 && text.length > 14) text = text.slice(0, 14) + "…";
-          ctx.fillText(text, tx, y + 26);
-        });
-        y += rowH;
-      });
-      y += 4;
-      ctx.strokeStyle = "rgba(255,255,255,.09)";
-      ctx.beginPath();
-      ctx.moveTo(P, y - rows.length * rowH - 2);
-      ctx.lineTo(W - P, y - rows.length * rowH - 2);
-      ctx.stroke();
-      y += 24;
-    }
-
-    /* 꼬리 */
-    ctx.fillStyle = "#7b8aa2";
-    ctx.font = "800 15px " + FONT;
-    ctx.textAlign = "left";
-    ctx.fillText("감정가·최저가: 대법원 경매정보 · 매매·전월세: 국토부 실거래(같은 단지·평형·층 기준, 동·호수 미공개) · 환산보증금은 월세×100 추정", P, y + 24);
-    ctx.fillStyle = "#d9b25f";
+    /* 표 머리 */
+    ctx.fillStyle = "rgba(217,178,106,.16)";
+    roundRect(ctx, P, y, CW, headH, 10);
+    ctx.fill();
+    ctx.fillStyle = "#f3dda6";
     ctx.font = "900 15px " + FONT;
-    ctx.fillText("즐부 물건검색 챌린지 · zlbu.kr/check-sheet.html", P, y + 50);
+    cols.forEach(function (c, k) {
+      ctx.textAlign = c.align;
+      var tx = c.align === "right" ? xs[k] + c.w * scale - 8 : xs[k] + 8;
+      ctx.fillText(c.k, tx, y + 28);
+    });
+    y += headH;
 
-    return cv;
-  }
-
-  function roundRect(ctx, x, y, w, h, r) {
-    if (!r) { ctx.beginPath(); ctx.rect(x, y, w, h); return; }
-    var rr = Math.min(r, w / 2, h / 2);
+    rows.forEach(function (row, idx) {
+      var c = row.c;
+      if (idx % 2 === 1) {
+        ctx.fillStyle = "rgba(255,255,255,.022)";
+        roundRect(ctx, P, y, CW, rowH, 0);
+        ctx.fill();
+      }
+      var vals = [
+        row.i + 1 + "회차",
+        caseNoText(row.r) || "—",
+        c.ap != null ? manwonText(c.ap) : "—",
+        priceManwon(row.r.minBid, c.ap) > 0 ? manwonText(priceManwon(row.r.minBid, c.ap)) : "—",
+        c.ex != null ? manwonText(c.ex) : "—",
+        c.ac != null ? manwonText(c.ac) : "—",
+        c.diff != null ? signed(c.diff) : "—",
+        c.err != null ? pctText(c.err) : "—",
+        c.result || "미입력"
+      ];
+      vals.forEach(function (v, k) {
+        var col = cols[k];
+        var isResult = k === 8;
+        ctx.fillStyle = row.empty ? "#55647c" : (isResult
+          ? (c.result === "낙찰" ? "#9af0c4" : c.result === "패찰" ? "#ffc0a0" : c.result ? "#cfd9e8" : "#55647c")
+          : (k === 6 && c.diff != null ? "#f3dda6" : k === 7 && c.err != null ? "#9af0c4" : "#cfd9e8"));
+        ctx.font = (isResult || k === 1 ? "900 15px " : "700 15px ") + FONT;
+        ctx.textAlign = col.align;
+        var tx = col.align === "right" ? xs[k] + col.w * scale - 8 : xs[k] + 8;
+        var text = String(v);
+        if (k === 1 && text.length > 14) text = text.slice(0, 14) + "…";
+        ctx.fillText(text, tx, y + 26);
+      });
+      y += rowH;
+    });
+    y += 4;
+    ctx.strokeStyle = "rgba(255,255,255,.09)";
     ctx.beginPath();
-    ctx.moveTo(x + rr, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rr);
-    ctx.arcTo(x + w, y + h, x, y + h, rr);
-    ctx.arcTo(x, y + h, x, y, rr);
-    ctx.arcTo(x, y, x + w, y, rr);
-    ctx.closePath();
+    ctx.moveTo(P, y - rows.length * rowH - 2);
+    ctx.lineTo(P + CW, y - rows.length * rowH - 2);
+    ctx.stroke();
+    y += 24;
+    ctx.textAlign = "left";
+    return y;
   }
 
-  function downloadBlob(blob, name) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
-  }
-
-  function savePng() {
-    var btn = $("savePng");
-    if (btn) btn.disabled = true;
-    try {
-      var cv = buildSummaryPng();
-      cv.toBlob(function (blob) {
-        if (!blob) { say("이미지를 만들지 못했습니다"); if (btn) btn.disabled = false; return; }
-        var name = pngName();
-        var file = null;
-        try { file = new File([blob], name, { type: "image/png" }); } catch (e) { file = null; }
-        var fallback = function () {
-          downloadBlob(blob, name);
-          say("전체회차 요약 이미지를 저장했습니다 · " + name, 3200);
-          if (btn) btn.disabled = false;
-        };
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: name, text: (state.nick || "") + " " + (state.label || "") + " 검산도표" })
-            .then(function () { if (btn) btn.disabled = false; })
-            .catch(function () { fallback(); });
-        } else {
-          fallback();
-        }
-        track("check_sheet_png", { rows: state.count });
-      }, "image/png");
-    } catch (e) {
-      if (btn) btn.disabled = false;
-      say("이미지를 만들지 못했습니다");
-    }
-  }
-
-  /* ------------------------------------------------------------
-     낙찰가율 그래프 PNG — 챌린저 닉네임 · 월회차 · 요약 수치 · 원형 그래프 2개 (1080px PNG)
-     전체회차 표는 넣지 않는다 — 표는 [전체회차 요약 저장]에만 담는다.
-     ------------------------------------------------------------ */
-  function graphName() {
-    return "검산도표-그래프-" + todayISO().replace(/-/g, "") + ".png";
-  }
-
-  function buildGraphPng() {
-    var s = summarize();
-    if (!s.filled) return null;
-
-    var W = 1080, P = 56, CW = W - P * 2;
-    var headH = 132, kpiH = 106, boxH = 452, sumH = 62, tailH = 62;
-    var H = P + headH + kpiH + 26 + boxH + sumH + tailH + P;
-
-    var cv = document.createElement("canvas");
-    cv.width = W;
-    cv.height = H;
-    var ctx = cv.getContext("2d");
-
-    /* 배경 — 허브 화면과 같은 남색 + 금빛 */
-    drawPngBackdrop(ctx, W, H);
-
-    /* 머리 — 챌린저 닉네임 · 월회차 · 날짜 · 건수 */
-    var y = drawPngHeader(ctx, W, P, CW, "챌린지 결과 · 낙찰가율 차이 분석");
-
-    /* 요약 수치 */
-    drawPngKpis(ctx, s, P, CW, y, kpiH);
-    y += kpiH + 26;
-
-    /* 원형 그래프 2개 */
+  /* 원형 그래프 2개 상자 — 1. 챌린지 결과(도넛) / 2. 낙찰가율 차이 분석(파이), 범례 포함.
+     buildGraphPng · buildFullSharePng 공용. 상자 아래 y를 돌려준다. */
+  function drawPngCharts(ctx, s, P, CW, y, boxH) {
     var rParts = [
       { label: "낙찰", value: s.nak, color: COLORS.nak },
       { label: "패찰", value: s.pae, color: COLORS.pae },
@@ -1572,6 +1441,7 @@
       ctx.fillStyle = "#eef3fa";
       ctx.font = "900 22px " + FONT;
       ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
       ctx.fillText(ch.title, x + 22, y + 38);
       ctx.fillStyle = "#7b8aa2";
       ctx.font = "800 14px " + FONT;
@@ -1625,7 +1495,155 @@
         ctx.textAlign = "left";
       });
     });
-    y += boxH;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    return y + boxH;
+  }
+
+  /* ------------------------------------------------------------
+     전체회차 요약 PNG — 닉네임 · 월회차 · 요약 수치 · 전체 회차별 표
+     그래프(원형 도표)는 넣지 않는다. 1회차부터 15(20)회차까지 전부 담는다.
+     ------------------------------------------------------------ */
+  function buildSummaryPng() {
+    var s = summarize();
+    var rows = [];
+    for (var i = 0; i < state.count; i++) {
+      var r = state.rounds[i] || blankRound();
+      rows.push({ i: i, r: r, c: calc(r), empty: !(r.caseNo || r.expected || r.actual || r.appraisal || r.memo || r.extra) });
+    }
+    var W = 1080, P = 56, CW = W - P * 2;
+    var rowH = 40, headH = 44;
+    var tableH = rows.length ? headH + rows.length * rowH : 0;
+    var H = P + 132 + 122 + 62 + (tableH ? tableH + 20 : 0) + 96;
+
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+
+    drawPngBackdrop(ctx, W, H);
+    var y = drawPngHeader(ctx, W, P, CW, "전체 회차별 요약");
+
+    /* 요약 수치 */
+    drawPngKpis(ctx, s, P, CW, y, 104);
+    y += 122;
+
+    /* 낙찰가율 차이 요약 — 그래프 없이 글줄로만 */
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#9aa9bf";
+    var avgTxt = s.avg != null ? "  ·  평균 오차 " + pctText(s.avg) : "";
+    var sumLine = "낙찰가율 차이 5% 이내 " + s.b1 + " · 5~10% " + s.b2 + " · 10% 초과 " + s.b3 + " · 기타 " + s.other + avgTxt + "   (물건 " + state.count + "건 기준)";
+    var sumSize = 18;
+    ctx.font = "800 " + sumSize + "px " + FONT;
+    while (sumSize > 12 && ctx.measureText(sumLine).width > CW) {
+      sumSize -= 1;
+      ctx.font = "800 " + sumSize + "px " + FONT;
+    }
+    ctx.fillText(sumLine, P, y + 36);
+    y += 62;
+
+    /* 회차 표 — 1회차부터 전체 */
+    y = drawPngTable(ctx, rows, P, CW, y, headH, rowH);
+
+    /* 꼬리 */
+    ctx.fillStyle = "#7b8aa2";
+    ctx.font = "800 15px " + FONT;
+    ctx.textAlign = "left";
+    ctx.fillText("감정가·최저가: 대법원 경매정보 · 매매·전월세: 국토부 실거래(같은 단지·평형·층 기준, 동·호수 미공개) · 환산보증금은 월세×100 추정", P, y + 24);
+    ctx.fillStyle = "#d9b25f";
+    ctx.font = "900 15px " + FONT;
+    ctx.fillText("즐부 물건검색 챌린지 · zlbu.kr/check-sheet.html", P, y + 50);
+
+    return cv;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    if (!r) { ctx.beginPath(); ctx.rect(x, y, w, h); return; }
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+
+  function savePng() {
+    var btn = $("savePng");
+    if (btn) btn.disabled = true;
+    try {
+      var cv = buildSummaryPng();
+      cv.toBlob(function (blob) {
+        if (!blob) { say("이미지를 만들지 못했습니다"); if (btn) btn.disabled = false; return; }
+        var name = pngName();
+        var file = null;
+        try { file = new File([blob], name, { type: "image/png" }); } catch (e) { file = null; }
+        var fallback = function () {
+          downloadBlob(blob, name);
+          say("전체회차 저장 이미지를 저장했습니다 · " + name, 3200);
+          if (btn) btn.disabled = false;
+        };
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: name, text: (state.nick || "") + " " + (state.label || "") + " 검산도표" })
+            .then(function () { if (btn) btn.disabled = false; })
+            .catch(function () { fallback(); });
+        } else {
+          fallback();
+        }
+        track("check_sheet_png", { rows: state.count });
+      }, "image/png");
+    } catch (e) {
+      if (btn) btn.disabled = false;
+      say("이미지를 만들지 못했습니다");
+    }
+  }
+
+  /* ------------------------------------------------------------
+     낙찰가율 그래프 PNG — 챌린저 닉네임 · 월회차 · 요약 수치 · 원형 그래프 2개 (1080px PNG)
+     전체회차 표는 넣지 않는다 — 표는 [전체회차 요약 저장]에만 담는다.
+     ------------------------------------------------------------ */
+  function graphName() {
+    return "검산도표-그래프-" + todayISO().replace(/-/g, "") + ".png";
+  }
+
+  function buildGraphPng() {
+    var s = summarize();
+    if (!s.filled) return null;
+
+    var W = 1080, P = 56, CW = W - P * 2;
+    var headH = 132, kpiH = 106, boxH = 452, sumH = 62, tailH = 62;
+    var H = P + headH + kpiH + 26 + boxH + sumH + tailH + P;
+
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+
+    /* 배경 — 허브 화면과 같은 남색 + 금빛 */
+    drawPngBackdrop(ctx, W, H);
+
+    /* 머리 — 챌린저 닉네임 · 월회차 · 날짜 · 건수 */
+    var y = drawPngHeader(ctx, W, P, CW, "챌린지 결과 · 낙찰가율 차이 분석");
+
+    /* 요약 수치 */
+    drawPngKpis(ctx, s, P, CW, y, kpiH);
+    y += kpiH + 26;
+
+    /* 원형 그래프 2개 */
+    y = drawPngCharts(ctx, s, P, CW, y, boxH);
+
 
     /* 구간 요약 */
     ctx.textBaseline = "alphabetic";
@@ -1671,45 +1689,6 @@
     });
   }
 
-  /* 낙찰가율 그래프 캡처 — 공유 시트(휴대폰) 또는 저장 + 클립보드 복사(PC) */
-  function captureGraph(btn) {
-    var cv;
-    try { cv = buildGraphPng(); } catch (e) { cv = null; }
-    if (!cv) {
-      say("먼저 회차를 입력하세요 — 타경번호·낙찰예상가를 넣으면 그래프가 만들어집니다", 3600);
-      return;
-    }
-    if (btn) btn.disabled = true;
-    var name = graphName();
-    var done = function () { if (btn) btn.disabled = false; };
-    cv.toBlob(function (blob) {
-      if (!blob) { say("낙찰가율 그래프를 만들지 못했습니다"); done(); return; }
-      var file = null;
-      try { file = new File([blob], name, { type: "image/png" }); } catch (e) { file = null; }
-      var fallback = function () {
-        downloadBlob(blob, name);
-        copyCanvasPng(cv).then(function (ok) {
-          say(ok
-            ? "낙찰가율 그래프를 저장하고 클립보드에 복사했습니다 — 바로 붙여넣기(Ctrl+V)"
-            : "낙찰가율 그래프를 저장했습니다 · " + name, 4200);
-          done();
-        });
-      };
-      var canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
-      if (canShare) {
-        navigator.share({ files: [file], title: "즐부 검산도표 그래프", text: "즐부 최종 검산도표 · 챌린지 결과와 낙찰가율 차이 그래프" })
-          .then(function () { done(); })
-          .catch(function (err) {
-            if (err && err.name === "AbortError") { say("공유를 취소했습니다"); done(); }
-            else fallback();
-          });
-      } else {
-        fallback();
-      }
-      track("check_sheet_graph", { mode: canShare ? "share" : "download", rows: state.count });
-    }, "image/png");
-  }
-
   /* 낙찰가율 그래프 저장만 — 닉네임 · 원형 그래프 2개 */
   function saveGraphFile(btn) {
     var cv;
@@ -1724,8 +1703,216 @@
       if (btn) btn.disabled = false;
       if (!blob) { say("낙찰가율 그래프를 만들지 못했습니다"); return; }
       downloadBlob(blob, name);
-      say("낙찰가율 그래프를 저장했습니다 · " + name, 3400);
+      say("그래프 저장 이미지를 저장했습니다 · " + name, 3400);
       track("check_sheet_graph", { mode: "file", rows: state.count });
+    }, "image/png");
+  }
+
+  /* ------------------------------------------------------------
+     공유하기용 통합 PNG — 제목글 + 요약 수치 + 원형 그래프 2개 + 전체회차 표 (1080px 세로 한 장)
+     닉네임 20자·20회차에서도 글자 겹침·잘림이 없도록 폭과 높이를 동적으로 잡는다.
+     ------------------------------------------------------------ */
+  function shareName() {
+    var nick = (state.nick || "챌린저").replace(/[\\/:*?"<>|]/g, "").slice(0, 14);
+    var label = (state.label || "").replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, "");
+    return "검산도표-공유-" + nick + (label ? "-" + label : "") + "-" + todayISO().replace(/-/g, "") + ".png";
+  }
+
+  /* 통합 이미지 제목 — "[즐부 최종 검산도표] 닉네임 · 월/회차" 한 줄(길면 최대 2줄).
+     글자 크기를 44→24px로 줄여가며 재고, 한 줄을 넘으면 토큰(긴 닉네임은 글자) 단위로 줄바꿈한다. */
+  function layoutShareTitle(ctx, CW) {
+    var nick = String(state.nick || "").trim() || "챌린저";
+    var label = String(state.label || monthLabel());
+    var segs = [
+      { t: "[즐부 최종 검산도표]", color: "#d9b25f" },
+      { t: " ", color: "#eef3fa" },
+      { t: nick, color: "#eef3fa" },
+      { t: " · " + label, color: "#f3dda6" }
+    ];
+    var sizes = [44, 40, 36, 32, 28, 26, 24];
+    var best = null;
+    for (var si = 0; si < sizes.length; si++) {
+      var size = sizes[si];
+      ctx.font = "900 " + size + "px " + FONT;
+      var tokens = [];
+      segs.forEach(function (seg) {
+        var t = String(seg.t || "");
+        if (!t) return;
+        if (ctx.measureText(t).width <= CW) { tokens.push({ t: t, color: seg.color }); return; }
+        for (var k = 0; k < t.length; k++) tokens.push({ t: t.charAt(k), color: seg.color });
+      });
+      var lines = [{ items: [], w: 0 }];
+      tokens.forEach(function (tk) {
+        var w = ctx.measureText(tk.t).width;
+        var cur = lines[lines.length - 1];
+        if (cur.w > 0 && cur.w + w > CW) lines.push({ items: [tk], w: w });
+        else { cur.items.push(tk); cur.w += w; }
+      });
+      best = { size: size, lineH: Math.round(size * 1.18), lines: lines };
+      if (lines.length <= 2) break;
+    }
+    best.height = 40 + best.lines.length * best.lineH + 38;
+    return best;
+  }
+
+  function drawShareHead(ctx, W, P, CW, tl) {
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#d9b25f";
+    ctx.font = "900 20px " + FONT;
+    ctx.fillText("즐부 · 물건검색 챌린지", P, P + 20);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#9aa9bf";
+    ctx.font = "800 18px " + FONT;
+    ctx.fillText(todayISO().replace(/-/g, ".") + " · 물건 " + state.count + "건 기준", W - P, P + 20);
+
+    /* 제목글 — "[즐부 최종 검산도표] 닉네임 · 월/회차" */
+    ctx.textAlign = "left";
+    var ty = P + 40;
+    tl.lines.forEach(function (ln) {
+      var x = P;
+      ctx.font = "900 " + tl.size + "px " + FONT;
+      ln.items.forEach(function (it) {
+        ctx.fillStyle = it.color;
+        ctx.fillText(it.t, x, ty + tl.size);
+        x += ctx.measureText(it.t).width;
+      });
+      ty += tl.lineH;
+    });
+
+    /* 부제 */
+    ctx.fillStyle = "#9aa9bf";
+    ctx.font = "800 20px " + FONT;
+    ctx.fillText("챌린지 결과 · 낙찰가율 차이 분석 · 전체 회차별 요약", P, ty + 26);
+    return P + tl.height;
+  }
+
+  function buildFullSharePng() {
+    var s = summarize();
+    var rows = [];
+    for (var i = 0; i < state.count; i++) {
+      var r = state.rounds[i] || blankRound();
+      rows.push({ i: i, r: r, c: calc(r), empty: !(r.caseNo || r.expected || r.actual || r.appraisal || r.memo || r.extra) });
+    }
+    var W = 1080, P = 56, CW = W - P * 2;
+    var kpiH = 104, boxH = 452, rowH = 40, tblHeadH = 44;
+    var tableH = rows.length ? tblHeadH + rows.length * rowH + 28 : 0;
+
+    /* 제목 줄 수·글자 크기를 먼저 재어 전체 높이를 정한다 */
+    var probe = document.createElement("canvas").getContext("2d");
+    var tl = layoutShareTitle(probe, CW);
+    var H = P + tl.height + kpiH + 22 + 56 + 24 + boxH + 26 + 38 + (tableH ? tableH + 18 : 0) + 84 + P;
+
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+
+    drawPngBackdrop(ctx, W, H);
+    var y = drawShareHead(ctx, W, P, CW, tl);
+
+    /* 요약 수치 4칸 — 낙찰 / 패찰 / 유찰·취소 / 개찰전 */
+    drawPngKpis(ctx, s, P, CW, y, kpiH);
+    y += kpiH + 22;
+
+    /* 한 줄 낙찰가율 차이 요약 */
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#9aa9bf";
+    var avgTxt = s.avg != null ? "  ·  평균 오차 " + pctText(s.avg) : "";
+    var sumLine = "낙찰가율 차이 5% 이내 " + s.b1 + " · 5~10% " + s.b2 + " · 10% 초과 " + s.b3 + " · 기타 " + s.other + avgTxt + "   (물건 " + state.count + "건 기준)";
+    var sumSize = 18;
+    ctx.font = "800 " + sumSize + "px " + FONT;
+    while (sumSize > 12 && ctx.measureText(sumLine).width > CW) {
+      sumSize -= 1;
+      ctx.font = "800 " + sumSize + "px " + FONT;
+    }
+    ctx.fillText(sumLine, P, y + 32);
+    y += 56;
+
+    /* 원형 그래프 2개 */
+    y = drawPngCharts(ctx, s, P, CW, y, boxH);
+    y += 26;
+
+    /* 전체 회차별 요약 표 */
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#d9b25f";
+    roundRect(ctx, P, y + 5, 6, 22, 3);
+    ctx.fill();
+    ctx.fillStyle = "#eef3fa";
+    ctx.font = "900 22px " + FONT;
+    ctx.fillText("전체 회차별 요약", P + 18, y + 26);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#9aa9bf";
+    ctx.font = "800 16px " + FONT;
+    ctx.fillText("1회차 ~ " + rows.length + "회차", P + CW, y + 26);
+    ctx.textAlign = "left";
+    y += 38;
+    if (rows.length) y = drawPngTable(ctx, rows, P, CW, y, tblHeadH, rowH);
+    y += 18;
+
+    /* 출처 푸터 */
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#7b8aa2";
+    var fine = "감정가·최저가: 대법원 경매정보 · 매매·전월세: 국토부 실거래(같은 단지·평형·층 기준, 동·호수 미공개) · 환산보증금은 월세×100 추정 · 예상가 오차 = |실제 낙찰가 − 낙찰예상가| ÷ 실제 낙찰가";
+    var fineSize = 15;
+    ctx.font = "800 " + fineSize + "px " + FONT;
+    while (fineSize > 10 && ctx.measureText(fine).width > CW) {
+      fineSize -= 1;
+      ctx.font = "800 " + fineSize + "px " + FONT;
+    }
+    ctx.fillText(fine, P, y + 22);
+    ctx.fillStyle = "#d9b25f";
+    ctx.font = "900 15px " + FONT;
+    ctx.fillText("즐부 물건검색 챌린지 · zlbu.kr/check-sheet.html", P, y + 50);
+
+    return cv;
+  }
+
+  /* 공유하기 — 제목글 + 그래프 2개 + 전체회차 표를 한 장으로 합친 PNG를 공유/저장 */
+  function shareAll(btn) {
+    var s = summarize();
+    if (!s.filled) {
+      say("먼저 회차를 입력하세요 — 타경번호·낙찰예상가를 넣으면 공유 이미지가 만들어집니다", 3600);
+      return;
+    }
+    var cv;
+    try { cv = buildFullSharePng(); } catch (e) { cv = null; }
+    if (!cv) { say("공유용 이미지를 만들지 못했습니다", 3200); return; }
+    if (btn) btn.disabled = true;
+    var name = shareName();
+    var done = function () { if (btn) btn.disabled = false; };
+    cv.toBlob(function (blob) {
+      if (!blob) { say("공유용 이미지를 만들지 못했습니다"); done(); return; }
+      var file = null;
+      try { file = new File([blob], name, { type: "image/png" }); } catch (e) { file = null; }
+      var fallback = function () {
+        downloadBlob(blob, name);
+        copyCanvasPng(cv).then(function (ok) {
+          say(ok
+            ? "공유용 통합 이미지를 저장하고 클립보드에 복사했습니다 — 바로 붙여넣기(Ctrl+V)"
+            : "공유용 통합 이미지를 저장했습니다 · " + name, 4400);
+          done();
+        });
+      };
+      var canShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+      if (canShare) {
+        navigator.share({
+          files: [file],
+          title: "[즐부 최종 검산도표] " + (state.nick || "챌린저") + " · " + (state.label || ""),
+          text: "즐부 최종 검산도표 · 챌린지 결과와 낙찰가율 차이 · 전체 회차별 요약"
+        })
+          .then(function () { done(); })
+          .catch(function (err) {
+            if (err && err.name === "AbortError") { say("공유를 취소했습니다"); done(); }
+            else fallback();
+          });
+      } else {
+        fallback();
+      }
+      track("check_sheet_share_all", { mode: canShare ? "share" : "download", rows: state.count });
     }, "image/png");
   }
 
@@ -1918,17 +2105,17 @@
     var png = $("savePng");
     if (png) png.addEventListener("click", savePng);
 
-    var graph = $("saveGraph");
-    if (graph) graph.addEventListener("click", function () { captureGraph(graph); });
-
     var graphFile = $("saveGraphFile");
     if (graphFile) graphFile.addEventListener("click", function () { saveGraphFile(graphFile); });
+
+    var shareAllBtn = $("shareAllBtn");
+    if (shareAllBtn) shareAllBtn.addEventListener("click", function () { shareAll(shareAllBtn); });
 
     var copy = $("copySummary");
     if (copy) {
       copy.addEventListener("click", function () {
         copyText(summaryText()).then(function (ok) {
-          say(ok ? "검산도표 제목글을 복사했습니다 — 카페·카톡에 붙여넣기" : "복사하지 못했습니다", 3000);
+          say(ok ? "요약제목을 복사했습니다 — 카페·카톡에 붙여넣기" : "복사하지 못했습니다", 3000);
         });
       });
     }
