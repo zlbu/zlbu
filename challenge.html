@@ -176,6 +176,8 @@ body.is-admin #adminApp{order:-1}
 .mini:disabled{opacity:.6}
 .cafecheck{width:100%;height:40px;margin-top:9px;border-radius:12px;border:1px dashed rgba(217,178,106,.5);background:rgba(217,178,106,.08);color:var(--gold-light);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
 .cafecheck span{font-size:10px;font-weight:700;color:var(--muted-2);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 6px}
+.cafecheck.is-req{border-style:solid;border-color:rgba(217,178,106,.85);background:rgba(217,178,106,.15)}
+.cafecheck.is-req span{color:#ffd9b0;border-color:rgba(255,178,106,.55);background:rgba(255,178,106,.12)}
 .cafecheck:disabled{opacity:.6}
 
 /* 카페 완주 점검 결과 */
@@ -612,22 +614,29 @@ body.is-admin #adminApp{order:-1}
           </div>
         </div>
 
-        <!-- 이름·완주 횟수 + 연락처 -->
+        <!-- 이름 · 카페 닉네임 + 완주 횟수 + 연락처 -->
         <div class="two" style="margin-top:14px">
           <div class="field">
             <div class="field__row">
-              <label class="field__label" for="fName">이름 · 닉네임</label>
+              <label class="field__label" for="fName">이름</label>
             </div>
-            <input class="input" id="fName" name="name" type="text" maxlength="20" autocomplete="nickname" placeholder="예: 즐부" required>
+            <input class="input" id="fName" name="name" type="text" maxlength="20" autocomplete="name" placeholder="예: 홍길동" required>
           </div>
-          <div class="field" id="roundCountWrap">
+          <div class="field">
             <div class="field__row">
-              <label class="field__label" for="fRoundCount">완주 횟수 <i id="roundCountReq">필수</i></label>
+              <label class="field__label" for="fNickname">카페 닉네임</label>
             </div>
-            <input class="input" id="fRoundCount" name="roundCount" type="number" min="0" max="999" inputmode="numeric" placeholder="예: 24">
+            <input class="input" id="fNickname" name="nickname" type="text" maxlength="20" autocomplete="off" placeholder="예: 즐부" required>
           </div>
         </div>
-        <p id="roundCountHint" style="margin:-4px 0 12px;font-size:12px;color:var(--muted)">오른쪽 완주 횟수 칸에 숫자만 적어 주세요. 꼬리물기 때 ‘홍길동(12) 입완 참석’처럼 표기됩니다.</p>
+        <p id="nameHint" style="margin:-4px 0 12px;font-size:12px;color:var(--muted)">이름은 입금 확인에 쓰고, 카페 닉네임은 카페 완주 확인과 꼬리물기 표기에 씁니다.</p>
+        <div class="field" id="roundCountWrap">
+          <div class="field__row">
+            <label class="field__label" for="fRoundCount">완주 횟수 <i id="roundCountReq">필수</i></label>
+          </div>
+          <input class="input" id="fRoundCount" name="roundCount" type="number" min="0" max="999" inputmode="numeric" placeholder="예: 24">
+        </div>
+        <p id="roundCountHint" style="margin:6px 0 12px;font-size:12px;color:var(--muted)">완주 횟수 칸에 숫자만 적어 주세요. 꼬리물기 때 ‘닉네임(12) 입완 참석’처럼 표기됩니다.</p>
         <div class="field">
           <label class="field__label" for="fPhone">연락처</label>
           <input class="input" id="fPhone" name="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" required>
@@ -826,7 +835,7 @@ body.is-admin #adminApp{order:-1}
           <button class="adm__kind" type="button" data-kind="teatime" aria-pressed="false">티타임</button>
         </div>
         <div class="adm__search">
-          <input id="admQ" type="search" placeholder="이름 · 전화 끝자리로 찾기" aria-label="이름 또는 연락처로 찾기">
+          <input id="admQ" type="search" placeholder="이름 · 닉네임 · 전화 끝자리로 찾기" aria-label="이름·닉네임 또는 연락처로 찾기">
         </div>
         <div class="adm__acts">
           <button class="adm__btn is-gold" id="admCsv" type="button">엑셀(CSV) 다운로드</button>
@@ -1037,6 +1046,15 @@ body.is-admin #adminApp{order:-1}
     });
   }
 
+  function cafeRequired() { return state.kind === "continue" || state.kind === "pause"; }
+  function paintCafeBtnLabel() {
+    var btn = $("cafeBtn");
+    if (!btn || cafeBusy) return;
+    var need = cafeRequired();
+    btn.innerHTML = '카페에서 완주 여부 확인 <span>' + (need ? "필수" : "선택") + "</span>";
+    btn.classList.toggle("is-req", need);
+  }
+
   function renderConditional() {
     var isContinueLike = state.kind === "continue" || state.kind === "pause";
     $("roundWrap").hidden = !isContinueLike;
@@ -1048,6 +1066,7 @@ body.is-admin #adminApp{order:-1}
     $("finisherWrap").hidden = state.kind !== "teatime";
     /* 티타임만 참석은 티타임이 목적이므로 참석 여부를 묻지 않는다 */
     $("teatimeWrap").hidden = state.kind === "teatime" || state.kind === "";
+    paintCafeBtnLabel();
     renderFee();
   }
 
@@ -1085,30 +1104,60 @@ body.is-admin #adminApp{order:-1}
   });
 
   /* ---------------- 카페 완주 점검 -------------
-     이름 칸의 닉네임으로 카페 물건검색(15건)·최종검산도표를 서버가 읽어 판정만 돌려준다.
-     결과는 그 자리에 보이고, 추천 구분이 자동으로 골라진다. */
+     카페 닉네임(#fNickname)으로 카페 물건검색(15건)·최종검산도표를 서버가 읽어 판정만 돌려준다.
+     결과는 그 자리에 보이고, 추천 구분이 자동으로 골라진다.
+     지속 완주자·중단 신청은 이 버튼을 눌러 카페 조회 응답을 받기 전에는 신청서를 보낼 수 없다(필수). */
   var cafeBusy = false;
+  var cafeCheckedNick = "";   /* 카페 조회 응답을 받은 닉네임 — 닉네임이 바뀌면 비운다 */
+  var cafeSeq = 0;            /* 확인 중에 닉네임이 바뀌면 옛 응답은 버린다 */
+
+  function cafeNickNow() {
+    return String(($("fNickname") && $("fNickname").value) || "").trim() || String(($("fName") && $("fName").value) || "").trim();
+  }
+
+  /* 카페 닉네임이 바뀌면 예전 확인 완료 상태를 지운다 — 새 닉네임으로 다시 확인해야 한다. */
+  if ($("fNickname")) {
+    $("fNickname").addEventListener("input", function () {
+      cafeSeq += 1;
+      if (!cafeCheckedNick) return;
+      cafeCheckedNick = "";
+      var box = $("cafeBox");
+      if (box) { box.hidden = true; box.innerHTML = ""; }
+      if (msgEl) msgEl.textContent = "";
+    });
+  }
+
   $("cafeBtn").addEventListener("click", function () {
     if (cafeBusy) return;
-    var nick = String($("fName").value || "").trim();
-    if (!nick) { $("fName").focus(); return fail("카페 닉네임을 먼저 적어 주세요."); }
+    var nick = cafeNickNow();
+    if (!nick) { if ($("fNickname")) $("fNickname").focus(); return fail("카페 닉네임을 먼저 적어 주세요."); }
     cafeBusy = true;
+    cafeCheckedNick = "";
+    var mySeq = ++cafeSeq;
     var btn = $("cafeBtn");
     btn.disabled = true; btn.textContent = "카페 확인 중…";
     var box = $("cafeBox");
     box.hidden = false;
     box.innerHTML = '<p class="cafe__wait">카페에서 ‘' + esc(nick) + '’ 님의 지난 달·이번 달 글을 세고 있습니다… (처음 한 번은 몇 초 걸립니다)</p>';
     fetch(API + "?check=1&nickname=" + encodeURIComponent(nick))
-      .then(function (r) { return r.json().catch(function () { return {}; }); })
-      .then(function (d) {
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        var d = res.d;
+        if (mySeq !== cafeSeq) return;   /* 확인 중에 닉네임이 바뀌었다 — 옛 결과는 버린다 */
         if (!d || d.ok !== true) throw new Error((d && d.message) || "확인하지 못했습니다.");
+        /* 조회 응답을 받았으면 완료 — ‘아직 진행 중’ 결과여도 신청은 이어서 할 수 있다. */
+        cafeCheckedNick = nick;
         renderCafe(d);
         track("challenge_cafe_check", { verdict: d.best && d.best.verdict });
       })
       .catch(function (e) {
-        box.innerHTML = '<p class="cafe__bad">' + esc((e && e.message) || "확인하지 못했습니다.") + "</p>";
+        if (mySeq !== cafeSeq) return;
+        cafeCheckedNick = "";
+        var m = (e && e.message) || "";
+        if (!m || /failed to fetch|network|load failed/i.test(m)) m = "카페 확인을 지금 하지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+        box.innerHTML = '<p class="cafe__bad">' + esc(m) + "</p>";
       })
-      .then(function () { cafeBusy = false; btn.disabled = false; btn.textContent = "카페에서 완주 여부 확인"; });
+      .then(function () { cafeBusy = false; btn.disabled = false; paintCafeBtnLabel(); });
   });
 
   function renderCafe(d) {
@@ -1177,7 +1226,9 @@ body.is-admin #adminApp{order:-1}
     if (state.kind !== "teatime" && (state.teatime !== true && state.teatime !== false)) return fail("티타임 참석 여부를 골라 주세요.");
 
     var name = String($("fName").value || "").trim();
-    if (!name) { $("fName").focus(); return fail("이름(닉네임)을 적어 주세요."); }
+    if (!name) { $("fName").focus(); return fail("이름을 적어 주세요."); }
+    var nickname = String(($("fNickname") && $("fNickname").value) || "").trim();
+    if (!nickname) { $("fNickname").focus(); return fail("카페 닉네임을 적어 주세요."); }
     var roundCount = null;
     if (state.kind === "continue" || state.kind === "pause") {
       var rcRaw = String(($("fRoundCount") && $("fRoundCount").value) || "").trim();
@@ -1191,12 +1242,25 @@ body.is-admin #adminApp{order:-1}
     var phone = String(phoneEl.value || "").trim();
     if (!/^01[016789]-\d{3,4}-\d{4}$/.test(phone)) { phoneEl.focus(); return fail("연락처를 010-0000-0000 형식으로 적어 주세요."); }
 
+    /* 지속 완주자·중단 신청은 카페에서 완주 여부 확인 버튼을 눌러 조회 응답을 받아야 보낼 수 있다. */
+    if (cafeRequired() && cafeCheckedNick !== nickname) {
+      var cmsg = "카페에서 완주 여부 확인 버튼을 먼저 눌러 주세요.";
+      if (msgEl) { msgEl.classList.remove("is-ok"); msgEl.textContent = cmsg; }
+      toast(cmsg, true);
+      var cbox = $("cafeBox");
+      if (cbox) { cbox.hidden = false; cbox.innerHTML = '<p class="cafe__bad">' + esc(cmsg) + "</p>"; }
+      try { $("cafeBtn").focus({ preventScroll: true }); } catch (e) {}
+      try { $("cafeBtn").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+      return;
+    }
+
     /* 이 기기에 남겨 둘 신청 내용 — 수정 화면을 다시 채울 때 그대로 쓴다. */
     var formPayload = {
       kind: state.kind,
       round: state.round || "",
       roundCount: roundCount,
       name: name,
+      nickname: nickname,
       phone: phone,
       teatime: state.kind === "teatime" ? true : state.teatime === true,
       memo: "", /* 신청 폼의 한마디 칸을 없애고 그 자리에 입금 계좌 칸을 두었다 — 서버 스키마는 memo를 그대로 둔다 */
@@ -1266,7 +1330,8 @@ body.is-admin #adminApp{order:-1}
       ["참여 방식", KIND_LABEL[payload.kind] || payload.kind],
       ["완주 회차", payload.round ? (ROUND_LABEL[payload.round] || "") : "–"],
       ["완주 횟수", payload.roundCount != null && payload.roundCount !== "" ? payload.roundCount + "회" : "–"],
-      ["이름 · 닉네임", payload.name],
+      ["이름", payload.name],
+      ["카페 닉네임", payload.nickname || "–"],
       ["연락처", payload.phone],
       ["티타임", payload.kind === "teatime" ? "참석 (티타임만)" : (payload.teatime ? "참석" : "불참")],
       ["입금 금액", payload.kind === "pause" ? "입금 없음" : won(fee)]
@@ -1507,7 +1572,7 @@ body.is-admin #adminApp{order:-1}
     if ($("mineWho")) {
       var p = (mine && mine.payload) || {};
       $("mineWho").textContent = mine
-        ? ((p.name ? p.name + " 님 — " : "") + "이 기기에서만 보이는 내 신청입니다.")
+        ? ((p.name ? p.name + (p.nickname && p.nickname !== p.name ? " (" + p.nickname + ")" : "") + " 님 — " : "") + "이 기기에서만 보이는 내 신청입니다.")
         : "이 기기에 이번 달 신청 기록이 있으면 이름이 뜨고 바로 고치거나 취소할 수 있습니다. 없다면 신청했던 기기·브라우저에서 열어 주세요.";
     }
   }
@@ -1529,6 +1594,8 @@ body.is-admin #adminApp{order:-1}
     if (state.kind === "teatime") state.teatime = true;
     paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
     $("fName").value = p.name || "";
+    if ($("fNickname")) $("fNickname").value = p.nickname || "";
+    cafeCheckedNick = ""; cafeSeq += 1;
     if ($("fRoundCount")) {
       if (p.roundCount != null && p.roundCount !== "") $("fRoundCount").value = String(p.roundCount);
       else {
@@ -1543,6 +1610,7 @@ body.is-admin #adminApp{order:-1}
   }
   function resetForm() {
     form.reset();
+    cafeCheckedNick = ""; cafeSeq += 1;
     state = { kind: "", round: "", finisher: null, teatime: null };
     paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
     if (msgEl) { msgEl.classList.remove("is-ok"); msgEl.textContent = ""; }
@@ -1577,7 +1645,7 @@ body.is-admin #adminApp{order:-1}
       try { form.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
       return;
     }
-    var who = (mine.payload && mine.payload.name) ? mine.payload.name + " 님의 " : "";
+    var who = (mine.payload && mine.payload.name) ? mine.payload.name + ((mine.payload.nickname && mine.payload.nickname !== mine.payload.name) ? "(" + mine.payload.nickname + ")" : "") + " 님의 " : "";
     if (!window.confirm(who + "이번 달 신청을 취소할까요?\n취소하면 이번 달 명단에서도 빠지고, 다시 신청해야 합니다.")) return;
 
     var btns = [$("cancelBtn"), $("mineCancel"), $("editBtn"), $("mineEdit")];
@@ -2341,7 +2409,7 @@ body.is-admin #adminApp{order:-1}
         it.month,
         it.kindLabel,
         it.roundLabel || "",
-        it.name,
+        (it.nickname && it.nickname !== it.name) ? it.name + "(" + it.nickname + ")" : it.name,
         it.phone,
         it.teatime ? "참석" : "불참",
         it.kind === "pause" ? 0 : it.fee,
