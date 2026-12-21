@@ -398,6 +398,11 @@
     return md + " (" + WEEK[d.getDay()] + ")";
   }
 
+  function todayStr() {
+    var n = new Date();
+    return n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2) + "-" + ("0" + n.getDate()).slice(-2);
+  }
+
   function dday(dateStr) {
     var d = new Date(dateStr + "T00:00:00");
     if (isNaN(d.getTime())) return "";
@@ -660,7 +665,18 @@
     }
     if (a.appraisal) assignIf(rep.appraisal, a.appraisal, ["value", "minPrice", "rate"]);
 
-    if (Object.prototype.toString.call(a.trades) === "[object Array]" && a.trades.length) {
+    /* 다음 매각기일 — 유찰된 물건은 API 가 내려준 다음 기일로 바꾼다.
+       아직 법원이 다음 기일을 공고하지 않았으면(a.date 없음) 기존 추천경매 날짜를 지우지 않고
+       sale{state:"pending", lastDate, lastResult} 만 남겨 화면이 "미지정"으로 표시하게 한다. */
+    if (a.sale && typeof a.sale === "object") rep.sale = a.sale;
+    if (a.date) {
+      rep.date = a.date;
+      if (a.time) rep.time = a.time;
+    }
+    if (a.areaSource) rep.areaSource = a.areaSource;
+
+    if (Object.prototype.toString.call(a.trades) === "[object Array]") {
+      /* API 는 해당 면적(전용면적)과 같은 거래만 내려준다 — 빈 배열이면 그 면적 거래 없음으로 그대로 덮어쓴다 */
       rep.trades = a.trades;
     }
 
@@ -870,14 +886,16 @@
     var m = String(v == null ? "" : v).match(/[0-9]+(?:\.[0-9]+)?/);
     return m ? parseFloat(m[0]) : 0;
   }
+  /* 실거래 목록 — API 는 이미 해당 면적(전용면적)과 같은 계약만 내려준다. 등록 확인값(소스 없음)만 물건 면적으로 걸러 낸다. */
   function pickTrades(r) {
     var list = r.trades || [];
-    if (r.source !== "api" || !r.address.area) return list;
+    if (r.source === "api") return list;
+    if (!r.address.area) return list;
     var want = firstNumber(r.address.area);
     if (!want) return list;
     var same = list.filter(function (t) {
       var a = firstNumber(t.area);
-      return a && Math.abs(a - want) <= Math.max(6, want * 0.1);
+      return a && Math.abs(a - want) <= Math.max(0.5, want * 0.005);
     });
     return same.length ? same : list;
   }
@@ -938,6 +956,13 @@
     return '<ol class="an-rows">' + rows.join("") + "</ol>";
   }
 
+  /* 면적 표기 — "59.40㎡ (대법원 물건상세)" → "59.40㎡"만 꺼낸다 */
+  function areaNumberText(r) {
+    var s = String((r && r.address && r.address.area) || "");
+    var m = s.match(/[0-9]+(?:\.[0-9]+)?\s*㎡/);
+    return m ? m[0].replace(/\s+/g, "") : "";
+  }
+
   /* 4~7번(실거래·거래량·주변 시세) — 경매·공매 카드가 같은 문장을 씁니다.
      미연결 안내 문구는 쓰지 않습니다 — 지금 실제 상태(조회 중·실거래·0건·실패)를
      그대로 보여 주고, 값이 없으면 왜 없는지(같은 단지 계약 없음 / 유형 비교 거래 없음)를 적습니다. */
@@ -957,8 +982,9 @@
       ? '<a class="an-apply" href="' + esc(r.market.needApply.url) + '" target="_blank" rel="noopener">' + esc(r.market.needApply.label) + ' 활용신청</a>'
       : "";
 
-    /* 국토부 최근 실거래가 */
+    /* 국토부 최근 실거래가 — 해당 면적(전용면적)과 같은 계약만 */
     var tradeList = pickTrades(r);
+    var areaTxt = areaNumberText(r);
     var tradeValue;
     var tradeSub = "";
     if (tradeList.length) {
@@ -969,7 +995,7 @@
           (t.memo ? " · " + esc(t.memo) : "") + "</span></span>";
       }).join("");
       tradeSub = phase === "live"
-        ? "국토부 " + esc(mkt) + " 실거래 공개분 · " + esc(mktNote) + fallbackNote + caut
+        ? "국토부 " + esc(mkt) + " 실거래 공개분 · " + esc(mktNote) + (areaTxt ? "(" + esc(areaTxt) + ")" : "") + fallbackNote + caut
         : "즐부 등록 확인값 · [분석하기]를 누르면 국토부 실거래 최신 계약으로 바뀝니다";
     } else if (typeOff) {
       tradeValue = pendingHtml(esc(mkt) + " 실거래 조회 전", "off");
@@ -978,9 +1004,15 @@
         "<br>지금은 아래 6·7번 주변 시세를 아파트 매매 실거래로 계산해 두었습니다 — " +
         (r.market && r.market.lookup ? esc(r.market.lookup) : "아실에서 확인");
     } else if (phase === "live") {
-      tradeValue = pendingHtml("최근 12개월 계약 0건", "zero");
-      tradeSub = "국토부 " + esc(mkt) + " 실거래에 이 " + esc(mktUnit) + "의 최근 12개월 계약이 없습니다" +
-        fallbackNote + " — " + (r.market && r.market.lookup ? esc(r.market.lookup) : "아실에서 단지명으로 확인");
+      if (areaTxt) {
+        tradeValue = pendingHtml("해당 면적 최근 실거래 없음", "zero");
+        tradeSub = "국토부 " + esc(mkt) + " 실거래에 이 " + esc(mktUnit) + "의 " + esc(areaTxt) + "와 같은 면적 계약이 최근 12개월 없습니다 — 다른 면적 거래는 섞지 않습니다" +
+          fallbackNote + caut + " — " + (r.market && r.market.lookup ? esc(r.market.lookup) : "아실에서 단지명으로 확인");
+      } else {
+        tradeValue = pendingHtml("최근 12개월 계약 0건", "zero");
+        tradeSub = "국토부 " + esc(mkt) + " 실거래에 이 " + esc(mktUnit) + "의 최근 12개월 계약이 없습니다" +
+          fallbackNote + " — " + (r.market && r.market.lookup ? esc(r.market.lookup) : "아실에서 단지명으로 확인");
+      }
     } else if (phase === "loading") {
       tradeValue = pendingHtml("실거래 조회 중…", "loading");
       tradeSub = "국토부 " + esc(mkt) + " 실거래를 불러오고 있습니다 — 보통 5~10초 걸립니다";
@@ -1009,7 +1041,7 @@
       volValue = "<b>" + vol.total + "건</b>" +
         (vol.avg ? '<span class="an-dim"> · 월평균 ' + vol.avg.toFixed(1) + "건</span>" : "") +
         '<span class="an-dim"> · 최근 12개월</span>';
-      volSub = "국토부 " + esc(mkt) + " 실거래 · 같은 " + esc(mktUnit) + " 기준 최근 12개월 매매 건수" +
+      volSub = "국토부 " + esc(mkt) + " 실거래 · 같은 " + esc(mktUnit) + " · 같은 면적 기준 최근 12개월 매매 건수" +
         (fallbackNote ? "<br>" + fallbackNote : "") + caut;
       if (vol.api && !vol.total && aptOnly) volSub += " (아파트 매매 실거래만 집계 · 지식산업센터·상가는 대상 아님)";
     } else if (typeOff) {
@@ -1017,8 +1049,8 @@
       volSub = "국토부 " + esc(mkt) + " 실거래 활용신청 후 최근 12개월 매매 건수가 채워집니다" +
         (applyLink ? " — " + applyLink : "");
     } else if (phase === "live") {
-      volValue = pendingHtml("최근 1년 거래 0건", "zero");
-      volSub = "국토부 " + esc(mkt) + " 실거래에 이 " + esc(mktUnit) + "의 최근 12개월 매매가 없습니다" + fallbackNote;
+      volValue = pendingHtml(areaTxt ? "해당 면적 최근 1년 거래 0건" : "최근 1년 거래 0건", "zero");
+      volSub = "국토부 " + esc(mkt) + " 실거래에 이 " + esc(mktUnit) + "의 " + (areaTxt ? esc(areaTxt) + " 같은 면적 " : "") + "최근 12개월 매매가 없습니다" + fallbackNote;
     } else if (phase === "loading") {
       volValue = pendingHtml("거래량 조회 중…", "loading");
       volSub = "국토부 실거래에서 최근 12개월 매매 건수를 세는 중입니다";
@@ -1124,7 +1156,12 @@
     var meta = [];
     if (r.court) meta.push(esc(r.court));
     if (r.itemCount > 1) meta.push("<b>물건 " + esc(r.objNo || 1) + "/" + r.itemCount + "</b>");
-    if (r.date) meta.push("매각기일 " + esc(dayLabel(r.date)) + " " + esc(r.time || "") + " (" + esc(dday(r.date)) + ")");
+    if (r.date && r.date >= todayStr()) meta.push("매각기일 " + esc(dayLabel(r.date)) + " " + esc(r.time || "") + " (" + esc(dday(r.date)) + ")");
+    else if (r.sale && (r.sale.lastDate || r.sale.state === "pending" || r.sale.failedCount > 0)) {
+      meta.push("다음 매각기일 미지정" + (r.sale.lastDate ? " · 최근 기일 " + esc(dayLabel(r.sale.lastDate)) + " " + esc(r.sale.lastResult || "유찰") : ""));
+    } else if (r.date) {
+      meta.push("매각기일 " + esc(dayLabel(r.date)) + " " + esc(r.time || "") + " (" + esc(dday(r.date)) + ")");
+    }
     if (r.households) meta.push(r.households.toLocaleString() + "세대");
 
     return '<article class="an-card" id="anCard">' +
@@ -1224,7 +1261,12 @@
     var objLabel = r.itemCount > 1 ? " 물건 " + (r.objNo || 1) + "/" + r.itemCount : "";
     L.push("[즐부 물건분석] " + r.caseNo + objLabel + (r.court ? " · " + r.court : ""));
     if (r.name) L.push(r.name + (r.dong ? " " + r.dong : ""));
-    if (r.date) L.push("매각기일 " + dayLabel(r.date) + " " + (r.time || "") + " (" + dday(r.date) + ")" + (r.status ? " · " + r.status : ""));
+    if (r.date && r.date >= todayStr()) L.push("매각기일 " + dayLabel(r.date) + " " + (r.time || "") + " (" + dday(r.date) + ")" + (r.status ? " · " + r.status : ""));
+    else if (r.sale && (r.sale.lastDate || r.sale.state === "pending" || r.sale.failedCount > 0)) {
+      L.push("다음 매각기일 미지정" + (r.sale.lastDate ? " · 최근 기일 " + dayLabel(r.sale.lastDate) + " " + (r.sale.lastResult || "유찰") : "") + (r.status ? " · " + r.status : ""));
+    } else if (r.date) {
+      L.push("매각기일 " + dayLabel(r.date) + " " + (r.time || "") + " (" + dday(r.date) + ")" + (r.status ? " · " + r.status : ""));
+    }
     L.push("");
 
     L.push("1. 주소");

@@ -28,6 +28,12 @@
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }
 
+  function isoToday() {
+    var n = new Date();
+    var p = function (v) { return ("0" + v).slice(-2); };
+    return n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
+  }
+
   function dday(dateStr) {
     var d = new Date(dateStr + "T00:00:00");
     var diff = Math.round((d - today()) / 86400000);
@@ -139,6 +145,8 @@
     var hist = !!item.recommendedAt || !!item.resultStatus;
     var rs = item.resultStatus || "";
     var won = isWon(item);
+    var failedStatus = /유찰/.test(String(item.status || ""));
+    var isPastFailed = !won && !rs && failedStatus && !!item.date && String(item.date) < isoToday();
     el.className = "auc-card" + (won ? " auc-card--won" : (hist ? " auc-card--history" : ""));
 
     var thumb = item.img
@@ -154,6 +162,9 @@
       badge = '<span class="auc-dday is-won">낙찰 완료</span>';
     } else if (rs) {
       badge = '<span class="auc-dday ' + resultClass(rs) + '">' + rs + '</span>';
+    } else if (isPastFailed) {
+      /* 유찰된 물건은 기일이 지났다고 "종료"로 보이지 않는다 — 다음 기일이 잡히면 일요일 갱신에 날짜가 바뀐다 */
+      badge = '<span class="auc-dday is-hold">다음 기일 확인 중</span>';
     } else {
       badge = '<span class="auc-dday ' + ddayClass(item.date) + '">' + dday(item.date) + ' · ' + dayLabel(item.date) + '</span>';
     }
@@ -200,7 +211,9 @@
         '<p class="auc-loc">' + item.region + ' · ' + item.dong + '</p>' +
         price +
         '<dl class="auc-facts">' +
-          '<div><dt>매각기일</dt><dd>' + dayLabel(item.date) + ' ' + item.time + '</dd></div>' +
+          '<div><dt>매각기일</dt><dd>' + (isPastFailed
+            ? '다음 기일 확인 중 <span class="auc-price__sub">최근 ' + dayLabel(item.date) + ' ' + (item.time || '') + '</span>'
+            : dayLabel(item.date) + ' ' + item.time) + '</dd></div>' +
           '<div><dt>면적</dt><dd>' + item.area + '</dd></div>' +
           '<div><dt>세대수</dt><dd>' + (item.households ? item.households.toLocaleString() + '세대' : '-') + '</dd></div>' +
           '<div><dt>진행</dt><dd>' + progress + '</dd></div>' +
