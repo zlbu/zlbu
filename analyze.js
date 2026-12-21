@@ -663,7 +663,16 @@
          권리 카드의 보증금을 덮어쓰지 않고 따로 표시합니다. */
       if (a.rights.deposit) rep.bidDeposit = a.rights.deposit;
     }
-    if (a.appraisal) assignIf(rep.appraisal, a.appraisal, ["value", "minPrice", "rate"]);
+    if (a.appraisal) {
+      /* 유찰 직후 법원이 다음 기일을 아직 공고하지 않았으면(sale.state=pending) 법원 응답의
+         최저가는 지난 회차 값이다 — 추천경매에 등록된 더 최신 최저가가 있으면 그대로 둔다. */
+      var pendingSale = a.sale && a.sale.state === "pending";
+      if (pendingSale && rep.appraisal && rep.appraisal.minPrice && a.appraisal.minPrice && rep.appraisal.minPrice !== a.appraisal.minPrice) {
+        assignIf(rep.appraisal, a.appraisal, ["value"]);
+      } else {
+        assignIf(rep.appraisal, a.appraisal, ["value", "minPrice", "rate"]);
+      }
+    }
 
     /* 다음 매각기일 — 유찰된 물건은 API 가 내려준 다음 기일로 바꾼다.
        아직 법원이 다음 기일을 공고하지 않았으면(a.date 없음) 기존 추천경매 날짜를 지우지 않고
