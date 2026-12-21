@@ -1303,8 +1303,11 @@
         L.push(" · " + won(t.price) + " (" + tradeDateLabel(t.date) + (t.area ? " · " + t.area : "") + ")");
       });
     } else {
+      var areaNote = areaNumberText(r);
       L.push(" · " + (r.source === "api"
-        ? "국토부 " + marketLabel(r) + " 실거래에 같은 " + ((r.market && r.market.unit) || "단지") + " 계약 0건"
+        ? areaNote
+          ? "국토부 " + marketLabel(r) + " 실거래에 같은 " + ((r.market && r.market.unit) || "단지") + "의 " + areaNote + "와 같은 면적 계약이 최근 12개월 없음 — 다른 면적 거래는 섞지 않습니다"
+          : "국토부 " + marketLabel(r) + " 실거래에 같은 " + ((r.market && r.market.unit) || "단지") + " 계약 0건"
         : "실거래 확인값 없음 — 물건분석에서 [분석하기]로 조회"));
     }
 
