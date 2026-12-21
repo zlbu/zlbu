@@ -1773,6 +1773,11 @@ body.is-panel { overflow: hidden; }
   background: rgba(110, 178, 255, 0.13);
   box-shadow: inset 0 0 0 1px rgba(110, 178, 255, 0.34);
 }
+.adminChBadge.is-retry {
+  color: #e2c6ff;
+  background: rgba(182, 138, 255, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(182, 138, 255, 0.38);
+}
 .adminChBadge.is-teatime {
   color: #d6baff;
   background: rgba(182, 138, 255, 0.13);

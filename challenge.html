@@ -161,6 +161,7 @@ body.is-admin #adminApp{order:-1}
 .tile[aria-checked="true"] .tile__check::after{background:var(--gold-light)}
 .tile:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
 .tile:disabled{opacity:.45}
+.tile--wide{grid-column:1 / -1}
 
 /* 입금액 배너 */
 .fee{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border:1px dashed rgba(217,178,106,.5);border-radius:14px;background:rgba(217,178,106,.08)}
@@ -317,6 +318,17 @@ body.is-admin #adminApp{order:-1}
 .adm__stat{border:1px solid var(--line-soft);border-radius:12px;padding:9px 4px;text-align:center;background:rgba(255,255,255,.025)}
 .adm__stat b{display:block;font-size:17px;font-weight:900;color:var(--gold-light);font-variant-numeric:tabular-nums}
 .adm__stat span{display:block;font-size:10px;color:var(--muted-2);font-weight:700;margin-top:1px}
+.adm__apply{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.adm__applyCap{grid-column:1 / -1;margin:0;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.adm__applyCap small{font-weight:600;color:var(--muted-2);margin-left:5px}
+.adm__applyBox{border:1px solid rgba(110,178,255,.3);background:rgba(110,178,255,.08);border-radius:12px;padding:8px 10px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.adm__applyBox.is-retry{border-color:rgba(182,138,255,.34);background:rgba(182,138,255,.08)}
+.adm__applyHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.adm__applyName{flex:0 0 auto;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(110,178,255,.18);color:#b8dcff;border:1px solid rgba(110,178,255,.36)}
+.adm__applyBox.is-retry .adm__applyName{background:rgba(182,138,255,.18);color:#dcc4ff;border-color:rgba(182,138,255,.4)}
+.adm__applyBox b{font-size:18px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
+.adm__applyBox small{font-size:10px;color:var(--muted-2);font-weight:600;line-height:1.4}
+.adm__applyNote{margin:5px 2px 0;font-size:10.5px;color:var(--muted-2);font-weight:600}
 .adm__money{margin-top:8px;display:grid;grid-template-columns:1.05fr 1.05fr 1fr;gap:7px}
 .adm__money div{border:1px solid rgba(217,178,106,.26);background:rgba(217,178,106,.08);border-radius:11px;padding:7px 8px;min-width:0}
 .adm__money span{display:block;font-size:9.5px;font-weight:700;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -367,6 +379,8 @@ body.is-admin #adminApp{order:-1}
 .item__fee{font-size:13.5px;font-weight:900;color:var(--gold-light);white-space:nowrap;font-variant-numeric:tabular-nums}
 .item__fee.is-free{color:#9df0c8}
 .item__tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(217,178,106,.16);color:var(--gold-light);border:1px solid rgba(217,178,106,.3);flex:0 0 auto}
+.item__tag.is-new{background:rgba(110,178,255,.16);color:#b8dcff;border-color:rgba(110,178,255,.36)}
+.item__tag.is-retry{background:rgba(182,138,255,.16);color:#dcc4ff;border-color:rgba(182,138,255,.4)}
 .item__nick{font-style:normal;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.14);flex:0 0 auto;white-space:nowrap}
 .item__meta{margin-top:6px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .item__meta a{color:var(--gold-light);font-weight:800;font-variant-numeric:tabular-nums}
@@ -608,17 +622,23 @@ body.is-admin #adminApp{order:-1}
         <!-- 1. 신청 구분 -->
         <p class="field__label" id="kindLabel">1. 어떻게 참여하시나요?</p>
         <div class="tiles" id="kindTiles" role="radiogroup" aria-labelledby="kindLabel">
-          <button class="tile" type="button" role="radio" aria-checked="false" data-kind="continue">
+          <button class="tile tile--wide" type="button" role="radio" aria-checked="false" data-kind="continue">
             <span class="tile__check" aria-hidden="true"></span>
             <span class="tile__name">지속 완주자</span>
             <span class="tile__fee">3만 원</span>
             <span class="tile__note">24회 이상은 무료</span>
           </button>
-          <button class="tile" type="button" role="radio" aria-checked="false" data-kind="new">
+          <button class="tile" type="button" role="radio" aria-checked="false" data-kind="new" data-apply-type="new">
             <span class="tile__check" aria-hidden="true"></span>
-            <span class="tile__name">신규 · 재도전</span>
+            <span class="tile__name">신규</span>
             <span class="tile__fee">10만 원</span>
-            <span class="tile__note">처음이거나 다시 시작</span>
+            <span class="tile__note">처음 챌린지 신청</span>
+          </button>
+          <button class="tile" type="button" role="radio" aria-checked="false" data-kind="new" data-apply-type="retry">
+            <span class="tile__check" aria-hidden="true"></span>
+            <span class="tile__name">재도전</span>
+            <span class="tile__fee">10만 원</span>
+            <span class="tile__note">완주 못했거나 휴식 후 재신청</span>
           </button>
           <button class="tile" type="button" role="radio" aria-checked="false" data-kind="pause">
             <span class="tile__check" aria-hidden="true"></span>
@@ -791,7 +811,8 @@ body.is-admin #adminApp{order:-1}
         <details class="info">
           <summary>금액 · 입금 계좌 <i>+</i></summary>
           <div class="info__body">
-            <p><b>신규 · 재도전</b> 10만 원</p>
+            <p><b>신규</b> 10만 원 — 처음 챌린지 신청</p>
+            <p><b>재도전</b> 10만 원 — 완주 못했거나 휴식 후 재신청</p>
             <p><b>지속 완주자(1~23회)</b> 3만 원 — 미완주 시 환급 없음</p>
             <p><b>24회 이상 완주자</b> 평생 <b>무료</b></p>
             <p><b>티타임만 참석</b> 2.5만 원 · 완주자는 무료</p>
@@ -854,6 +875,18 @@ body.is-admin #adminApp{order:-1}
           <div class="adm__stat"><b id="sChart">0</b><span>검산완료</span></div>
           <div class="adm__stat"><b id="sLeft">0</b><span>미입금</span></div>
         </div>
+        <div class="adm__apply" id="admApply" aria-label="이번 달 신규·재도전 요약">
+          <p class="adm__applyCap">이번 달 신규 · 재도전 <small>둘 다 10만 원</small></p>
+          <div class="adm__applyBox">
+            <span class="adm__applyHead"><span class="adm__applyName">신규</span><b id="admNewCount">0</b></span>
+            <small>처음 챌린지 신청</small>
+          </div>
+          <div class="adm__applyBox is-retry">
+            <span class="adm__applyHead"><span class="adm__applyName">재도전</span><b id="admRetryCount">0</b></span>
+            <small>완주 못했거나 휴식 후 재신청</small>
+          </div>
+        </div>
+        <p class="adm__applyNote" id="admLegacyNote" hidden></p>
         <div class="adm__money" aria-label="입금 예정 금액 합계">
           <div><span id="mLab1">이번 달 입금예정</span><b id="mMonthFee">–</b></div>
           <div><span id="mLab2">이번 달 입금확인</span><b id="mMonthPaid">–</b></div>
@@ -861,7 +894,9 @@ body.is-admin #adminApp{order:-1}
         </div>
         <div class="adm__ledger" aria-label="월 정산">
           <div class="ledger__row"><span>기존 완주자 입금 <i id="lgContN">0명</i></span><b id="lgCont">–</b></div>
-          <div class="ledger__row"><span>신규·재도전 입금 <i id="lgNewN">0명</i></span><b id="lgNew">–</b></div>
+          <div class="ledger__row"><span>신규 입금 <i id="lgApplyNewN">0명</i></span><b id="lgApplyNew">–</b></div>
+          <div class="ledger__row"><span>재도전 입금 <i id="lgRetryN">0명</i></span><b id="lgRetry">–</b></div>
+          <div class="ledger__row" id="lgLegacyRow" hidden><span>신규·재도전(구분 전) 입금 <i id="lgLegacyN">0명</i></span><b id="lgLegacy">–</b></div>
           <div class="ledger__row"><span>티타임만 참석 <i id="lgTeaN">0명</i></span><b id="lgTea">–</b></div>
           <div class="ledger__row is-minus"><span>중단 환급 <i id="lgPauseN">0명</i></span><b id="lgRefund">–</b></div>
           <div class="ledger__row is-total"><span>실수익금 <i id="lgMonth">이번 달</i></span><b id="lgIncome">–</b></div>
@@ -878,7 +913,8 @@ body.is-admin #adminApp{order:-1}
         <div class="adm__kinds" id="admKinds" role="group" aria-label="참여 방식 필터">
           <button class="adm__kind" type="button" data-kind="" aria-pressed="true">전체</button>
           <button class="adm__kind" type="button" data-kind="continue" aria-pressed="false">지속</button>
-          <button class="adm__kind" type="button" data-kind="new" aria-pressed="false">신규</button>
+          <button class="adm__kind" type="button" data-kind="new" data-apply-type="new" aria-pressed="false">신규</button>
+          <button class="adm__kind" type="button" data-kind="new" data-apply-type="retry" aria-pressed="false">재도전</button>
           <button class="adm__kind" type="button" data-kind="pause" aria-pressed="false">중단</button>
           <button class="adm__kind" type="button" data-kind="teatime" aria-pressed="false">티타임</button>
         </div>
@@ -977,6 +1013,11 @@ body.is-admin #adminApp{order:-1}
   var ROUND_FEE = { "24": 0, "20": 30000, "12": 30000, "6": 30000, "3": 30000, "1": 30000 };
   var ROUND_LABEL = { "24": "24회 이상 (무료)", "20": "20회 이상", "12": "12회 이상", "6": "6회 이상", "3": "3~5회", "1": "1~2회" };
   var KIND_LABEL = { continue: "지속 완주자", "new": "신규·재도전", pause: "중단·휴식", teatime: "티타임만 참석" };
+  var APPLY_LABEL = { "new": "신규", retry: "재도전" };
+  function kindLabelOf(kind, applyType) {
+    if (kind === "new") return APPLY_LABEL[applyType] || "신규·재도전";
+    return KIND_LABEL[kind] || kind || "";
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var toastEl = $("toast");
@@ -993,7 +1034,7 @@ body.is-admin #adminApp{order:-1}
 
   /* ---------------- 신청 폼 ----------------
      구분을 고르면 필요한 칸만 보이고, 입금액은 그 자리에서 크게 바뀐다. */
-  var state = { kind: "", round: "", finisher: null, teatime: null };
+  var state = { kind: "", applyType: "", round: "", finisher: null, teatime: null };
   var SUBMIT_LABEL = "입금완료 후 신청서 보내기";
 
   var tiles = Array.prototype.slice.call(document.querySelectorAll("#kindTiles .tile"));
@@ -1059,13 +1100,16 @@ body.is-admin #adminApp{order:-1}
       return;
     }
     val.innerHTML = won(fee).replace("원", "") + "<em>원</em>";
-    note.textContent = state.kind === "new" ? "신규·재도전" :
+    note.textContent = state.kind === "new" ? (APPLY_LABEL[state.applyType] || "신규·재도전") :
       state.kind === "teatime" ? "티타임만 참석" : "지속 완주자 (24회 이상이면 무료)";
   }
 
   function paintTiles() {
     tiles.forEach(function (b) {
-      b.setAttribute("aria-checked", String(b.getAttribute("data-kind") === state.kind));
+      var k = b.getAttribute("data-kind");
+      var t = b.getAttribute("data-apply-type") || "";
+      var on = k === state.kind && (k !== "new" || t === state.applyType);
+      b.setAttribute("aria-checked", String(on));
     });
   }
   function paintRound() {
@@ -1109,19 +1153,20 @@ body.is-admin #adminApp{order:-1}
     renderFee();
   }
 
-  function chooseKind(kind) {
+  function chooseKind(kind, applyType) {
     state.kind = kind;
+    state.applyType = kind === "new" ? (APPLY_LABEL[applyType] ? applyType : "") : "";
     if (kind !== "continue" && kind !== "pause") state.round = "";
     if (kind !== "teatime") state.finisher = null;
     if (kind === "teatime") state.teatime = true;
     else if (kind === "pause" || state.teatime === null) state.teatime = null;
     if (kind === "new" && state.teatime === null) state.teatime = null;
     paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
-    track("challenge_kind", { kind: kind });
+    track("challenge_kind", { kind: kind, applyType: state.applyType || undefined });
   }
 
   tiles.forEach(function (b) {
-    b.addEventListener("click", function () { chooseKind(b.getAttribute("data-kind")); });
+    b.addEventListener("click", function () { chooseKind(b.getAttribute("data-kind"), b.getAttribute("data-apply-type") || ""); });
   });
   roundChips.forEach(function (b) {
     b.addEventListener("click", function () {
@@ -1219,9 +1264,10 @@ body.is-admin #adminApp{order:-1}
     }
     $("cafeBox").innerHTML = html;
 
-    if (s.kind && (s.kind === "continue" || s.kind === "new") && state.kind !== s.kind) {
-      chooseKind(s.kind);
-      toast("완주 확인 — " + (s.kind === "continue" ? "지속 완주자" : "신규·재도전") + "로 골랐습니다.");
+    var wantType = s.kind === "new" ? (s.applyType || "") : "";
+    if (s.kind && (s.kind === "continue" || s.kind === "new") && (state.kind !== s.kind || (s.kind === "new" && state.applyType !== wantType))) {
+      chooseKind(s.kind, wantType);
+      toast("완주 확인 — " + (s.kind === "continue" ? "지속 완주자" : (wantType === "retry" ? "재도전" : "신규")) + "로 골랐습니다.");
     }
     try { $("cafeBox").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
   }
@@ -1260,6 +1306,7 @@ body.is-admin #adminApp{order:-1}
     if (String($("fHp").value || "").trim()) return;   /* 허니팟 */
 
     if (!state.kind) return fail("참여 방식을 먼저 골라 주세요.");
+    if (state.kind === "new" && !state.applyType) return fail("신규인지 재도전인지 골라 주세요.");
     if ((state.kind === "continue" || state.kind === "pause") && !state.round) return fail("완주 회차를 골라 주세요.");
     if (state.kind === "teatime" && (state.finisher !== true && state.finisher !== false)) return fail("완주자이신지 골라 주세요.");
     if (state.kind !== "teatime" && (state.teatime !== true && state.teatime !== false)) return fail("티타임 참석 여부를 골라 주세요.");
@@ -1296,6 +1343,7 @@ body.is-admin #adminApp{order:-1}
     /* 이 기기에 남겨 둘 신청 내용 — 수정 화면을 다시 채울 때 그대로 쓴다. */
     var formPayload = {
       kind: state.kind,
+      applyType: state.kind === "new" ? (state.applyType || "") : "",
       round: state.round || "",
       roundCount: roundCount,
       name: name,
@@ -1366,7 +1414,7 @@ body.is-admin #adminApp{order:-1}
     var fee = (res.application && typeof res.application.fee === "number") ? res.application.fee : feeOf();
     var month = res.month || "";
     var rows = [
-      ["참여 방식", KIND_LABEL[payload.kind] || payload.kind],
+      ["참여 방식", kindLabelOf(payload.kind, payload.applyType)],
       ["완주 회차", payload.round ? (ROUND_LABEL[payload.round] || "") : "–"],
       ["완주 횟수", payload.roundCount != null && payload.roundCount !== "" ? payload.roundCount + "회" : "–"],
       ["이름", payload.name],
@@ -1625,6 +1673,7 @@ body.is-admin #adminApp{order:-1}
     if (!p || !p.kind) return;
     state = {
       kind: p.kind,
+      applyType: p.kind === "new" ? (APPLY_LABEL[p.applyType] ? p.applyType : "") : "",
       round: p.round || "",
       finisher: (p.finisher === true || p.finisher === false) ? p.finisher : null,
       teatime: (p.teatime === true || p.teatime === false) ? p.teatime : null
@@ -1649,7 +1698,7 @@ body.is-admin #adminApp{order:-1}
   function resetForm() {
     form.reset();
     cafeCheckedNick = ""; cafeSeq += 1;
-    state = { kind: "", round: "", finisher: null, teatime: null };
+    state = { kind: "", applyType: "", round: "", finisher: null, teatime: null };
     paintTiles(); paintRound(); paintFinisher(); paintTeatime(); renderConditional();
     if (msgEl) { msgEl.classList.remove("is-ok"); msgEl.textContent = ""; }
     if ($("cafeBox")) { $("cafeBox").hidden = true; $("cafeBox").innerHTML = ""; }
@@ -1771,6 +1820,14 @@ body.is-admin #adminApp{order:-1}
     put("admLiveContinue", c.continue || 0);
     put("admLiveNew", c.newRetry || 0);
     put("admLiveTeatime", c.teatimeYes || 0);
+    put("admNewCount", c.new || 0);
+    put("admRetryCount", c.retry || 0);
+    var legacy = Math.max(0, (Number(c.newRetry) || 0) - (Number(c.new) || 0) - (Number(c.retry) || 0));
+    var lgNote = $("admLegacyNote");
+    if (lgNote) {
+      lgNote.hidden = !legacy;
+      lgNote.textContent = legacy ? "구분 미기록(옛 신청) " + legacy + "명은 합계에만 들어갑니다." : "";
+    }
   }
   function loadCounts() {
     fetch(API, { headers: { Accept: "application/json" } })
@@ -1790,7 +1847,7 @@ body.is-admin #adminApp{order:-1}
 
   /* ---------------- 관리자 ---------------- */
   var ADMIN = false, ADMIN_KEY = "", admAll = [], admData = [];
-  var admState = { month: null, kind: "", q: "", sort: "new" };
+  var admState = { month: null, kind: "", applyType: "", q: "", sort: "new" };
   var admCur = "";
   var adSums = null;   /* 서버가 준 입금예정 금액 합계 { overall, byMonth } */
   var adLedger = null; /* 월 정산 { overall, byMonth } */
@@ -1910,6 +1967,7 @@ body.is-admin #adminApp{order:-1}
   function loadAdmin() {
     var q = [];
     if (admState.kind) q.push("kind=" + encodeURIComponent(admState.kind));
+    if (admState.applyType) q.push("applyType=" + encodeURIComponent(admState.applyType));
     if (admState.q) q.push("q=" + encodeURIComponent(admState.q));
     q.push("admin=1");
     $("admMsg").textContent = "불러오는 중…";
@@ -1992,11 +2050,19 @@ body.is-admin #adminApp{order:-1}
     var ov = (adLedger && adLedger.overall) || LEDGER_ZERO;
     var L = (m && adLedger && adLedger.byMonth && adLedger.byMonth[m]) || ov;
     $("lgContN").textContent = L.continueCount + "명";
-    $("lgNewN").textContent = L.newCount + "명";
+    if ($("lgApplyNewN")) $("lgApplyNewN").textContent = (L.applyNewCount || 0) + "명";
+    if ($("lgRetryN")) $("lgRetryN").textContent = (L.retryCount || 0) + "명";
+    var legacyN = Math.max(0, (L.newCount || 0) - (L.applyNewCount || 0) - (L.retryCount || 0));
+    if ($("lgLegacyRow")) {
+      $("lgLegacyRow").hidden = !legacyN;
+      if ($("lgLegacyN")) $("lgLegacyN").textContent = legacyN + "명";
+      if ($("lgLegacy")) $("lgLegacy").textContent = wonExact(L.legacyNewFee || 0);
+    }
     $("lgTeaN").textContent = L.teatimeCount + "명";
     $("lgPauseN").textContent = L.pauseCount + "명";
     $("lgCont").textContent = wonExact(L.continueFee);
-    $("lgNew").textContent = wonExact(L.newFee);
+    if ($("lgApplyNew")) $("lgApplyNew").textContent = wonExact(L.applyNewFee || 0);
+    if ($("lgRetry")) $("lgRetry").textContent = wonExact(L.retryFee || 0);
     $("lgTea").textContent = wonExact(L.teatimeFee);
     $("lgRefund").textContent = (L.refund ? "-" : "") + wonExact(L.refund);
     $("lgIncome").textContent = wonExact(L.income);
@@ -2095,6 +2161,7 @@ body.is-admin #adminApp{order:-1}
     if (p.total != null) return p.nickname + "(" + p.total + ")";
     var r = p && p.app && p.app.kind !== "new" ? String(p.app.round || "") : "";
     if (TAIL_ROUND_TEXT[r]) return p.nickname + "(" + TAIL_ROUND_TEXT[r] + ")";
+    if (p && p.app && p.app.kind === "new" && p.app.applyType === "retry") return p.nickname + "(재도전)";
     return p.nickname + "(신규)";
   }
   /* 꼬리물기 상태 — 2026-12-12 사용자 지시로 신청서를 낸 사람은 모두 「입완」으로 통일한다.
@@ -2208,7 +2275,7 @@ body.is-admin #adminApp{order:-1}
     if (!list.length) { box.innerHTML = '<p class="tpp__empty">이번 달 챌린지 신청이 없습니다.</p>'; return; }
     box.innerHTML = list.map(function (p) {
       var kind = (p.app && p.app.kind) || "continue";
-      var kindTxt = kind === "new" ? "신규" : kind === "pause" ? "중단" : kind === "teatime" ? "티타임" : "지속";
+      var kindTxt = kind === "new" ? (p.app && p.app.applyType === "retry" ? "재도전" : p.app && p.app.applyType === "new" ? "신규" : "신규·재도전") : kind === "pause" ? "중단" : kind === "teatime" ? "티타임" : "지속";
       var from = p.totalFrom === "manual" ? "직접수정" : p.total == null ? "횟수 없음" : "자동 누적";
       return '<div class="tpp">' +
         '<span class="tpp__who"><b>' + esc(p.nickname) + '</b><i>' + esc(kindTxt) + ' · ' + esc(from) + '</i></span>' +
@@ -2358,9 +2425,10 @@ body.is-admin #adminApp{order:-1}
     }
     /* 실명(name)과 표기 닉네임(nickname)이 다르면 이름 옆에 닉네임 칩으로 함께 보여 준다 — 꼬리물기에는 닉네임이 나간다. */
     var nickChip = (it.nickname && it.nickname !== it.name) ? '<em class="item__nick">닉네임 ' + esc(it.nickname) + "</em>" : "";
+    var kindCls = it.kind === "new" ? (it.applyType === "retry" ? " is-retry" : it.applyType === "new" ? " is-new" : "") : "";
     return '<article class="item' + (it.depositChecked ? " is-dep" : "") + '" data-id="' + esc(it.id) + '">' +
       '<div class="item__head">' +
-        '<div class="item__name"><span>' + esc(it.name) + '</span>' + nickChip + '<em class="item__tag">' + esc(it.kindLabel) + "</em></div>" +
+        '<div class="item__name"><span>' + esc(it.name) + '</span>' + nickChip + '<em class="item__tag' + kindCls + '">' + esc(it.kindLabel) + "</em></div>" +
         '<div class="item__fee' + (it.fee === 0 || it.kind === "pause" ? " is-free" : "") + '">' + esc(feeTxt) + "</div>" +
       "</div>" +
       '<div class="item__meta">' + meta.map(function (m) { return "<span>" + m + "</span>"; }).join("") + cafeTag + "</div>" +
@@ -2486,6 +2554,7 @@ body.is-admin #adminApp{order:-1}
     var b = ev.target.closest ? ev.target.closest("button[data-kind]") : null;
     if (!b) return;
     admState.kind = b.getAttribute("data-kind");
+    admState.applyType = b.getAttribute("data-apply-type") || "";
     Array.prototype.forEach.call($("admKinds").querySelectorAll("button"), function (x) {
       x.setAttribute("aria-pressed", String(x === b));
     });
@@ -2547,7 +2616,8 @@ body.is-admin #adminApp{order:-1}
     }
     var ledgerRows = [
       lnRow("기존 완주자 입금", (L.continueCount || 0) + "명", L.continueFee, "3만 · 24회 이상 무료"),
-      lnRow("신규·재도전 입금", (L.newCount || 0) + "명", L.newFee, "10만"),
+      lnRow("신규 입금", (L.applyNewCount || 0) + "명", L.applyNewFee, "10만"),
+      lnRow("재도전 입금", (L.retryCount || 0) + "명", L.retryFee, "10만"),
       lnRow("티타임만 참석", (L.teatimeCount || 0) + "명", L.teatimeFee, "2.5만 · 완주자 무료"),
       lnRow("중단 환급", (L.pauseCount || 0) + "명", -(L.refund || 0), "1인 7만"),
       lnRow("실수익금", "", L.income, (m || "전체") + " 정산"),

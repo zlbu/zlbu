@@ -126,6 +126,7 @@
   var chCancelledEl = document.getElementById("chCancelled");
   var chActiveEl = document.getElementById("chActive");
   var chNewEl = document.getElementById("chNew");
+  var chRetryEl = document.getElementById("chRetry");
   var chContinueEl = document.getElementById("chContinue");
   var chPauseEl = document.getElementById("chPause");
   var chFeeSumEl = document.getElementById("chFeeSum");
@@ -856,6 +857,7 @@
     if (chCancelledEl) chCancelledEl.textContent = s && typeof s.cancelled === "number" ? fmt(s.cancelled) : (busy ? "…" : "–");
     if (chActiveEl) chActiveEl.textContent = s && typeof s.monthActive === "number" ? fmt(s.monthActive) : (busy ? "…" : "–");
     if (chNewEl) chNewEl.textContent = mb && typeof mb.new === "number" ? fmt(mb.new) : (busy ? "…" : "–");
+    if (chRetryEl) chRetryEl.textContent = mb && typeof mb.retry === "number" ? fmt(mb.retry) : (busy ? "…" : "–");
     if (chContinueEl) chContinueEl.textContent = mb && typeof mb.continue === "number" ? fmt(mb.continue) : (busy ? "…" : "–");
     if (chPauseEl) chPauseEl.textContent = mb && typeof mb.pause === "number" ? fmt(mb.pause) : (busy ? "…" : "–");
     if (chFeeSumEl) chFeeSumEl.textContent = s && typeof s.monthFeeSum === "number" ? fmt(s.monthFeeSum) + "원" : (busy ? "…" : "–");
@@ -871,14 +873,15 @@
     for (var i = 0; i < list.length; i++) {
       var e = list[i] || {};
       var act = e.action === "cancel" ? "cancel" : "apply";
+      var eApply = e.kind === "new" ? (e.applyType || "") : "";
       var badgeCls = act === "cancel" ? "is-cancel"
         : e.kind === "pause" ? "is-pause"
-        : e.kind === "new" ? "is-new"
+        : e.kind === "new" ? (eApply === "retry" ? "is-retry" : "is-new")
         : e.kind === "teatime" ? "is-teatime"
         : "is-apply";
       var badgeTxt = act === "cancel" ? "취소"
         : e.kind === "pause" ? "중단휴식"
-        : e.kind === "new" ? "신규재도전"
+        : e.kind === "new" ? (eApply === "retry" ? "재도전" : eApply === "new" ? "신규" : "신규재도전")
         : e.kind === "teatime" ? "티타임"
         : "지속완주";
       var meta = [];
@@ -910,6 +913,7 @@
       if (isEd) {
         var curKind = e.kind || "continue";
         var curRound = e.round || "24";
+        var curApply = e.kind === "new" ? (e.applyType || "") : "";
         html += '<div class="adminChEdit" data-ch-form="' + escHtml(key) + '">' +
           '<input type="text" class="adminChInp" data-ch-f="name" value="' + escHtml(e.name || "") + '" maxlength="20" placeholder="이름·닉네임">' +
           '<select class="adminChSel" data-ch-f="kind">' +
@@ -917,6 +921,11 @@
             '<option value="new"' + (curKind === "new" ? " selected" : "") + '>신규·재도전</option>' +
             '<option value="pause"' + (curKind === "pause" ? " selected" : "") + '>중단·휴식</option>' +
             '<option value="teatime"' + (curKind === "teatime" ? " selected" : "") + '>티타임만 참석</option>' +
+          "</select>" +
+          '<select class="adminChSel" data-ch-f="applyType"' + (curKind === "new" ? "" : " disabled") + '>' +
+            '<option value="new"' + (curApply === "new" ? " selected" : "") + '>신규</option>' +
+            '<option value="retry"' + (curApply === "retry" ? " selected" : "") + '>재도전</option>' +
+            '<option value=""' + (!curApply ? " selected" : "") + '>구분 미기록(옛 신청)</option>' +
           "</select>" +
           '<select class="adminChSel" data-ch-f="round"' + (curKind === "new" || curKind === "teatime" ? " disabled" : "") + '>' +
             '<option value="24"' + (curRound === "24" ? " selected" : "") + '>24회 이상 (무료)</option>' +
@@ -948,6 +957,8 @@
       var formBox = sel.closest ? sel.closest(".adminChEdit") : null;
       var rSel = formBox ? formBox.querySelector('[data-ch-f="round"]') : null;
       if (rSel) rSel.disabled = (sel.value === "new" || sel.value === "teatime");
+      var aSel = formBox ? formBox.querySelector('[data-ch-f="applyType"]') : null;
+      if (aSel) aSel.disabled = (sel.value !== "new");
     });
 
     chHistBox.addEventListener("click", function (ev) {
@@ -995,6 +1006,8 @@
         if (!formBox) return;
         var nVal = String((formBox.querySelector('[data-ch-f="name"]') || {}).value || "").trim();
         var kVal = String((formBox.querySelector('[data-ch-f="kind"]') || {}).value || "continue");
+        var aVal = String((formBox.querySelector('[data-ch-f="applyType"]') || {}).value || "");
+        if (kVal !== "new") aVal = "";
         var rVal = String((formBox.querySelector('[data-ch-f="round"]') || {}).value || "");
         if (!nVal) { window.alert("이름·닉네임을 적어 주세요."); return; }
         chBusyKey = saveKey;
@@ -1002,7 +1015,7 @@
         fetch(CH_API + "?admin=1", {
           method: "PATCH",
           headers: chAuthHeaders(true),
-          body: JSON.stringify({ id: eSave.id, action: eSave.action, at: eSave.at, eventEdit: true, name: nVal, kind: kVal, round: rVal })
+          body: JSON.stringify({ id: eSave.id, action: eSave.action, at: eSave.at, eventEdit: true, name: nVal, kind: kVal, applyType: aVal, round: rVal })
         }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { s: r.status, d: d }; }); })
           .then(function (res) {
             chBusyKey = "";
