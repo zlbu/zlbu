@@ -88,10 +88,15 @@ window.ZLBU_PRODUCTS = [
       ] },
 
     /* 2026-12-20 입시·수능 신간 4종 — 교보 eBook·예스24·부크크에 올린 전자책 PDF(컬러)와 같은 파일. 허브 판매가 7,000원. */
+    /* 2026-12-22 교보 POD 종이책(상품코드 1400001341383 · ISBN 979-11-999929-9-3) 승인(판매중) — 종이책 링크 추가.
+       교보 eBook 은 아직 검수중이라 링크 없음. */
     { id: "gs", kind: "book", cat: "exam", state: "on", price: 7000, listPrice: 12000, listSrc: "교보 eBook",
       title: "GS AI시대의 학생부와 대학입시", sub: "수능시험의 종말 — 5등급 내신·고교학점제, 자기 말로 설명하는 3년 생기부 설계서",
       meta: ["258쪽", "5대 계열 질문·답변 DB", "3년 커리큘럼"], cover: "assets/book-gs.jpg",
-      badge: "판매 중", badgeType: "on" },
+      badge: "판매 중", badgeType: "on",
+      stores: [
+        ["교보문고 (22,000원)", "https://product.kyobobook.co.kr/detail/S000222284782"]
+      ] },
 
     { id: "oral", kind: "book", cat: "exam", state: "on", price: 7000, listPrice: 11000, listSrc: "교보 eBook",
       title: "AI시대 면접 구술 대비", sub: "지필평가는 부정행위, 모든 시험은 구술로 — 20년 입시 현장이 정리한 답변의 기술",
