@@ -70,10 +70,20 @@ window.ZLBU_PRODUCTS = [
         ["교보문고 (22,000원)", "https://product.kyobobook.co.kr/detail/S000222243060"]
       ] },
 
-    { id: "am", kind: "book", cat: "essay", state: "on", price: 7000, listPrice: 10000, listSrc: "교보 eBook",
+    /* 2026-12-23 전자책(PDF) 판매 중지 — 외부 서점 링크만 표기한다(state "store").
+       전자책은 교보eBook·알라딘·예스24(각 10,000원), 종이책은 교보문고 컬러판 26,000원·흑백판 19,800원.
+       기존 PDF 구매자의 다운로드 링크는 서버(api/_lib/books.js)의 am 레코드로 계속 열린다. */
+    { id: "am", kind: "book", cat: "essay", state: "store",
       title: "아무것도 아닌 암(앎)", sub: "삶의 벼랑 끝에서 다시 일어서는 회복 서사",
-      meta: ["361쪽", "공저 리원"], cover: "assets/book-am.jpg",
-      badge: "판매 중", badgeType: "on" },
+      meta: ["361쪽", "eBook·종이책", "공저 리원"], cover: "assets/book-am.jpg",
+      badge: "서점 판매", badgeType: "out", storeLabel: "서점 구매",
+      stores: [
+        ["교보eBook (10,000원)", "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000013286133"],
+        ["알라딘 eBook (10,000원)", "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=399508931"],
+        ["예스24 eBook (10,000원)", "https://www.yes24.com/product/goods/193985247"],
+        ["교보문고 컬러판 (26,000원)", "https://product.kyobobook.co.kr/detail/S000220705880"],
+        ["교보문고 흑백판 (19,800원)", "https://product.kyobobook.co.kr/detail/S000220517099"]
+      ] },
 
     /* 2026-12-20 전자책(PDF) 판매 중지 — 종이책 서점 링크만 표기한다(state "store").
        기존 PDF 구매자의 다운로드 링크는 서버(api/_lib/books.js)의 1eok 레코드로 계속 열린다. */
