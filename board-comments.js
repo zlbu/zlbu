@@ -1,0 +1,561 @@
+/* 즐부 허브 — 글·추천물건 댓글 (로그인한 계정으로만 쓴다)
+ * ------------------------------------------------------------------
+ *  · 후원 페이지(support.html)의 글 댓글 : [data-bcm-board="support"] 안에 그린다 (board=support, key=main)
+ *  · 추천경매 카드(index.html)의 물건 댓글 : auction.js 가 카드마다 넣은 .auc-com[data-bcm-key] 안에 그린다
+ *    (board=items, key=사건번호 — 공백·대소문자만 다듬은 타경번호. 유찰로 기일·최저가가 바뀌어도 이어진다)
+ *
+ *  API: https://zlbu-auction-api.vercel.app/api/comments
+ *     GET    ?board=…&key=…&limit=100   (로그인 없이 목록 조회)
+ *     GET    ?board=items&counts=1      (카드 댓글 개수 배지)
+ *     POST   { board, key, message }    Authorization: Bearer <ZLBU_AUTH.token()>  — 로그인 필수
+ *     DELETE ?board=…&key=…&id=…        Authorization: Bearer <ZLBU_AUTH.token()>  — 본인·관리자만
+ *
+ *  화면에는 이름·내용을 전부 textContent 로만 넣는다(XSS 방지).
+ *  로그인 상태는 auth.js(ZLBU_AUTH)를 그대로 쓴다 — 이 페이지에는 auth.js 가 먼저 실려 있어야 한다.
+ */
+(function () {
+  "use strict";
+
+  var API = "https://zlbu-auction-api.vercel.app/api/comments";
+  var MAX_MSG = 500;
+  var counts = {};            /* items 보드 { 사건번호: 댓글 수 } */
+  var countsLoaded = false;
+  var itemWidgets = [];
+  var fullWidget = null;
+  var authWired = false;
+
+  /* ---------- 로그인 상태 ---------- */
+
+  function authUser() {
+    try {
+      return window.ZLBU_AUTH && typeof window.ZLBU_AUTH.user === "function" ? window.ZLBU_AUTH.user() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function authToken() {
+    try {
+      return window.ZLBU_AUTH && typeof window.ZLBU_AUTH.token === "function" ? (window.ZLBU_AUTH.token() || "") : "";
+    } catch (e) {
+      return "";
+    }
+  }
+  function openLogin() {
+    try {
+      if (window.ZLBU_AUTH && typeof window.ZLBU_AUTH.open === "function") {
+        window.ZLBU_AUTH.open();
+        return;
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- 서버 호출 ---------- */
+
+  function req(path, opt) {
+    opt = opt || {};
+    var headers = { "Content-Type": "application/json" };
+    var t = authToken();
+    if (t) headers["Authorization"] = "Bearer " + t;
+    return fetch(API + path, {
+      method: opt.method || "GET",
+      headers: headers,
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+      cache: "no-store"
+    }).then(function (res) {
+      return res
+        .json()
+        .catch(function () {
+          return null;
+        })
+        .then(function (data) {
+          return { status: res.status, data: data || {} };
+        });
+    });
+  }
+
+  /* ---------- 작은 도구 ---------- */
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  function clear(n) {
+    while (n && n.firstChild) n.removeChild(n.firstChild);
+  }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      var parts = new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(d);
+      var got = {};
+      parts.forEach(function (p) { got[p.type] = p.value; });
+      var thisYear = String(new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric" }).format(new Date())).replace(/[^\d]/g, "");
+      var head = String(got.year || "") === thisYear ? "" : String(got.year || "") + ".";
+      return head + got.month + "." + got.day + " " + got.hour + ":" + got.minute;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /* 사건번호(타경번호) → 글 키. 서버 normalizeKey 와 같은 규칙(공백 제거·대문자). */
+  function itemKeyOf(item) {
+    if (!item) return "";
+    var base = String(item.caseNo || "").replace(/\s+/g, "").toUpperCase();
+    if (base) return base;
+    var fb = [item.court || "", item.name || "", item.dong || ""].join("|").replace(/\s+/g, "");
+    return fb.slice(0, 60);
+  }
+
+  /* ---------- 위젯 공통 ---------- */
+
+  function newWidget(board, key) {
+    return {
+      board: board,
+      key: key,
+      comments: [],
+      count: null,         /* 서버가 준 총 개수 — 모르면 counts[key] 를 본다 */
+      loaded: false,
+      loading: false,
+      busy: false,
+      error: "",
+      authStale: false,    /* 토큰이 만료돼 서버가 401 을 준 경우 */
+      countEls: [],
+      listEls: [],
+      statusEl: null,
+      formHost: null,
+      toggleBtn: null,
+      panelEl: null,
+      inputEl: null,
+      submitBtn: null,
+      counterEl: null
+    };
+  }
+
+  function setStatus(w, text, kind) {
+    if (!w.statusEl) return;
+    w.statusEl.textContent = text || "";
+    if (kind === "bad") w.statusEl.setAttribute("data-bad", "1");
+    else w.statusEl.removeAttribute("data-bad");
+    if (kind === "good") w.statusEl.setAttribute("data-good", "1");
+    else w.statusEl.removeAttribute("data-good");
+  }
+
+  function paintCounts(w) {
+    var n = w.count != null ? w.count : (counts[w.key] != null ? counts[w.key] : 0);
+    w.countEls.forEach(function (c) {
+      c.textContent = String(n);
+      c.classList.toggle("is-zero", n === 0);
+    });
+  }
+
+  function syncCounts() {
+    itemWidgets.forEach(paintCounts);
+  }
+
+  function commentEl(c) {
+    var box = el("article", "bcm-item");
+    box.setAttribute("data-id", c.id);
+    var head = el("div", "bcm-item__head");
+    head.appendChild(el("b", "bcm-item__name", c.name || "회원"));
+    if (c.mine) head.appendChild(el("span", "bcm-item__badge", "내 댓글"));
+    var when = el("time", "bcm-item__date", fmtDate(c.at));
+    if (c.at) {
+      when.setAttribute("datetime", String(c.at));
+      when.title = String(c.at);
+    }
+    head.appendChild(when);
+    if (c.canDelete) {
+      var del = el("button", "bcm-item__del", "삭제");
+      del.type = "button";
+      del.setAttribute("data-bcm-del", c.id);
+      del.setAttribute("aria-label", (c.mine ? "내 댓글" : "댓글") + " 삭제");
+      head.appendChild(del);
+    }
+    box.appendChild(head);
+    box.appendChild(el("p", "bcm-item__msg", c.message || ""));
+    return box;
+  }
+
+  function paintList(w) {
+    w.listEls.forEach(function (list) {
+      clear(list);
+      if (!w.loaded && w.loading) {
+        list.appendChild(el("p", "bcm-empty", "댓글을 불러오는 중…"));
+        return;
+      }
+      if (w.error) {
+        list.appendChild(el("p", "bcm-empty is-bad", w.error));
+        return;
+      }
+      if (!w.loaded) return;
+      if (!w.comments.length) {
+        list.appendChild(el("p", "bcm-empty", authUser() && !w.authStale ? "아직 댓글이 없습니다. 첫 댓글을 남겨 보세요." : "아직 댓글이 없습니다."));
+        return;
+      }
+      w.comments.forEach(function (c) {
+        list.appendChild(commentEl(c));
+      });
+    });
+  }
+
+  function loadThread(w) {
+    if (w.loading) return Promise.resolve();
+    w.loading = true;
+    w.error = "";
+    paintList(w);
+    var q = "?board=" + encodeURIComponent(w.board) + "&key=" + encodeURIComponent(w.key) + "&limit=100";
+    return req(q)
+      .then(function (res) {
+        if (res.status !== 200 || !res.data.ok) throw new Error((res.data && res.data.message) || "댓글을 불러오지 못했습니다.");
+        w.comments = Array.isArray(res.data.comments) ? res.data.comments : [];
+        w.count = Number(res.data.count) || 0;
+        w.loaded = true;
+        w.loading = false;
+        if (w.board === "items") {
+          counts[w.key] = w.count;
+          syncCounts();
+        }
+        paintCounts(w);
+        paintList(w);
+      })
+      .catch(function (err) {
+        w.loading = false;
+        w.error = (err && err.message) || "댓글을 불러오지 못했습니다.";
+        paintList(w);
+        try {
+          console.warn("[comments] load failed:", err && err.message);
+        } catch (e) {}
+      });
+  }
+
+  /* 쓰기 칸 — 로그인 상태면 입력칸, 아니면 '로그인하고 댓글 남기기' 안내 */
+  function paintForm(w) {
+    if (!w.formHost) return;
+    clear(w.formHost);
+    w.inputEl = null;
+    w.submitBtn = null;
+    w.counterEl = null;
+    var u = authUser();
+    var stale = !!w.authStale;
+
+    if (u && !stale) {
+      var form = el("div", "bcm-form");
+      var ta = el("textarea", "bcm-form__input");
+      ta.maxLength = MAX_MSG;
+      ta.rows = 2;
+      ta.placeholder = w.board === "support"
+        ? "이 글에 대한 생각이나 궁금한 점을 남겨 주세요."
+        : "이 물건에 대한 질문이나 의견을 남겨 주세요.";
+      ta.setAttribute("aria-label", "댓글 내용");
+      var foot = el("div", "bcm-form__foot");
+      var cnt = el("span", "bcm-form__cnt", "0 / " + MAX_MSG);
+      var btn = el("button", "bcm-form__submit", "댓글 남기기");
+      btn.type = "button";
+      ta.addEventListener("input", function () {
+        cnt.textContent = (ta.value.length || 0) + " / " + MAX_MSG;
+      });
+      btn.addEventListener("click", function () {
+        submitComment(w, ta, btn, cnt);
+      });
+      ta.addEventListener("keydown", function (ev) {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+          ev.preventDefault();
+          submitComment(w, ta, btn, cnt);
+        }
+      });
+      foot.appendChild(cnt);
+      foot.appendChild(btn);
+      form.appendChild(ta);
+      form.appendChild(foot);
+      form.appendChild(el("p", "bcm-form__who", (u.name || "회원") + " 님으로 남깁니다 · 공개 댓글로 표시됩니다."));
+      w.formHost.appendChild(form);
+      w.inputEl = ta;
+      w.submitBtn = btn;
+      w.counterEl = cnt;
+    } else {
+      var prompt = el("div", "bcm-login");
+      prompt.appendChild(el("p", "bcm-login__text", stale ? "로그인이 만료됐어요. 다시 로그인한 뒤 댓글을 남겨 주세요." : "로그인한 계정 이름으로 댓글을 남길 수 있어요."));
+      var lb = el("button", "bcm-login__btn", "로그인하고 댓글 남기기");
+      lb.type = "button";
+      lb.addEventListener("click", openLogin);
+      prompt.appendChild(lb);
+      w.formHost.appendChild(prompt);
+    }
+  }
+
+  function submitComment(w, ta, btn, cnt) {
+    if (w.busy) return;
+    var message = ta ? String(ta.value || "").trim() : "";
+    if (!message) {
+      setStatus(w, "댓글 내용을 적어 주세요.", "bad");
+      try { ta.focus(); } catch (e) {}
+      return;
+    }
+    if (message.length > MAX_MSG) {
+      setStatus(w, "댓글은 " + MAX_MSG + "자까지 적을 수 있어요.", "bad");
+      return;
+    }
+    if (!authToken()) {
+      w.authStale = true;
+      paintForm(w);
+      return;
+    }
+    w.busy = true;
+    btn.disabled = true;
+    btn.textContent = "남기는 중…";
+    setStatus(w, "");
+    req("", { method: "POST", body: { board: w.board, key: w.key, message: message } })
+      .then(function (res) {
+        if (res.status === 401) {
+          w.authStale = true;
+          setStatus(w, (res.data && res.data.message) || "로그인 후 댓글을 남길 수 있어요.", "bad");
+          paintForm(w);
+          return;
+        }
+        if (!res.data.ok) throw new Error((res.data && res.data.message) || "등록하지 못했습니다.");
+        if (res.data.comment) {
+          w.comments = [res.data.comment].concat(
+            w.comments.filter(function (c) { return c.id !== res.data.comment.id; })
+          );
+        }
+        w.count = Number(res.data.count) || w.comments.length;
+        w.loaded = true;
+        if (w.board === "items") {
+          counts[w.key] = w.count;
+          syncCounts();
+        }
+        paintCounts(w);
+        paintList(w);
+        ta.value = "";
+        if (cnt) cnt.textContent = "0 / " + MAX_MSG;
+        setStatus(w, "댓글을 남겼습니다.", "good");
+      })
+      .catch(function (err) {
+        setStatus(w, (err && err.message) || "등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.", "bad");
+      })
+      .then(function () {
+        w.busy = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "댓글 남기기";
+        }
+      });
+  }
+
+  function deleteComment(w, btn) {
+    var id = btn.getAttribute("data-bcm-del");
+    if (!id) return;
+    if (!window.confirm("이 댓글을 지울까요? 지우면 되돌릴 수 없습니다.")) return;
+    btn.disabled = true;
+    btn.textContent = "지우는 중…";
+    var q =
+      "?board=" + encodeURIComponent(w.board) +
+      "&key=" + encodeURIComponent(w.key) +
+      "&id=" + encodeURIComponent(id);
+    req(q, { method: "DELETE" })
+      .then(function (res) {
+        if (res.status === 401) {
+          w.authStale = true;
+          paintForm(w);
+          throw new Error((res.data && res.data.message) || "로그인 후 댓글을 지울 수 있어요.");
+        }
+        if (res.status !== 200 || !res.data.ok) throw new Error((res.data && res.data.message) || "삭제하지 못했습니다.");
+        w.comments = w.comments.filter(function (c) { return c.id !== id; });
+        w.count = Math.max(0, Number(res.data.count) || 0);
+        if (w.board === "items") {
+          counts[w.key] = w.count;
+          syncCounts();
+        }
+        paintCounts(w);
+        paintList(w);
+        setStatus(w, "댓글을 지웠습니다.", "good");
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = "삭제";
+        setStatus(w, (err && err.message) || "삭제하지 못했습니다.", "bad");
+      });
+  }
+
+  /* ---------- 후원 페이지 글 댓글 (전체 칸) ---------- */
+
+  function mountFull(root) {
+    var w = newWidget("support", "main");
+    fullWidget = w;
+    clear(root);
+
+    var head = el("div", "bcm__head");
+    var title = el("span", "bcm__title");
+    title.appendChild(document.createTextNode("댓글 "));
+    var countEl = el("b", "bcm__count", "0");
+    title.appendChild(countEl);
+    head.appendChild(title);
+    root.appendChild(head);
+    w.countEls.push(countEl);
+
+    var formHost = el("div", "bcm__formHost");
+    root.appendChild(formHost);
+    w.formHost = formHost;
+
+    var status = el("p", "bcm__status");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    root.appendChild(status);
+    w.statusEl = status;
+
+    var list = el("div", "bcm__list");
+    list.setAttribute("aria-live", "polite");
+    list.addEventListener("click", function (ev) {
+      var btn = ev.target.closest ? ev.target.closest("[data-bcm-del]") : null;
+      if (btn) deleteComment(w, btn);
+    });
+    root.appendChild(list);
+    w.listEls.push(list);
+
+    paintForm(w);
+    paintCounts(w);
+    loadThread(w);
+  }
+
+  /* ---------- 추천경매 카드 안 댓글 (접었다 펴는 칸) ---------- */
+
+  function mountItem(container, key) {
+    if (!container || !key || container.getAttribute("data-bcm-mounted") === "1") return;
+    container.setAttribute("data-bcm-mounted", "1");
+    container.setAttribute("data-bcm-key", key);
+
+    var w = newWidget("items", key);
+    itemWidgets.push(w);
+
+    var toggle = el("button", "auc-com__toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "이 물건 댓글 보기");
+    toggle.appendChild(document.createTextNode("💬 댓글 "));
+    var countEl = el("b", "auc-com__count", "0");
+    toggle.appendChild(countEl);
+    container.appendChild(toggle);
+    w.toggleBtn = toggle;
+    w.countEls.push(countEl);
+
+    var panel = el("div", "auc-com__panel");
+    panel.hidden = true;
+    container.appendChild(panel);
+    w.panelEl = panel;
+
+    var status = el("p", "bcm__status");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    w.statusEl = status;
+
+    var list = el("div", "bcm__list");
+    list.setAttribute("aria-live", "polite");
+    list.addEventListener("click", function (ev) {
+      var btn = ev.target.closest ? ev.target.closest("[data-bcm-del]") : null;
+      if (btn) deleteComment(w, btn);
+    });
+    w.listEls.push(list);
+
+    var formHost = el("div", "bcm__formHost");
+    w.formHost = formHost;
+
+    /* 목록 → 상태 → 쓰기 칸 (카드 안에서는 목록을 먼저 본다) */
+    panel.appendChild(list);
+    panel.appendChild(status);
+    panel.appendChild(formHost);
+
+    toggle.addEventListener("click", function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      toggle.classList.toggle("is-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        paintForm(w);
+        if (!w.loaded || w.error) loadThread(w);
+        else paintList(w);
+      }
+    });
+
+    paintCounts(w);
+  }
+
+  /* ---------- 스캔·초기화 ---------- */
+
+  function scanItems() {
+    var nodes = document.querySelectorAll(".auc-com[data-bcm-key]");
+    Array.prototype.forEach.call(nodes, function (node) {
+      mountItem(node, node.getAttribute("data-bcm-key"));
+    });
+    if (nodes.length) loadCounts();
+  }
+
+  function loadCounts() {
+    if (countsLoaded) return Promise.resolve();
+    return req("?board=items&counts=1")
+      .then(function (res) {
+        if (res.status === 200 && res.data && res.data.ok && res.data.counts) {
+          counts = res.data.counts || {};
+          countsLoaded = true;
+          syncCounts();
+        }
+      })
+      .catch(function () {});
+  }
+
+  function onAuthChange() {
+    if (fullWidget) {
+      fullWidget.authStale = false;
+      paintForm(fullWidget);
+      loadThread(fullWidget);
+    }
+    itemWidgets.forEach(function (w) {
+      w.authStale = false;
+      var open = w.panelEl && !w.panelEl.hidden;
+      if (open) paintForm(w);
+      w.loaded = false;
+      if (open) loadThread(w);
+    });
+  }
+
+  function init() {
+    var roots = document.querySelectorAll("[data-bcm-board='support']");
+    Array.prototype.forEach.call(roots, function (root) {
+      if (root.getAttribute("data-bcm-mounted") === "1") return;
+      root.setAttribute("data-bcm-mounted", "1");
+      mountFull(root);
+    });
+
+    scanItems();
+
+    if (!authWired) {
+      authWired = true;
+      try {
+        if (window.ZLBU_AUTH && typeof window.ZLBU_AUTH.onChange === "function") {
+          window.ZLBU_AUTH.onChange(function () {
+            onAuthChange();
+          });
+        }
+      } catch (e) {}
+    }
+  }
+
+  window.ZLBU_COMMENTS = {
+    scan: scanItems,
+    mountItem: mountItem,
+    itemKey: itemKeyOf,
+    refreshCounts: function () {
+      countsLoaded = false;
+      return loadCounts();
+    }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

@@ -140,6 +140,14 @@
     }
   }
 
+  /* 댓글 글 키 — 사건번호(타경번호)에서 공백만 지운 값. 유찰로 기일·최저가가 바뀌어도 이어진다.
+     board-comments.js 의 itemKeyOf 와 같은 규칙. */
+  function commentKey(item) {
+    var base = String(item.caseNo || "").replace(/\s+/g, "").toUpperCase();
+    if (base) return base;
+    return [item.court || "", item.name || "", item.dong || ""].join("|").replace(/\s+/g, "").slice(0, 60);
+  }
+
   function card(item) {
     var el = document.createElement("article");
     var hist = !!item.recommendedAt || !!item.resultStatus;
@@ -224,7 +232,9 @@
           '<button type="button" class="auc-save' + (isSavedItem(item) ? ' is-on' : '') + '" data-auc-save="' + esc(item.caseNo || '') + '">' + (isSavedItem(item) ? '📌 담김' : '📌 담기') + '</button>' +
           '<a class="auc-analyze" href="#analyze" data-auc-case="' + esc(item.caseNo || '') + '">🔍 물건분석</a>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      /* 로그인한 계정으로 다는 물건 댓글 칸 — board-comments.js 가 이 칸을 찾아 그린다 */
+      '<div class="auc-com" data-bcm-key="' + esc(commentKey(item)) + '"></div>';
     var saveBtn = el.querySelector("[data-auc-save]");
     if (saveBtn) {
       saveBtn.addEventListener("click", function () {
@@ -315,6 +325,7 @@
         ? "이 금액대에는 지난 추천 결과가 없습니다."
         : "이 금액대는 이번 주 조건에 맞는 물건이 없습니다. 다음 갱신(일요일)에 다시 채웁니다.") + '</p>';
     }
+    if (window.ZLBU_COMMENTS && typeof window.ZLBU_COMMENTS.scan === "function") window.ZLBU_COMMENTS.scan();
     updateSummary();
   }
 

@@ -237,6 +237,7 @@ p{margin:0}
 }
 </style>
 <link rel="stylesheet" href="support-comments.css?v=4">
+<link rel="stylesheet" href="board-comments.css?v=1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -403,6 +404,15 @@ p{margin:0}
     </ul>
   </section>
 
+  <!-- ================= 이 글에 댓글 (로그인한 계정으로 작성) ================= -->
+  <section class="sec" id="storyComments" aria-labelledby="storyCommentsTitle">
+    <h2 id="storyCommentsTitle">이 글에 댓글</h2>
+    <p class="sec__sub">읽고 난 생각이나 궁금한 점을 남겨 주세요. 로그인한 계정의 표시 이름으로 공개되고, 이메일·연락처는 표시되지 않습니다.</p>
+    <div class="card bcm" id="storyCommentBox" data-bcm-board="support" data-bcm-key="main">
+      <p class="bcm-empty">댓글을 불러오는 중…</p>
+    </div>
+  </section>
+
   <!-- ================= 환불·이용 안내 ================= -->
   <section class="sec" id="refund" aria-labelledby="refundTitle">
     <h2 id="refundTitle">환불·이용 안내</h2>
@@ -437,7 +447,7 @@ p{margin:0}
       </div>
       <div class="policy" id="privacy">
         <h3>개인정보 처리</h3>
-        <p>‘응원 댓글’에 남기신 닉네임(비우면 ‘익명의 응원자’)·후원 금액 표시·한 마디는 이 페이지에 공개되도록 서버에 저장되고, 지우기를 원하시면 카카오톡 채널로 알려 주세요. 방문 통계는 Google 애널리틱스로 쿠키 없이 페이지 열람·결제 시작 같은 동작만 집계하며, 이름이나 연락처는 수집하지 않습니다. 카드·간편결제 정보는 결제대행사 페이앱(주)이 처리하고, 즐부는 결제 확인과 환불 응대 목적으로만 결제 내역을 봅니다.</p>
+        <p>‘응원 댓글’에 남기신 닉네임(비우면 ‘익명의 응원자’)·후원 금액 표시·한 마디는 이 페이지에 공개되도록 서버에 저장되고, 지우기를 원하시면 카카오톡 채널로 알려 주세요. ‘이 글에 댓글’은 로그인한 계정의 표시 이름(닉네임 또는 가린 이름)과 댓글 내용만 공개되며, 이메일·연락처는 표시하지 않습니다. 방문 통계는 Google 애널리틱스로 쿠키 없이 페이지 열람·결제 시작 같은 동작만 집계하며, 이름이나 연락처는 수집하지 않습니다. 카드·간편결제 정보는 결제대행사 페이앱(주)이 처리하고, 즐부는 결제 확인과 환불 응대 목적으로만 결제 내역을 봅니다.</p>
       </div>
     </div>
   </section>
@@ -833,6 +843,8 @@ p{margin:0}
   });
 })();
 </script>
+<script src="auth.js?v=6" defer></script>
+<script src="board-comments.js?v=1" defer></script>
 <script src="support-comments.js?v=8" defer></script>
 <script src="subpage.js?v=6" defer></script>
 </body>

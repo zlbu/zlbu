@@ -746,6 +746,21 @@
       try {
         history.replaceState(null, "", clean + location.hash.replace(/#.*t=[^&]*/, ""));
       } catch (e) {}
+      /* 로그인을 누른 페이지가 허브 첫 화면이 아니면 그 페이지로 돌려 보낸다(예: support.html 의 댓글).
+         go() 가 sessionStorage 에 적어 둔 주소. 첫 화면("/"·"/index.html")에서 눌렀으면 그대로 둔다. */
+      var back = "";
+      try {
+        back = sessionStorage.getItem("zlbu_auth_back") || "";
+        sessionStorage.removeItem("zlbu_auth_back");
+      } catch (e) {}
+      var backPath = String(back || "").split("?")[0].split("#")[0];
+      var herePath = location.pathname;
+      var atHubHome = herePath === "/" || herePath === "/index.html";
+      if (backPath && /^\//.test(backPath) && !(atHubHome && (backPath === "/" || backPath === "/index.html"))) {
+        redirected = true;
+        location.replace(back);
+        return Promise.resolve(false);
+      }
     }
     if (login === "error") {
       var ko = {

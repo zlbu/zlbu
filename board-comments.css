@@ -1,0 +1,109 @@
+/* 즐부 허브 — 글·추천물건 댓글 (support.html · index.html 공통)
+   색은 두 페이지의 다크 네이비·골드 토큰과 같은 값. 두 페이지 모두 :root 에
+   --gold·--card·--line-soft 등이 없을 수 있어 여기 값으로 직접 칠한다. */
+
+/* ---------- 공통 ---------- */
+.bcm { display: flex; flex-direction: column; gap: 10px; }
+.bcm__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bcm__title { font-size: 14px; font-weight: 800; color: #eef3fa; letter-spacing: -.01em; }
+.bcm__count { color: #f3dda6; font-weight: 900; font-variant-numeric: tabular-nums; }
+.bcm__status { margin: 0; min-height: 0; font-size: 12px; font-weight: 700; line-height: 1.5; color: #9aa9bf; }
+.bcm__status:empty { display: none; }
+.bcm__status[data-good="1"] { color: #7de0b0; }
+.bcm__status[data-bad="1"] { color: #ffb08c; }
+
+/* ---------- 쓰기 칸 (로그인 상태) ---------- */
+.bcm-form { display: flex; flex-direction: column; gap: 8px; }
+.bcm-form__input {
+  width: 100%; min-height: 72px; resize: vertical; padding: 11px 12px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .13); background: rgba(7, 13, 23, .55); color: #eef3fa;
+  font: inherit; font-size: 13.5px; line-height: 1.6; letter-spacing: -.01em;
+}
+.bcm-form__input::placeholder { color: #6f7f96; }
+.bcm-form__input:focus { outline: none; border-color: rgba(217, 178, 106, .62); box-shadow: 0 0 0 3px rgba(217, 178, 106, .12); }
+.bcm-form__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bcm-form__cnt { font-size: 11px; color: #7b8aa2; font-variant-numeric: tabular-nums; }
+.bcm-form__submit {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 0 16px; border-radius: 11px; border: 0;
+  background: linear-gradient(180deg, #f3dda6, #d9b25f); color: #0a1220;
+  font: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.01em; cursor: pointer;
+}
+.bcm-form__submit:hover { filter: brightness(1.05); }
+.bcm-form__submit:active { transform: translateY(1px); }
+.bcm-form__submit:disabled { opacity: .6; cursor: default; }
+.bcm-form__who { margin: 0; font-size: 11px; color: #7b8aa2; line-height: 1.5; }
+
+/* ---------- 로그인 안내 (비로그인) ---------- */
+.bcm-login {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 11px 12px; border-radius: 12px;
+  border: 1px dashed rgba(217, 178, 106, .38); background: rgba(217, 178, 106, .06);
+}
+.bcm-login__text { margin: 0; font-size: 12.5px; line-height: 1.55; color: #cbb98f; word-break: keep-all; }
+.bcm-login__btn {
+  appearance: none; flex: 0 0 auto; min-height: 36px; padding: 0 13px; border-radius: 10px;
+  border: 1px solid rgba(217, 178, 106, .6); background: rgba(217, 178, 106, .14); color: #f3dda6;
+  font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; cursor: pointer; white-space: nowrap;
+}
+.bcm-login__btn:hover { background: rgba(217, 178, 106, .22); }
+.bcm-login__btn:active { transform: translateY(1px); }
+
+/* ---------- 댓글 목록 ---------- */
+.bcm__list { display: flex; flex-direction: column; gap: 8px; }
+.bcm-empty { margin: 2px 0; padding: 14px 12px; text-align: center; font-size: 12.5px; color: #7b8aa2; border: 1px dashed rgba(255, 255, 255, .12); border-radius: 12px; }
+.bcm-empty.is-bad { color: #ffb08c; border-color: rgba(255, 122, 60, .32); }
+
+.bcm-item {
+  border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .024);
+  border-radius: 13px; padding: 11px 12px;
+}
+.bcm-item__head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.bcm-item__name { font-size: 13px; font-weight: 800; color: #eef3fa; letter-spacing: -.01em; }
+.bcm-item__badge {
+  font-size: 10px; font-weight: 800; color: #0a1220; background: #d9b25f;
+  border-radius: 999px; padding: 1px 7px 2px; line-height: 1.4;
+}
+.bcm-item__date { font-size: 11px; color: #7b8aa2; font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; }
+.bcm-item__del {
+  appearance: none; border: 1px solid rgba(255, 122, 60, .36); background: rgba(255, 122, 60, .08);
+  color: #ffcbb3; font: inherit; font-size: 10.5px; font-weight: 800; line-height: 1.2;
+  padding: 3px 8px 4px; border-radius: 8px; cursor: pointer;
+}
+.bcm-item__del:hover { background: rgba(255, 122, 60, .16); }
+.bcm-item__del:disabled { opacity: .6; cursor: default; }
+.bcm-item__msg { margin: 7px 0 0; font-size: 13.2px; color: #b9c6d8; line-height: 1.7; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+
+/* ---------- 추천경매 카드 안 (index.html) ---------- */
+.auc-com { grid-column: 1 / -1; min-width: 0; }
+.auc-com__toggle {
+  appearance: none; display: flex; align-items: center; justify-content: center; gap: 5px;
+  width: 100%; min-height: 34px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid rgba(217, 178, 106, .34); background: rgba(217, 178, 106, .07); color: #f3dda6;
+  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: -.01em; cursor: pointer;
+}
+.auc-com__toggle:hover { background: rgba(217, 178, 106, .13); }
+.auc-com__toggle.is-open { border-color: rgba(217, 178, 106, .6); background: rgba(217, 178, 106, .13); }
+.auc-com__count { font-weight: 900; font-variant-numeric: tabular-nums; }
+.auc-com__count.is-zero { color: #9aa9bf; }
+.auc-com__panel {
+  display: flex; flex-direction: column; gap: 9px; margin-top: 8px; padding-top: 9px;
+  border-top: 1px dashed rgba(255, 255, 255, .1);
+}
+.auc-com__panel .bcm-form__input { min-height: 60px; font-size: 13px; }
+.auc-com__panel .bcm-form__who { display: none; }
+.auc-com__panel .bcm-empty { padding: 10px 8px; font-size: 12px; }
+.auc-com__panel .bcm-item { padding: 9px 10px; border-radius: 11px; }
+.auc-com__panel .bcm-item__msg { font-size: 12.8px; }
+
+/* 후원 페이지 글 댓글 칸 — 카드(.card) 안에 들어간다 */
+#storyCommentBox .bcm-form__input { min-height: 84px; }
+
+/* 좁은 폰 화면 — support.html 상단 바에 [로그인] 이 더해져 브랜드가 세 줄로 찢어진다.
+   부제(작은 글씨)만 접고 버튼을 조금 줄여 한 줄에 넣는다. (이 CSS 는 support.html 에서만 불린다) */
+@media (max-width: 460px) {
+  .top__in > .brand small { display: none; }
+  .top__in .top__acts { gap: 6px; }
+  .top__in .authBtn { min-height: 34px; padding: 0 10px; }
+  .top__in .top__back { padding: 7px 11px; }
+}
