@@ -34,6 +34,20 @@
 .bcm-form__submit:disabled { opacity: .6; cursor: default; }
 .bcm-form__who { margin: 0; font-size: 11px; color: #7b8aa2; line-height: 1.5; }
 
+/* ---------- 익명 쓰기 칸 (후원 글 · 비로그인) ---------- */
+.bcm-form__namerow { display: flex; }
+.bcm-form__name {
+  flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 9px 12px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .13); background: rgba(7, 13, 23, .55); color: #eef3fa;
+  font: inherit; font-size: 13.5px; letter-spacing: -.01em;
+}
+.bcm-form__name::placeholder { color: #6f7f96; }
+.bcm-form__name:focus { outline: none; border-color: rgba(217, 178, 106, .62); box-shadow: 0 0 0 3px rgba(217, 178, 106, .12); }
+/* 허니팟 — 사람에게 보이지 않는 칸 */
+.bcm-form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.bcm-form--anon { position: relative; }
+.bcm-form--anon .bcm-form__who { color: #7b8aa2; }
+
 /* ---------- 로그인 안내 (비로그인) ---------- */
 .bcm-login {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -48,6 +62,12 @@
 }
 .bcm-login__btn:hover { background: rgba(217, 178, 106, .22); }
 .bcm-login__btn:active { transform: translateY(1px); }
+/* 로그인은 보조 — 익명 입력칸 아래의 작은 줄 */
+.bcm-login--hint {
+  padding: 0; border: 0; background: transparent; justify-content: flex-start; gap: 8px;
+}
+.bcm-login--hint .bcm-login__text { font-size: 11.5px; color: #7b8aa2; }
+.bcm-login--hint .bcm-login__btn { min-height: 30px; padding: 0 10px; border-radius: 9px; font-size: 11.5px; }
 
 /* ---------- 댓글 목록 ---------- */
 .bcm__list { display: flex; flex-direction: column; gap: 8px; }

@@ -1,14 +1,22 @@
-/* 즐부 허브 — 글·추천물건 댓글 (로그인한 계정으로만 쓴다)
+/* 즐부 허브 — 글·추천물건 댓글 (후원 글은 익명 허용, 추천물건은 로그인 필수)
  * ------------------------------------------------------------------
  *  · 후원 페이지(support.html)의 글 댓글 : [data-bcm-board="support"] 안에 그린다 (board=support, key=main)
+ *      - 로그인하지 않아도 닉네임(선택, 비우면 "익명")으로 남길 수 있다.
+ *      - 익명 댓글은 서버가 준 editToken 을 이 브라우저 localStorage(zlbu_bcm_edit)에만 적어 두고,
+ *        그 열쇠가 있는 댓글에만 [삭제] 가 보인다(지울 때 editToken 을 함께 보냄).
+ *      - 로그인한 상태면 계정 표시 이름으로 남고, 본인(uid) 댓글만 [삭제] 가 보인다.
  *  · 추천경매 카드(index.html)의 물건 댓글 : auction.js 가 카드마다 넣은 .auc-com[data-bcm-key] 안에 그린다
  *    (board=items, key=사건번호 — 공백·대소문자만 다듬은 타경번호. 유찰로 기일·최저가가 바뀌어도 이어진다)
+ *      - 기존대로 로그인 필수(비로그인 작성·삭제는 401).
+ *  · 대표 계정(isOwner) — 모든 댓글에 [삭제]
+ *  · 관리자 열쇠 — 기존 support.html 관리자 모드(localStorage zlbu_cheer_admin, 또는 주소 ?admin=zlbu)의
+ *    열쇠를 X-Admin-Token 헤더로 함께 보낸다. 서버가 확인하면 support·items 모든 댓글을 지울 수 있다.
  *
  *  API: https://zlbu-auction-api.vercel.app/api/comments
  *     GET    ?board=…&key=…&limit=100   (로그인 없이 목록 조회)
  *     GET    ?board=items&counts=1      (카드 댓글 개수 배지)
- *     POST   { board, key, message }    Authorization: Bearer <ZLBU_AUTH.token()>  — 로그인 필수
- *     DELETE ?board=…&key=…&id=…        Authorization: Bearer <ZLBU_AUTH.token()>  — 본인·관리자만
+ *     POST   { board, key, message, name? }   후원 글: 로그인 없이도 가능(익명) / 추천물건: Authorization 필수
+ *     DELETE ?board=…&key=…&id=…  + { editToken? } 또는 Authorization 또는 X-Admin-Token
  *
  *  화면에는 이름·내용을 전부 textContent 로만 넣는다(XSS 방지).
  *  로그인 상태는 auth.js(ZLBU_AUTH)를 그대로 쓴다 — 이 페이지에는 auth.js 가 먼저 실려 있어야 한다.
@@ -18,6 +26,11 @@
 
   var API = "https://zlbu-auction-api.vercel.app/api/comments";
   var MAX_MSG = 500;
+  var NAME_MAX = 20;
+  var ANON_NAME = "익명";
+  var EDIT_KEY = "zlbu_bcm_edit";      /* 이 브라우저가 남긴 익명 댓글의 editToken — 이 브라우저에만 */
+  var EDIT_KEEP = 50;
+  var ADMIN_STORE = "zlbu_cheer_admin"; /* 응원 댓글 관리자 모드와 같은 열쇠 보관소 */
   var counts = {};            /* items 보드 { 사건번호: 댓글 수 } */
   var countsLoaded = false;
   var itemWidgets = [];
@@ -56,6 +69,8 @@
     var headers = { "Content-Type": "application/json" };
     var t = authToken();
     if (t) headers["Authorization"] = "Bearer " + t;
+    var ak = adminKey();
+    if (ak) headers["X-Admin-Token"] = ak;
     return fetch(API + path, {
       method: opt.method || "GET",
       headers: headers,
@@ -71,6 +86,58 @@
           return { status: res.status, data: data || {} };
         });
     });
+  }
+
+  /* ---------- 익명 댓글 열쇠(editToken) — 이 브라우저에만 ---------- */
+
+  function readTokens() {
+    try {
+      var raw = window.localStorage.getItem(EDIT_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      return o && typeof o === "object" ? o : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  var editTokens = readTokens();
+  function writeTokens() {
+    try {
+      var ids = Object.keys(editTokens);
+      if (ids.length > EDIT_KEEP) {
+        ids.slice(0, ids.length - EDIT_KEEP).forEach(function (k) { delete editTokens[k]; });
+      }
+      window.localStorage.setItem(EDIT_KEY, JSON.stringify(editTokens));
+    } catch (e) {}
+  }
+  function rememberToken(id, token) {
+    if (!id || !token) return;
+    editTokens[id] = String(token);
+    writeTokens();
+  }
+  function forgetToken(id) {
+    if (!id || !editTokens[id]) return;
+    delete editTokens[id];
+    writeTokens();
+  }
+  function localToken(id) {
+    return (id && editTokens[id]) || "";
+  }
+
+  /* ---------- 관리자 열쇠 — 기존 응원 댓글 관리자 모드와 같은 보관소 ----------
+     support.html 푸터의 [관리자] 로 확인해 둔 열쇠(localStorage zlbu_cheer_admin), 또는 주소의 ?admin=zlbu.
+     맞는 열쇠인지는 서버가 판단한다 — 여기서는 싣어 보내기만 한다. */
+  function adminKey() {
+    try {
+      var stored = String(window.localStorage.getItem(ADMIN_STORE) || "").trim();
+      if (stored) return stored;
+    } catch (e) {}
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (String(params.get("admin") || "").toLowerCase() === "zlbu") {
+        return params.get("key") ? String(params.get("key")).trim() : "zlbu";
+      }
+    } catch (e) {}
+    return "";
   }
 
   /* ---------- 작은 도구 ---------- */
@@ -133,6 +200,8 @@
       toggleBtn: null,
       panelEl: null,
       inputEl: null,
+      nameEl: null,
+      hpEl: null,
       submitBtn: null,
       counterEl: null
     };
@@ -162,20 +231,25 @@
   function commentEl(c) {
     var box = el("article", "bcm-item");
     box.setAttribute("data-id", c.id);
+    /* 익명 댓글: 이 브라우저가 editToken 을 들고 있으면 내 댓글 — [삭제] 가 보인다.
+       로그인 댓글: 서버가 mine·canDelete 를 채워 준다(본인 uid · 대표 isOwner · 관리자 열쇠). */
+    var local = !!localToken(c.id);
+    var mine = !!(c.mine || local);
+    var canDelete = !!(c.canDelete || local);
     var head = el("div", "bcm-item__head");
-    head.appendChild(el("b", "bcm-item__name", c.name || "회원"));
-    if (c.mine) head.appendChild(el("span", "bcm-item__badge", "내 댓글"));
+    head.appendChild(el("b", "bcm-item__name", c.name || (c.anon ? ANON_NAME : "회원")));
+    if (mine) head.appendChild(el("span", "bcm-item__badge", "내 댓글"));
     var when = el("time", "bcm-item__date", fmtDate(c.at));
     if (c.at) {
       when.setAttribute("datetime", String(c.at));
       when.title = String(c.at);
     }
     head.appendChild(when);
-    if (c.canDelete) {
+    if (canDelete) {
       var del = el("button", "bcm-item__del", "삭제");
       del.type = "button";
       del.setAttribute("data-bcm-del", c.id);
-      del.setAttribute("aria-label", (c.mine ? "내 댓글" : "댓글") + " 삭제");
+      del.setAttribute("aria-label", (mine ? "내 댓글" : "댓글") + " 삭제");
       head.appendChild(del);
     }
     box.appendChild(head);
@@ -196,7 +270,7 @@
       }
       if (!w.loaded) return;
       if (!w.comments.length) {
-        list.appendChild(el("p", "bcm-empty", authUser() && !w.authStale ? "아직 댓글이 없습니다. 첫 댓글을 남겨 보세요." : "아직 댓글이 없습니다."));
+        list.appendChild(el("p", "bcm-empty", w.board === "support" || (authUser() && !w.authStale) ? "아직 댓글이 없습니다. 첫 댓글을 남겨 보세요." : "아직 댓글이 없습니다."));
         return;
       }
       w.comments.forEach(function (c) {
@@ -235,59 +309,114 @@
       });
   }
 
-  /* 쓰기 칸 — 로그인 상태면 입력칸, 아니면 '로그인하고 댓글 남기기' 안내 */
+  /* 쓰기 칸 공통 만들기 — textarea + 글자 수 + 등록 버튼 */
+  function buildComposer(w, placeholder) {
+    var ta = el("textarea", "bcm-form__input");
+    ta.maxLength = MAX_MSG;
+    ta.rows = 2;
+    ta.placeholder = placeholder;
+    ta.setAttribute("aria-label", "댓글 내용");
+    var foot = el("div", "bcm-form__foot");
+    var cnt = el("span", "bcm-form__cnt", "0 / " + MAX_MSG);
+    var btn = el("button", "bcm-form__submit", "댓글 남기기");
+    btn.type = "button";
+    ta.addEventListener("input", function () {
+      cnt.textContent = (ta.value.length || 0) + " / " + MAX_MSG;
+    });
+    btn.addEventListener("click", function () {
+      submitComment(w, ta, btn, cnt);
+    });
+    ta.addEventListener("keydown", function (ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+        ev.preventDefault();
+        submitComment(w, ta, btn, cnt);
+      }
+    });
+    foot.appendChild(cnt);
+    foot.appendChild(btn);
+    return { ta: ta, cnt: cnt, btn: btn, foot: foot };
+  }
+
+  /* 쓰기 칸
+     · 로그인 상태 : 계정 이름으로 남기는 입력칸(mine·삭제 가능)
+     · 비로그인 + 후원 글 : 익명 입력칸(선택 닉네임 + 입력칸 + 등록) 바로 노출, 로그인은 보조 버튼
+     · 비로그인 + 추천물건 : 기존대로 '로그인하고 댓글 남기기' 안내(로그인 필수) */
   function paintForm(w) {
     if (!w.formHost) return;
     clear(w.formHost);
     w.inputEl = null;
+    w.nameEl = null;
+    w.hpEl = null;
     w.submitBtn = null;
     w.counterEl = null;
     var u = authUser();
     var stale = !!w.authStale;
+    var loggedIn = !!u && !stale;
+    var isSupport = w.board === "support";
 
-    if (u && !stale) {
+    if (loggedIn) {
       var form = el("div", "bcm-form");
-      var ta = el("textarea", "bcm-form__input");
-      ta.maxLength = MAX_MSG;
-      ta.rows = 2;
-      ta.placeholder = w.board === "support"
-        ? "이 글에 대한 생각이나 궁금한 점을 남겨 주세요."
-        : "이 물건에 대한 질문이나 의견을 남겨 주세요.";
-      ta.setAttribute("aria-label", "댓글 내용");
-      var foot = el("div", "bcm-form__foot");
-      var cnt = el("span", "bcm-form__cnt", "0 / " + MAX_MSG);
-      var btn = el("button", "bcm-form__submit", "댓글 남기기");
-      btn.type = "button";
-      ta.addEventListener("input", function () {
-        cnt.textContent = (ta.value.length || 0) + " / " + MAX_MSG;
-      });
-      btn.addEventListener("click", function () {
-        submitComment(w, ta, btn, cnt);
-      });
-      ta.addEventListener("keydown", function (ev) {
-        if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
-          ev.preventDefault();
-          submitComment(w, ta, btn, cnt);
-        }
-      });
-      foot.appendChild(cnt);
-      foot.appendChild(btn);
-      form.appendChild(ta);
-      form.appendChild(foot);
+      var box = buildComposer(
+        w,
+        isSupport ? "이 글에 대한 생각이나 궁금한 점을 남겨 주세요." : "이 물건에 대한 질문이나 의견을 남겨 주세요."
+      );
+      form.appendChild(box.ta);
+      form.appendChild(box.foot);
       form.appendChild(el("p", "bcm-form__who", (u.name || "회원") + " 님으로 남깁니다 · 공개 댓글로 표시됩니다."));
       w.formHost.appendChild(form);
-      w.inputEl = ta;
-      w.submitBtn = btn;
-      w.counterEl = cnt;
-    } else {
-      var prompt = el("div", "bcm-login");
-      prompt.appendChild(el("p", "bcm-login__text", stale ? "로그인이 만료됐어요. 다시 로그인한 뒤 댓글을 남겨 주세요." : "로그인한 계정 이름으로 댓글을 남길 수 있어요."));
-      var lb = el("button", "bcm-login__btn", "로그인하고 댓글 남기기");
+      w.inputEl = box.ta;
+      w.submitBtn = box.btn;
+      w.counterEl = box.cnt;
+      return;
+    }
+
+    if (isSupport) {
+      /* 후원 글 — 로그인 없이도 익명(선택 닉네임)으로 남길 수 있다. */
+      var anon = el("div", "bcm-form bcm-form--anon");
+      var nameRow = el("div", "bcm-form__namerow");
+      var nick = el("input", "bcm-form__name");
+      nick.type = "text";
+      nick.maxLength = NAME_MAX;
+      nick.autocomplete = "off";
+      nick.placeholder = "닉네임 (선택) — 비우면 " + ANON_NAME;
+      nick.setAttribute("aria-label", "닉네임 (선택). 비우면 " + ANON_NAME);
+      nameRow.appendChild(nick);
+      anon.appendChild(nameRow);
+      var cbox = buildComposer(w, "이 글에 대한 생각이나 궁금한 점을 남겨 주세요. 로그인하지 않아도 남길 수 있어요.");
+      anon.appendChild(cbox.ta);
+      anon.appendChild(cbox.foot);
+      anon.appendChild(el("p", "bcm-form__who", "익명으로 남깁니다 · 입력한 닉네임과 댓글 내용만 공개됩니다."));
+      var hint = el("div", "bcm-login bcm-login--hint");
+      hint.appendChild(el("span", "bcm-login__text", stale ? "로그인이 만료돼 지금은 익명으로 남아요." : "로그인하면 계정 이름으로 남길 수 있어요."));
+      var lb = el("button", "bcm-login__btn", stale ? "다시 로그인" : "로그인");
       lb.type = "button";
       lb.addEventListener("click", openLogin);
-      prompt.appendChild(lb);
-      w.formHost.appendChild(prompt);
+      hint.appendChild(lb);
+      anon.appendChild(hint);
+      /* 허니팟 — 사람에게는 보이지 않는 칸. 봇이 채우면 서버가 저장하지 않는다. */
+      var hp = el("input", "bcm-form__hp");
+      hp.type = "text";
+      hp.name = "hp";
+      hp.tabIndex = -1;
+      hp.autocomplete = "off";
+      hp.setAttribute("aria-hidden", "true");
+      anon.appendChild(hp);
+      w.formHost.appendChild(anon);
+      w.inputEl = cbox.ta;
+      w.nameEl = nick;
+      w.hpEl = hp;
+      w.submitBtn = cbox.btn;
+      w.counterEl = cbox.cnt;
+      return;
     }
+
+    var prompt = el("div", "bcm-login");
+    prompt.appendChild(el("p", "bcm-login__text", stale ? "로그인이 만료됐어요. 다시 로그인한 뒤 댓글을 남겨 주세요." : "로그인한 계정 이름으로 댓글을 남길 수 있어요."));
+    var lbtn = el("button", "bcm-login__btn", "로그인하고 댓글 남기기");
+    lbtn.type = "button";
+    lbtn.addEventListener("click", openLogin);
+    prompt.appendChild(lbtn);
+    w.formHost.appendChild(prompt);
   }
 
   function submitComment(w, ta, btn, cnt) {
@@ -302,16 +431,27 @@
       setStatus(w, "댓글은 " + MAX_MSG + "자까지 적을 수 있어요.", "bad");
       return;
     }
-    if (!authToken()) {
+    var u = authUser();
+    var isSupport = w.board === "support";
+    var loggedIn = !!u && !w.authStale && !!authToken();
+    if (!isSupport && !authToken()) {
+      /* 추천물건 댓글은 로그인 필수 */
       w.authStale = true;
       paintForm(w);
       return;
+    }
+    var asAnon = isSupport && !loggedIn;
+    var payload = { board: w.board, key: w.key, message: message };
+    if (asAnon) {
+      var nick = w.nameEl ? String(w.nameEl.value || "").trim().slice(0, NAME_MAX) : "";
+      if (nick) payload.name = nick;
+      if (w.hpEl && w.hpEl.value) payload.hp = w.hpEl.value;
     }
     w.busy = true;
     btn.disabled = true;
     btn.textContent = "남기는 중…";
     setStatus(w, "");
-    req("", { method: "POST", body: { board: w.board, key: w.key, message: message } })
+    req("", { method: "POST", body: payload })
       .then(function (res) {
         if (res.status === 401) {
           w.authStale = true;
@@ -320,6 +460,15 @@
           return;
         }
         if (!res.data.ok) throw new Error((res.data && res.data.message) || "등록하지 못했습니다.");
+        if (res.data.spam) {
+          /* 허니팟에 걸린 요청 — 저장되지 않았지만 화면에는 성공한 것처럼 둔다 */
+          setStatus(w, "댓글을 남겼습니다.", "good");
+          if (ta) ta.value = "";
+          if (cnt) cnt.textContent = "0 / " + MAX_MSG;
+          return;
+        }
+        /* 익명 댓글로 받은 editToken 은 이 브라우저에만 적어 두고, 그 댓글을 [삭제] 할 수 있게 한다 */
+        if (res.data.editToken && res.data.comment) rememberToken(res.data.comment.id, res.data.editToken);
         if (res.data.comment) {
           w.comments = [res.data.comment].concat(
             w.comments.filter(function (c) { return c.id !== res.data.comment.id; })
@@ -359,7 +508,11 @@
       "?board=" + encodeURIComponent(w.board) +
       "&key=" + encodeURIComponent(w.key) +
       "&id=" + encodeURIComponent(id);
-    req(q, { method: "DELETE" })
+    var body = { board: w.board, key: w.key, id: id };
+    /* 익명 댓글은 이 브라우저가 들고 있는 editToken 으로 지운다(로그인 댓글·대표·관리자는 토큰/열쇠로 서버가 판단) */
+    var token = localToken(id);
+    if (token) body.editToken = token;
+    req(q, { method: "DELETE", body: body })
       .then(function (res) {
         if (res.status === 401) {
           w.authStale = true;
@@ -367,6 +520,7 @@
           throw new Error((res.data && res.data.message) || "로그인 후 댓글을 지울 수 있어요.");
         }
         if (res.status !== 200 || !res.data.ok) throw new Error((res.data && res.data.message) || "삭제하지 못했습니다.");
+        forgetToken(id);
         w.comments = w.comments.filter(function (c) { return c.id !== id; });
         w.count = Math.max(0, Number(res.data.count) || 0);
         if (w.board === "items") {
@@ -544,6 +698,28 @@
         }
       } catch (e) {}
     }
+
+    /* 관리자 열쇠가 켜지거나 꺼지면(다른 탭·support.html 관리자 모드·주소) 다시 읽어 [삭제] 버튼을 맞춘다. */
+    var lastAdmin = adminKey();
+    function refreshIfAdminChanged() {
+      var k = adminKey();
+      if (k === lastAdmin) return;
+      lastAdmin = k;
+      if (fullWidget) loadThread(fullWidget);
+      itemWidgets.forEach(function (w) {
+        w.loaded = false;
+        if (w.panelEl && !w.panelEl.hidden) loadThread(w);
+      });
+    }
+    try {
+      window.addEventListener("storage", function (ev) {
+        if (!ev || ev.key === ADMIN_STORE || ev.key === null) refreshIfAdminChanged();
+      });
+      window.addEventListener("focus", refreshIfAdminChanged);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) refreshIfAdminChanged();
+      });
+    } catch (e) {}
   }
 
   window.ZLBU_COMMENTS = {
