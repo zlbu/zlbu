@@ -119,6 +119,67 @@
 /* 후원 페이지 글 댓글 칸 — 카드(.card) 안에 들어간다 */
 #storyCommentBox .bcm-form__input { min-height: 84px; }
 
+/* ---------- 답글(replies) — 댓글 바로 아래 들여쓰기 · 왼쪽 얇은 골드 보더 ---------- */
+.bcm-item__foot { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.bcm-replyBtn {
+  appearance: none; border: 1px solid rgba(217, 178, 106, .32); background: rgba(217, 178, 106, .07);
+  color: #f3dda6; font: inherit; font-size: 11px; font-weight: 800; letter-spacing: -.01em;
+  line-height: 1.2; padding: 3px 10px 4px; border-radius: 999px; cursor: pointer;
+}
+.bcm-replyBtn:hover { background: rgba(217, 178, 106, .14); }
+.bcm-replyBtn[aria-expanded="true"] { border-color: rgba(217, 178, 106, .62); background: rgba(217, 178, 106, .16); }
+
+/* 골드 배지 — 대표/관리자가 단 댓글·답글은 `운영자` */
+.bcm-badge { font-size: 10px; font-weight: 800; line-height: 1.4; border-radius: 999px; padding: 1px 7px 2px; white-space: nowrap; }
+.bcm-badge--admin { color: #241a07; background: linear-gradient(180deg, #f3dda6, #d9b25f); box-shadow: 0 1px 0 rgba(255, 255, 255, .4) inset; }
+
+.bcm-replies {
+  margin-top: 9px; padding-left: 11px; border-left: 2px solid rgba(217, 178, 106, .55);
+  display: flex; flex-direction: column; gap: 9px;
+}
+.bcm-reply__head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bcm-reply__name { font-size: 12.5px; font-weight: 800; color: #eef3fa; letter-spacing: -.01em; }
+.bcm-reply__mine { font-size: 10px; font-weight: 800; color: #0a1220; background: #d9b25f; border-radius: 999px; padding: 1px 7px 2px; line-height: 1.4; }
+.bcm-reply__date { font-size: 10.5px; color: #7b8aa2; font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; }
+.bcm-reply__del {
+  appearance: none; border: 1px solid rgba(255, 122, 60, .36); background: rgba(255, 122, 60, .08);
+  color: #ffcbb3; font: inherit; font-size: 10.5px; font-weight: 800; line-height: 1.2;
+  padding: 3px 8px 4px; border-radius: 8px; cursor: pointer;
+}
+.bcm-reply__del:hover { background: rgba(255, 122, 60, .16); }
+.bcm-reply__del:disabled { opacity: .6; cursor: default; }
+.bcm-reply__msg {
+  margin: 4px 0 0; font-size: 12.8px; color: #b9c6d8; line-height: 1.66;
+  white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+}
+
+/* [답글] 을 누르면 댓글 바로 아래에 열리는 인라인 입력칸 */
+.bcm-replyHost:empty { display: none; }
+.bcm-replyForm {
+  margin-top: 9px; padding: 10px 11px; border: 1px solid rgba(217, 178, 106, .3);
+  border-radius: 12px; background: rgba(7, 13, 23, .45); display: flex; flex-direction: column; gap: 8px;
+}
+.bcm-replyForm__note { margin: 0; font-size: 11px; font-weight: 700; color: #7b8aa2; line-height: 1.5; }
+.bcm-replyForm__note--admin { color: #f3dda6; font-weight: 800; }
+.bcm-replyForm__row { display: flex; flex-direction: column; gap: 4px; }
+.bcm-replyForm__cap { font-size: 11px; font-weight: 800; color: #7b8aa2; letter-spacing: -.01em; }
+.bcm-replyForm__name {
+  width: 100%; box-sizing: border-box; min-height: 38px; padding: 8px 11px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .13); background: rgba(7, 13, 23, .55); color: #eef3fa;
+  font: inherit; font-size: 13px; letter-spacing: -.01em;
+}
+.bcm-replyForm__name::placeholder { color: #6f7f96; }
+.bcm-replyForm__name:focus { outline: none; border-color: rgba(217, 178, 106, .62); box-shadow: 0 0 0 3px rgba(217, 178, 106, .12); }
+.bcm-replyForm__input { min-height: 60px; font-size: 12.8px; }
+.bcm-replyForm__btns { display: flex; gap: 6px; align-items: center; }
+.bcm-replyForm__cancel {
+  appearance: none; min-height: 34px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .14); background: transparent; color: #b9c6d8;
+  font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.bcm-replyForm__submit { min-height: 34px; padding: 0 14px; font-size: 12px; }
+.auc-com__panel .bcm-reply__msg { font-size: 12.4px; }
+
 /* 좁은 폰 화면 — support.html 상단 바에 [로그인] 이 더해져 브랜드가 세 줄로 찢어진다.
    부제(작은 글씨)만 접고 버튼을 조금 줄여 한 줄에 넣는다. (이 CSS 는 support.html 에서만 불린다) */
 @media (max-width: 460px) {

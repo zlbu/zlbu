@@ -11,6 +11,12 @@
  *  · 대표 계정(isOwner) — 모든 댓글에 [삭제]
  *  · 관리자 열쇠 — 기존 support.html 관리자 모드(localStorage zlbu_cheer_admin, 또는 주소 ?admin=zlbu)의
  *    열쇠를 X-Admin-Token 헤더로 함께 보낸다. 서버가 확인하면 support·items 모든 댓글을 지울 수 있다.
+ *  · 답글(replies) — 각 댓글 아래 [답글](또는 [답글 N])을 누르면 그 댓글 바로 아래 인라인 입력칸이 열린다.
+ *    답글은 왼쪽 줄은 골드 보더로 들여쓰기하고, 대표/관리자가 단 답글은 `운영자` 골드 배지를 단다.
+ *    · 후원 글(support): 로그인 없이도 익명(editToken) 답글 가능
+ *    · 추천물건(items): 댓글과 같이 답글도 로그인 필수(비로그인이면 로그인 안내)
+ *    · 대표/관리자: 닉네임 기본값 `즐부` · “즐부(관리자) 이름으로 답글이 달립니다” 안내
+ *    · 작성된 답글·삭제: 서버 DELETE ?board=…&key=…&id=… (답글 id 를 그대로 보낸다)
  *
  *  API: https://zlbu-auction-api.vercel.app/api/comments
  *     GET    ?board=…&key=…&limit=100   (로그인 없이 목록 조회)
@@ -228,7 +234,7 @@
     itemWidgets.forEach(paintCounts);
   }
 
-  function commentEl(c) {
+  function commentEl(c, w) {
     var box = el("article", "bcm-item");
     box.setAttribute("data-id", c.id);
     /* 익명 댓글: 이 브라우저가 editToken 을 들고 있으면 내 댓글 — [삭제] 가 보인다.
@@ -238,6 +244,7 @@
     var canDelete = !!(c.canDelete || local);
     var head = el("div", "bcm-item__head");
     head.appendChild(el("b", "bcm-item__name", c.name || (c.anon ? ANON_NAME : "회원")));
+    if (c.isAdmin) head.appendChild(el("span", "bcm-badge bcm-badge--admin", "운영자"));
     if (mine) head.appendChild(el("span", "bcm-item__badge", "내 댓글"));
     var when = el("time", "bcm-item__date", fmtDate(c.at));
     if (c.at) {
@@ -254,7 +261,63 @@
     }
     box.appendChild(head);
     box.appendChild(el("p", "bcm-item__msg", c.message || ""));
+
+    /* 카드 하단: [답글] (또는 [답글 N]) — 누르면 바로 아래에 인라인 입력칸이 열린다 */
+    var replies = Array.isArray(c.replies) ? c.replies : [];
+    var foot = el("div", "bcm-item__foot");
+    var rbtn = el("button", "bcm-replyBtn", replies.length ? "답글 " + replies.length : "답글");
+    rbtn.type = "button";
+    rbtn.setAttribute("data-bcm-reply-toggle", c.id);
+    rbtn.setAttribute("aria-expanded", "false");
+    rbtn.setAttribute("aria-label", (c.name || "댓글") + " 에 답글 달기");
+    foot.appendChild(rbtn);
+    box.appendChild(foot);
+
+    if (replies.length) {
+      var rbox = el("div", "bcm-replies");
+      rbox.setAttribute("aria-label", "답글");
+      replies.forEach(function (r) { rbox.appendChild(replyEl(r)); });
+      box.appendChild(rbox);
+    }
+
+    var host = el("div", "bcm-replyHost");
+    box.appendChild(host);
     return box;
+  }
+
+  /* 답글 한 건 — 왼쪽 얇은 골드 보더 안에 들여쓰기. 대표/관리자 답글은 `운영자` 골드 배지 */
+  function replyEl(r) {
+    var box = el("article", "bcm-reply");
+    box.setAttribute("data-id", r.id);
+    var local = !!localToken(r.id);
+    var mine = !!(r.mine || local);
+    var canDelete = !!(r.canDelete || local);
+    var head = el("div", "bcm-reply__head");
+    head.appendChild(el("b", "bcm-reply__name", r.name || (r.anon ? ANON_NAME : "회원")));
+    if (r.isAdmin) head.appendChild(el("span", "bcm-badge bcm-badge--admin", "운영자"));
+    if (mine) head.appendChild(el("span", "bcm-reply__mine", "내 답글"));
+    var when = el("time", "bcm-reply__date", fmtDate(r.at));
+    if (r.at) {
+      when.setAttribute("datetime", String(r.at));
+      when.title = String(r.at);
+    }
+    head.appendChild(when);
+    if (canDelete) {
+      var del = el("button", "bcm-reply__del", "삭제");
+      del.type = "button";
+      del.setAttribute("data-bcm-del", r.id);
+      del.setAttribute("aria-label", "답글 삭제");
+      head.appendChild(del);
+    }
+    box.appendChild(head);
+    box.appendChild(el("p", "bcm-reply__msg", r.message || ""));
+    return box;
+  }
+
+  /* 대표 로그인 또는 관리자 열쇠 — 답글 닉네임 기본값 `즐부` 로 보여 준다. */
+  function adminMode() {
+    var u = authUser();
+    return !!adminKey() || !!(u && u.isOwner && authToken());
   }
 
   function paintList(w) {
@@ -274,7 +337,7 @@
         return;
       }
       w.comments.forEach(function (c) {
-        list.appendChild(commentEl(c));
+        list.appendChild(commentEl(c, w));
       });
     });
   }
@@ -498,6 +561,212 @@
       });
   }
 
+  /* ---------- 답글(replies) — 인라인 입력칸 · 등록 ---------- */
+  var replySubmitting = false;
+
+  function closeReplyForms(w, exceptId) {
+    w.listEls.forEach(function (list) {
+      var hosts = list.querySelectorAll(".bcm-replyHost");
+      Array.prototype.forEach.call(hosts, function (h) {
+        var box = h.closest ? h.closest(".bcm-item") : null;
+        var rb = box ? box.querySelector("[data-bcm-reply-toggle]") : null;
+        if (exceptId && rb && rb.getAttribute("data-bcm-reply-toggle") === exceptId) return;
+        clear(h);
+        if (rb) rb.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  function toggleReplyForm(w, rbtn) {
+    var id = rbtn.getAttribute("data-bcm-reply-toggle");
+    if (!id) return;
+    var box = rbtn.closest ? rbtn.closest(".bcm-item") : null;
+    var host = box ? box.querySelector(".bcm-replyHost") : null;
+    if (!host) return;
+    if (host.firstChild) {
+      clear(host);
+      rbtn.setAttribute("aria-expanded", "false");
+      return;
+    }
+    closeReplyForms(w, id);
+    var comment = null;
+    for (var i = 0; i < w.comments.length; i++) {
+      if (w.comments[i].id === id) { comment = w.comments[i]; break; }
+    }
+    if (!comment) return;
+    host.appendChild(buildReplyForm(w, comment));
+    rbtn.setAttribute("aria-expanded", "true");
+  }
+
+  function buildReplyForm(w, comment) {
+    var wrap = el("div", "bcm-replyForm");
+    wrap.setAttribute("data-bcm-reply-form", comment.id);
+
+    var u = authUser();
+    var loggedIn = !!(u && authToken() && !w.authStale);
+    var isSupport = w.board === "support";
+    var admin = adminMode();
+
+    if (!isSupport && !loggedIn) {
+      /* 추천물건 답글은 댓글과 같이 로그인 필수 */
+      var prompt = el("div", "bcm-login");
+      prompt.appendChild(el("p", "bcm-login__text", w.authStale ? "로그인이 만료됐어요. 다시 로그인한 뒤 답글을 남겨 주세요." : "로그인한 계정 이름으로 답글을 남길 수 있어요."));
+      var lbtn = el("button", "bcm-login__btn", w.authStale ? "다시 로그인" : "로그인하고 답글 남기기");
+      lbtn.type = "button";
+      lbtn.addEventListener("click", openLogin);
+      prompt.appendChild(lbtn);
+      wrap.appendChild(prompt);
+      return wrap;
+    }
+
+    var nameIn = null;
+    if (admin) {
+      /* 대표 로그인·관리자 모드 — 닉네임 기본값 `즐부` · 안내 문구 */
+      wrap.appendChild(el("p", "bcm-replyForm__note bcm-replyForm__note--admin", "즐부(관리자) 이름으로 답글이 달립니다."));
+      var aRow = el("label", "bcm-replyForm__row");
+      aRow.appendChild(el("span", "bcm-replyForm__cap", "닉네임"));
+      nameIn = el("input", "bcm-replyForm__name");
+      nameIn.type = "text";
+      nameIn.maxLength = NAME_MAX;
+      nameIn.value = "즐부";
+      nameIn.placeholder = "즐부";
+      nameIn.setAttribute("aria-label", "답글 닉네임");
+      aRow.appendChild(nameIn);
+      wrap.appendChild(aRow);
+    } else if (loggedIn) {
+      wrap.appendChild(el("p", "bcm-replyForm__note", (u.name || "회원") + " 님 이름으로 답글이 달립니다."));
+    } else {
+      /* 후원 글 익명 답글 — 닉네임 선택(비우면 ‘익명’) */
+      var nRow = el("label", "bcm-replyForm__row");
+      nRow.appendChild(el("span", "bcm-replyForm__cap", "닉네임 (선택)"));
+      nameIn = el("input", "bcm-replyForm__name");
+      nameIn.type = "text";
+      nameIn.maxLength = NAME_MAX;
+      nameIn.autocomplete = "off";
+      nameIn.placeholder = "비우면 ‘" + ANON_NAME + "’으로 달립니다";
+      nameIn.setAttribute("aria-label", "답글 닉네임 (선택)");
+      nRow.appendChild(nameIn);
+      wrap.appendChild(nRow);
+    }
+
+    var ta = el("textarea", "bcm-form__input bcm-replyForm__input");
+    ta.maxLength = MAX_MSG;
+    ta.rows = 2;
+    ta.placeholder = comment && comment.name ? comment.name + " 님께 짧은 답글을 남겨 보세요." : "답글을 남겨 보세요.";
+    ta.setAttribute("aria-label", "답글 내용");
+    wrap.appendChild(ta);
+
+    var hp = el("input", "bcm-form__hp");
+    hp.type = "text";
+    hp.name = "hp";
+    hp.tabIndex = -1;
+    hp.autocomplete = "off";
+    hp.setAttribute("aria-hidden", "true");
+    wrap.appendChild(hp);
+
+    var foot = el("div", "bcm-form__foot");
+    var cnt = el("span", "bcm-form__cnt", "0 / " + MAX_MSG);
+    ta.addEventListener("input", function () { cnt.textContent = (ta.value.length || 0) + " / " + MAX_MSG; });
+    foot.appendChild(cnt);
+
+    var btnBox = el("div", "bcm-replyForm__btns");
+    var cancel = el("button", "bcm-replyForm__cancel", "취소");
+    cancel.type = "button";
+    cancel.addEventListener("click", function () {
+      var host = wrap.parentNode;
+      if (host) clear(host);
+      var box = host && host.closest ? host.closest(".bcm-item") : null;
+      var rb = box ? box.querySelector("[data-bcm-reply-toggle]") : null;
+      if (rb) rb.setAttribute("aria-expanded", "false");
+    });
+    var submit = el("button", "bcm-form__submit bcm-replyForm__submit", "답글 등록");
+    submit.type = "button";
+    submit.addEventListener("click", function () {
+      submitReply(w, comment, ta, submit, cancel, cnt, nameIn, admin);
+    });
+    ta.addEventListener("keydown", function (ev) {
+      if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+        ev.preventDefault();
+        submitReply(w, comment, ta, submit, cancel, cnt, nameIn, admin);
+      }
+    });
+    btnBox.appendChild(cancel);
+    btnBox.appendChild(submit);
+    foot.appendChild(btnBox);
+    wrap.appendChild(foot);
+
+    try { setTimeout(function () { ta.focus(); }, 0); } catch (e) {}
+    return wrap;
+  }
+
+  function submitReply(w, comment, ta, submit, cancel, cnt, nameIn, admin) {
+    if (replySubmitting) return;
+    var message = ta ? String(ta.value || "").trim() : "";
+    if (!message) {
+      setStatus(w, "답글 내용을 적어 주세요.", "bad");
+      try { ta.focus(); } catch (e) {}
+      return;
+    }
+    if (message.length > MAX_MSG) {
+      setStatus(w, "답글은 " + MAX_MSG + "자까지 적을 수 있어요.", "bad");
+      return;
+    }
+    var payload = { board: w.board, key: w.key, parentId: comment.id, message: message };
+    var name = nameIn ? String(nameIn.value || "").trim().slice(0, NAME_MAX) : "";
+    if (admin && !name) name = "즐부";
+    if (name) payload.name = name;
+    var form = ta && ta.closest ? ta.closest(".bcm-replyForm") : null;
+    var hp = form ? form.querySelector(".bcm-form__hp") : null;
+    if (hp && hp.value) payload.hp = hp.value;
+
+    replySubmitting = true;
+    submit.disabled = true;
+    cancel.disabled = true;
+    submit.textContent = "등록 중…";
+    setStatus(w, "");
+    req("", { method: "POST", body: payload })
+      .then(function (res) {
+        if (res.status === 401) {
+          w.authStale = true;
+          setStatus(w, (res.data && res.data.message) || "로그인 후 답글을 남길 수 있어요.", "bad");
+          paintForm(w);
+          return;
+        }
+        if (!res.data.ok) throw new Error((res.data && res.data.message) || "답글을 등록하지 못했습니다.");
+        if (res.data.spam) {
+          setStatus(w, "답글을 남겼습니다.", "good");
+          if (ta) ta.value = "";
+          if (cnt) cnt.textContent = "0 / " + MAX_MSG;
+          return;
+        }
+        /* 익명 답글의 editToken 은 이 브라우저에만 적어 두고, 그 답글을 [삭제] 할 수 있게 한다 */
+        if (res.data.editToken && res.data.reply && res.data.reply.id) rememberToken(res.data.reply.id, res.data.editToken);
+        if (res.data.reply) {
+          for (var i = 0; i < w.comments.length; i++) {
+            if (w.comments[i].id !== comment.id) continue;
+            w.comments[i].replies = (Array.isArray(w.comments[i].replies) ? w.comments[i].replies : []).concat([res.data.reply]);
+            break;
+          }
+        }
+        w.count = Number(res.data.count) || w.count;
+        w.loaded = true;
+        if (w.board === "items") {
+          counts[w.key] = w.count;
+          syncCounts();
+        }
+        paintCounts(w);
+        paintList(w);
+        setStatus(w, "답글을 남겼습니다.", "good");
+      })
+      .catch(function (err) {
+        setStatus(w, (err && err.message) || "답글을 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.", "bad");
+        submit.disabled = false;
+        cancel.disabled = false;
+        submit.textContent = "답글 등록";
+      })
+      .then(function () { replySubmitting = false; });
+  }
+
   function deleteComment(w, btn) {
     var id = btn.getAttribute("data-bcm-del");
     if (!id) return;
@@ -521,7 +790,14 @@
         }
         if (res.status !== 200 || !res.data.ok) throw new Error((res.data && res.data.message) || "삭제하지 못했습니다.");
         forgetToken(id);
-        w.comments = w.comments.filter(function (c) { return c.id !== id; });
+        if (res.data.parentId) {
+          /* 답글 삭제 — 부모 댓글의 replies 에서 지운다 */
+          w.comments.forEach(function (c) {
+            if (Array.isArray(c.replies)) c.replies = c.replies.filter(function (r) { return r.id !== id; });
+          });
+        } else {
+          w.comments = w.comments.filter(function (c) { return c.id !== id; });
+        }
         w.count = Math.max(0, Number(res.data.count) || 0);
         if (w.board === "items") {
           counts[w.key] = w.count;
@@ -529,7 +805,7 @@
         }
         paintCounts(w);
         paintList(w);
-        setStatus(w, "댓글을 지웠습니다.", "good");
+        setStatus(w, res.data.parentId ? "답글을 지웠습니다." : "댓글을 지웠습니다.", "good");
       })
       .catch(function (err) {
         btn.disabled = false;
@@ -567,6 +843,8 @@
     var list = el("div", "bcm__list");
     list.setAttribute("aria-live", "polite");
     list.addEventListener("click", function (ev) {
+      var rbtn = ev.target.closest ? ev.target.closest("[data-bcm-reply-toggle]") : null;
+      if (rbtn) { toggleReplyForm(w, rbtn); return; }
       var btn = ev.target.closest ? ev.target.closest("[data-bcm-del]") : null;
       if (btn) deleteComment(w, btn);
     });
@@ -612,6 +890,8 @@
     var list = el("div", "bcm__list");
     list.setAttribute("aria-live", "polite");
     list.addEventListener("click", function (ev) {
+      var rbtn = ev.target.closest ? ev.target.closest("[data-bcm-reply-toggle]") : null;
+      if (rbtn) { toggleReplyForm(w, rbtn); return; }
       var btn = ev.target.closest ? ev.target.closest("[data-bcm-del]") : null;
       if (btn) deleteComment(w, btn);
     });

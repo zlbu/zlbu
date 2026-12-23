@@ -48,7 +48,7 @@
 .cheer-edit__cancel{appearance:none;flex:0 0 auto;border:1px solid var(--line);border-radius:11px;padding:10px 14px;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--muted);background:transparent}
 .cheer-edit__err{margin:0;font-size:11.5px;line-height:1.55;color:#ffb59a;min-height:0}
 .cheer-edit__err:empty{display:none}
-.cheer-item__del{appearance:none;border:1px solid rgba(255,122,60,.36);background:rgba(255,122,60,.08);color:#ffcbb3;font-family:inherit;font-size:11px;font-weight:800;padding:4px 9px;border-radius:9px;margin-top:9px}
+.cheer-item__del{appearance:none;border:1px solid rgba(255,122,60,.36);background:rgba(255,122,60,.08);color:#ffcbb3;font-family:inherit;font-size:11px;font-weight:800;padding:4px 9px;border-radius:9px;margin-left:auto}
 .cheer-item__del:hover{background:rgba(255,122,60,.16)}
 .cheer__more{appearance:none;margin-top:4px;padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--gold-light);font-family:inherit;font-size:12.5px;font-weight:800}
 .cheer__more[hidden]{display:none}
@@ -78,3 +78,37 @@
 .foot__adminMsg{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.55;color:var(--muted-2)}
 .foot__adminMsg[data-bad="1"]{color:#ffb59a}
 .foot__adminMsg:empty{display:none}
+
+/* ---------- 응원 댓글 답글 — 카드 하단 [답글] 버튼 · 들여쓰기 · 인라인 입력칸 ---------- */
+.cheer-item__foot{display:flex;align-items:center;gap:8px;margin-top:9px}
+.cheer-replyBtn{appearance:none;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.08);color:var(--gold-light);font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;padding:4px 11px 5px;border-radius:999px;line-height:1.2}
+.cheer-replyBtn:hover{background:rgba(217,178,106,.16)}
+.cheer-replyBtn[aria-expanded="true"]{border-color:var(--gold);background:rgba(217,178,106,.2)}
+
+/* 답글 목록 — 왼쪽 얇은 골드 보더로 들여쓰기 */
+.cheer-replies{margin-top:10px;padding-left:11px;border-left:2px solid rgba(217,178,106,.55);display:flex;flex-direction:column;gap:9px}
+.cheer-reply{padding:0}
+.cheer-reply__head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cheer-reply__name{font-size:12.5px;font-weight:800;color:var(--text);letter-spacing:-.01em}
+.cheer-badge--admin{padding:2px 8px 3px;font-size:10px;padding-left:8px;padding-right:8px}
+.cheer-reply__date{font-size:10.5px;color:var(--muted-2);font-variant-numeric:tabular-nums;margin-left:auto}
+.cheer-reply__del{appearance:none;border:1px solid rgba(255,122,60,.36);background:rgba(255,122,60,.08);color:#ffcbb3;font-family:inherit;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:8px;line-height:1.2}
+.cheer-reply__del:hover{background:rgba(255,122,60,.16)}
+.cheer-reply__msg{margin:4px 0 0;font-size:12.8px;color:var(--muted);line-height:1.66;white-space:pre-wrap;word-break:break-word}
+
+/* [답글] 을 누르면 카드 안에 열리는 인라인 입력칸 */
+.cheer-replyHost:empty{display:none}
+.cheer-replyForm{margin-top:10px;padding:11px 12px;border:1px solid rgba(217,178,106,.32);border-radius:12px;background:rgba(7,13,23,.5);display:flex;flex-direction:column;gap:8px;position:relative}
+.cheer-replyForm__note{margin:0;font-size:11.5px;font-weight:700;color:var(--muted-2);line-height:1.5}
+.cheer-replyForm__note--admin{color:var(--gold-light);font-weight:800}
+.cheer-replyForm__row{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:800;color:var(--muted-2);letter-spacing:-.01em}
+.cheer-replyForm__row input,.cheer-replyForm__row textarea{width:100%;box-sizing:border-box;background:rgba(7,13,23,.72);border:1px solid var(--line-soft);border-radius:11px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;line-height:1.6}
+.cheer-replyForm__row textarea{min-height:70px;resize:vertical}
+.cheer-replyForm__row input:focus,.cheer-replyForm__row textarea:focus{outline:none;border-color:var(--gold)}
+.cheer-replyForm__count{align-self:flex-end;font-size:10.5px;font-weight:700;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.cheer-replyForm__btns{display:flex;gap:8px}
+.cheer-replyForm__save{appearance:none;flex:1 1 auto;border:0;border-radius:11px;padding:10px 14px;font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.01em;color:#221806;background:linear-gradient(180deg,var(--gold-light),var(--gold));box-shadow:0 1px 0 rgba(255,255,255,.32) inset}
+.cheer-replyForm__save[disabled]{opacity:.62}
+.cheer-replyForm__cancel{appearance:none;flex:0 0 auto;border:1px solid var(--line);border-radius:11px;padding:10px 14px;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--muted);background:transparent}
+.cheer-replyForm__err{margin:0;font-size:11.5px;line-height:1.55;color:#ffb59a;min-height:0}
+.cheer-replyForm__err:empty{display:none}

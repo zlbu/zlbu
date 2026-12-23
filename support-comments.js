@@ -24,7 +24,10 @@
   var EDIT_KEEP = 50;
   var NAME_MAX = 20;
   var MSG_MAX = 300;
+  var REPLY_MSG_MAX = 500;
   var ANON = "익명의 응원자";
+  var REPLY_ANON = "익명";
+  var ADMIN_NAME = "즐부";
 
   var form = document.getElementById("cheerForm");
   if (!form) return;
@@ -96,6 +99,40 @@
 
   function track(name, data) {
     try { if (typeof window.gtag === "function") window.gtag("event", name, data || {}); } catch (e) {}
+  }
+
+  /* ---------- 로그인 상태 (같은 페이지에 먼저 실리는 auth.js) ---------- */
+  function authUser() {
+    try {
+      return window.ZLBU_AUTH && typeof window.ZLBU_AUTH.user === "function" ? window.ZLBU_AUTH.user() : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function authToken() {
+    try {
+      return window.ZLBU_AUTH && typeof window.ZLBU_AUTH.token === "function" ? (window.ZLBU_AUTH.token() || "") : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /* 대표 로그인(isOwner) 도 관리자처럼 답글을 달고 지울 수 있다. */
+  function ownerLogin() {
+    var u = authUser();
+    return !!(u && u.isOwner && authToken());
+  }
+
+  function adminLike() { return ADMIN || ownerLogin(); }
+
+  /* API 로 보내는 머리글 — 로그인 토큰과 (관리자 모드일 때) 관리자 열쇠를 함께 싣는다. */
+  function authHeaders(extra) {
+    var h = extra || {};
+    var t = authToken();
+    if (t) h["Authorization"] = "Bearer " + t;
+    if (ADMIN && ADMIN_KEY) h["X-Admin-Token"] = ADMIN_KEY;
+    return h;
   }
 
   /* ---------- 상태 문구 ---------- */
@@ -377,16 +414,299 @@
     msg.textContent = c.message || "";
     box.appendChild(msg);
 
-    if (ADMIN) {
+    /* ---------- 카드 하단: [답글]·[답글 N] + 본인/관리자 [삭제] ---------- */
+    var foot = document.createElement("div");
+    foot.className = "cheer-item__foot";
+
+    var replyBtn = document.createElement("button");
+    replyBtn.type = "button";
+    replyBtn.className = "cheer-replyBtn";
+    replyBtn.setAttribute("data-reply-toggle", c.id);
+    replyBtn.setAttribute("aria-expanded", "false");
+    replyBtn.setAttribute("aria-label", (c.name || ANON) + " 님의 응원 댓글에 답글 달기");
+    var replyList = Array.isArray(c.replies) ? c.replies : [];
+    replyBtn.textContent = replyList.length ? "답글 " + replyList.length : "답글";
+    foot.appendChild(replyBtn);
+
+    var ownTop = !!(editTokens[c.id] || c.mine);
+    if (ownTop || c.canDelete || ADMIN || ownerLogin()) {
       var del = document.createElement("button");
       del.type = "button";
       del.className = "cheer-item__del";
       del.setAttribute("data-del", c.id);
-      del.textContent = "삭제 (관리자)";
-      box.appendChild(del);
+      del.textContent = ADMIN && !ownTop ? "삭제 (관리자)" : "삭제";
+      del.setAttribute("aria-label", "이 응원 댓글 삭제");
+      foot.appendChild(del);
+    }
+    box.appendChild(foot);
+
+    /* 답글 목록 — 왼쪽 얇은 골드 보더로 들여쓰기 */
+    if (replyList.length) {
+      var repliesBox = document.createElement("div");
+      repliesBox.className = "cheer-replies";
+      repliesBox.setAttribute("aria-label", "답글");
+      replyList.forEach(function (r) { repliesBox.appendChild(replyEl(r)); });
+      box.appendChild(repliesBox);
     }
 
+    /* [답글] 을 누르면 여기에 입력칸이 열린다 */
+    var host = document.createElement("div");
+    host.className = "cheer-replyHost";
+    box.appendChild(host);
+
     return box;
+  }
+
+  /* 답글 한 줄 — 이름 · (관리자면 골드 `운영자` 배지) · 날짜 · 삭제(본인/관리자만) · 내용 */
+  function replyEl(r) {
+    var box = document.createElement("div");
+    box.className = "cheer-reply";
+    box.setAttribute("data-reply-id", r.id);
+
+    var head = document.createElement("div");
+    head.className = "cheer-reply__head";
+
+    var name = document.createElement("b");
+    name.className = "cheer-reply__name";
+    name.textContent = r.name || REPLY_ANON;
+    head.appendChild(name);
+
+    if (r.isAdmin) {
+      var badge = document.createElement("span");
+      badge.className = "cheer-badge cheer-badge--admin";
+      badge.textContent = "운영자";
+      head.appendChild(badge);
+    }
+
+    var when = document.createElement("span");
+    when.className = "cheer-reply__date";
+    when.textContent = fmtDate(r.at);
+    if (r.at) when.title = String(r.at);
+    head.appendChild(when);
+
+    var own = !!(editTokens[r.id] || r.mine);
+    if (own || r.canDelete || ADMIN || ownerLogin()) {
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "cheer-reply__del";
+      del.setAttribute("data-del", r.id);
+      del.setAttribute("data-del-reply", "1");
+      del.textContent = ADMIN && !own ? "삭제 (관리자)" : "삭제";
+      del.setAttribute("aria-label", "이 답글 삭제");
+      head.appendChild(del);
+    }
+
+    box.appendChild(head);
+
+    var m = document.createElement("p");
+    m.className = "cheer-reply__msg";
+    m.textContent = r.message || "";
+    box.appendChild(m);
+    return box;
+  }
+
+  /* ---------- 인라인 답글 입력칸 ---------- */
+  var replyBusy = false;
+
+  function closeReplyForm(id) {
+    if (!listBox) return;
+    var host = listBox.querySelector('[data-reply-form="' + id + '"]');
+    if (host && host.parentNode) host.parentNode.removeChild(host);
+    var btn = listBox.querySelector('[data-reply-toggle="' + id + '"]');
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  function closeAllReplyForms(exceptId) {
+    if (!listBox) return;
+    var hosts = listBox.querySelectorAll("[data-reply-form]");
+    Array.prototype.forEach.call(hosts, function (h) {
+      var pid = h.getAttribute("data-reply-form");
+      if (exceptId && pid === exceptId) return;
+      if (h.parentNode) h.parentNode.removeChild(h);
+      var b = listBox.querySelector('[data-reply-toggle="' + pid + '"]');
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function toggleReplyForm(box, id) {
+    if (!box || !id) return;
+    var host = box.querySelector(".cheer-replyHost");
+    if (!host) return;
+    var btn = box.querySelector("[data-reply-toggle]");
+    if (host.firstChild) {
+      while (host.firstChild) host.removeChild(host.firstChild);
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      return;
+    }
+    closeAllReplyForms(id);
+    var c = null;
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) { c = items[i]; break; }
+    if (!c) return;
+    host.appendChild(buildReplyForm(c));
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  }
+
+  function buildReplyForm(comment) {
+    var wrap = document.createElement("div");
+    wrap.className = "cheer-replyForm";
+    wrap.setAttribute("data-reply-form", comment.id);
+
+    var u = authUser();
+    var loggedIn = !!(u && authToken());
+    var admin = adminLike();
+    var nameIn = null;
+
+    if (admin) {
+      /* 관리자 모드·대표 로그인 — 닉네임 기본값 `즐부`, 안내 문구 표시 */
+      var aNote = document.createElement("p");
+      aNote.className = "cheer-replyForm__note cheer-replyForm__note--admin";
+      aNote.textContent = "즐부(관리자) 이름으로 답글이 달립니다.";
+      wrap.appendChild(aNote);
+
+      var aRow = document.createElement("label");
+      aRow.className = "cheer-replyForm__row";
+      var aCap = document.createElement("span");
+      aCap.textContent = "닉네임";
+      nameIn = document.createElement("input");
+      nameIn.type = "text";
+      nameIn.maxLength = NAME_MAX;
+      nameIn.className = "cheer-replyForm__name";
+      nameIn.value = ADMIN_NAME;
+      nameIn.placeholder = ADMIN_NAME;
+      nameIn.setAttribute("aria-label", "답글 닉네임");
+      aRow.appendChild(aCap);
+      aRow.appendChild(nameIn);
+      wrap.appendChild(aRow);
+    } else if (loggedIn) {
+      var wNote = document.createElement("p");
+      wNote.className = "cheer-replyForm__note";
+      wNote.textContent = (u.name || "회원") + " 님 이름으로 답글이 달립니다.";
+      wrap.appendChild(wNote);
+    } else {
+      var nRow = document.createElement("label");
+      nRow.className = "cheer-replyForm__row";
+      var nCap = document.createElement("span");
+      nCap.textContent = "닉네임 (선택)";
+      nameIn = document.createElement("input");
+      nameIn.type = "text";
+      nameIn.maxLength = NAME_MAX;
+      nameIn.className = "cheer-replyForm__name";
+      nameIn.placeholder = "비우면 ‘" + REPLY_ANON + "’으로 달립니다";
+      nameIn.setAttribute("aria-label", "답글 닉네임 (선택)");
+      nRow.appendChild(nCap);
+      nRow.appendChild(nameIn);
+      wrap.appendChild(nRow);
+    }
+
+    var msgRow = document.createElement("label");
+    msgRow.className = "cheer-replyForm__row cheer-replyForm__row--msg";
+    var cap = document.createElement("span");
+    cap.textContent = "답글 내용";
+    var ta = document.createElement("textarea");
+    ta.className = "cheer-replyForm__msg";
+    ta.maxLength = REPLY_MSG_MAX;
+    ta.placeholder = comment && comment.name ? comment.name + " 님께 짧은 답글을 남겨 보세요." : "답글을 남겨 보세요.";
+    ta.setAttribute("aria-label", "답글 내용");
+    var cnt = document.createElement("span");
+    cnt.className = "cheer-replyForm__count";
+    function paintCnt() { cnt.textContent = (ta.value.length || 0) + " / " + REPLY_MSG_MAX; }
+    ta.addEventListener("input", paintCnt);
+    paintCnt();
+    msgRow.appendChild(cap);
+    msgRow.appendChild(ta);
+    msgRow.appendChild(cnt);
+    wrap.appendChild(msgRow);
+
+    /* 허니팟 — 사람에게는 보이지 않는 칸 */
+    var hp = document.createElement("input");
+    hp.type = "text";
+    hp.className = "cheer__hp";
+    hp.tabIndex = -1;
+    hp.autocomplete = "off";
+    hp.setAttribute("aria-hidden", "true");
+    wrap.appendChild(hp);
+
+    var btns = document.createElement("div");
+    btns.className = "cheer-replyForm__btns";
+    var submit = document.createElement("button");
+    submit.type = "button";
+    submit.className = "cheer-replyForm__save";
+    submit.textContent = "답글 등록";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "cheer-replyForm__cancel";
+    cancel.textContent = "취소";
+    btns.appendChild(submit);
+    btns.appendChild(cancel);
+
+    var err = document.createElement("p");
+    err.className = "cheer-replyForm__err";
+    err.setAttribute("role", "status");
+    err.setAttribute("aria-live", "polite");
+
+    wrap.appendChild(btns);
+    wrap.appendChild(err);
+
+    cancel.addEventListener("click", function () { closeReplyForm(comment.id); });
+
+    submit.addEventListener("click", function () {
+      if (replyBusy) return;
+      var message = String(ta.value || "").trim();
+      if (!message) {
+        err.textContent = "답글 내용을 적어 주세요.";
+        try { ta.focus(); } catch (e) {}
+        return;
+      }
+      if (message.length > REPLY_MSG_MAX) {
+        err.textContent = "답글은 " + REPLY_MSG_MAX + "자까지 적을 수 있어요.";
+        return;
+      }
+      var name = nameIn ? String(nameIn.value || "").trim().slice(0, NAME_MAX) : "";
+      if (admin && !name) name = ADMIN_NAME;
+      var payload = { parentId: comment.id, message: message, hp: hp.value || "" };
+      if (name) payload.name = name;
+
+      replyBusy = true;
+      err.textContent = "";
+      submit.disabled = true;
+      cancel.disabled = true;
+      submit.textContent = "등록 중…";
+
+      fetch(API, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(payload),
+        cache: "no-store"
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, data: d }; });
+        })
+        .then(function (res) {
+          var data = res.data;
+          if (!data || !data.ok) throw new Error((data && data.message) || "답글을 등록하지 못했습니다.");
+          if (data.reply) {
+            for (var i = 0; i < items.length; i++) {
+              if (items[i].id !== comment.id) continue;
+              items[i].replies = (Array.isArray(items[i].replies) ? items[i].replies : []).concat([data.reply]);
+              break;
+            }
+            if (data.editToken && data.reply.id) rememberToken(data.reply.id, data.editToken);
+            paint();
+          }
+          say("답글을 남겼습니다.", "good");
+          track("support_reply_post", { admin: admin, logged_in: loggedIn });
+        })
+        .catch(function (e) {
+          err.textContent = (e && e.message) || "답글을 등록하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+          submit.disabled = false;
+          cancel.disabled = false;
+          submit.textContent = "답글 등록";
+        })
+        .then(function () { replyBusy = false; });
+    });
+
+    try { setTimeout(function () { ta.focus(); }, 0); } catch (e) {}
+    return wrap;
   }
 
   /* ---------- 카드 안에서 바로 고치기 ---------- */
@@ -527,7 +847,11 @@
               amount: x.amount,          /* 금액은 그대로 — 서버도 건드리지 않는다 */
               message: upd.message || x.message,
               at: x.at,
-              editedAt: upd.editedAt || new Date().toISOString()
+              editedAt: upd.editedAt || new Date().toISOString(),
+              isAdmin: !!x.isAdmin,
+              mine: !!x.mine,
+              canDelete: !!x.canDelete,
+              replies: Array.isArray(x.replies) ? x.replies : []   /* 달린 답글은 그대로 둔다 */
             };
           });
           paint();
@@ -580,7 +904,7 @@
         listBox.appendChild(p);
       }
     }
-    return fetch(API + "?limit=" + limit + "&t=" + Date.now(), { cache: "no-store" })
+    return fetch(API + "?limit=" + limit + "&t=" + Date.now(), { cache: "no-store", headers: authHeaders({}) })
       .then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (data) {
         if (!data || !data.ok) throw new Error((data && data.message) || "목록을 불러오지 못했습니다.");
@@ -707,7 +1031,7 @@
       });
   });
 
-  /* ---------- 카드 안 버튼(수정·관리자 삭제) ---------- */
+  /* ---------- 카드 안 버튼(답글·수정·삭제) ---------- */
   if (listBox) {
     listBox.addEventListener("click", function (ev) {
       var editBtn = ev.target.closest ? ev.target.closest("[data-edit]") : null;
@@ -717,30 +1041,52 @@
         return;
       }
 
+      /* [답글] — 그 응원 댓글 카드 안에 인라인 답글 입력칸을 열고 닫는다 */
+      var replyToggle = ev.target.closest ? ev.target.closest("[data-reply-toggle]") : null;
+      if (replyToggle) {
+        var card = replyToggle.closest ? replyToggle.closest(".cheer-item") : null;
+        toggleReplyForm(card, replyToggle.getAttribute("data-reply-toggle"));
+        return;
+      }
+
       var btn = ev.target.closest ? ev.target.closest("[data-del]") : null;
-      if (!btn || !ADMIN) return;
+      if (!btn) return;
       var id = btn.getAttribute("data-del");
       if (!id) return;
-      if (!window.confirm("이 응원 댓글을 지울까요? 지우면 되돌릴 수 없습니다.")) return;
+      var isReply = btn.getAttribute("data-del-reply") === "1";
+      /* 본인(editToken·로그인 uid) · 대표 로그인 · 관리자 모드만 삭제 */
+      if (!ADMIN && !ownerLogin() && !editTokens[id]) return;
+      if (!window.confirm(isReply ? "이 답글을 지울까요? 지우면 되돌릴 수 없습니다." : "이 응원 댓글을 지울까요? 지우면 되돌릴 수 없습니다.")) return;
 
+      var oldLabel = btn.textContent;
       btn.disabled = true;
       btn.textContent = "지우는 중…";
+      var delHeaders = authHeaders({});
+      if (editTokens[id]) delHeaders["X-Edit-Token"] = editTokens[id];
       fetch(API + "?id=" + encodeURIComponent(id), {
         method: "DELETE",
-        headers: { "X-Admin-Token": ADMIN_KEY }
+        headers: delHeaders,
+        cache: "no-store"
       })
         .then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (data) {
           if (!data || !data.ok) throw new Error((data && data.message) || "삭제하지 못했습니다.");
-          items = items.filter(function (c) { return c.id !== id; });
+          forgetToken(id);
+          if (isReply) {
+            items.forEach(function (c) {
+              if (Array.isArray(c.replies)) c.replies = c.replies.filter(function (r) { return r.id !== id; });
+            });
+          } else {
+            items = items.filter(function (c) { return c.id !== id; });
+          }
           total = Math.max(0, Number(data.count) || items.length);
           paint();
-          say("댓글을 지웠습니다.", "good");
-          track("support_comment_delete", {});
+          say(isReply ? "답글을 지웠습니다." : "댓글을 지웠습니다.", "good");
+          track(isReply ? "support_reply_delete" : "support_comment_delete", {});
         })
         .catch(function (err) {
           btn.disabled = false;
-          btn.textContent = "삭제 (관리자)";
+          btn.textContent = oldLabel;
           say((err && err.message) || "삭제하지 못했습니다.", "bad");
         });
     });
@@ -831,4 +1177,11 @@
   if (paidFromUrl) dropDraft();      /* 주소로 확인된 결제는 초안을 더 들고 있지 않는다 */
   load(false);
   track("support_cheer_view", { admin: ADMIN });
+
+  /* 로그인/로그아웃하면 답글 입력칸의 안내(계정 이름·관리자 여부)를 바로 바꾼다. */
+  try {
+    if (window.ZLBU_AUTH && typeof window.ZLBU_AUTH.onChange === "function") {
+      window.ZLBU_AUTH.onChange(function () { paint(); });
+    }
+  } catch (e) {}
 })();
