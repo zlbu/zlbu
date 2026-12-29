@@ -1,7 +1,7 @@
 /* 즐부 허브 — 한국어 / English 언어 전환 (2026-12-29 · 상단 KR / EN 토글)
  * ------------------------------------------------------------------
  *  · 기본은 한국어(KR). 토글을 누르면 이 기기에 기억(localStorage "zlbu_lang")하고
- *    헤더 · 히어로 제목/설명 · 홈 카드 전체 · 운세·트렌드·웹툰 3총사 · 하단 탭 · 「곧 오픈」 토스트가
+ *    헤더 · 히어로 제목/설명 · 홈 카드 전체 · 운세·트렌드·웹툰(썰물) 3총사 · 하단 탭이
  *    즉시 영어(EN)로 바뀐다. 다시 누르면 한국어로 돌아온다.
  *  · 바뀌는 요소는 마크업에 data-i18n(텍스트) · data-i18n-html(태그 포함) · data-i18n-title(툴팁)이 붙은 것만.
  *    처음 한국어 원문은 data-ko-txt 등에 보관해 두었다가 되돌릴 때 쓴다.
@@ -28,8 +28,8 @@
     "nav.challenge": "Challenge",
     "nav.fate": "Fate",
     "nav.trend": "Trends",
-    "nav.webtoon": "Webtoon",
-    "nav.webtoonTitle": "New episode every night at 8 PM — coming soon",
+    "nav.webtoon": "Webtoon · Sseolmul",
+    "nav.webtoonTitle": "Sseolmul — Zlbu economy webtoon",
     "nav.admin": "Admin",
 
     "hero.eyebrow": "Hands-on auction & public sale — from theory to registration and eviction · Zlbu",
@@ -67,10 +67,10 @@
     "tri.trend.t": "Trends · TrendLens",
     "tri.trend.d": "Worldwide YouTube most-viewed TOP 100 — long-form & Shorts",
     "tri.trend.s": "Most views · updated daily",
-    "tri.webtoon.t": "Webtoon · Soon",
+    "tri.webtoon.t": "Webtoon · Sseolmul",
     "tri.webtoon.d": "New episode every night at 8 PM",
-    "tri.webtoon.s": "<em class=\"hero__triSoon\">Coming soon</em>",
-    "tri.webtoon.title": "New episode every night at 8 PM — coming soon",
+    "tri.webtoon.s": "Read now →",
+    "tri.webtoon.title": "Sseolmul — Zlbu economy webtoon",
 
     "card.books.t": "Zlbu Books (PDF)",
     "card.books.s": "One book ₩7,000 — incl. English editions<br>Set ₩11,000 · Toolkit pack ₩19,000 · instant download",

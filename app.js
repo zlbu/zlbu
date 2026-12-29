@@ -472,31 +472,8 @@
     });
   }
 
-  /* ---------- 「웹툰」 준비 중 안내 (data-webtoon-soon="1") · 2026-12-29
-     webtoon.zlbu.kr 이 아직 배포 전이라 가짜 404 링크로 보내지 않는다.
-     배포가 열리면 마크업의 data-webtoon-soon 을 "0" 으로 바꾸면 data-webtoon-href 로 열린다. */
-  var soonEls = Array.prototype.slice.call(document.querySelectorAll("[data-webtoon-soon]"));
-  soonEls.forEach(function (el) {
-    el.addEventListener("click", function (ev) {
-      if (el.getAttribute("data-webtoon-soon") === "1") {
-        ev.preventDefault();
-        showToast(
-          L("toast.webtoonSoon", "매일 저녁 8시 연재 오픈 준비 중이에요"),
-          undefined
-        );
-        track("webtoon_soon", { from: el.getAttribute("data-stat") || "nav" });
-        return;
-      }
-      var href = el.getAttribute("data-webtoon-href") || "";
-      if (!href) return;
-      ev.preventDefault();
-      try {
-        window.open(href, "_blank", "noopener");
-      } catch (e) {
-        window.location.href = href;
-      }
-    });
-  });
+  /* ---------- 「웹툰 · 썰물」 — 2026-12-30 webtoon.zlbu.kr 정식 오픈: 준비 중(data-webtoon-soon) 토스트 핸들러 삭제.
+     상단 메뉴·홈 3열 카드 모두 실제 <a href="https://webtoon.zlbu.kr/"> 링크로 바로 연다. ---------- */
 
   /* ---------- 서비스 워커 ---------- */
   if ("serviceWorker" in navigator) {
