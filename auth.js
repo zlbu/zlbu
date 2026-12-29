@@ -47,7 +47,7 @@
     if (!el) {
       el = document.createElement("div");
       el.id = "zlbuAuthDebug";
-      el.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:8px 10px;border-radius:10px;background:#1b2b46;color:#ffe9b0;font:11px/1.5 monospace;white-space:pre-wrap;border:1px solid #d9b25f66";
+      el.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:8px 10px;border-radius:10px;background: #ffffff;color: #7d5a12;font:11px/1.5 monospace;white-space:pre-wrap;border:1px solid #d9b25f66";
       document.body.appendChild(el);
     }
     el.textContent = (el.textContent ? el.textContent + "\n" : "") + text;
@@ -150,53 +150,53 @@
 
   var STYLE = [
     ".authBtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;",
-    "border:1px solid rgba(217,178,95,.42);background:linear-gradient(180deg,rgba(217,178,95,.16),rgba(217,178,95,.06));",
-    "color:#f3dda6;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap}",
-    ".authBtn:hover{border-color:rgba(217,178,95,.75);color:#fff}",
+    "border: 1px solid rgba(174,132,44,0.483);background: linear-gradient(180deg,rgba(174,132,44,0.16),rgba(174,132,44,0.06));",
+    "color: #7d5a12;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;white-space:nowrap}",
+    ".authBtn:hover{border-color: rgba(174,132,44,0.862);color: #132036}",
     ".authBtn svg{width:15px;height:15px;flex:0 0 auto}",
-    ".authBtn img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#16253f}",
-    ".authBtn__dot{width:6px;height:6px;border-radius:50%;background:#4ecb8b;box-shadow:0 0 0 2px rgba(78,203,139,.22)}",
+    ".authBtn img{width:22px;height:22px;border-radius:50%;object-fit:cover;background: #ffffff}",
+    ".authBtn__dot{width:6px;height:6px;border-radius:50%;background:#4ecb8b;box-shadow: 0 0 0 2px rgba(23,118,74,0.11)}",
     ".authBtn.is-busy{opacity:.6;pointer-events:none}",
-    ".authFloat{position:fixed;top:64px;right:10px;z-index:60;box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}",
+    ".authFloat{position:fixed;top:64px;right:10px;z-index:60;box-shadow: 0 10px 24px -14px rgba(27,40,66,0.27)}",
     ".authSheet{position:fixed;inset:0;z-index:900;display:none;align-items:flex-end;justify-content:center;",
-    "background:rgba(4,8,15,.66);backdrop-filter:blur(3px);padding:0}",
+    "background: rgba(255,255,255,0.66);backdrop-filter:blur(3px);padding:0}",
     ".authSheet.is-on{display:flex}",
     ".authSheet__card{width:100%;max-width:430px;margin:0 0 0;padding:20px 18px 18px;border-radius:22px 22px 0 0;",
-    "background:linear-gradient(180deg,#13203a,#0b1524 88%);border:1px solid rgba(217,178,95,.22);border-bottom:0;",
-    "box-shadow:0 -18px 50px -20px rgba(0,0,0,.95);color:#eef3fa;font-family:inherit}",
-    "@media(min-width:700px){.authSheet{align-items:center;padding:24px}.authSheet__card{border-radius:22px;border-bottom:1px solid rgba(217,178,95,.22)}}",
-    ".authSheet__x{float:right;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.14);",
-    "background:transparent;color:#9aa9bf;font-size:16px;cursor:pointer;line-height:1}",
+    "background: linear-gradient(180deg,#ffffff,#ffffff 88%);border: 1px solid rgba(174,132,44,0.253);border-bottom:0;",
+    "box-shadow: 0 -18px 50px -20px rgba(27,40,66,0.285);color: #132036;font-family:inherit}",
+    "@media(min-width:700px){.authSheet{align-items:center;padding:24px}.authSheet__card{border-radius:22px;border-bottom: 1px solid rgba(174,132,44,0.253)}}",
+    ".authSheet__x{float:right;width:34px;height:34px;border-radius:50%;border: 1px solid rgba(26,42,70,0.126);",
+    "background:transparent;color: #3a475d;font-size:16px;cursor:pointer;line-height:1}",
     ".authSheet h3{margin:2px 0 6px;font-size:17px;font-weight:800;letter-spacing:-.02em}",
-    ".authSheet p{margin:0 0 14px;font-size:12.5px;line-height:1.6;color:#9aa9bf}",
-    ".authSheet p b{color:#f3dda6;font-weight:700}",
+    ".authSheet p{margin:0 0 14px;font-size:12.5px;line-height:1.6;color: #3a475d}",
+    ".authSheet p b{color: #7d5a12;font-weight:700}",
     ".authPick{display:flex;flex-direction:column;gap:9px;margin-top:6px}",
     ".authPick button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;",
     "border:0;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}",
     ".authPick .kakao{background:#fee500;color:#1a1a1a}",
     ".authPick .naver{background:#03c75a;color:#fff}",
-    ".authPick .google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}",
+    ".authPick .google{background: #ffffff;color:#1f1f1f;border:1px solid #dadce0}",
     ".authPick .google svg{width:18px;height:18px}",
     ".authPick .kakao svg{width:18px;height:18px}",
     ".authPick .naver svg{width:16px;height:16px}",
     ".authPick button:disabled{opacity:.55;cursor:default}",
-    ".authSheet__foot{margin-top:13px;font-size:11.5px;line-height:1.65;color:#7b8aa2}",
-    ".authSheet__foot a{color:#9aa9bf}",
+    ".authSheet__foot{margin-top:13px;font-size:11.5px;line-height:1.65;color: #4a5870}",
+    ".authSheet__foot a{color: #3a475d}",
     ".authMe{display:flex;align-items:center;gap:12px;margin:4px 0 14px}",
-    ".authMe img,.authMe .av{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#16253f;",
-    "display:flex;align-items:center;justify-content:center;font-weight:800;color:#f3dda6}",
+    ".authMe img,.authMe .av{width:46px;height:46px;border-radius:50%;object-fit:cover;background: #ffffff;",
+    "display:flex;align-items:center;justify-content:center;font-weight:800;color: #7d5a12}",
     ".authMe strong{display:block;font-size:15px}",
-    ".authMe span{font-size:12px;color:#9aa9bf}",
+    ".authMe span{font-size:12px;color: #3a475d}",
     ".authRows{display:flex;flex-direction:column;gap:8px}",
-    ".authRows button{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.13);",
-    "background:rgba(255,255,255,.03);color:#eef3fa;font:inherit;font-size:13px;font-weight:700;cursor:pointer}",
-    ".authRows button.is-quiet{color:#9aa9bf}",
+    ".authRows button{min-height:44px;border-radius:12px;border: 1px solid rgba(26,42,70,0.117);",
+    "background: #ffffff;color: #132036;font:inherit;font-size:13px;font-weight:700;cursor:pointer}",
+    ".authRows button.is-quiet{color: #3a475d}",
     ".authToast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:950;max-width:min(92vw,430px);",
-    "padding:11px 15px;border-radius:12px;background:#152641;color:#eef3fa;border:1px solid rgba(217,178,95,.34);",
-    "font-size:12.5px;font-weight:700;line-height:1.5;box-shadow:0 16px 34px -18px rgba(0,0,0,.95);",
+    "padding:11px 15px;border-radius:12px;background: #ffffff;color: #132036;border: 1px solid rgba(174,132,44,0.391);",
+    "font-size:12.5px;font-weight:700;line-height:1.5;box-shadow: 0 16px 34px -18px rgba(27,40,66,0.285);",
     "opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;text-align:center}",
     ".authToast.is-on{opacity:1;transform:translate(-50%,0)}",
-    ".authToast.is-bad{border-color:rgba(255,122,60,.5)}"
+    ".authToast.is-bad{border-color: rgba(196,110,62,0.5)}"
   ].join("");
 
   function ensureStyle() {
@@ -255,7 +255,7 @@
     if (u) {
       var face = u.picture
         ? '<img src="' + esc(u.picture) + '" alt="">'
-        : '<span class="av" style="width:22px;height:22px;border-radius:50%;background:#16253f;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#f3dda6">' +
+        : '<span class="av" style="width:22px;height:22px;border-radius:50%;background: #ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color: #7d5a12">' +
           esc((u.name || "?").slice(0, 1)) +
           "</span>";
       btn.innerHTML = face + "<span>" + esc((u.name || "회원").slice(0, 10)) + "</span>" + '<i class="authBtn__dot" aria-hidden="true"></i>';
@@ -323,11 +323,11 @@
   function signedOutHtml() {
     var inApp = isInAppBrowser();
     var inAppBox = inApp
-      ? '<div style="margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12.5px;line-height:1.5">' +
+      ? '<div style="margin:10px 0 4px;padding:10px 12px;border-radius:10px;background: #ffffff;border:1px solid #fed7aa;color:#9a3412;font-size:12.5px;line-height:1.5">' +
         '<b>카카오톡·네이버 앱 안에서는 Google 로그인이 차단됩니다.</b><br>' +
         '<b>카카오 로그인</b>을 쓰시거나 외부 브라우저에서 열어 주세요.' +
         (isAndroid()
-          ? ' <button type="button" data-auth="ext" style="margin-top:6px;display:inline-block;padding:5px 10px;border-radius:8px;border:1px solid #fb923c;background:#fff;color:#9a3412;font-weight:700;cursor:pointer">크롬으로 열기</button>'
+          ? ' <button type="button" data-auth="ext" style="margin-top:6px;display:inline-block;padding:5px 10px;border-radius:8px;border:1px solid #fb923c;background: #ffffff;color:#9a3412;font-weight:700;cursor:pointer">크롬으로 열기</button>'
           : " (메뉴 ⋮ → 다른 브라우저로 열기)") +
         "</div>"
       : "";

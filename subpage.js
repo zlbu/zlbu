@@ -58,7 +58,7 @@
     t.className = "toast";
     t.setAttribute("role", "status");
     t.setAttribute("aria-live", "polite");
-    t.style.cssText = "position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:120;max-width:calc(100% - 32px);padding:12px 16px;border-radius:999px;background:rgba(10,18,32,.97);border:1px solid rgba(111,206,158,.5);color:#dcf7e8;font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)";
+    t.style.cssText = "position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);z-index:120;max-width:calc(100% - 32px);padding:12px 16px;border-radius:999px;background:rgba(10,18,32,.97);border:1px solid rgba(111,206,158,.5);color:#15764a;font-size:13px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 12px 30px -12px rgba(0,0,0,.9)";
     document.body.appendChild(t);
     return t;
   }
@@ -68,7 +68,7 @@
     if (!t) return;
     t.textContent = msg;
     t.style.borderColor = ok === false ? "rgba(255, 122, 60, 0.55)" : "rgba(111, 206, 158, 0.5)";
-    t.style.color = ok === false ? "#ffd9c6" : "#dcf7e8";
+    t.style.color = ok === false ? "#a8450f" : "#15764a";
     t.classList.add("is-on");
     /* 페이지마다 토스트 CSS 가 달라서 위치·투명도는 여기서 직접 맞춘다 */
     t.style.opacity = "1";

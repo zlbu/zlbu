@@ -479,7 +479,7 @@
     if (!el) return;
     el.textContent = msg;
     el.style.borderColor = ok ? "rgba(111, 206, 158, 0.5)" : "rgba(255, 122, 60, 0.55)";
-    el.style.color = ok ? "#dcf7e8" : "#ffd9c6";
+    el.style.color = ok ? "#15764a" : "#a8450f";
     el.classList.add("is-on");
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(function () { el.classList.remove("is-on"); }, 2400);

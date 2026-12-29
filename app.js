@@ -341,7 +341,7 @@
     toastEl.style.borderColor = ok
       ? "rgba(111, 206, 158, 0.5)"
       : "rgba(255, 122, 60, 0.55)";
-    toastEl.style.color = ok ? "#dcf7e8" : "#ffd9c6";
+    toastEl.style.color = ok ? "#15764a" : "#a8450f";
     toastEl.classList.add("is-on");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2400);

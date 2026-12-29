@@ -14,8 +14,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>최종 검산도표 — 15건 넣으면 도표 2개·카페 이미지까지 | 즐부</title>
 <meta name="description" content="물건검색 챌린지 최종 검산도표를 엑셀 없이 만듭니다. 15건(20건까지) 회차별 타경번호·낙찰예상가·메모만 넣으면 낙찰가율 차이 도표 2개와 요약제목 복사, 그래프 저장, 전체회차 저장(PNG), 통합 공유하기(PNG), 내 계정 누적 저장까지 바로 됩니다.">
-<meta name="theme-color" content="#0A1220">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f7f6f1">
+<meta name="color-scheme" content="light">
 <script>
   /* 앱 판별 — 구글 플레이 앱(안드로이드 WebView·결제 다리 ZlbuBilling)일 때만 is-app. */
   (function () {
@@ -52,15 +52,15 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zlbu.kr/check-sheet.html">
-<link rel="stylesheet" href="styles.css?v=305">
+<link rel="stylesheet" href="styles.css?v=306">
 <style>
 /* ---------------- 최종 검산도표 (check-sheet) ---------------- */
 .cs-sec { margin-top: 14px; }
 .cs-card {
   border-radius: 20px;
   border: 1px solid var(--line);
-  background: linear-gradient(165deg, rgba(22, 36, 58, .92), rgba(12, 21, 36, .94));
-  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .95);
+  background: linear-gradient(165deg, rgba(255,255,255,0.92), rgba(255,255,255,0.94));
+  box-shadow: 0 18px 40px -28px rgba(27,40,66,0.285);
   overflow: hidden;
 }
 .cs-card__head {
@@ -69,9 +69,9 @@
   border-bottom: 1px solid var(--line-soft);
 }
 .cs-card__head h2 { margin: 0; font-size: 14.5px; font-weight: 900; letter-spacing: -.02em; }
-.cs-card__head h2 span { color: var(--gold); }
+.cs-card__head h2 span { color: #8a6417; }
 .cs-save { font-size: 10.5px; font-weight: 700; color: var(--muted-2); white-space: nowrap; }
-.cs-save.is-on { color: #6fce9e; }
+.cs-save.is-on { color: #15764a; }
 
 /* 챌린저 · 월회차 · 법원 */
 .cs-setup { padding: 14px 15px 15px; display: grid; gap: 11px; }
@@ -79,21 +79,21 @@
 .cs-field { display: block; min-width: 0; }
 .cs-field > span {
   display: block; margin-bottom: 6px;
-  font-size: 11px; font-weight: 800; color: #c3cede; letter-spacing: -.01em;
+  font-size: 11px; font-weight: 800; color: #28354b; letter-spacing: -.01em;
 }
 .cs-field > span em { font-style: normal; margin-left: 4px; font-size: 9.5px; font-weight: 600; color: var(--muted-2); }
 .cs-input, .cs-select {
   width: 100%; height: 44px; padding: 0 11px;
   border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, .12);
-  background: rgba(6, 12, 22, .62);
-  color: #f2f6fc; font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: .01em;
+  border: 1px solid rgba(26,42,70,0.108);
+  background: rgba(255,255,255,0.62);
+  color: #132036; font-family: inherit; font-size: 14.5px; font-weight: 700; letter-spacing: .01em;
   transition: border-color .15s, box-shadow .15s;
 }
-.cs-input::placeholder { color: #55647c; font-size: 12px; font-weight: 500; }
+.cs-input::placeholder { color: #5b687f; font-size: 12px; font-weight: 500; }
 .cs-input:focus, .cs-select:focus {
-  outline: none; border-color: rgba(217, 178, 95, .55);
-  box-shadow: 0 0 0 3px rgba(217, 178, 95, .12);
+  outline: none; border-color: rgba(174,132,44,0.632);
+  box-shadow: 0 0 0 3px rgba(174,132,44,0.06);
 }
 .cs-select { font-size: 13px; font-weight: 600; appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, #d9b25f 50%), linear-gradient(135deg, #d9b25f 50%, transparent 50%);
@@ -102,38 +102,38 @@
   padding-right: 30px;
 }
 .cs-hint { margin: 0; font-size: 10.5px; line-height: 1.55; color: var(--muted-2); }
-.cs-hint b { color: var(--gold-light); font-weight: 800; }
-.cs-setup__warn { color: #ffb28c; font-weight: 800; }
+.cs-hint b { color: #7d5a12; font-weight: 800; }
+.cs-setup__warn { color: #a8450f; font-weight: 800; }
 
 /* 요약 · 도표 */
 .cs-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 13px 13px 4px; }
 .cs-kpi div {
   border-radius: 12px; border: 1px solid var(--line-soft);
-  background: rgba(255, 255, 255, .035);
+  background: #ffffff;
   padding: 9px 6px; text-align: center;
 }
 .cs-kpi b { display: block; font-size: 19px; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; }
 .cs-kpi span { display: block; margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--muted-2); }
-.cs-kpi .is-nak b { color: #6fce9e; }
-.cs-kpi .is-pae b { color: #ff9a6b; }
-.cs-kpi .is-etc b { color: #b9c5d6; }
-.cs-kpi .is-before b { color: var(--gold-light); }
+.cs-kpi .is-nak b { color: #15764a; }
+.cs-kpi .is-pae b { color: #a8450f; }
+.cs-kpi .is-etc b { color: #28354b; }
+.cs-kpi .is-before b { color: #7d5a12; }
 .cs-charts { display: grid; gap: 10px; padding: 10px 13px 2px; }
 @media (min-width: 620px) { .cs-charts { grid-template-columns: 1fr 1fr; } }
 .cs-chart {
   border-radius: 14px; border: 1px solid var(--line-soft);
-  background: rgba(6, 12, 22, .45); padding: 10px 10px 8px;
+  background: rgba(255,255,255,0.45); padding: 10px 10px 8px;
 }
 .cs-chart figcaption {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  margin-bottom: 6px; font-size: 11.5px; font-weight: 900; color: #e6eefb;
+  margin-bottom: 6px; font-size: 11.5px; font-weight: 900; color: #132036;
 }
 .cs-chart figcaption em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--muted-2); }
 .cs-chart canvas { display: block; width: 100%; height: 168px; }
 .cs-legend { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; }
-.cs-legend li { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; color: #cfd9e8; }
+.cs-legend li { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; color: #1d2a41; }
 .cs-legend i { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; }
-.cs-legend b { margin-left: auto; font-weight: 900; color: #eef3fa; }
+.cs-legend b { margin-left: auto; font-weight: 900; color: #132036; }
 .cs-legend small { color: var(--muted-2); font-weight: 700; font-size: 9.5px; min-width: 34px; text-align: right; }
 
 /* 버튼 */
@@ -143,9 +143,9 @@
 .cs-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 44px; padding: 0 12px;
-  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14);
-  background: rgba(255, 255, 255, .04);
-  color: #e8f0fa; font-family: inherit; font-size: 12.5px; font-weight: 800;
+  border-radius: 12px; border: 1px solid rgba(26,42,70,0.126);
+  background: #ffffff;
+  color: #132036; font-family: inherit; font-size: 12.5px; font-weight: 800;
   cursor: pointer; transition: transform .1s, border-color .18s, background .18s;
 }
 .cs-btn:active { transform: scale(.99); }
@@ -155,7 +155,7 @@
   color: #221a08;
 }
 .cs-btn[disabled] { opacity: .55; cursor: default; }
-.cs-btn--hero { min-height: 50px; font-size: 14px; font-weight: 900; letter-spacing: -.01em; box-shadow: 0 16px 30px -20px rgba(217, 178, 106, .95); }
+.cs-btn--hero { min-height: 50px; font-size: 14px; font-weight: 900; letter-spacing: -.01em; box-shadow: 0 16px 30px -20px rgba(174,132,44,0.475); }
 .cs-acts__sep { height: 1px; margin: 3px 1px 1px; background: var(--line-soft); }
 
 /* 목록 머리 · 회차 카드 */
@@ -164,39 +164,39 @@
   margin: 20px 2px 8px;
 }
 .cs-listhead h2 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -.02em; }
-.cs-listhead .cs-count { font-size: 11px; font-weight: 800; color: var(--gold); }
+.cs-listhead .cs-count { font-size: 11px; font-weight: 800; color: #8a6417; }
 .cs-listhead .cs-toggle {
   margin-left: auto; min-height: 34px; padding: 0 12px; border-radius: 999px;
-  border: 1px solid rgba(217, 178, 95, .45); background: rgba(217, 178, 95, .1);
-  color: var(--gold-light); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  border: 1px solid rgba(174,132,44,0.517); background: rgba(174,132,44,0.1);
+  color: #7d5a12; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
 }
 .cs-rounds { display: grid; gap: 8px; }
 .cs-round {
   border-radius: 16px; border: 1px solid var(--line-soft);
-  background: linear-gradient(168deg, rgba(22, 36, 58, .82), rgba(11, 19, 33, .9));
+  background: linear-gradient(168deg, rgba(255,255,255,0.82), rgba(255,255,255,0.9));
   padding: 11px 12px 12px;
 }
-.cs-round.is-filled { border-color: rgba(217, 178, 95, .32); }
+.cs-round.is-filled { border-color: rgba(174,132,44,0.368); }
 .cs-round.is-new {
-  border-color: rgba(243, 221, 166, .9);
-  box-shadow: 0 0 0 2px rgba(217, 178, 95, .28), 0 18px 40px -26px rgba(0, 0, 0, .95);
+  border-color: rgba(174,132,44,1);
+  box-shadow: 0 0 0 2px rgba(174,132,44,0.14), 0 18px 40px -26px rgba(27,40,66,0.285);
   animation: csNew 1.1s ease-out 2;
 }
 @keyframes csNew {
-  0% { box-shadow: 0 0 0 0 rgba(243, 221, 166, .55); }
-  100% { box-shadow: 0 0 0 10px rgba(243, 221, 166, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(174,132,44,0.275); }
+  100% { box-shadow: 0 0 0 10px rgba(174,132,44,0); }
 }
 .cs-round__head { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
-.cs-round__no { font-size: 11.5px; font-weight: 900; color: var(--gold-light); letter-spacing: -.01em; }
+.cs-round__no { font-size: 11.5px; font-weight: 900; color: #7d5a12; letter-spacing: -.01em; }
 .cs-badge {
   margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
-  border: 1px solid rgba(255, 255, 255, .12); color: var(--muted-2); background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(26,42,70,0.108); color: var(--muted-2); background: #ffffff;
 }
-.cs-badge.is-nak { color: #9af0c4; border-color: rgba(111, 206, 158, .5); background: rgba(111, 206, 158, .14); }
-.cs-badge.is-pae { color: #ffc0a0; border-color: rgba(255, 122, 60, .5); background: rgba(255, 122, 60, .13); }
-.cs-badge.is-etc { color: #c9d4e3; border-color: rgba(154, 169, 191, .42); background: rgba(154, 169, 191, .12); }
-.cs-badge.is-before { color: var(--gold-light); border-color: rgba(217, 178, 95, .5); background: rgba(217, 178, 95, .14); }
+.cs-badge.is-nak { color: #15764a; border-color: rgba(31,138,88,0.5); background: rgba(31,138,88,0.14); }
+.cs-badge.is-pae { color: #a8450f; border-color: rgba(196,110,62,0.5); background: rgba(209,92,38,0.13); }
+.cs-badge.is-etc { color: #1d2a41; border-color: rgba(37,86,143,0.42); background: rgba(37,86,143,0.12); }
+.cs-badge.is-before { color: #7d5a12; border-color: rgba(174,132,44,0.575); background: rgba(174,132,44,0.14); }
 .cs-row { display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: end; }
 .cs-row + .cs-row { margin-top: 7px; }
 .cs-row--3 { grid-template-columns: 1fr 1fr; }
@@ -207,8 +207,8 @@
 .cs-round__item {
   display: inline-flex; align-items: center;
   padding: 3px 8px; border-radius: 999px;
-  border: 1px solid rgba(217, 178, 95, .5); background: rgba(217, 178, 95, .14);
-  color: var(--gold-light); font-size: 10px; font-weight: 900; letter-spacing: -.01em;
+  border: 1px solid rgba(174,132,44,0.575); background: rgba(174,132,44,0.14);
+  color: #7d5a12; font-size: 10px; font-weight: 900; letter-spacing: -.01em;
 }
 .cs-round__item[hidden] { display: none; }
 .cs-listacts { display: grid; gap: 7px; margin: 10px 0 4px; }
@@ -216,10 +216,10 @@
 .cs-guidebtn {
   display: inline-flex; align-items: center; gap: 7px;
   margin: 13px 0 2px; padding: 12px 16px; border-radius: 999px;
-  border: 1px solid rgba(243, 221, 166, .82);
+  border: 1px solid rgba(174,132,44,0.943);
   background: linear-gradient(170deg, #f3dda6, #d9b25f 62%, #bf9440);
   color: #221a08; font-size: 12.5px; font-weight: 900; letter-spacing: -.01em;
-  box-shadow: 0 14px 28px -18px rgba(217, 178, 106, .9);
+  box-shadow: 0 14px 28px -18px rgba(174,132,44,0.45);
 }
 .cs-guidebtn:active { transform: scale(.985); }
 .cs-guidebtn svg { width: 14px; height: 14px; }
@@ -228,8 +228,8 @@ a.cs-btn { text-decoration: none; }
 .cs-chipbtn {
   display: inline-flex; align-items: center; gap: 5px;
   min-height: 34px; padding: 0 13px; border-radius: 999px;
-  border: 1px solid rgba(217, 178, 95, .55); background: rgba(217, 178, 95, .12);
-  color: var(--gold-light); font-size: 12px; font-weight: 800; letter-spacing: -.01em;
+  border: 1px solid rgba(174,132,44,0.632); background: rgba(174,132,44,0.12);
+  color: #7d5a12; font-size: 12px; font-weight: 800; letter-spacing: -.01em;
 }
 .cs-chipbtn svg { width: 13px; height: 13px; }
 .cs-chipbtn:active { transform: scale(.98); }
@@ -237,15 +237,15 @@ a.cs-btn { text-decoration: none; }
 .cs-anlink {
   display: inline-flex; align-items: center; gap: 4px;
   margin-top: 8px; padding: 5px 10px; border-radius: 999px;
-  border: 1px solid rgba(217, 178, 95, .4); background: rgba(217, 178, 95, .1);
-  color: var(--gold-light); font-size: 10.5px; font-weight: 800;
+  border: 1px solid rgba(174,132,44,0.46); background: rgba(174,132,44,0.1);
+  color: #7d5a12; font-size: 10.5px; font-weight: 800;
   text-decoration: none;
 }
 .cs-anlink:active { transform: scale(.98); }
 .cs-fill {
   min-height: 44px; padding: 0 13px; border-radius: 11px;
-  border: 1px solid rgba(217, 178, 95, .55); background: rgba(217, 178, 95, .13);
-  color: var(--gold-light); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  border: 1px solid rgba(174,132,44,0.632); background: rgba(174,132,44,0.13);
+  color: #7d5a12; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
 }
 .cs-fill[disabled] { opacity: .55; cursor: default; }
 .cs-vals {
@@ -255,88 +255,88 @@ a.cs-btn { text-decoration: none; }
 .cs-vals li {
   display: inline-flex; align-items: baseline; gap: 4px;
   padding: 4px 8px; border-radius: 8px;
-  background: rgba(255, 255, 255, .035); border: 1px solid var(--line-soft);
+  background: #ffffff; border: 1px solid var(--line-soft);
   font-size: 10.5px; font-weight: 700; color: var(--muted-2);
 }
-.cs-vals b { font-size: 11px; font-weight: 900; color: #e6eefb; }
-.cs-vals li.is-diff b { color: var(--gold-light); }
-.cs-vals li.is-err b { color: #9af0c4; }
-.cs-vals li.is-empty b { color: #55647c; }
+.cs-vals b { font-size: 11px; font-weight: 900; color: #132036; }
+.cs-vals li.is-diff b { color: #7d5a12; }
+.cs-vals li.is-err b { color: #15764a; }
+.cs-vals li.is-empty b { color: #5b687f; }
 
 /* 같은 타경번호가 여러 법원에 있을 때 — 카드 안에서 고르기 */
 .cs-altbox {
   margin-top: 8px; padding: 9px 10px; border-radius: 11px;
-  border: 1px dashed rgba(217, 178, 95, .34); background: rgba(217, 178, 95, .06);
+  border: 1px dashed rgba(174,132,44,0.391); background: rgba(174,132,44,0.06);
 }
 .cs-altbox[hidden] { display: none; }
-.cs-alt__t { margin: 0 0 6px; font-size: 10px; font-weight: 800; color: var(--gold-light); line-height: 1.55; }
-.cs-alt__t b { color: #fff; }
+.cs-alt__t { margin: 0 0 6px; font-size: 10px; font-weight: 800; color: #7d5a12; line-height: 1.55; }
+.cs-alt__t b { color: #132036; }
 .cs-alt { display: grid; gap: 5px; }
 .cs-alt__btn {
   display: grid; gap: 2px; width: 100%; padding: 7px 9px; text-align: left;
-  border-radius: 9px; border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .03);
-  color: #dbe6f4; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+  border-radius: 9px; border: 1px solid rgba(26,42,70,0.117); background: #ffffff;
+  color: #132036; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
 }
 .cs-alt__btn em {
   font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--muted-2); line-height: 1.45;
 }
-.cs-alt__btn.is-on { border-color: rgba(217, 178, 95, .62); background: rgba(217, 178, 95, .16); color: var(--gold-light); }
+.cs-alt__btn.is-on { border-color: rgba(174,132,44,0.713); background: rgba(174,132,44,0.16); color: #7d5a12; }
 
 /* 물건 추적 */
 .cs-track {
   margin-top: 9px; padding: 9px 10px; border-radius: 11px;
-  border: 1px dashed rgba(217, 178, 95, .3); background: rgba(217, 178, 95, .05);
+  border: 1px dashed rgba(174,132,44,0.345); background: rgba(174,132,44,0.05);
 }
-.cs-track__t { margin: 0 0 5px; font-size: 10.5px; font-weight: 900; color: var(--gold-light); }
+.cs-track__t { margin: 0 0 5px; font-size: 10.5px; font-weight: 900; color: #7d5a12; }
 .cs-track__t em { font-style: normal; font-weight: 700; color: var(--muted-2); font-size: 9.5px; }
 .cs-track ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
-.cs-track li { font-size: 11px; font-weight: 700; color: #dbe6f4; line-height: 1.5; }
-.cs-track li b { color: #9af0c4; font-weight: 900; }
+.cs-track li { font-size: 11px; font-weight: 700; color: #132036; line-height: 1.5; }
+.cs-track li b { color: #15764a; font-weight: 900; }
 .cs-track li span { color: var(--muted-2); font-weight: 600; }
 .cs-track__note { margin: 5px 0 0; font-size: 9.5px; line-height: 1.5; color: var(--muted-2); }
 .cs-track__empty { font-size: 11px; font-weight: 700; color: var(--muted-2); }
 .cs-track .cs-refresh {
   margin-top: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .05);
-  color: #cfd9e8; font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
+  border: 1px solid rgba(26,42,70,0.144); background: #ffffff;
+  color: #1d2a41; font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
 }
 
 /* 세부값 접이식 */
 .cs-more { margin-top: 9px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
 .cs-more summary {
   list-style: none; cursor: pointer;
-  font-size: 11px; font-weight: 800; color: #a9b7ca;
+  font-size: 11px; font-weight: 800; color: #28354b;
 }
 .cs-more summary::-webkit-details-marker { display: none; }
-.cs-more summary::after { content: " ▾"; color: var(--gold); }
+.cs-more summary::after { content: " ▾"; color: #8a6417; }
 .cs-more[open] summary::after { content: " ▴"; }
 .cs-more__body { display: grid; gap: 8px; margin-top: 9px; }
 .cs-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .cs-chip {
-  padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .13);
-  background: rgba(255, 255, 255, .03); color: #c3cede;
+  padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(26,42,70,0.117);
+  background: #ffffff; color: #28354b;
   font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
 }
-.cs-chip.is-on { border-color: rgba(217, 178, 95, .62); background: rgba(217, 178, 95, .16); color: var(--gold-light); }
+.cs-chip.is-on { border-color: rgba(174,132,44,0.713); background: rgba(174,132,44,0.16); color: #7d5a12; }
 .cs-msg { margin: 6px 0 0; font-size: 10.5px; font-weight: 700; color: var(--muted-2); line-height: 1.5; }
-.cs-msg.is-warn { color: #ffb28c; }
-.cs-msg.is-ok { color: #9af0c4; }
+.cs-msg.is-warn { color: #a8450f; }
+.cs-msg.is-ok { color: #15764a; }
 
 .cs-foot { margin: 16px 0 30px; display: grid; gap: 10px; }
 .cs-reset {
   justify-self: start; min-height: 36px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid rgba(255, 122, 60, .42); background: rgba(255, 122, 60, .1);
-  color: #ffc0a0; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  border: 1px solid rgba(196,110,62,0.42); background: rgba(209,92,38,0.1);
+  color: #a8450f; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
 }
 .cs-fine { font-size: 10.5px; line-height: 1.6; color: var(--muted-2); }
 .cs-status {
   position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   transform: translate(-50%, 12px); z-index: 120;
   max-width: calc(100% - 30px); padding: 10px 15px; border-radius: 999px;
-  background: rgba(10, 18, 32, .97); border: 1px solid rgba(217, 178, 95, .5);
-  color: #ffeec4; font-size: 12px; font-weight: 800; text-align: center;
+  background: rgba(255,255,255,0.97); border: 1px solid rgba(174,132,44,0.575);
+  color: #7d5a12; font-size: 12px; font-weight: 800; text-align: center;
   opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
-  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .9);
+  box-shadow: 0 14px 30px -14px rgba(27,40,66,0.27);
 }
 .cs-status.is-on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -537,8 +537,8 @@ a.cs-btn { text-decoration: none; }
 
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="check-sheet.js?v=11" defer></script>
-<script src="subpage.js?v=6" defer></script>
-<script src="auth.js?v=6" defer></script>
+<script src="subpage.js?v=7" defer></script>
+<script src="auth.js?v=7" defer></script>
 <script>
 /* 월 · 회차 입력칸 예시 — 한국 시간 기준 이번 달 회차(1회차 = 2024년 6월)로 매달 바뀐다 */
 (function () {

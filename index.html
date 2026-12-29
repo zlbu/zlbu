@@ -14,8 +14,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>즐부 — 실전 경·공매·셀프등기 무료 도구함</title>
 <meta name="description" content="추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.">
-<meta name="theme-color" content="#0A1220">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#f7f6f1">
+<meta name="color-scheme" content="light">
 <script>
   /* 앱 판별 — 구글 플레이 앱(안드로이드 WebView·결제 다리 ZlbuBilling)일 때만 is-app.
      홈 화면에 추가해 연 PWA(크롬·사파리 standalone)는 브라우저이므로 is-standalone 으로만 표시합니다.
@@ -63,9 +63,9 @@
 <meta name="twitter:description" content="추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=308">
-<link rel="stylesheet" href="deed.css?v=233">
-<link rel="stylesheet" href="board-comments.css?v=3">
+<link rel="stylesheet" href="styles.css?v=309">
+<link rel="stylesheet" href="deed.css?v=234">
+<link rel="stylesheet" href="board-comments.css?v=4">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -195,6 +195,27 @@
           "무료 강의 모아보기",
           "책 PDF 구매·물건검색 챌린지 신청·1:1 상담"
         ]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://zlbu.kr/#fatelens",
+        "name": "운세 FateLens",
+        "alternateName": [
+          "FateLens",
+          "운세 FateLens"
+        ],
+        "url": "https://fate.zlbu.kr/",
+        "description": "사주·별자리·타로·관상·손금으로 보는 나의 재물운과 부동산 인연 — 경매·공매 궁합까지. 즐부의 운세 통합 리포트(별도 서비스).",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web, Android",
+        "inLanguage": "ko-KR",
+        "isAccessibleForFree": true,
+        "publisher": {
+          "@id": "https://zlbu.kr/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://zlbu.kr/#website"
+        }
       },
       {
         "@type": "FAQPage",
@@ -583,40 +604,40 @@
           </div>
           </div>
 
-          <!-- 「운세 FateLens」— 사주·별자리·타로·관상·손금 통합 리포트. 모바일 첫 화면에 보이도록 2열 카드 아래·책 카드 위에 (2026-12-29) -->
-          <a data-stat="link-fate-home" href="https://fate.zlbu.kr/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:11px 12px;border-radius:13px;border:1px solid rgba(217,178,106,.42);background:linear-gradient(180deg,rgba(217,178,106,.13),rgba(217,178,106,.05));text-decoration:none">
+          <!-- 「운세 FateLens」— 사주·별자리·타로·관상·손금으로 보는 나의 재물운과 부동산 인연 · 경매·공매 궁합. 모바일 첫 화면에 보이도록 2열 카드 아래·책 카드 위에 (2026-12-29) -->
+          <a data-stat="link-fate-home" href="https://fate.zlbu.kr/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:11px 12px;border-radius:13px;border:1px solid rgba(174,132,44,0.483);background:linear-gradient(180deg,rgba(174,132,44,0.13),rgba(174,132,44,0.05));text-decoration:none">
             <span style="flex:1 1 auto;min-width:0;line-height:1.32">
-              <b style="display:block;font-size:13.5px;font-weight:800;color:#f3dda6">운세 · FateLens</b>
-              <small style="display:block;font-size:10.5px;font-weight:600;color:#9aa9bf">사주 · 별자리 · 타로 · 관상 · 손금 통합 리포트</small>
+              <b style="display:block;font-size:13.5px;font-weight:800;color:#7d5a12">운세 · FateLens</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#3a475d">사주·별자리·타로·관상·손금으로 보는 나의 재물운과 부동산 인연 · 경매·공매 궁합까지</small>
             </span>
-            <svg width="16" height="16" style="flex:0 0 16px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
+            <svg width="16" height="16" style="flex:0 0 16px;color:#7d5a12" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
 
           <!-- 「책 PDF 직접 구매」— 모바일 첫 화면(390×844) 안에 들어오도록 한 줄 요약만 두고, 상세 가격표는 books.html 로 (2026-12-13 대표님 지시) -->
-          <a data-stat="books-direct" href="books.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 12px;border-radius:13px;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.07);text-decoration:none">
+          <a data-stat="books-direct" href="books.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 12px;border-radius:13px;border:1px solid rgba(174,132,44,0.391);background:rgba(174,132,44,0.07);text-decoration:none">
             <span style="flex:1 1 auto;min-width:0;line-height:1.32">
-              <b style="display:block;font-size:13px;font-weight:800;color:#f3dda6">즐부 책 PDF 직접 구매</b>
-              <small style="display:block;font-size:10.5px;font-weight:600;color:#9aa9bf">전자책·영문판 포함 한 권 7,000원<br>세트 11,000원 · 실행팩 19,000원 · 바로 다운로드</small>
+              <b style="display:block;font-size:13px;font-weight:800;color:#7d5a12">즐부 책 PDF 직접 구매</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#3a475d">전자책·영문판 포함 한 권 7,000원<br>세트 11,000원 · 실행팩 19,000원 · 바로 다운로드</small>
             </span>
-            <svg width="16" height="16" style="flex:0 0 16px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
+            <svg width="16" height="16" style="flex:0 0 16px;color:#7d5a12" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
 
           <!-- 「즐부 강의신청」 — 낙찰반·등기분석반·재개발반 안내 페이지(lectures.html)로 (2026-12-29) -->
-          <a data-stat="link-lectures-home" href="lectures.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:11px 12px;border-radius:13px;border:1px solid rgba(217,178,106,.42);background:linear-gradient(180deg,rgba(217,178,106,.13),rgba(217,178,106,.05));text-decoration:none">
+          <a data-stat="link-lectures-home" href="lectures.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:11px 12px;border-radius:13px;border:1px solid rgba(174,132,44,0.483);background:linear-gradient(180deg,rgba(174,132,44,0.13),rgba(174,132,44,0.05));text-decoration:none">
             <span style="flex:1 1 auto;min-width:0;line-height:1.32">
-              <b style="display:block;font-size:13.5px;font-weight:800;color:#f3dda6">즐부 강의신청</b>
-              <small style="display:block;font-size:10.5px;font-weight:600;color:#9aa9bf">낙찰반 · 등기분석반 · 재개발반<br>일정·비용은 오픈채팅으로 문의</small>
+              <b style="display:block;font-size:13.5px;font-weight:800;color:#7d5a12">즐부 강의신청</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#3a475d">낙찰반 · 등기분석반 · 재개발반<br>일정·비용은 오픈채팅으로 문의</small>
             </span>
-            <svg width="16" height="16" style="flex:0 0 16px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
+            <svg width="16" height="16" style="flex:0 0 16px;color:#7d5a12" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
 
           <!-- 「즐부 응원하기」 — 홈에서 바로 후원 페이지로 (2026-12-20 대표님 지시) -->
-          <a data-stat="link-support-home" href="support.html" style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;border-radius:13px;border:1px solid rgba(255,122,60,.45);background:rgba(255,122,60,.09);text-decoration:none">
+          <a data-stat="link-support-home" href="support.html" style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;border-radius:13px;border:1px solid rgba(196,110,62,0.45);background:rgba(209,92,38,0.09);text-decoration:none">
             <span style="flex:1 1 auto;min-width:0;line-height:1.32">
-              <b style="display:block;font-size:13px;font-weight:800;color:#ffc6a8">즐부 응원하기 &#10084;</b>
-              <small style="display:block;font-size:10.5px;font-weight:600;color:#c7a99b">무료 도구·강의를 계속 열어 두는 후원 · 커피 한 잔부터</small>
+              <b style="display:block;font-size:13px;font-weight:800;color:#a8450f">즐부 응원하기 &#10084;</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#a8450f">무료 도구·강의를 계속 열어 두는 후원 · 커피 한 잔부터</small>
             </span>
-            <svg width="16" height="16" style="flex:0 0 16px;color:#ff9a6a" aria-hidden="true"><use href="#i-arrow"/></svg>
+            <svg width="16" height="16" style="flex:0 0 16px;color:#a8450f" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
 
           <div class="hero__share">
@@ -1051,12 +1072,12 @@
         </header>
 
         <!-- 기수제 강의 신청 — 낙찰반·등기분석반·재개발반 (lectures.html) -->
-        <a class="card" data-stat="link-lectures-tab" href="lectures.html" style="display:flex;align-items:center;gap:12px;margin-top:16px;text-decoration:none;border-color:rgba(217,178,106,.42);background:linear-gradient(180deg,rgba(217,178,106,.14),rgba(17,29,49,.7))">
+        <a class="card" data-stat="link-lectures-tab" href="lectures.html" style="display:flex;align-items:center;gap:12px;margin-top:16px;text-decoration:none;border-color:rgba(174,132,44,0.483);background:linear-gradient(180deg,rgba(174,132,44,0.14),rgba(255,255,255,0.7))">
           <span style="flex:1 1 auto;min-width:0;line-height:1.35">
-            <b style="display:block;font-size:14.5px;font-weight:900;color:#f3dda6">즐부 강의신청 — 낙찰반 · 등기분석반 · 재개발반</b>
-            <small style="display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#9aa9bf">경매·공매 실전 낙찰, 등기부·셀프등기 실무, 재개발·입주권 판단 — 일정·비용은 오픈채팅 문의</small>
+            <b style="display:block;font-size:14.5px;font-weight:900;color:#7d5a12">즐부 강의신청 — 낙찰반 · 등기분석반 · 재개발반</b>
+            <small style="display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#3a475d">경매·공매 실전 낙찰, 등기부·셀프등기 실무, 재개발·입주권 판단 — 일정·비용은 오픈채팅 문의</small>
           </span>
-          <svg width="18" height="18" style="flex:0 0 18px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
+          <svg width="18" height="18" style="flex:0 0 18px;color:#7d5a12" aria-hidden="true"><use href="#i-arrow"/></svg>
         </a>
 
         <h2 class="section-title">저서 · 전자책 · 템플릿</h2>
@@ -1255,7 +1276,7 @@
         </article>
         </div>
         <p class="refund-note">※ 디지털 파일(PDF·엑셀)은 다운로드 후 환불이 제한되며, 결제를 진행하면 이에 동의한 것으로 봅니다.</p>
-        <p class="fineprint">여러 권을 담아 한 번에 결제하거나 2부작 세트(11,000원)·실행팩(19,000원) 할인을 받으시려면 <a href="books.html" style="color:var(--gold-light);text-decoration:underline">책 PDF 구매 페이지</a>에서 담아 주세요. 세트 구성과 소개는 <a href="book.html" style="color:var(--gold-light);text-decoration:underline">근육 2부작 안내</a>에 있습니다.</p>
+        <p class="fineprint">여러 권을 담아 한 번에 결제하거나 2부작 세트(11,000원)·실행팩(19,000원) 할인을 받으시려면 <a href="books.html" style="color:#7d5a12;text-decoration:underline">책 PDF 구매 페이지</a>에서 담아 주세요. 세트 구성과 소개는 <a href="book.html" style="color:#7d5a12;text-decoration:underline">근육 2부작 안내</a>에 있습니다.</p>
 
         <h2 class="section-title">전자책 도구 · 세트</h2>
 
@@ -1854,11 +1875,11 @@
 <script src="auctions.js?v=269" defer></script>
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
-<script src="analyze.js?v=34" defer></script>
+<script src="analyze.js?v=35" defer></script>
 <script src="auction.js?v=257" defer></script>
-<script src="auth.js?v=6" defer></script>
+<script src="auth.js?v=7" defer></script>
 <script src="board-comments.js?v=3" defer></script>
-<script src="app.js?v=265" defer></script>
+<script src="app.js?v=266" defer></script>
 <script src="tools.js?v=256" defer></script>
 <script src="deed.js?v=235" defer></script>
 <script>
@@ -1940,8 +1961,8 @@
   loadHomeHall();
 })();
 </script>
-<script src="stats.js?v=15" defer></script>
-<script src="subpage.js?v=6" defer></script>
+<script src="stats.js?v=16" defer></script>
+<script src="subpage.js?v=7" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->
 <script>
@@ -2002,7 +2023,7 @@
 <!-- 바로 구매 — 이름과 이메일을 적고 페이앱 결제창으로 간다(전화번호는 받지 않는다).
      금액·상품명·돌아올 주소는 서버(/api/payapp)가 정하고 브라우저는 상품 id와 이름·이메일만 보낸다.
      결제가 끝나면 books.html 이 결제를 확인하고 그 자리에서 PDF 내려받기를 연다. -->
-<script src="buyer.js?v=1"></script>
+<script src="buyer.js?v=2"></script>
 <script>
 (function () {
   "use strict";
@@ -2072,34 +2093,34 @@
      결제를 마치면 consult.html 이 결제를 확인한 뒤 카카오톡 1:1 채팅으로 이어 줍니다.
      이름·전화번호는 받지 않습니다(페이앱이 자리표시 번호로 요청). -->
 <style>
-  .cs-ov{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,15,.76);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:csIn .16s ease-out}
+  .cs-ov{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;justify-content:center;background: rgba(255,255,255,0.76);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:csIn .16s ease-out}
   @media (min-width:640px){.cs-ov{align-items:center}}
-  .cs{width:100%;max-width:440px;margin:0 auto;background:#111d31;border:1px solid rgba(214,178,106,.24);border-bottom:0;border-radius:20px 20px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -18px 48px -20px rgba(0,0,0,.9);color:#eef3fa;font-family:inherit;letter-spacing:-.01em;animation:csUp .2s ease-out}
-  @media (min-width:640px){.cs{border-radius:20px;border-bottom:1px solid rgba(214,178,106,.24)}}
-  .cs__grip{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);margin:-6px auto 12px}
+  .cs{width:100%;max-width:440px;margin:0 auto;background: #ffffff;border: 1px solid rgba(174,132,44,0.276);border-bottom:0;border-radius:20px 20px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));box-shadow: 0 -18px 48px -20px rgba(27,40,66,0.27);color: #132036;font-family:inherit;letter-spacing:-.01em;animation:csUp .2s ease-out}
+  @media (min-width:640px){.cs{border-radius:20px;border-bottom: 1px solid rgba(174,132,44,0.276)}}
+  .cs__grip{width:38px;height:4px;border-radius:2px;background: #ffffff;margin:-6px auto 12px}
   @media (min-width:640px){.cs__grip{display:none}}
   .cs__h{margin:0;font-size:18px;font-weight:900;line-height:1.35;letter-spacing:-.03em}
-  .cs__s{margin:6px 0 0;font-size:12.6px;color:#9aa9bf;line-height:1.6}
+  .cs__s{margin:6px 0 0;font-size:12.6px;color: #3a475d;line-height:1.6}
   .cs__l{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
-  .cs__l li{position:relative;padding-left:15px;font-size:12.4px;color:#cfd9e8;line-height:1.5}
+  .cs__l li{position:relative;padding-left:15px;font-size:12.4px;color: #1d2a41;line-height:1.5}
   .cs__l li::before{content:"";position:absolute;left:3px;top:8px;width:4px;height:4px;border-radius:50%;background:#d9b25f}
-  .cs__sum{margin:13px 0 0;padding:11px 13px;border-radius:12px;background:rgba(217,178,106,.09);border:1px solid rgba(217,178,106,.28);display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-size:12.4px}#csSumTxt{color:#9aa9bf;min-width:0}
-  .cs__sum b{color:#f3dda6;font-size:16px;font-weight:900;white-space:nowrap}
-  .cs__note{margin:10px 0 0;font-size:10.9px;line-height:1.55;color:#7b8aa2}
-  .cs__e{margin:9px 0 0;font-size:11.8px;font-weight:700;color:#ffb08a;line-height:1.45}
+  .cs__sum{margin:13px 0 0;padding:11px 13px;border-radius:12px;background: rgba(174,132,44,0.09);border: 1px solid rgba(174,132,44,0.322);display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-size:12.4px}#csSumTxt{color: #3a475d;min-width:0}
+  .cs__sum b{color: #7d5a12;font-size:16px;font-weight:900;white-space:nowrap}
+  .cs__note{margin:10px 0 0;font-size:10.9px;line-height:1.55;color: #4a5870}
+  .cs__e{margin:9px 0 0;font-size:11.8px;font-weight:700;color: #a8450f;line-height:1.45}
   .cs__e:empty{display:none}
   .cs__b{display:flex;gap:8px;margin-top:15px}
   .cs__b button{border:0;cursor:pointer;font:inherit;border-radius:12px;padding:13px 16px;font-weight:800;-webkit-tap-highlight-color:transparent}
-  .cs__no{flex:0 0 auto;background:rgba(255,255,255,.06);color:#9aa9bf;font-size:13.5px}
-  .cs__ok{flex:1 1 auto;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#1a1206;font-size:15px;box-shadow:0 8px 20px -12px rgba(217,178,106,.8)}
+  .cs__no{flex:0 0 auto;background: #ffffff;color: #3a475d;font-size:13.5px}
+  .cs__ok{flex:1 1 auto;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#1a1206;font-size:15px;box-shadow: 0 8px 20px -12px rgba(174,132,44,0.4)}
   .cs__ok:disabled{opacity:.65}
-  .cs__more{display:block;margin:11px 0 0;text-align:center;font-size:12px;font-weight:700;color:#cfd9e8;text-decoration:underline;text-underline-offset:3px}
+  .cs__more{display:block;margin:11px 0 0;text-align:center;font-size:12px;font-weight:700;color: #1d2a41;text-decoration:underline;text-underline-offset:3px}
   @keyframes csUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
   @keyframes csIn{from{opacity:0}to{opacity:1}}
   @media (prefers-reduced-motion:reduce){.cs,.cs-ov{animation:none}}
 
   /* 홈 — 도구 그룹(추천경매 / 실전 계산·안내 / 연결·상담 / 챌린지·분석·상담) 구분 */
-  .hero__group + .hero__group{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)}
+  .hero__group + .hero__group{margin-top:10px;padding-top:9px;border-top: 1px solid rgba(26,42,70,0.063)}
   .hero__group .hero__tools,.hero__group .hero__link2,.hero__group .hero__quad{margin-top:0}
   .hero__tool--wide{width:100%;grid-template-columns:26px 1fr;column-gap:11px;padding:13px 14px}
   .hero__tool--wide b{font-size:13.5px}
@@ -2145,13 +2166,13 @@
   .hero__tool--wide span{font-size:10px}
   /* 홈 — 챌린지 신청 · 물건분석 · 최종 검산도표 · 1:1 상담 (2열 한 세트) */
   .hero__quad{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px;margin-top:10px}
-  .hero__quadCard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:94px;padding:11px 12px 12px;text-align:left;font:inherit;border-radius:14px;border:1px solid rgba(217,178,95,.42);background:linear-gradient(135deg,rgba(217,178,95,.16),rgba(9,16,28,.76) 66%);color:inherit;text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s,transform .12s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-  .hero__quadCard:hover{border-color:rgba(217,178,95,.78);background:linear-gradient(135deg,rgba(217,178,95,.26),rgba(15,25,42,.86) 66%)}
+  .hero__quadCard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:94px;padding:11px 12px 12px;text-align:left;font:inherit;border-radius:14px;border: 1px solid rgba(174,132,44,0.483);background: linear-gradient(135deg,rgba(174,132,44,0.16),rgba(255,255,255,0.76) 66%);color:inherit;text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s,transform .12s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .hero__quadCard:hover{border-color: rgba(174,132,44,0.897);background: linear-gradient(135deg,rgba(174,132,44,0.26),rgba(255,255,255,0.86) 66%)}
   .hero__quadCard:active{transform:scale(.985)}
-  .hero__quadCard:focus-visible{outline:2px solid rgba(217,178,95,.9);outline-offset:2px}
-  .hero__quadIco{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:rgba(217,178,95,.16);border:1px solid rgba(217,178,95,.3)}
-  .hero__quadIco svg{width:15px;height:15px;color:var(--gold-light)}
-  .hero__quadCard b{font-size:12.8px;font-weight:800;letter-spacing:-.01em;color:#f6faff;line-height:1.25}
+  .hero__quadCard:focus-visible{outline: 2px solid rgba(174,132,44,1);outline-offset:2px}
+  .hero__quadIco{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background: rgba(174,132,44,0.16);border: 1px solid rgba(174,132,44,0.345)}
+  .hero__quadIco svg{width:15px;height:15px;color: #7d5a12}
+  .hero__quadCard b{font-size:12.8px;font-weight:800;letter-spacing:-.01em;color: #132036;line-height:1.25}
   .hero__quadCard small{font-size:9.8px;font-weight:600;line-height:1.4;color:var(--muted-2)}
   .hero__quadBadge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#221a08;font-style:normal;font-size:9.5px;font-weight:900;vertical-align:1px}
   @media (max-width:339px){.hero__quad{grid-template-columns:1fr}}
@@ -2159,12 +2180,12 @@
 
   /* 홈 — 「챌린지 신청」·「물건분석」도 「추천경매」(.hero__tool--main)와 똑같은 빛나는 금색으로 (2026-12-19 대표님 지시).
      최종 검산도표·1:1 상담 신청은 기존 다크 스타일 그대로. */
-  .hero__group .hero__quadCard--main{border-color:rgba(243,221,166,.78) !important;background:linear-gradient(135deg,rgba(233,198,124,.58) 0%,rgba(191,146,67,.56) 52%,rgba(126,95,42,.84) 86%,rgba(52,40,20,.96) 100%) !important;box-shadow:inset 0 1px 0 rgba(255,246,218,.34),0 0 0 1px rgba(243,221,166,.30),0 0 24px -4px rgba(217,178,95,.68),0 12px 26px -18px rgba(217,178,95,.95) !important}
-  .hero__group .hero__quadCard--main:hover{border-color:rgba(250,235,196,.95) !important;box-shadow:inset 0 1px 0 rgba(255,248,224,.42),0 0 0 1px rgba(250,235,196,.40),0 0 28px -3px rgba(217,178,95,.78),0 14px 28px -18px rgba(217,178,95,1) !important}
-  .hero__group .hero__quadCard--main .hero__quadIco{background:rgba(255,246,218,.16);border-color:rgba(255,238,189,.55)}
-  .hero__group .hero__quadCard--main .hero__quadIco svg{color:#ffeebd}
-  .hero__group .hero__quadCard--main b{color:#fff8e8}
-  .hero__group .hero__quadCard--main small{color:#f4e6c6}
+  .hero__group .hero__quadCard--main{border-color: rgba(174,132,44,0.897) !important;background: linear-gradient(135deg,rgba(174,132,44,0.58) 0%,rgba(174,132,44,0.56) 52%,rgba(174,132,44,0.84) 86%,rgba(174,132,44,0.96) 100%) !important;box-shadow: inset 0 1px 0 rgba(37,86,143,0.34),0 0 0 1px rgba(174,132,44,0.15),0 0 24px -4px rgba(174,132,44,0.34),0 12px 26px -18px rgba(174,132,44,0.475) !important}
+  .hero__group .hero__quadCard--main:hover{border-color: rgba(174,132,44,1) !important;box-shadow: inset 0 1px 0 rgba(37,86,143,0.42),0 0 0 1px rgba(174,132,44,0.2),0 0 28px -3px rgba(174,132,44,0.39),0 14px 28px -18px rgba(174,132,44,0.5) !important}
+  .hero__group .hero__quadCard--main .hero__quadIco{background: rgba(37,86,143,0.16);border-color: rgba(174,132,44,0.632)}
+  .hero__group .hero__quadCard--main .hero__quadIco svg{color: #7d5a12}
+  .hero__group .hero__quadCard--main b{color: #132036}
+  .hero__group .hero__quadCard--main small{color: #7d5a12}
 
   /* 홈 — 금색 강조(2026-12-13 지시로 「추천경매」 하나만 → 2026-12-19 지시로 「챌린지 신청」·「물건분석」까지 셋).
      나머지 세트 버튼(검산도표·1:1 상담)은 차분한 다크 그대로다. */

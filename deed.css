@@ -18,31 +18,30 @@
   padding: 11px 8px 10px;
   border: 1px solid var(--line-soft);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.02);
+  background: #ffffff;
   color: var(--muted);
   text-align: center;
   cursor: pointer;
   transition: border-color .18s, background .18s;
 }
-.dg-tab b { font-size: 13.5px; letter-spacing: -0.02em; color: #dce5f2; }
+.dg-tab b { font-size: 13.5px; letter-spacing: -0.02em; color: #1d2a41; }
 .dg-tab small { font-size: 10.2px; color: var(--muted-2); }
 .dg-tab.is-on {
-  border-color: rgba(217, 178, 95, 0.75);
-  background: linear-gradient(180deg, rgba(217, 178, 95, 0.16), rgba(217, 178, 95, 0.05));
+  border-color: rgba(174,132,44,0.862);
+  background: linear-gradient(180deg, rgba(174,132,44,0.16), rgba(174,132,44,0.05));
 }
-.dg-tab.is-on b { color: var(--gold-light); }
-.dg-tab.is-on small { color: #cbb37c; }
+.dg-tab.is-on b { color: #7d5a12; }
+.dg-tab.is-on small { color: #7d5a12; }
 
 /* ---------------- 머리말 카드 ---------------- */
 .dg { display: block; }
 .dg-head {
   margin-top: 14px;
   padding: 16px 15px 15px;
-  border: 1px solid rgba(217, 178, 95, 0.3);
+  border: 1px solid rgba(174,132,44,0.345);
   border-radius: var(--radius);
-  background:
-    radial-gradient(120% 90% at 0% 0%, rgba(217, 178, 95, 0.14), transparent 62%),
-    linear-gradient(180deg, rgba(22, 36, 58, 0.92), rgba(13, 23, 41, 0.8));
+  background: radial-gradient(120% 90% at 0% 0%, rgba(174,132,44,0.14), transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.8));
   box-shadow: var(--shadow);
 }
 .dg-head__kicker {
@@ -50,42 +49,42 @@
   font-size: 10.6px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: var(--gold-light);
+  color: #7d5a12;
 }
 .dg-head h2 {
   margin: 0 0 7px;
   font-size: 16.5px;
   line-height: 1.42;
   letter-spacing: -0.03em;
-  color: #f6efe0;
+  color: #132036;
 }
 .dg-head__tag {
   margin: 0 0 12px;
   font-size: 12.2px;
   line-height: 1.72;
-  color: #b9c6d8;
+  color: #28354b;
 }
-.dg-head__tag b { color: #e8d4a4; font-weight: 700; }
+.dg-head__tag b { color: #7d5a12; font-weight: 700; }
 
 /* 흐름 한 줄 */
 .dg-route {
   display: block;
   margin: 0;
   padding-top: 11px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(26,42,70,0.072);
   font-size: 11.5px;
   font-weight: 700;
   line-height: 2;
-  color: #dbe4f0;
+  color: #1d2a41;
   word-break: keep-all;
 }
 .dg-route span { white-space: nowrap; }
-.dg-route span:first-child { color: var(--gold-light); }
-.dg-route span:last-child { color: var(--gold-light); }
+.dg-route span:first-child { color: #7d5a12; }
+.dg-route span:last-child { color: #7d5a12; }
 .dg-route span + span::before {
   content: "→";
   margin: 0 5px;
-  color: var(--gold-deep);
+  color: #6a4c0f;
   font-weight: 800;
 }
 
@@ -105,9 +104,9 @@
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  background: rgba(217, 178, 95, 0.16);
-  border: 1px solid rgba(217, 178, 95, 0.42);
-  color: var(--gold-light);
+  background: rgba(174,132,44,0.16);
+  border: 1px solid rgba(174,132,44,0.483);
+  color: #7d5a12;
   font-size: 12px;
   font-style: normal;
   font-weight: 800;
@@ -134,7 +133,7 @@
   bottom: 18px;
   width: 2px;
   border-radius: 2px;
-  background: linear-gradient(180deg, rgba(217, 178, 95, 0.55), rgba(217, 178, 95, 0.06));
+  background: linear-gradient(180deg, rgba(174,132,44,0.55), rgba(174,132,44,0.06));
 }
 .dg-step {
   position: relative;
@@ -150,9 +149,9 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #101d31;
-  border: 1.5px solid rgba(217, 178, 95, 0.62);
-  color: var(--gold-light);
+  background: #ffffff;
+  border: 1.5px solid rgba(174,132,44,0.713);
+  color: #7d5a12;
   font-size: 13px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -166,14 +165,14 @@
   font-size: 13.6px;
   line-height: 1.45;
   letter-spacing: -0.02em;
-  color: #eef3fa;
+  color: #132036;
 }
 .dg-step__where {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(217, 178, 95, 0.12);
-  border: 1px solid rgba(217, 178, 95, 0.32);
-  color: #dcc38c;
+  background: rgba(174,132,44,0.12);
+  border: 1px solid rgba(174,132,44,0.368);
+  color: #7d5a12;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -182,10 +181,10 @@
   margin: 0;
   font-size: 12.2px;
   line-height: 1.75;
-  color: #b9c6d8;
+  color: #28354b;
   word-break: keep-all;
 }
-.dg-step__body > p b { color: #e8d4a4; font-weight: 700; }
+.dg-step__body > p b { color: #7d5a12; font-weight: 700; }
 .dg-need {
   margin: 9px 0 0;
   padding: 0;
@@ -206,7 +205,7 @@
   left: 0;
   top: -1px;
   font-size: 11px;
-  color: var(--gold-deep);
+  color: #6a4c0f;
 }
 
 /* ---------------- ② 준비서류 ---------------- */
@@ -215,7 +214,7 @@
   margin: 0 0 6px;
   font-size: 12.2px;
   letter-spacing: -0.01em;
-  color: #dcc38c;
+  color: #7d5a12;
 }
 .dg-docs {
   margin: 0;
@@ -225,7 +224,7 @@
   gap: 1px;
   border-radius: 11px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.07);
+  background: #ffffff;
   border: 1px solid var(--line-soft);
 }
 .dg-docs li {
@@ -234,7 +233,7 @@
   align-items: baseline;
   gap: 2px 8px;
   padding: 10px 11px;
-  background: #0d1828;
+  background: #ffffff;
 }
 .dg-docs b {
   flex: 1 1 auto;
@@ -242,13 +241,13 @@
   font-size: 12.2px;
   line-height: 1.45;
   font-weight: 700;
-  color: #e3ebf6;
+  color: #132036;
   letter-spacing: -0.01em;
 }
 .dg-docs__from {
   flex: 0 1 auto;
   font-size: 10.6px;
-  color: #94a4ba;
+  color: #3a475d;
   text-align: right;
 }
 .dg-docs__memo {
@@ -262,12 +261,12 @@
 .dg-ex {
   margin: 0 0 10px;
   padding: 9px 11px;
-  border: 1px dashed rgba(217, 178, 95, 0.34);
+  border: 1px dashed rgba(174,132,44,0.391);
   border-radius: 9px;
-  background: rgba(217, 178, 95, 0.05);
+  background: rgba(174,132,44,0.05);
   font-size: 10.8px;
   line-height: 1.65;
-  color: #c9b58a;
+  color: #7d5a12;
   word-break: keep-all;
 }
 .dg-cost {
@@ -281,7 +280,7 @@
   padding: 11px 12px 12px;
   border: 1px solid var(--line-soft);
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.02);
+  background: #ffffff;
 }
 .dg-cost__top {
   display: flex;
@@ -292,13 +291,13 @@
 .dg-cost__top b {
   font-size: 12.6px;
   letter-spacing: -0.02em;
-  color: #eef3fa;
+  color: #132036;
 }
 .dg-cost__top span {
   font-size: 13.4px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--gold-light);
+  color: #7d5a12;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -307,7 +306,7 @@
   margin: 5px 0 0;
   font-size: 11.2px;
   line-height: 1.65;
-  color: #a9b7ca;
+  color: #28354b;
   word-break: keep-all;
 }
 .dg-cost__meta {
@@ -324,13 +323,13 @@
   margin-top: 10px;
   padding: 13px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(217, 178, 95, 0.45);
-  background: linear-gradient(180deg, rgba(217, 178, 95, 0.14), rgba(217, 178, 95, 0.04));
+  border: 1px solid rgba(174,132,44,0.517);
+  background: linear-gradient(180deg, rgba(174,132,44,0.14), rgba(174,132,44,0.04));
 }
 .dg-total span {
   font-size: 12.2px;
   font-weight: 700;
-  color: #e8d4a4;
+  color: #7d5a12;
 }
 .dg-total span small {
   display: block;
@@ -342,7 +341,7 @@
 .dg-total b {
   font-size: 18px;
   letter-spacing: -0.03em;
-  color: #fff3d6;
+  color: #7d5a12;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -352,7 +351,7 @@
   margin: 20px 0 8px;
   font-size: 12.6px;
   letter-spacing: -0.02em;
-  color: #e8d4a4;
+  color: #7d5a12;
 }
 .dg-notes {
   margin: 0;
@@ -374,10 +373,10 @@
   position: absolute;
   left: 2px;
   top: 0;
-  color: var(--gold-deep);
+  color: #6a4c0f;
   font-weight: 800;
 }
-.dg-notes li b { color: #cbbf9f; }
+.dg-notes li b { color: #7d5a12; }
 
 /* ---------------- 도구 줄 ---------------- */
 .deed-tools {
@@ -425,7 +424,7 @@
 @media print {
   @page { size: A4 portrait; margin: 14mm 13mm; }
 
-  html, body { background: #fff !important; color: #111 !important; }
+  html, body { background: #ffffff !important; color: #111 !important; }
   .skip-link, .topbar, .tabbar, .site-footer, .no-print,
   .page-head, .dg-tabs, .deed-cta, .fineprint { display: none !important; }
   .app { max-width: none !important; margin: 0 !important; padding: 0 !important; }
@@ -435,7 +434,7 @@
 
   .dg-head {
     border: 1px solid #999 !important;
-    background: #fff !important;
+    background: #ffffff !important;
     box-shadow: none !important;
     padding: 0 0 8pt !important;
     border-left: 0 !important;
@@ -444,23 +443,23 @@
   }
   .dg-sec__t, .dg-sec__t i, .dg-step__body h4, .dg-docgroup > h4, .dg-cost__top b,
   .dg-notes__t, .dg-total span, .dg-head h2 { color: #111 !important; }
-  .dg-sec__t i { background: #fff !important; border: 1px solid #888 !important; }
+  .dg-sec__t i { background: #ffffff !important; border: 1px solid #e3ded2 !important; }
   .dg-cost__top span.is-zero { color: #555 !important; }
   .dg-docs b { color: #111 !important; }
-  .dg-head__kicker { color: #8a6a1f !important; }
+  .dg-head__kicker { color: #7d5a12 !important; }
   .dg-head h2 { color: #111 !important; font-size: 14pt; }
   .dg-head__tag, .dg-route, .dg-step__body > p, .dg-docs b, .dg-cost__basis { color: #222 !important; }
   .dg-route { border-top: 1px solid #bbb !important; }
   .dg-route span, .dg-route span + span::before { color: #111 !important; }
-  .dg-step__no { background: #fff !important; border: 1px solid #666 !important; color: #111 !important; }
-  .dg-step__where { background: #f1f1f1 !important; border: 1px solid #bbb !important; color: #333 !important; }
-  .dg-steps::before { background: #ccc !important; }
-  .dg-docs { background: #ddd !important; border-color: #bbb !important; }
-  .dg-docs li { background: #fff !important; }
+  .dg-step__no { background: #ffffff !important; border: 1px solid #e3ded2 !important; color: #111 !important; }
+  .dg-step__where { background: #ffffff !important; border: 1px solid #bbb !important; color: #333 !important; }
+  .dg-steps::before { background: #ffffff !important; }
+  .dg-docs { background: #ffffff !important; border-color: #bbb !important; }
+  .dg-docs li { background: #ffffff !important; }
   .dg-docs__from, .dg-docs__memo, .dg-need li, .dg-notes li, .dg-cost__meta, .dg-sec__d { color: #444 !important; }
   .dg-cost__i { border-color: #ccc !important; }
   .dg-cost__top span, .dg-total b { color: #111 !important; }
-  .dg-total { border-color: #999 !important; background: #f6f6f6 !important; }
+  .dg-total { border-color: #999 !important; background: #ffffff !important; }
   .dg-cost, .dg-steps { grid-template-columns: 1fr !important; }
   .dg-step, .dg-cost__i, .dg-docs li, .dg-notes li { break-inside: avoid; page-break-inside: avoid; }
 }

@@ -99,7 +99,7 @@
     if (!t) return;
     t.textContent = msg;
     t.style.borderColor = ok === false ? "rgba(255, 122, 60, 0.55)" : "rgba(111, 206, 158, 0.5)";
-    t.style.color = ok === false ? "#ffd9c6" : "#dcf7e8";
+    t.style.color = ok === false ? "#a8450f" : "#15764a";
     t.classList.add("is-on");
     clearTimeout(toast.__t);
     toast.__t = setTimeout(function () { t.classList.remove("is-on"); }, 2800);
