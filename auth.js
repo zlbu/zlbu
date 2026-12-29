@@ -12,11 +12,12 @@
  *    ZLBU_AUTH.onChange(fn)    로그인 상태가 바뀔 때 부를 함수
  *    ZLBU_AUTH.pushDoc(k, v)   임의의 자료를 계정에 올리기 (예: 대출 상담 입력값)
  *
- *  FateLens(fate.zlbu.kr) 자동 로그인
- *    · 로그인한 사람이 「운세」 링크(a[href^="https://fate.zlbu.kr"])를 누르면
- *      POST /api/auth/fate-handoff 로 60초·1회용 코드를 받아 https://fate.zlbu.kr/?auth_code=… 로 연다.
- *    · 코드는 난수뿐(이메일·생년월일·장기 토큰 없음)이고 FateLens 가 확인 즉시 URL 에서 지운다.
- *    · 로그인하지 않았거나 발급에 실패하면 기존처럼 fate.zlbu.kr 로 그냥 이동한다.
+ *  FateLens(fate.zlbu.kr) · TrendLens(trend.zlbu.kr) 자동 로그인
+ *    · 로그인한 사람이 「운세」·「트렌드」 링크(a[href^="https://fate.zlbu.kr"] · a[href^="https://trend.zlbu.kr"])를 누르면
+ *      POST /api/auth/fate-handoff 로 60초·1회용 코드를 받아 https://fate.zlbu.kr/?auth_code=… · https://trend.zlbu.kr/?auth_code=… 로 연다.
+ *      (repo-api 의 fate-exchange 가 fate · trend 두 Origin 을 모두 허용하므로 같은 endpoint 를 그대로 쓴다)
+ *    · 코드는 난수뿐(이메일·생년월일·장기 토큰 없음)이고 각 사이트가 확인 즉시 URL 에서 지운다.
+ *    · 로그인하지 않았거나 발급에 실패하면 기존처럼 fate.zlbu.kr · trend.zlbu.kr 로 그냥 이동한다.
  */
 (function () {
   "use strict";
@@ -814,20 +815,26 @@
     return Promise.resolve(false);
   }
 
-  /* ---------- FateLens(fate.zlbu.kr) 자동 로그인 핸드오프 ---------- */
+  /* ---------- FateLens(fate.zlbu.kr) · TrendLens(trend.zlbu.kr) 자동 로그인 핸드오프 ---------- */
 
   var FATE_BASE = "https://fate.zlbu.kr/";
+  var TREND_BASE = "https://trend.zlbu.kr/";
   var fateBusy = false;
 
-  function isFateLink(a) {
-    if (!a || !a.getAttribute) return false;
+  /* 「운세」(fate.zlbu.kr) · 「트렌드」(trend.zlbu.kr) 링크 — 같은 1회용 코드 핸드오프를 그대로 재사용한다.
+     대상 주소가 없으면 빈 문자열(일반 링크로 처리). */
+  function handoffBaseFor(a) {
+    if (!a || !a.getAttribute) return "";
     var href = a.getAttribute("href") || "";
-    return /^https:\/\/fate\.zlbu\.kr(?:[/?#]|$)/i.test(href);
+    if (/^https:\/\/fate\.zlbu\.kr(?:[/?#]|$)/i.test(href)) return FATE_BASE;
+    if (/^https:\/\/trend\.zlbu\.kr(?:[/?#]|$)/i.test(href)) return TREND_BASE;
+    return "";
   }
 
-  function openFateWithHandoff(newTab) {
+  function openFateWithHandoff(newTab, base) {
     if (fateBusy) return;
     fateBusy = true;
+    base = base || FATE_BASE;
     var win = null;
     if (newTab) {
       try {
@@ -854,13 +861,13 @@
     api("/api/auth/fate-handoff", { method: "POST" })
       .then(function (r) {
         if (r.status === 200 && r.body && r.body.ok && r.body.code) {
-          goTo(FATE_BASE + "?auth_code=" + encodeURIComponent(r.body.code));
+          goTo(base + "?auth_code=" + encodeURIComponent(r.body.code));
         } else {
-          goTo(FATE_BASE);
+          goTo(base);
         }
       })
       .catch(function () {
-        goTo(FATE_BASE);
+        goTo(base);
       });
   }
 
@@ -870,10 +877,12 @@
       function (ev) {
         if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
-        if (!a || !isFateLink(a)) return;
+        if (!a) return;
+        var base = handoffBaseFor(a);
+        if (!base) return;
         if (!state.user || !token()) return; /* 비로그인 — 기존처럼 그냥 이동 */
         ev.preventDefault();
-        openFateWithHandoff(String(a.getAttribute("target") || "") === "_blank");
+        openFateWithHandoff(String(a.getAttribute("target") || "") === "_blank", base);
       },
       true
     );

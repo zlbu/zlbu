@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-lang="ko">
 <head>
 <meta charset="utf-8">
 <!-- Google 애널리틱스 4 (gtag.js) -->
@@ -16,6 +16,8 @@
 <meta name="description" content="추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.">
 <meta name="theme-color" content="#f7f6f1">
 <meta name="color-scheme" content="light">
+<!-- 네이버 서치어드바이저 zlbu.kr 소유확인 (2026-12-29 · fate.zlbu.kr 용 a660375d… 는 여기 넣지 않는다) -->
+<meta name="naver-site-verification" content="5eede4ebf6c7eb5461f3d9c0abf3cf39dd7333be" />
 <script>
   /* 앱 판별 — 구글 플레이 앱(안드로이드 WebView·결제 다리 ZlbuBilling)일 때만 is-app.
      홈 화면에 추가해 연 PWA(크롬·사파리 standalone)는 브라우저이므로 is-standalone 으로만 표시합니다.
@@ -63,7 +65,7 @@
 <meta name="twitter:description" content="추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=309">
+<link rel="stylesheet" href="styles.css?v=310">
 <link rel="stylesheet" href="deed.css?v=234">
 <link rel="stylesheet" href="board-comments.css?v=4">
   <script type="application/ld+json">
@@ -120,7 +122,8 @@
           "https://brunch.co.kr/@zlbu",
           "https://zlbu.tistory.com",
           "https://www.instagram.com/zlbudongsan",
-          "https://fate.zlbu.kr/"
+          "https://fate.zlbu.kr/",
+          "https://trend.zlbu.kr/"
         ]
       },
       {
@@ -389,23 +392,27 @@
       <span class="brand__mark" aria-hidden="true">즐</span>
       <span class="brand__text">
         <strong>즐부</strong>
-        <small>실전 경·공매·셀프등기 무료 도구함</small>
+        <small data-i18n="brand.tagline">실전 경·공매·셀프등기 무료 도구함</small>
       </span>
     </div>
-    <button data-stat="ui-install" class="install-btn" id="installBtn" type="button" hidden>홈 화면에 추가</button>
+    <button data-stat="ui-install" class="install-btn" id="installBtn" type="button" hidden data-i18n="hdr.install">홈 화면에 추가</button>
     <nav class="topnav" aria-label="주요 메뉴">
-      <button class="topnav__btn is-active" type="button" data-tab="home" aria-current="page">홈</button>
-      <button class="topnav__btn" type="button" data-tab="auction">추천경매</button>
-      <button class="topnav__btn" type="button" data-tab="analyze">물건분석</button>
-      <button class="topnav__btn" type="button" data-tab="videos">무료강의</button>
-      <button class="topnav__btn" type="button" data-tab="deed">셀프등기 안내</button>
-      <button class="topnav__btn" type="button" data-tab="lecture">책·강의</button>
-      <a class="topnav__btn topnav__btn--lecture" href="lectures.html" data-stat="link-lectures">강의신청</a>
-      <button class="topnav__btn" type="button" data-tab="challenge">챌린지</button>
-      <!-- 운세 FateLens — 별도 서비스(fate.zlbu.kr)로 새 창 열기 (2026-12-29) -->
-      <a class="topnav__btn topnav__btn--fate" href="https://fate.zlbu.kr/" target="_blank" rel="noopener" data-stat="link-fate">운세</a>
+      <button class="topnav__btn is-active" type="button" data-tab="home" aria-current="page" data-i18n="nav.home">홈</button>
+      <button class="topnav__btn" type="button" data-tab="auction" data-i18n="nav.auction">추천경매</button>
+      <button class="topnav__btn" type="button" data-tab="analyze" data-i18n="nav.analyze">물건분석</button>
+      <button class="topnav__btn" type="button" data-tab="videos" data-i18n="nav.videos">무료강의</button>
+      <button class="topnav__btn" type="button" data-tab="deed" data-i18n="nav.deed">셀프등기 안내</button>
+      <button class="topnav__btn" type="button" data-tab="lecture" data-i18n="nav.lecture">책·강의</button>
+      <a class="topnav__btn topnav__btn--lecture" href="lectures.html" data-stat="link-lectures" data-i18n="nav.apply">강의신청</a>
+      <button class="topnav__btn" type="button" data-tab="challenge" data-i18n="nav.challenge">챌린지</button>
+      <!-- 「운세 · 트렌드 · 웹툰」 3총사 — 별도 서비스로 새 창 열기 (2026-12-29)
+           · 운세 fate.zlbu.kr · 트렌드 trend.zlbu.kr — 로그인 상태면 auth.js 가 1회용 코드 핸드오프
+           · 웹툰 webtoon.zlbu.kr 은 아직 준비 중 — data-webtoon-soon="1" 이면 토스트만 (배포 열리면 0으로) -->
+      <a class="topnav__btn topnav__btn--fate" href="https://fate.zlbu.kr/" target="_blank" rel="noopener" data-stat="link-fate" data-i18n="nav.fate">운세</a>
+      <a class="topnav__btn topnav__btn--trend" href="https://trend.zlbu.kr/" target="_blank" rel="noopener" data-stat="link-trend" data-i18n="nav.trend">트렌드</a>
+      <button class="topnav__btn topnav__btn--webtoon" type="button" data-stat="link-webtoon" data-webtoon-soon="1" data-webtoon-href="https://webtoon.zlbu.kr/" title="매일 저녁 8시 연재 오픈 준비 중" data-i18n="nav.webtoon" data-i18n-title="nav.webtoonTitle">웹툰</button>
       <!-- 관리자 탭 — 대표님(카카오 로그인 isOwner 또는 대표 기기)에게만 보임 -->
-      <button class="topnav__btn topnav__btn--admin" type="button" data-tab="admin" hidden>관리자</button>
+      <button class="topnav__btn topnav__btn--admin" type="button" data-tab="admin" hidden data-i18n="nav.admin">관리자</button>
     </nav>
     <!-- 대표 전용 방문자 배지 (기본 숨김 · 대표님 로그인/대표 기기에서만 표시). 누르면 관리자 탭으로 -->
     <button class="visitstat" id="visitStat" type="button" hidden aria-controls="view-admin">
@@ -413,14 +420,16 @@
       <span class="visitstat__sep" aria-hidden="true">·</span>
       <span class="visitstat__row"><span class="visitstat__k">총</span><b class="visitstat__v" id="visitTotal">–</b></span>
     </button>
+    <!-- 언어 전환 KR / EN — 기본 한국어, 고른 언어는 이 기기에 기억(localStorage · i18n.js) · 2026-12-29 -->
+    <button class="langToggle langToggle--hdr" type="button" data-lang-toggle aria-label="Language: 한국어 / English" title="한국어 / English"><span data-lang="ko">KR</span><i aria-hidden="true">/</i><span data-lang="en">EN</span></button>
     <!-- 어느 탭을 열어도 상단에 보이는 공유 버튼 (subpage.js) -->
     <div class="topbar__acts">
       <button class="shareBtn" id="pageShare" type="button" aria-label="이 페이지 공유하기" data-share-title="즐부 — 실전 경·공매·셀프등기 무료 도구함" data-share-text="추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>공유</b>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.8V3.9m0 0L8.1 7.8M12 3.9l3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 11.4v7.2a1.9 1.9 0 0 0 1.9 1.9h8.6a1.9 1.9 0 0 0 1.9-1.9v-7.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b data-i18n="hdr.share">공유</b>
       </button>
       <!-- 후원 — support.html 로 (상단 공유 바로 옆, 모든 탭 공통) -->
       <a class="supportBtn" href="support.html" aria-label="즐부 후원하기">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="currentColor" opacity=".3"/><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>후원</b>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="currentColor" opacity=".3"/><path d="M12 20.4c-.4 0-.8-.1-1.1-.3C7.4 17.8 3.6 14.6 3.6 10.5c0-2.5 1.9-4.4 4.3-4.4 1.6 0 3.1.8 4.1 2.2 1-1.4 2.5-2.2 4.1-2.2 2.4 0 4.3 1.9 4.3 4.4 0 4.1-3.8 7.3-7.3 9.6-.3.2-.6.3-1.1.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b data-i18n="hdr.support">후원</b>
       </a>
     </div>
   </header>
@@ -547,14 +556,18 @@
       <div class="hero hero--tools">
         <div class="hero__bg" aria-hidden="true"></div>
         <div class="hero__inner">
-          <p class="eyebrow">이론 말고 등기·명도까지 실제로 끝내는 경·공매 · 즐부</p>
-          <h1 class="hero__title">실전 경·공매·셀프등기<br><em>무료 도구함</em></h1>
-          <p class="hero__desc">추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.</p>
+          <div class="hero__topline">
+            <p class="eyebrow" data-i18n="hero.eyebrow">이론 말고 등기·명도까지 실제로 끝내는 경·공매 · 즐부</p>
+            <!-- 모바일(<900px)에서는 상단바 자리가 없어 히어로 첫 줄 오른쪽에 KR / EN 토글을 둔다 (PC 는 상단바 안) -->
+            <button class="langToggle langToggle--hero" type="button" data-lang-toggle aria-label="Language: 한국어 / English" title="한국어 / English"><span data-lang="ko">KR</span><i aria-hidden="true">/</i><span data-lang="en">EN</span></button>
+          </div>
+          <h1 class="hero__title" data-i18n-html="hero.title">실전 경·공매·셀프등기<br><em>무료 도구함</em></h1>
+          <p class="hero__desc" data-i18n="hero.desc">추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.</p>
 
           <!-- ① 추천경매 — 맨 위 독립 카드 -->
           <div class="hero__group">
             <button class="hero__tool hero__tool--main hero__tool--wide" type="button" data-go="auction" data-free-tool="auction">
-              <svg><use href="#i-doc"/></svg><b>추천경매</b><span>금액대별 아파트 경매물건</span>
+              <svg><use href="#i-doc"/></svg><b data-i18n="card.auction.t">추천경매</b><span data-i18n="card.auction.s">금액대별 아파트 경매물건</span>
             </button>
           </div>
 
@@ -562,16 +575,16 @@
           <div class="hero__group">
             <div class="hero__tools" role="group" aria-label="실전 계산·안내">
               <a class="hero__tool" href="#calc" data-scroll="calc" data-free-tool="calc">
-                <svg><use href="#i-calc"/></svg><b>낙찰가·매매차익</b><span>세후 수익 계산</span>
+                <svg><use href="#i-calc"/></svg><b data-i18n="card.calc.t">낙찰가·매매차익</b><span data-i18n="card.calc.s">세후 수익 계산</span>
               </a>
               <a class="hero__tool" href="#risk" data-scroll="risk" data-free-tool="risk">
-                <svg><use href="#i-shield"/></svg><b>등기부 위험신호</b><span>5초 체크</span>
+                <svg><use href="#i-shield"/></svg><b data-i18n="card.risk.t">등기부 위험신호</b><span data-i18n="card.risk.s">5초 체크</span>
               </a>
               <button class="hero__tool" type="button" data-go="deed" data-free-tool="deed">
-                <svg><use href="#i-doc"/></svg><b>셀프등기 안내</b><span>준비서류·비용</span>
+                <svg><use href="#i-doc"/></svg><b data-i18n="card.deed.t">셀프등기 안내</b><span data-i18n="card.deed.s">준비서류·비용</span>
               </button>
               <button class="hero__tool" type="button" data-go="videos">
-                <svg><use href="#i-play"/></svg><b>무료강의</b><span><span data-videos-count>150</span>편 모아보기</span>
+                <svg><use href="#i-play"/></svg><b data-i18n="card.videos.t">무료강의</b><span><span data-videos-count>150</span><span data-i18n="card.videos.s">편 모아보기</span></span>
               </button>
             </div>
           </div>
@@ -581,12 +594,12 @@
             <div class="hero__link2" role="group" aria-label="대출상담사 연결 · 인테리어 연결">
               <a class="hero__link2Btn" href="loan.html" data-stat="ui-loan">
                 <span class="hero__link2Ico" aria-hidden="true">🏦</span>
-                <span class="hero__link2Txt"><b>대출상담사 연결</b><small>타경번호로 서식 완성</small></span>
+                <span class="hero__link2Txt"><b data-i18n="card.loan.t">대출상담사 연결</b><small data-i18n="card.loan.s">타경번호로 서식 완성</small></span>
                 <svg aria-hidden="true"><use href="#i-arrow"/></svg>
               </a>
               <a class="hero__link2Btn" href="interior.html" data-stat="ui-interior">
                 <span class="hero__link2Ico" aria-hidden="true">🧰</span>
-                <span class="hero__link2Txt"><b>인테리어 연결</b><small>지역 업체 한 곳</small></span>
+                <span class="hero__link2Txt"><b data-i18n="card.interior.t">인테리어 연결</b><small data-i18n="card.interior.s">지역 업체 한 곳</small></span>
                 <svg aria-hidden="true"><use href="#i-arrow"/></svg>
               </a>
             </div>
@@ -597,43 +610,56 @@
           <div class="hero__quad" role="group" aria-label="챌린지 신청 · 물건분석 · 최종 검산도표 · 1:1 상담 신청">
             <a class="hero__quadCard hero__quadCard--main" href="challenge.html" data-stat="link-challenge-form">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-search"/></svg></span>
-              <b>챌린지 신청</b>
-              <small>매일 1건 · 매달 1일 시작</small>
+              <b data-i18n="quad.challenge.t">챌린지 신청</b>
+              <small data-i18n="quad.challenge.s">매일 1건 · 매달 1일 시작</small>
             </a>
             <button class="hero__quadCard hero__quadCard--main" type="button" data-go="analyze" data-stat="ui-analyze" data-free-tool="analyze">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-analyze"/></svg></span>
-              <b>물건분석</b>
-              <small>타경번호·공매 8항목</small>
+              <b data-i18n="quad.analyze.t">물건분석</b>
+              <small data-i18n="quad.analyze.s">타경번호·공매 8항목</small>
             </button>
             <a class="hero__quadCard" href="check-sheet.html" data-stat="link-check-sheet-home" data-free-tool="check-sheet">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-doc"/></svg></span>
-              <b>최종 검산도표</b>
-              <small>15건 → 도표 2개 · 그래프 저장</small>
+              <b data-i18n="quad.checksheet.t">최종 검산도표</b>
+              <small data-i18n="quad.checksheet.s">15건 → 도표 2개 · 그래프 저장</small>
             </a>
             <!-- 누르면 10만 원 결제 확인 창 → 결제 뒤 카카오톡 1:1 채팅(consult.html) -->
             <button class="hero__quadCard" id="consultCta" type="button" data-stat="link-consult-form" aria-haspopup="dialog">
               <span class="hero__quadIco" aria-hidden="true"><svg><use href="#i-chat"/></svg></span>
-              <b>1:1 상담 신청 <em class="hero__quadBadge">10만원</em></b>
-              <small>60분 · 결제하면 카톡으로</small>
+              <b data-i18n-html="quad.consult.t">1:1 상담 신청 <em class="hero__quadBadge">10만원</em></b>
+              <small data-i18n="quad.consult.s">60분 · 결제하면 카톡으로</small>
             </button>
           </div>
           </div>
 
-          <!-- 「운세 FateLens」— 사주·타로·부동산 경공매 적성부터 손 없는 날 · 꿈해몽 · 오늘의 색깔 · 운명의 숫자 6개까지 (2026-12-29 후킹 문구 교체). 모바일 첫 화면에 보이도록 2열 카드 아래·책 카드 위에 -->
-          <a data-stat="link-fate-home" href="https://fate.zlbu.kr/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:7px 12px;border-radius:13px;border:1px solid rgba(174,132,44,0.483);background:linear-gradient(180deg,rgba(174,132,44,0.13),rgba(174,132,44,0.05));text-decoration:none">
-            <span style="flex:1 1 auto;min-width:0;line-height:1.25">
-              <b style="display:block;font-size:13px;font-weight:800;line-height:1.22;color:#7d5a12">운세 · FateLens</b>
-              <span style="display:block;font-size:11.5px;font-weight:800;line-height:1.24;color:#132036;letter-spacing:-0.2px">사주·타로·부동산 경공매 적성부터 손 없는 날 · 꿈해몽 · 오늘의 색깔 · 운명의 숫자 6개까지</span>
-              <small style="display:block;margin-top:1px;font-size:10px;font-weight:700;line-height:1.2;color:#7d5a12;letter-spacing:-0.1px">사주 · 관상·손금 · 타로·화투·트럼프 · 주역</small>
-            </span>
-            <svg width="16" height="16" style="flex:0 0 16px;color:#7d5a12" aria-hidden="true"><use href="#i-arrow"/></svg>
-          </a>
+          <!-- 「운세 · 트렌드 · 웹툰」 3총사 — 나란히 3열 한 줄 (2026-12-29 대표님 카드 선택: 홈 링크 카드 + PC 상단 메뉴 · 모바일 하단 탭은 그대로).
+               · 운세 FateLens  → https://fate.zlbu.kr/   (로그인 상태면 auth.js 가 1회용 코드 핸드오프)
+               · 트렌드 TrendLens → https://trend.zlbu.kr/  (같은 핸드오프 재사용 · 전 세계 유튜브 롱폼·숏폼 TOP 100)
+               · 웹툰 → webtoon.zlbu.kr 아직 배포 전이라 가짜 404 링크 금지 — data-webtoon-soon="1" 이면 안내 토스트만.
+                 배포가 열리면 data-webtoon-soon="0" 으로 바꾸면 data-webtoon-href 로 열린다. -->
+          <div class="hero__tri" role="group" aria-label="운세 FateLens · 트렌드 TrendLens · 웹툰">
+            <a class="hero__triCard" data-stat="link-fate-home" href="https://fate.zlbu.kr/" target="_blank" rel="noopener">
+              <b data-i18n="tri.fate.t">운세 · FateLens</b>
+              <span data-i18n="tri.fate.d">사주·타로·꿈해몽부터 손 없는 날·오늘의 색까지</span>
+              <small data-i18n="tri.fate.s">사주 · 관상·손금 · 타로·주역</small>
+            </a>
+            <a class="hero__triCard" data-stat="link-trend-home" href="https://trend.zlbu.kr/" target="_blank" rel="noopener">
+              <b data-i18n="tri.trend.t">트렌드 · TrendLens</b>
+              <span data-i18n="tri.trend.d">전 세계 유튜브 롱폼·숏폼 TOP 100</span>
+              <small data-i18n="tri.trend.s">최다 조회수 · 매일 갱신</small>
+            </a>
+            <button class="hero__triCard hero__triCard--soon" type="button" data-stat="link-webtoon-home" data-webtoon-soon="1" data-webtoon-href="https://webtoon.zlbu.kr/" title="매일 저녁 8시 연재 오픈 준비 중" data-i18n-title="tri.webtoon.title">
+              <b data-i18n="tri.webtoon.t">웹툰 · 준비 중</b>
+              <span data-i18n="tri.webtoon.d">매일 저녁 8시 연재</span>
+              <small data-i18n-html="tri.webtoon.s"><em class="hero__triSoon">곧 오픈</em></small>
+            </button>
+          </div>
 
           <!-- 「책 PDF 직접 구매」— 모바일 첫 화면(390×844) 안에 들어오도록 한 줄 요약만 두고, 상세 가격표는 books.html 로 (2026-12-13 대표님 지시) -->
           <a data-stat="books-direct" href="books.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 12px;border-radius:13px;border:1px solid rgba(174,132,44,0.391);background:rgba(174,132,44,0.07);text-decoration:none">
             <span style="flex:1 1 auto;min-width:0;line-height:1.32">
-              <b style="display:block;font-size:13px;font-weight:800;color:#7d5a12">즐부 책 PDF 직접 구매</b>
-              <small style="display:block;font-size:10.5px;font-weight:600;color:#3a475d">전자책·영문판 포함 한 권 7,000원<br>세트 11,000원 · 실행팩 19,000원 · 바로 다운로드</small>
+              <b style="display:block;font-size:13px;font-weight:800;color:#7d5a12" data-i18n="card.books.t">즐부 책 PDF 직접 구매</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#3a475d" data-i18n-html="card.books.s">전자책·영문판 포함 한 권 7,000원<br>세트 11,000원 · 실행팩 19,000원 · 바로 다운로드</small>
             </span>
             <svg width="16" height="16" style="flex:0 0 16px;color:#7d5a12" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
@@ -641,8 +667,8 @@
           <!-- 「즐부 강의신청」 — 낙찰반·등기분석반·재개발반 안내 페이지(lectures.html)로 (2026-12-29) -->
           <a data-stat="link-lectures-home" href="lectures.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:11px 12px;border-radius:13px;border:1px solid rgba(174,132,44,0.483);background:linear-gradient(180deg,rgba(174,132,44,0.13),rgba(174,132,44,0.05));text-decoration:none">
             <span style="flex:1 1 auto;min-width:0;line-height:1.32">
-              <b style="display:block;font-size:13.5px;font-weight:800;color:#7d5a12">즐부 강의신청</b>
-              <small style="display:block;font-size:10.5px;font-weight:600;color:#3a475d">낙찰반 · 등기분석반 · 재개발반<br>일정·비용은 오픈채팅으로 문의</small>
+              <b style="display:block;font-size:13.5px;font-weight:800;color:#7d5a12" data-i18n="card.lectures.t">즐부 강의신청</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#3a475d" data-i18n-html="card.lectures.s">낙찰반 · 등기분석반 · 재개발반<br>일정·비용은 오픈채팅으로 문의</small>
             </span>
             <svg width="16" height="16" style="flex:0 0 16px;color:#7d5a12" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
@@ -650,8 +676,8 @@
           <!-- 「즐부 응원하기」 — 홈에서 바로 후원 페이지로 (2026-12-20 대표님 지시) -->
           <a data-stat="link-support-home" href="support.html" style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;border-radius:13px;border:1px solid rgba(196,110,62,0.45);background:rgba(209,92,38,0.09);text-decoration:none">
             <span style="flex:1 1 auto;min-width:0;line-height:1.32">
-              <b style="display:block;font-size:13px;font-weight:800;color:#a8450f">즐부 응원하기 &#10084;</b>
-              <small style="display:block;font-size:10.5px;font-weight:600;color:#a8450f">무료 도구·강의를 계속 열어 두는 후원 · 커피 한 잔부터</small>
+              <b style="display:block;font-size:13px;font-weight:800;color:#a8450f" data-i18n-html="card.support.t">즐부 응원하기 &#10084;</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#a8450f" data-i18n="card.support.s">무료 도구·강의를 계속 열어 두는 후원 · 커피 한 잔부터</small>
             </span>
             <svg width="16" height="16" style="flex:0 0 16px;color:#a8450f" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
@@ -662,8 +688,8 @@
                 <svg viewBox="0 0 24 24"><path d="M12 3.5v10.5m0 0 4-4m-4 4-4-4M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
               <span class="hero__shareTxt">
-                <b id="installTopLabel">홈 화면에 설치</b>
-                <small>앱처럼 주소창 없이 전체화면으로 열립니다</small>
+                <b id="installTopLabel" data-i18n="share.installLabel">홈 화면에 설치</b>
+                <small data-i18n="share.installSub">앱처럼 주소창 없이 전체화면으로 열립니다</small>
               </span>
             </button>
             <button data-stat="ui-share" class="hero__shareBtn" id="shareLink" type="button">
@@ -671,11 +697,11 @@
                 <svg viewBox="0 0 24 24"><path d="M10.4 13.6a4 4 0 0 0 5.6 0l2.4-2.4a4 4 0 0 0-5.6-5.6L11.5 6.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 10.4a4 4 0 0 0-5.6 0L5.6 12.8a4 4 0 0 0 5.6 5.6l1.3-1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </span>
               <span class="hero__shareTxt">
-                <b id="shareLabel">즐부 허브 초대 링크 복사</b>
-                <small id="shareNote">친구·수강생에게 보내면 이 도구함이 그대로 열립니다</small>
+                <b id="shareLabel" data-i18n="share.shareLabel">즐부 허브 초대 링크 복사</b>
+                <small id="shareNote" data-i18n="share.shareNote">친구·수강생에게 보내면 이 도구함이 그대로 열립니다</small>
               </span>
             </button>
-            <button data-stat="ui-share" class="hero__shareMore" id="shareMore" type="button" hidden>공유</button>
+            <button data-stat="ui-share" class="hero__shareMore" id="shareMore" type="button" hidden data-i18n="share.shareMore">공유</button>
           </div>
         </div>
       </div>
@@ -1791,29 +1817,29 @@
 
 <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
   <button class="tab is-active" id="tab-home" role="tab" aria-selected="true" aria-controls="view-home" data-tab="home">
-    <svg><use href="#i-home"/></svg><span>홈</span>
+    <svg><use href="#i-home"/></svg><span data-i18n="tab.home">홈</span>
   </button>
   <button class="tab" id="tab-auction" role="tab" aria-selected="false" aria-controls="view-auction" data-tab="auction">
-    <svg><use href="#i-search"/></svg><span>추천경매</span>
+    <svg><use href="#i-search"/></svg><span data-i18n="tab.auction">추천경매</span>
   </button>
   <button class="tab" id="tab-analyze" role="tab" aria-selected="false" aria-controls="view-analyze" data-tab="analyze">
-    <svg><use href="#i-analyze"/></svg><span>물건분석</span>
+    <svg><use href="#i-analyze"/></svg><span data-i18n="tab.analyze">물건분석</span>
   </button>
   <button class="tab" id="tab-videos" role="tab" aria-selected="false" aria-controls="view-videos" data-tab="videos">
-    <svg><use href="#i-play"/></svg><span>무료강의</span>
+    <svg><use href="#i-play"/></svg><span data-i18n="tab.videos">무료강의</span>
   </button>
   <button class="tab" id="tab-deed" role="tab" aria-selected="false" aria-controls="view-deed" data-tab="deed">
-    <svg><use href="#i-doc"/></svg><span>셀프등기</span>
+    <svg><use href="#i-doc"/></svg><span data-i18n="tab.deed">셀프등기</span>
   </button>
   <button class="tab" id="tab-lecture" role="tab" aria-selected="false" aria-controls="view-lecture" data-tab="lecture">
-    <svg><use href="#i-book"/></svg><span>책·강의</span>
+    <svg><use href="#i-book"/></svg><span data-i18n="tab.lecture">책·강의</span>
   </button>
   <button class="tab" id="tab-challenge" role="tab" aria-selected="false" aria-controls="view-challenge" data-tab="challenge">
-    <svg><use href="#i-chat"/></svg><span>챌린지</span>
+    <svg><use href="#i-chat"/></svg><span data-i18n="tab.challenge">챌린지</span>
   </button>
   <!-- 관리자 탭 — 대표님(카카오 로그인 isOwner 또는 대표 기기)에게만 보임 -->
   <button class="tab tab--admin" id="tab-admin" role="tab" aria-selected="false" aria-controls="view-admin" data-tab="admin" hidden>
-    <svg><use href="#i-shield"/></svg><span>관리자</span>
+    <svg><use href="#i-shield"/></svg><span data-i18n="tab.admin">관리자</span>
   </button>
 </nav>
 
@@ -1893,9 +1919,10 @@
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="analyze.js?v=35" defer></script>
 <script src="auction.js?v=257" defer></script>
-<script src="auth.js?v=9" defer></script>
+<script src="auth.js?v=10" defer></script>
 <script src="board-comments.js?v=3" defer></script>
-<script src="app.js?v=266" defer></script>
+<script src="app.js?v=267" defer></script>
+<script src="i18n.js?v=1" defer></script>
 <script src="tools.js?v=256" defer></script>
 <script src="deed.js?v=235" defer></script>
 <script>
@@ -2192,7 +2219,38 @@
   .hero__quadCard small{font-size:9.8px;font-weight:600;line-height:1.4;color:var(--muted-2)}
   .hero__quadBadge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#221a08;font-style:normal;font-size:9.5px;font-weight:900;vertical-align:1px}
   @media (max-width:339px){.hero__quad{grid-template-columns:1fr}}
-  @media (min-width:900px){.hero__quad{max-width:720px}}
+  /* 데스크톱에서도 .hero__quad 에 720px 상한을 두지 않는다 — 추천경매·4열·2열·3총사·링크 카드 모두 hero__inner 한 폭으로 칼정렬 (2026-12-29) */
+
+  /* 홈 — 「운세 · 트렌드 · 웹툰」 3총사 (2026-12-29: 홈 링크 카드 + PC 상단 메뉴 · 모바일 하단 탭은 그대로) */
+  .hero__tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  .hero__triCard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:88px;padding:10px 9px 11px;border-radius:13px;border:1px solid rgba(174,132,44,0.483);background:linear-gradient(180deg,rgba(174,132,44,0.13),rgba(174,132,44,0.05));color:inherit;text-decoration:none;text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .12s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .hero__triCard:hover{border-color:rgba(174,132,44,0.897);background:linear-gradient(180deg,rgba(174,132,44,0.22),rgba(174,132,44,0.08))}
+  .hero__triCard:active{transform:scale(.985)}
+  .hero__triCard:focus-visible{outline:2px solid rgba(174,132,44,1);outline-offset:2px}
+  .hero__triCard b{display:block;width:100%;font-size:11px;font-weight:800;line-height:1.25;color:#7d5a12;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero__triCard > span{display:block;width:100%;font-size:10px;font-weight:800;line-height:1.3;color:#132036;letter-spacing:-.03em;word-break:keep-all}
+  .hero__triCard small{display:block;margin-top:auto;width:100%;font-size:9px;font-weight:700;line-height:1.3;color:#7d5a12;letter-spacing:-.02em;word-break:keep-all}
+  .hero__triSoon{display:inline-block;padding:0 5px;border-radius:999px;background:linear-gradient(180deg,#f3dda6,#d9b25f);color:#221a08;font-style:normal;font-size:8px;font-weight:900;line-height:12px;height:12px;vertical-align:1px}
+  .hero__triCard--soon{border-style:dashed}
+  @media (min-width:900px){
+    .hero__tri{gap:10px;margin-top:12px}
+    .hero__triCard{min-height:96px;padding:13px 16px;gap:4px}
+    .hero__triCard b{font-size:13.5px}
+    .hero__triCard > span{font-size:11.5px}
+    .hero__triCard small{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+
+  /* 상단 KR / EN 언어 전환 토글 (i18n.js) — PC 는 상단바 안, 모바일은 히어로 첫 줄 오른쪽 */
+  .hero__topline{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .hero__topline .eyebrow{flex:1 1 auto;min-width:0}
+  .langToggle{display:none;flex:0 0 auto;align-items:center;justify-content:center;gap:3px;height:28px;padding:0 9px;border-radius:999px;border:1px solid rgba(174,132,44,0.45);background:rgba(255,255,255,0.9);color:#7d5a12;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.02em;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .langToggle i{font-style:normal;opacity:.4;font-weight:600}
+  .langToggle span{opacity:.45;transition:opacity .15s,color .15s}
+  html[data-lang="ko"] .langToggle span[data-lang="ko"],
+  html[data-lang="en"] .langToggle span[data-lang="en"]{opacity:1;color:#132036}
+  .langToggle:hover{border-color:rgba(174,132,44,0.85)}
+  @media (min-width:900px){.langToggle--hdr{display:inline-flex}}
+  @media (max-width:899px){.langToggle--hero{display:inline-flex;margin-top:-3px}}
 
   /* 홈 — 「챌린지 신청」·「물건분석」도 「추천경매」(.hero__tool--main)와 똑같은 빛나는 금색으로 (2026-12-19 대표님 지시).
      최종 검산도표·1:1 상담 신청은 기존 다크 스타일 그대로. */

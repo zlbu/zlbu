@@ -2210,12 +2210,15 @@ body.is-owner .tabbar { grid-template-columns: repeat(8, 1fr); }
 @media (min-width: 900px) {
   .hero--tools { padding: 44px 48px 38px; }
   .hero--tools .hero__title { font-size: 44px; }
-  .hero__tools { grid-template-columns: repeat(4, 1fr); max-width: 720px; margin-top: 22px; }
+  /* 데스크톱 홈 — 모든 행(추천경매 · 4열 · 2열 · 3총사 · 링크 카드 · 설치·공유)의 좌·우 끝을
+     hero__inner(100%) 한 폭으로 칼정렬한다. (2026-12-29: 720px 상한 때문에 4열·2열만 짧아
+     「추천경매」 버튼과 「운세」 카드가 오른쪽으로 튀어나와 보이던 것 수정) */
+  .hero__tools { grid-template-columns: repeat(4, 1fr); margin-top: 22px; }
   .hero__tool { padding: 13px 14px; }
   .hero__tool b { font-size: 13.5px; }
   .hero__tool span { font-size: 11.5px; }
 
-  .hero__share { max-width: 720px; margin-top: 12px; }
+  .hero__share { margin-top: 12px; }
   .hero__shareBtn { padding: 12px 16px; }
   .hero__shareTxt b { font-size: 13.5px; }
   .hero__shareTxt small { font-size: 11.5px; }
@@ -3323,18 +3326,64 @@ a.topnav__btn { text-decoration: none; display: inline-flex; align-items: center
   color: #132036;
   background: rgba(174,132,44,0.12);
 }
-/* 상단 「운세」 — 외부 링크(fate.zlbu.kr), 강의신청과 같은 a 버튼 모양 (2026-12-29) */
-.topnav__btn--fate {
+/* 상단 「운세」·「트렌드」 — 외부 링크(fate.zlbu.kr · trend.zlbu.kr), 강의신청과 같은 a 버튼 모양 (2026-12-29) */
+.topnav__btn--fate,
+.topnav__btn--trend {
   color: #7d5a12;
   box-shadow: inset 0 0 0 1px rgba(174,132,44,0.32);
 }
-.topnav__btn--fate:hover { color: #132036; background: rgba(174,132,44,0.12); }
+.topnav__btn--fate:hover,
+.topnav__btn--trend:hover { color: #132036; background: rgba(174,132,44,0.12); }
+/* 상단 「웹툰」 — 아직 준비 중(webtoon.zlbu.kr 배포 전)이라 링크 대신 안내 토스트 버튼. 점선 테두리로 '곧 오픈' 느낌 */
+.topnav__btn--webtoon {
+  color: #7d5a12;
+  box-shadow: inset 0 0 0 1px rgba(174,132,44,0.32);
+  border: 1px dashed rgba(174,132,44,0.55) !important;
+}
+.topnav__btn--webtoon:hover { color: #132036; background: rgba(174,132,44,0.12); }
 
-/* 상단 메뉴 9개(운세 추가): 한 줄에 들어가도록 좁은 데스크톱~1760px에서 압축 */
-@media (min-width: 900px) and (max-width: 1760px) {
+/* 상단 메뉴 11개(운세·트렌드·웹툰 3총사 추가): 어느 데스크톱 폭에서도 한 줄에 들어가도록 압축.
+   상단 '홈 화면에 추가' 알약은 430px 이하처럼 데스크톱에서도 접는다 — 바로 아래 히어로의
+   '홈 화면에 설치' 카드가 같은 일을 한다. (2026-12-29) */
+@media (min-width: 900px) {
+  .topbar > .install-btn { display: none; }
+  .topbar { gap: 8px; }
   .topnav { gap: 0; padding: 3px; }
-  .topnav__btn { padding: 8px 8px; font-size: 12px; }
+  .topnav__btn { padding: 8px 4px; font-size: 12px; }
   .brand__text small { display: none; }
+  .langToggle { padding: 0 7px; gap: 2px; }
+  .topbar__acts { gap: 6px; }
+  /* 영어(EN)는 한글보다 글자가 길어 상단 메뉴를 한 칸 더 조인다 (i18n.js) */
+  html[lang="en"] .topnav__btn { padding: 8px 3px; font-size: 11.5px; letter-spacing: -.01em; }
+  html[lang="en"] .topbar { gap: 6px; }
+  html[lang="en"] .topbar__acts { gap: 4px; }
+  /* 대표 화면(body.is-owner · 방문자 배지 포함)도 같은 압축 — 위쪽 is-owner 규칙보다 뒤에 섬 */
+  body.is-owner .topbar { gap: 6px; padding-left: 16px; padding-right: 16px; }
+  body.is-owner .topnav__btn { padding: 8px 3px; font-size: 11.5px; }
+  body.is-owner .visitstat { padding: 5px 6px; gap: 2px; }
+  body.is-owner .topbar__acts { gap: 4px; }
+  body.is-owner .shareBtn, body.is-owner .supportBtn { padding: 0 7px; gap: 4px; font-size: 11.5px; }
+  body.is-owner .authBtn { padding: 0 7px; font-size: 11.5px; }
+  body.is-owner .langToggle { padding: 0 5px; }
+  html[lang="en"] body.is-owner .topnav__btn { padding: 8px 2px; font-size: 11px; }
+}
+/* 대표 화면(body.is-owner · 방문자 배지)도 1400px 이하에서는 로고 글자를 접어 상단 메뉴 자리를 만든다 */
+@media (min-width: 900px) and (max-width: 1400px) {
+  body.is-owner .brand__text { display: none; }
+}
+/* 900~1099px 좁은 데스크톱: 상단 메뉴 11개 + KR/EN + 공유·후원이 다 들어가도록 로고 글자·공유·후원 글자만 접는다 */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .topbar { gap: 4px; padding-left: 14px; padding-right: 14px; }
+  .brand__text { display: none; }
+  .topnav__btn { padding: 7px 3px; font-size: 11px; }
+  .shareBtn, .supportBtn { padding: 0 9px; gap: 0; }
+  .shareBtn b, .supportBtn b { display: none; }
+  .topbar__acts { gap: 4px; }
+  .langToggle { padding: 0 5px; }
+  body.is-owner .brand__text { display: none; }
+  body.is-owner .topnav__btn { padding: 7px 3px; font-size: 11px; }
+  body.is-owner .visitstat { padding: 4px 6px; }
+  body.is-owner .visitstat__k { display: none; }
 }
 
 /* ============================================================
@@ -4199,7 +4248,7 @@ a.topnav__btn { text-decoration: none; display: inline-flex; align-items: center
   .page-hero { padding: 34px 20px 26px; }
   .page-hero .auc-hero__title { font-size: 32px; }
   .page-hero .auc-hero__desc { font-size: 14px; }
-  .hero__link2 { max-width: 720px; margin-top: 12px; }
+  .hero__link2 { margin-top: 12px; }
   .hero__link2Txt b { font-size: 13.5px; }
   .hero__link2Txt small { font-size: 11px; }
 }

@@ -335,16 +335,32 @@
 
   var toastEl = document.getElementById("toast");
   var toastTimer = 0;
+  /* ok === true → 초록(성공), ok === false → 주황(주의), ok === undefined → 금색(안내) */
   function showToast(msg, ok) {
     if (!toastEl) return;
     toastEl.textContent = msg;
-    toastEl.style.borderColor = ok
-      ? "rgba(111, 206, 158, 0.5)"
-      : "rgba(255, 122, 60, 0.55)";
-    toastEl.style.color = ok ? "#15764a" : "#a8450f";
+    toastEl.style.borderColor =
+      ok === true
+        ? "rgba(111, 206, 158, 0.5)"
+        : ok === false
+          ? "rgba(255, 122, 60, 0.55)"
+          : "rgba(174, 132, 44, 0.55)";
+    toastEl.style.color = ok === true ? "#15764a" : ok === false ? "#a8450f" : "#7d5a12";
     toastEl.classList.add("is-on");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2400);
+  }
+
+  /* i18n.js 가 고른 언어(ko/en)에 맞는 문구 — 사전이 없거나 한국어면 ko 문구 그대로 */
+  function L(key, ko) {
+    try {
+      var I = window.ZLBU_I18N;
+      if (I && I.lang && I.lang() === "en") {
+        var v = I.t(key);
+        if (v) return v;
+      }
+    } catch (e) {}
+    return ko;
   }
 
   /* 구형 브라우저·비보안 컨텍스트용 복사 폴백 */
@@ -393,25 +409,25 @@
   var shareMore = document.getElementById("shareMore");
   var labelTimer = 0;
 
-  if (shareLabel) shareLabel.textContent = SHARE_LABEL;
+  if (shareLabel) shareLabel.textContent = L("share.shareLabel", SHARE_LABEL);
   if (shareNote) {
     if (IS_APP) {
       shareNote.hidden = true;
       shareNote.setAttribute("aria-hidden", "true");
     } else {
-      shareNote.textContent = SHARE_NOTE;
+      shareNote.textContent = L("share.shareNote", SHARE_NOTE);
     }
   }
-  if (shareBtn) shareBtn.setAttribute("aria-label", SHARE_LABEL);
+  if (shareBtn) shareBtn.setAttribute("aria-label", L("share.shareLabel", SHARE_LABEL));
 
   function flashCopied() {
     if (!shareBtn || !shareLabel) return;
     shareBtn.classList.add("is-copied");
-    shareLabel.textContent = COPIED_LABEL;
+    shareLabel.textContent = L("share.copied", COPIED_LABEL);
     clearTimeout(labelTimer);
     labelTimer = setTimeout(function () {
       shareBtn.classList.remove("is-copied");
-      shareLabel.textContent = SHARE_LABEL;
+      shareLabel.textContent = L("share.shareLabel", SHARE_LABEL);
     }, 2600);
   }
 
@@ -455,6 +471,32 @@
       });
     });
   }
+
+  /* ---------- 「웹툰」 준비 중 안내 (data-webtoon-soon="1") · 2026-12-29
+     webtoon.zlbu.kr 이 아직 배포 전이라 가짜 404 링크로 보내지 않는다.
+     배포가 열리면 마크업의 data-webtoon-soon 을 "0" 으로 바꾸면 data-webtoon-href 로 열린다. */
+  var soonEls = Array.prototype.slice.call(document.querySelectorAll("[data-webtoon-soon]"));
+  soonEls.forEach(function (el) {
+    el.addEventListener("click", function (ev) {
+      if (el.getAttribute("data-webtoon-soon") === "1") {
+        ev.preventDefault();
+        showToast(
+          L("toast.webtoonSoon", "매일 저녁 8시 연재 오픈 준비 중이에요"),
+          undefined
+        );
+        track("webtoon_soon", { from: el.getAttribute("data-stat") || "nav" });
+        return;
+      }
+      var href = el.getAttribute("data-webtoon-href") || "";
+      if (!href) return;
+      ev.preventDefault();
+      try {
+        window.open(href, "_blank", "noopener");
+      } catch (e) {
+        window.location.href = href;
+      }
+    });
+  });
 
   /* ---------- 서비스 워커 ---------- */
   if ("serviceWorker" in navigator) {
