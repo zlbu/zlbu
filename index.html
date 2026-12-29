@@ -63,7 +63,7 @@
 <meta name="twitter:description" content="추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=307">
+<link rel="stylesheet" href="styles.css?v=308">
 <link rel="stylesheet" href="deed.css?v=233">
 <link rel="stylesheet" href="board-comments.css?v=3">
   <script type="application/ld+json">
@@ -119,7 +119,8 @@
           "https://blog.naver.com/iuuime",
           "https://brunch.co.kr/@zlbu",
           "https://zlbu.tistory.com",
-          "https://www.instagram.com/zlbudongsan"
+          "https://www.instagram.com/zlbudongsan",
+          "https://fate.zlbu.kr/"
         ]
       },
       {
@@ -365,6 +366,8 @@
       <button class="topnav__btn" type="button" data-tab="lecture">책·강의</button>
       <a class="topnav__btn topnav__btn--lecture" href="lectures.html" data-stat="link-lectures">강의신청</a>
       <button class="topnav__btn" type="button" data-tab="challenge">챌린지</button>
+      <!-- 운세 FateLens — 별도 서비스(fate.zlbu.kr)로 새 창 열기 (2026-12-29) -->
+      <a class="topnav__btn topnav__btn--fate" href="https://fate.zlbu.kr/" target="_blank" rel="noopener" data-stat="link-fate">운세</a>
       <!-- 관리자 탭 — 대표님(카카오 로그인 isOwner 또는 대표 기기)에게만 보임 -->
       <button class="topnav__btn topnav__btn--admin" type="button" data-tab="admin" hidden>관리자</button>
     </nav>
@@ -579,6 +582,15 @@
             </button>
           </div>
           </div>
+
+          <!-- 「운세 FateLens」— 사주·별자리·타로·관상·손금 통합 리포트. 모바일 첫 화면에 보이도록 2열 카드 아래·책 카드 위에 (2026-12-29) -->
+          <a data-stat="link-fate-home" href="https://fate.zlbu.kr/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:11px 12px;border-radius:13px;border:1px solid rgba(217,178,106,.42);background:linear-gradient(180deg,rgba(217,178,106,.13),rgba(217,178,106,.05));text-decoration:none">
+            <span style="flex:1 1 auto;min-width:0;line-height:1.32">
+              <b style="display:block;font-size:13.5px;font-weight:800;color:#f3dda6">운세 · FateLens</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#9aa9bf">사주 · 별자리 · 타로 · 관상 · 손금 통합 리포트</small>
+            </span>
+            <svg width="16" height="16" style="flex:0 0 16px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
 
           <!-- 「책 PDF 직접 구매」— 모바일 첫 화면(390×844) 안에 들어오도록 한 줄 요약만 두고, 상세 가격표는 books.html 로 (2026-12-13 대표님 지시) -->
           <a data-stat="books-direct" href="books.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:9px 12px;border-radius:13px;border:1px solid rgba(217,178,106,.34);background:rgba(217,178,106,.07);text-decoration:none">
@@ -842,6 +854,7 @@
           <a data-stat="link-channels" class="chip" href="https://www.instagram.com/zlbudongsan" target="_blank" rel="noopener">인스타그램</a>
           <a data-stat="link-soomgo" class="chip" href="https://soomgo.com/profile/users/19536128" target="_blank" rel="noopener">숨고</a>
           <a data-stat="link-kmong" class="chip" href="https://kmong.com/gig/823597" target="_blank" rel="noopener">크몽</a>
+          <a data-stat="link-fate" class="chip" href="https://fate.zlbu.kr/" target="_blank" rel="noopener">운세 FateLens</a>
           <a class="chip" href="mailto:iuuime@naver.com?subject=%EA%B0%95%EC%97%B0%C2%B7%EC%B6%9C%EA%B0%95%20%EB%AC%B8%EC%9D%98">강연·출강 문의</a>
         </div>
 
@@ -1733,7 +1746,7 @@
         <div><dt>통신판매업신고</dt><dd>제2026-서울송파-0903호</dd></div>
       </dl>
       <p class="footer__contact">강연·출강·저자 섭외 문의 <a href="mailto:iuuime@naver.com">iuuime@naver.com</a></p>
-      <p class="footer__contact"><a href="books.html">책 PDF 구매</a> · <a href="lectures.html">강의신청</a> · <a href="challenge.html">챌린지 신청</a> · <a href="support.html">즐부 응원하기</a> · <a href="support.html#terms">이용약관</a> · <a href="support.html#refund">환불 안내</a> · <a href="privacy.html">개인정보 처리방침</a></p>
+      <p class="footer__contact"><a href="books.html">책 PDF 구매</a> · <a href="lectures.html">강의신청</a> · <a href="https://fate.zlbu.kr/" target="_blank" rel="noopener">운세(FateLens)</a> · <a href="challenge.html">챌린지 신청</a> · <a href="support.html">즐부 응원하기</a> · <a href="support.html#terms">이용약관</a> · <a href="support.html#refund">환불 안내</a> · <a href="privacy.html">개인정보 처리방침</a></p>
       <p class="footer__note">© 2026 주식회사 즐부. 이 앱은 교육·컨설팅 안내이며 법률 자문이 아닙니다.</p>
     </div>
   </footer>
@@ -1927,7 +1940,7 @@
   loadHomeHall();
 })();
 </script>
-<script src="stats.js?v=14" defer></script>
+<script src="stats.js?v=15" defer></script>
 <script src="subpage.js?v=6" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->

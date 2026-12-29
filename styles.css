@@ -3325,9 +3325,14 @@ a.topnav__btn { text-decoration: none; display: inline-flex; align-items: center
   color: #fff6df;
   background: rgba(217, 178, 95, 0.12);
 }
-@media (min-width: 900px) and (max-width: 1520px) {
+/* 상단 「운세」 — 외부 링크(fate.zlbu.kr), 강의신청과 같은 a 버튼 모양 (2026-12-29) */
+.topnav__btn--fate { color: #c9d5e6; }
+.topnav__btn--fate:hover { color: var(--gold-light); }
+
+/* 상단 메뉴 9개(운세 추가): 한 줄에 들어가도록 좁은 데스크톱~1760px에서 압축 */
+@media (min-width: 900px) and (max-width: 1760px) {
   .topnav { gap: 0; padding: 3px; }
-  .topnav__btn { padding: 8px 10px; font-size: 12.5px; }
+  .topnav__btn { padding: 8px 8px; font-size: 12px; }
   .brand__text small { display: none; }
 }
 
