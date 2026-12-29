@@ -166,22 +166,28 @@
   }
 
   function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
-    }
+    /* 자식 탭(clipboard.writeText)은 사용자의 '탭' 제스처를 소모해 같은 탭에서 새 창(target=_blank)이
+       막히는 브라우저가 있다. 그래서 동기 복사(execCommand)를 먼저 시도하고, 안 될 때만 clipboard API를 쓴다. */
     return new Promise(function (resolve, reject) {
       try {
         var ta = document.createElement("textarea");
         ta.value = text;
         ta.setAttribute("readonly", "");
         ta.style.position = "fixed";
+        ta.style.top = "-1000px";
         ta.style.opacity = "0";
         document.body.appendChild(ta);
         ta.select();
+        ta.setSelectionRange(0, text.length);
         var ok = document.execCommand("copy");
         document.body.removeChild(ta);
-        ok ? resolve() : reject(new Error("copy failed"));
-      } catch (e) { reject(e); }
+        if (ok) { resolve(); return; }
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(resolve).catch(reject);
+        return;
+      }
+      reject(new Error("copy failed"));
     });
   }
 
