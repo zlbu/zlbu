@@ -194,6 +194,9 @@
   }
 
   /* ================= 대표(소유자) 판별 ================= */
+  /* 서버(isOwnerUser)와 같은 기본 대표 이메일 — 로그인 계정의 이메일로도 대표를 판별한다. */
+  var OWNER_EMAILS = ["ilgoom0228@gmail.com", "iuuime@naver.com"];
+
   function authUser() {
     try {
       return window.ZLBU_AUTH && typeof window.ZLBU_AUTH.user === "function" ? window.ZLBU_AUTH.user() : null;
@@ -203,6 +206,7 @@
   function isOwner() {
     var u = authUser();
     if (u && u.isOwner === true) return true;
+    if (u && u.email && OWNER_EMAILS.indexOf(String(u.email).toLowerCase()) !== -1) return true;
     return lsGet(OWNER_KEY) === "1";
   }
 
@@ -306,9 +310,37 @@
     }
   }
 
+  /* ================= 집계 제외: 대표 방문 · 테스트·자동화·미리보기 =================
+     - 대표: ?owner=… 로 들어온 방문 · 오너 플래그(zlbu_owner_stats) · 대표 계정 로그인(isOwner / 대표 이메일)
+     - 테스트·봇·미리보기: navigator.webdriver · localhost/127.0.0.1/.vercel.app · ?notrack=1
+     이런 방문은 방문·탭 조회수·클릭 히트를 하나도 보내지 않는다(countVisit · countTab · 클릭 집계 공통). */
+  var OWNER_PARAM_SEEN = false;
+  (function detectTrackFlags() {
+    try {
+      var q = new URLSearchParams(window.location.search);
+      if (q.has("owner") || (q.get("admin") || "").toLowerCase() === "zlbu") OWNER_PARAM_SEEN = true;
+      if (q.get("notrack") === "1") window.sessionStorage.setItem("zlbu_notrack", "1");
+    } catch (e) {}
+  })();
+
+  function isTrackTestEnv() {
+    try {
+      if (navigator.webdriver === true) return true;
+      var h = String(window.location.hostname || "").toLowerCase();
+      if (h === "localhost" || h === "127.0.0.1" || h === "0.0.0.0" || h === "[::1]" || h === "::1" || /\.vercel\.app$/i.test(h)) return true;
+      if (new URLSearchParams(window.location.search).get("notrack") === "1") return true;
+      if (window.sessionStorage.getItem("zlbu_notrack") === "1") return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function isCountExcluded() {
+    return OWNER_PARAM_SEEN || isOwner() || isTrackTestEnv();
+  }
+
   /* ================= 방문 집계: 브라우저·날짜당 1회, 대표 모드에서는 조회만 ================= */
   function countVisit() {
-    if (isOwner()) return;                            /* 대표 접속은 집계 제외 */
+    if (isCountExcluded()) return;                    /* 대표·테스트 방문은 집계 제외 */
     var today = kstToday();
     if (lsGet(VISIT_KEY) === today) return;            /* 같은 날 재방문·새로고침 제외 */
     lsSet(VISIT_KEY, today);
@@ -339,7 +371,7 @@
     if (!name || name === "admin" || !isCountedTab(name)) return;
     if (lastTab === name) return;                      /* 같은 세션에서 직전과 같은 탭은 다시 세지 않음 */
     lastTab = name;
-    if (isOwner()) return;
+    if (isCountExcluded()) return;
     var today = kstToday();
     hit(TAB_PREFIX + name).catch(function () {});
     hit(TAB_PREFIX + name + "-" + today).catch(function () {});
@@ -1335,7 +1367,7 @@
   document.addEventListener("click", function (e) {
     var el = e.target && e.target.closest ? e.target.closest("[data-stat]") : null;
     if (!el) return;
-    if (isOwner()) return;
+    if (isCountExcluded()) return;
     var key = el.getAttribute("data-stat");
     if (!key) return;
     hit(CLICK_PREFIX + key).catch(function () {});
