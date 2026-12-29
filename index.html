@@ -63,7 +63,7 @@
 <meta name="twitter:description" content="추천경매·물건분석·낙찰가 계산기·셀프등기·대출상담·인테리어까지, 회원가입 없이 무료로 보세요.">
 <meta name="twitter:image" content="https://zlbu.kr/assets/og-cover-v2.jpg">
 <link rel="canonical" href="https://zlbu.kr/">
-<link rel="stylesheet" href="styles.css?v=306">
+<link rel="stylesheet" href="styles.css?v=307">
 <link rel="stylesheet" href="deed.css?v=233">
 <link rel="stylesheet" href="board-comments.css?v=3">
   <script type="application/ld+json">
@@ -268,8 +268,61 @@
               "@type": "Answer",
               "text": "타경번호나 주소를 넣으면 실거래·시세로 서식을 채워 물건지 지역 담당 대출상담사에게 문자로 보낼 수 있게 합니다. 인테리어는 주소와 공종을 고르면 그 지역 업체 한 곳을 골라 드리고, 마음에 들지 않으면 업체를 바꿀 수 있습니다."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "즐부 강의는 어떻게 신청하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "「강의신청」 페이지(https://zlbu.kr/lectures.html)에서 과정을 고른 뒤 카카오톡 오픈채팅(https://open.kakao.com/o/gtTRdx3i)에 들어와 원하는 과정과 궁금한 점을 남기면 됩니다. 개강 일정·수강료·모집 여부는 오픈채팅에서 안내합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "즐부 강의에는 어떤 과정이 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "즐부 낙찰반(경매·공매 권리분석부터 실전 낙찰까지), 등기분석반(등기부등본·권리관계·셀프등기 실무), 재개발반(재개발·재건축 사업성·입주권·투자 판단) 세 과정입니다."
+            }
           }
         ]
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://zlbu.kr/#lectures",
+        "name": "즐부 강의 과정 3종",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "즐부 낙찰반", "url": "https://zlbu.kr/lectures.html#auction" },
+          { "@type": "ListItem", "position": 2, "name": "등기분석반", "url": "https://zlbu.kr/lectures.html#deed" },
+          { "@type": "ListItem", "position": 3, "name": "재개발반", "url": "https://zlbu.kr/lectures.html#redev" }
+        ]
+      },
+      {
+        "@type": "Course",
+        "@id": "https://zlbu.kr/lectures.html#course-auction",
+        "name": "즐부 낙찰반",
+        "description": "경매·공매 권리분석부터 실전 낙찰까지 — 물건 고르기, 말소기준권리·임차인 대항력 확인, 입찰가 판단, 낙찰 뒤 잔금·명도 흐름을 다룹니다.",
+        "url": "https://zlbu.kr/lectures.html#auction",
+        "inLanguage": "ko-KR",
+        "provider": { "@id": "https://zlbu.kr/#organization" }
+      },
+      {
+        "@type": "Course",
+        "@id": "https://zlbu.kr/lectures.html#course-deed",
+        "name": "등기분석반",
+        "description": "등기부등본·권리관계·셀프등기 핵심 실무 — 표제부·갑구·을구 읽기, 근저당·가압류·신탁 등 위험신호, 준비서류·신청 순서·보정 대응을 다룹니다.",
+        "url": "https://zlbu.kr/lectures.html#deed",
+        "inLanguage": "ko-KR",
+        "provider": { "@id": "https://zlbu.kr/#organization" }
+      },
+      {
+        "@type": "Course",
+        "@id": "https://zlbu.kr/lectures.html#course-redev",
+        "name": "재개발반",
+        "description": "재개발·재건축 사업성·입주권·투자 판단 — 정비구역·조합설립·사업시행·관리처분 흐름, 분담금과 입주권 가치, 확인할 숫자와 체크리스트를 다룹니다.",
+        "url": "https://zlbu.kr/lectures.html#redev",
+        "inLanguage": "ko-KR",
+        "provider": { "@id": "https://zlbu.kr/#organization" }
       }
     ]
   }
@@ -310,6 +363,7 @@
       <button class="topnav__btn" type="button" data-tab="videos">무료강의</button>
       <button class="topnav__btn" type="button" data-tab="deed">셀프등기 안내</button>
       <button class="topnav__btn" type="button" data-tab="lecture">책·강의</button>
+      <a class="topnav__btn topnav__btn--lecture" href="lectures.html" data-stat="link-lectures">강의신청</a>
       <button class="topnav__btn" type="button" data-tab="challenge">챌린지</button>
       <!-- 관리자 탭 — 대표님(카카오 로그인 isOwner 또는 대표 기기)에게만 보임 -->
       <button class="topnav__btn topnav__btn--admin" type="button" data-tab="admin" hidden>관리자</button>
@@ -531,6 +585,15 @@
             <span style="flex:1 1 auto;min-width:0;line-height:1.32">
               <b style="display:block;font-size:13px;font-weight:800;color:#f3dda6">즐부 책 PDF 직접 구매</b>
               <small style="display:block;font-size:10.5px;font-weight:600;color:#9aa9bf">전자책·영문판 포함 한 권 7,000원<br>세트 11,000원 · 실행팩 19,000원 · 바로 다운로드</small>
+            </span>
+            <svg width="16" height="16" style="flex:0 0 16px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+
+          <!-- 「즐부 강의신청」 — 낙찰반·등기분석반·재개발반 안내 페이지(lectures.html)로 (2026-12-29) -->
+          <a data-stat="link-lectures-home" href="lectures.html" style="display:flex;align-items:center;gap:10px;margin-top:9px;padding:11px 12px;border-radius:13px;border:1px solid rgba(217,178,106,.42);background:linear-gradient(180deg,rgba(217,178,106,.13),rgba(217,178,106,.05));text-decoration:none">
+            <span style="flex:1 1 auto;min-width:0;line-height:1.32">
+              <b style="display:block;font-size:13.5px;font-weight:800;color:#f3dda6">즐부 강의신청</b>
+              <small style="display:block;font-size:10.5px;font-weight:600;color:#9aa9bf">낙찰반 · 등기분석반 · 재개발반<br>일정·비용은 오픈채팅으로 문의</small>
             </span>
             <svg width="16" height="16" style="flex:0 0 16px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
@@ -826,6 +889,14 @@
               <h3 class="faq__q">대출상담사·인테리어 연결은 어떻게 되나요?</h3>
               <p class="faq__a">타경번호나 주소를 넣으면 실거래·시세로 서식을 채워 물건지 지역 담당 대출상담사에게 문자로 보낼 수 있게 합니다. 인테리어는 주소와 공종을 고르면 그 지역 업체 한 곳을 골라 드리고, 마음에 들지 않으면 업체를 바꿀 수 있습니다.</p>
             </div>
+            <div class="faq__item">
+              <h3 class="faq__q">즐부 강의는 어떻게 신청하나요?</h3>
+              <p class="faq__a">「강의신청」 페이지에서 과정을 고른 뒤 카카오톡 오픈채팅(open.kakao.com/o/gtTRdx3i)에 들어와 원하는 과정과 궁금한 점을 남기면 됩니다. 개강 일정·수강료·모집 여부는 오픈채팅에서 안내합니다.</p>
+            </div>
+            <div class="faq__item">
+              <h3 class="faq__q">즐부 강의에는 어떤 과정이 있나요?</h3>
+              <p class="faq__a">즐부 낙찰반(경매·공매 권리분석부터 실전 낙찰까지), 등기분석반(등기부등본·권리관계·셀프등기 실무), 재개발반(재개발·재건축 사업성·입주권·투자 판단) 세 과정입니다.</p>
+            </div>
           </div>
         </section>
       </div>
@@ -965,6 +1036,15 @@
           <h1>읽고, 듣고,<br>그대로 씁니다</h1>
           <p>계산기·물건분석·셀프등기 안내는 무료입니다. 책·양식·도구 세트는 각 판매처 기준이고, 이 화면에서 바로 살 수 있습니다.</p>
         </header>
+
+        <!-- 기수제 강의 신청 — 낙찰반·등기분석반·재개발반 (lectures.html) -->
+        <a class="card" data-stat="link-lectures-tab" href="lectures.html" style="display:flex;align-items:center;gap:12px;margin-top:16px;text-decoration:none;border-color:rgba(217,178,106,.42);background:linear-gradient(180deg,rgba(217,178,106,.14),rgba(17,29,49,.7))">
+          <span style="flex:1 1 auto;min-width:0;line-height:1.35">
+            <b style="display:block;font-size:14.5px;font-weight:900;color:#f3dda6">즐부 강의신청 — 낙찰반 · 등기분석반 · 재개발반</b>
+            <small style="display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#9aa9bf">경매·공매 실전 낙찰, 등기부·셀프등기 실무, 재개발·입주권 판단 — 일정·비용은 오픈채팅 문의</small>
+          </span>
+          <svg width="18" height="18" style="flex:0 0 18px;color:#d9b25f" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
 
         <h2 class="section-title">저서 · 전자책 · 템플릿</h2>
         <div class="books">
@@ -1653,7 +1733,7 @@
         <div><dt>통신판매업신고</dt><dd>제2026-서울송파-0903호</dd></div>
       </dl>
       <p class="footer__contact">강연·출강·저자 섭외 문의 <a href="mailto:iuuime@naver.com">iuuime@naver.com</a></p>
-      <p class="footer__contact"><a href="books.html">책 PDF 구매</a> · <a href="challenge.html">챌린지 신청</a> · <a href="support.html">즐부 응원하기</a> · <a href="support.html#terms">이용약관</a> · <a href="support.html#refund">환불 안내</a> · <a href="privacy.html">개인정보 처리방침</a></p>
+      <p class="footer__contact"><a href="books.html">책 PDF 구매</a> · <a href="lectures.html">강의신청</a> · <a href="challenge.html">챌린지 신청</a> · <a href="support.html">즐부 응원하기</a> · <a href="support.html#terms">이용약관</a> · <a href="support.html#refund">환불 안내</a> · <a href="privacy.html">개인정보 처리방침</a></p>
       <p class="footer__note">© 2026 주식회사 즐부. 이 앱은 교육·컨설팅 안내이며 법률 자문이 아닙니다.</p>
     </div>
   </footer>
@@ -1758,11 +1838,11 @@
 </div>
 
 <script src="videos.js" defer></script>
-<script src="auctions.js?v=268" defer></script>
+<script src="auctions.js?v=269" defer></script>
 <!-- 물건분석 API 서버 — 대법원 경매정보 + 국토부 실거래가 (Vercel · 서울 리전) -->
 <script>window.ZLBU_ANALYZE_API = "https://zlbu-auction-api.vercel.app";</script>
 <script src="analyze.js?v=34" defer></script>
-<script src="auction.js?v=256" defer></script>
+<script src="auction.js?v=257" defer></script>
 <script src="auth.js?v=6" defer></script>
 <script src="board-comments.js?v=3" defer></script>
 <script src="app.js?v=265" defer></script>

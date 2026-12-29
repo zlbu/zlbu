@@ -148,6 +148,51 @@
     return [item.court || "", item.name || "", item.dong || ""].join("|").replace(/\s+/g, "").slice(0, 60);
   }
 
+  /* 외부 시세·실거래 조회 링크 3종 — 아실(단지번호 확인분) · 네이버부동산 검색 · 국토부 실거래가 공식 조회
+     아실 단지번호(asilSeq)가 없는 새 물건은 아실 메인으로 연결한다(없는 번호를 지어 넣지 않는다). */
+  function extLinks(item) {
+    var nm = String(item.name || "");
+    var query = (String(item.region || "") + " " + nm).replace(/\s+/g, " ").trim();
+    var asil = item.asilSeq
+      ? "https://asil.kr/app/apt_info.jsp?os=pc&apt=" + encodeURIComponent(String(item.asilSeq))
+      : "https://asil.kr/asil/index.jsp";
+    var naver = "https://new.land.naver.com/complexes?sk=" + encodeURIComponent(nm);
+    var molit = "https://rt.molit.go.kr/pt/gis/gis.do?srhThingSecd=A";
+    return '<div class="auc-ext" role="group" aria-label="외부에서 시세·실거래 조회">' +
+      '<a class="auc-ext__btn" href="' + esc(asil) + '" target="_blank" rel="noopener noreferrer" data-ext="asil" title="아실에서 ' + esc(nm) + ' 시세·실거래 보기"><b>아실</b><span>시세·실거래</span></a>' +
+      '<a class="auc-ext__btn" href="' + esc(naver) + '" target="_blank" rel="noopener noreferrer" data-ext="naver" title="네이버부동산에서 ' + esc(nm) + ' 검색"><b>네이버</b><span>부동산 시세</span></a>' +
+      '<a class="auc-ext__btn" href="' + esc(molit) + '" target="_blank" rel="noopener noreferrer" data-ext="molit" data-ext-copy="' + esc(query) + '" title="국토부 실거래가 열기 — ‘' + esc(query) + '’ 복사 후 붙여넣어 검색"><b>국토부</b><span>실거래가</span></a>' +
+    '</div>';
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error("copy failed"));
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("is-on");
+    setTimeout(function () { t.classList.remove("is-on"); }, 3200);
+  }
+
   function card(item) {
     var el = document.createElement("article");
     var hist = !!item.recommendedAt || !!item.resultStatus;
@@ -228,6 +273,7 @@
         '</dl>' +
         trade +
         '<p class="auc-memo">' + item.note + '</p>' +
+        extLinks(item) +
         '<div class="auc-acts">' +
           '<button type="button" class="auc-save' + (isSavedItem(item) ? ' is-on' : '') + '" data-auc-save="' + esc(item.caseNo || '') + '">' + (isSavedItem(item) ? '📌 담김' : '📌 담기') + '</button>' +
           '<a class="auc-analyze" href="#analyze" data-auc-case="' + esc(item.caseNo || '') + '">🔍 물건분석</a>' +
@@ -245,6 +291,19 @@
     if (anLink) {
       anLink.addEventListener("click", function () {
         try { sessionStorage.setItem("zlbu_prefill_case", String(item.caseNo || "")); } catch (e) {}
+      });
+    }
+    /* 국토부 실거래가 링크: 새 창은 그대로 열고, 검색할 ‘지역 단지명’을 클립보드에 복사해 둔다 */
+    var molitLink = el.querySelector("[data-ext='molit']");
+    if (molitLink) {
+      var query = molitLink.getAttribute("data-ext-copy") || "";
+      molitLink.addEventListener("click", function () {
+        if (!query) return;
+        copyText(query).then(function () {
+          showToast("‘" + query + "’ 복사됨 · 국토부 실거래가 화면에 붙여넣어 검색하세요");
+        }).catch(function () {
+          showToast("국토부 실거래가에서 ‘" + query + "’를 검색해 보세요");
+        });
       });
     }
     return el;
