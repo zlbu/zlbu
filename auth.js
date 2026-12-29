@@ -40,6 +40,11 @@
   var lastPushAt = 0;
   var DEBUG = false;
 
+  /* 네이버 로그인 — 네이버 앱 검수 승인 전(3~4영업일)까지는 버튼만 '검수 중' 안내로 두고
+     /api/auth/naver 로 이동하지 않는다. 승인되면 이 값을 false 로 바꾸면 원래대로 동작한다. */
+  var NAVER_REVIEW = true;
+  var NAVER_SOON_MSG = "네이버 로그인은 검수 승인 후 곧 오픈됩니다. 카카오·구글 로그인을 이용해 주세요.";
+
   /* 로그인 왕복 점검용 — 주소에 ?authdebug=1 로 들어오면 결과를 화면 아래에 남긴다 */
   function debug(text) {
     var on = false;
@@ -185,6 +190,9 @@
     ".authPick .google svg{width:18px;height:18px}",
     ".authPick .kakao svg{width:18px;height:18px}",
     ".authPick .naver svg{width:16px;height:16px}",
+    ".authPick .naver.is-soon{background:#eef6f0;color:#2f5b47;border:1px dashed #a9cdb8;cursor:default}",
+    ".authPick .naver.is-soon svg path{fill:#2f7a56}",
+    ".authPick .naver .authSoon{display:inline-block;padding:1px 7px;border-radius:999px;background:#ffffff;border:1px solid #a9cdb8;color:#2f5b47;font-size:11px;font-weight:800;letter-spacing:-.01em}",
     ".authPick button:disabled{opacity:.55;cursor:default}",
     ".authSheet__foot{margin-top:13px;font-size:11.5px;line-height:1.65;color: #4a5870}",
     ".authSheet__foot a{color: #3a475d}",
@@ -345,7 +353,7 @@
       inAppBox +
       '<div class="authPick">' +
       '<button type="button" class="kakao" data-auth="kakao">' + iconKakao() + "카카오로 시작하기</button>" +
-      '<button type="button" class="naver" data-auth="naver">' + iconNaver() + "네이버로 시작하기</button>" +
+      '<button type="button" class="naver' + (NAVER_REVIEW ? " is-soon" : "") + '" data-auth="naver"' + (NAVER_REVIEW ? ' aria-disabled="true"' : "") + ">" + iconNaver() + "네이버로 시작하기" + (NAVER_REVIEW ? '<span class="authSoon">검수 중</span>' : "") + "</button>" +
       '<button type="button" class="google" data-auth="google">' + iconGoogle() + "Google로 시작하기</button>" +
       "</div>" +
       '<div class="authSheet__foot">처음 오셨다면 이 버튼이 곧 가입입니다. 이름·프로필 사진만 받고, 광고 문자는 보내지 않습니다. · <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></div>' +
@@ -386,6 +394,10 @@
   /* ---------- 로그인·로그아웃 ---------- */
 
   function go(provider) {
+    if (provider === "naver" && NAVER_REVIEW) {
+      toast(NAVER_SOON_MSG);
+      return;
+    }
     if (provider === "google" && isInAppBrowser()) {
       toast("카톡·네이버 앱에서는 Google 로그인이 차단됩니다. 크롬·사파리로 열거나 카카오 로그인을 이용해 주세요.", false);
       if (isAndroid()) openExternalBrowser();
@@ -941,7 +953,10 @@
       var act = el.getAttribute("data-auth");
       if (act === "close") closeSheet();
       else if (act === "kakao") go("kakao");
-      else if (act === "naver") go("naver");
+      else if (act === "naver") {
+        if (NAVER_REVIEW) toast(NAVER_SOON_MSG);
+        else go("naver");
+      }
       else if (act === "google") go("google");
       else if (act === "ext") openExternalBrowser();
       else if (act === "logout") logout();
