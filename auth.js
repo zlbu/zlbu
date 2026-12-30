@@ -43,7 +43,7 @@
 
   /* 네이버 로그인 — 네이버 앱 검수 승인 전(3~4영업일)까지는 버튼만 '검수 중' 안내로 두고
      /api/auth/naver 로 이동하지 않는다. 승인되면 이 값을 false 로 바꾸면 원래대로 동작한다. */
-  var NAVER_REVIEW = true;
+  var NAVER_REVIEW = false;
   var NAVER_SOON_MSG = "네이버 로그인은 검수 승인 후 곧 오픈됩니다. 카카오·구글 로그인을 이용해 주세요.";
 
   /* 로그인 왕복 점검용 — 주소에 ?authdebug=1 로 들어오면 결과를 화면 아래에 남긴다 */
@@ -277,7 +277,7 @@
       btn.setAttribute("aria-label", (u.name || "회원") + " 계정 열기");
     } else {
       btn.innerHTML = iconUser() + "<span>로그인</span>";
-      btn.setAttribute("aria-label", "카카오·구글로 로그인");
+      btn.setAttribute("aria-label", "카카오·네이버·구글로 로그인");
     }
   }
 
