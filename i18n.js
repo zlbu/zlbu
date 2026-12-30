@@ -24,7 +24,6 @@
     "nav.videos": "Videos",
     "nav.deed": "Self-Reg",
     "nav.lecture": "Books",
-    "nav.apply": "Apply",
     "nav.challenge": "Challenge",
     "nav.fate": "Fate",
     "nav.trend": "Trends",
@@ -74,8 +73,6 @@
 
     "card.books.t": "Zlbu Books (PDF)",
     "card.books.s": "One book ₩7,000 — incl. English editions<br>Set ₩11,000 · Toolkit pack ₩19,000 · instant download",
-    "card.lectures.t": "Zlbu Courses",
-    "card.lectures.s": "Auction · Registration · Redevelopment<br>Ask schedule & fee in Open Chat",
     "card.support.t": "Support Zlbu &#10084;",
     "card.support.s": "Keeps the free tools & lectures open · from a cup of coffee",
 
