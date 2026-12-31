@@ -18,6 +18,9 @@
  *      (repo-api 의 fate-exchange 가 fate · trend 두 Origin 을 모두 허용하므로 같은 endpoint 를 그대로 쓴다)
  *    · 코드는 난수뿐(이메일·생년월일·장기 토큰 없음)이고 각 사이트가 확인 즉시 URL 에서 지운다.
  *    · 로그인하지 않았거나 발급에 실패하면 기존처럼 fate.zlbu.kr · trend.zlbu.kr 로 그냥 이동한다.
+ *    · 2026-12-31: Vercel Blob Advanced Operations 절약을 위해 자동 로그인 핸드오프를 끈다(FATE_SSO_ENABLED = false).
+ *      꺼져 있으면 클릭을 가로채지 않고 일반 링크(https://fate.zlbu.kr/ · https://trend.zlbu.kr/)로 그냥 이동한다.
+ *      다시 켤 때 true (1/20 이후). FateLens·TrendLens 자체의 카카오·구글·네이버 직접 로그인은 그대로 동작한다.
  */
 (function () {
   "use strict";
@@ -820,6 +823,8 @@
   var FATE_BASE = "https://fate.zlbu.kr/";
   var TREND_BASE = "https://trend.zlbu.kr/";
   var fateBusy = false;
+  /* 2026-12-31 — 허브→Fate/Trend 자동 로그인(SSO 핸드오프) 스위치. false 면 fate-handoff 호출 없이 일반 링크로 이동. 다시 켤 때 true. */
+  var FATE_SSO_ENABLED = false;
 
   /* 「운세」(fate.zlbu.kr) · 「트렌드」(trend.zlbu.kr) 링크 — 같은 1회용 코드 핸드오프를 그대로 재사용한다.
      대상 주소가 없으면 빈 문자열(일반 링크로 처리). */
@@ -878,6 +883,7 @@
         if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
         if (!a) return;
+        if (!FATE_SSO_ENABLED) return; /* 자동 로그인 핸드오프 중단 — 일반 링크로 이동 */
         var base = handoffBaseFor(a);
         if (!base) return;
         if (!state.user || !token()) return; /* 비로그인 — 기존처럼 그냥 이동 */
