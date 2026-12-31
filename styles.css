@@ -3318,18 +3318,20 @@ body.is-owner .tabbar { grid-template-columns: repeat(8, 1fr); }
 
 /* 링크(a)로 된 상단 버튼도 같은 모양 */
 a.topnav__btn { text-decoration: none; display: inline-flex; align-items: center; }
-/* 상단 「운세」·「트렌드」·「웹툰(썰물)」 — 외부 링크(fate.zlbu.kr · trend.zlbu.kr · webtoon.zlbu.kr), 같은 a 버튼 모양 (2026-12-29 · 웹툰 2026-12-30 정식 오픈) */
+/* 상단 「운세」·「트렌드」·「웹툰(썰물)」·「수면(Healu Sleep)」 — 외부 링크(fate.zlbu.kr · trend.zlbu.kr · webtoon.zlbu.kr · sleep.zlbu.kr), 같은 a 버튼 모양 (2026-12-29 · 웹툰 2026-12-30 정식 오픈 · 수면 2026-12-31 추가) */
 .topnav__btn--fate,
 .topnav__btn--trend,
-.topnav__btn--webtoon {
+.topnav__btn--webtoon,
+.topnav__btn--sleep {
   color: #7d5a12;
   box-shadow: inset 0 0 0 1px rgba(174,132,44,0.32);
 }
 .topnav__btn--fate:hover,
 .topnav__btn--trend:hover,
-.topnav__btn--webtoon:hover { color: #132036; background: rgba(174,132,44,0.12); }
+.topnav__btn--webtoon:hover,
+.topnav__btn--sleep:hover { color: #132036; background: rgba(174,132,44,0.12); }
 
-/* 상단 메뉴 11개(운세·트렌드·웹툰 3총사 추가): 어느 데스크톱 폭에서도 한 줄에 들어가도록 압축.
+/* 상단 메뉴 12개(운세·트렌드·웹툰·수면 4총사 추가): 어느 데스크톱 폭에서도 한 줄에 들어가도록 압축.
    상단 '홈 화면에 추가' 알약은 430px 이하처럼 데스크톱에서도 접는다 — 바로 아래 히어로의
    '홈 화면에 설치' 카드가 같은 일을 한다. (2026-12-29) */
 @media (min-width: 900px) {
@@ -3358,11 +3360,13 @@ a.topnav__btn { text-decoration: none; display: inline-flex; align-items: center
 @media (min-width: 900px) and (max-width: 1400px) {
   body.is-owner .brand__text { display: none; }
 }
-/* 900~1099px 좁은 데스크톱: 상단 메뉴 11개 + KR/EN + 공유·후원이 다 들어가도록 로고 글자·공유·후원 글자만 접는다 */
+/* 900~1099px 좁은 데스크톱: 상단 메뉴 12개(4총사 포함) + KR/EN + 공유·후원이 다 들어가도록 로고 글자·공유·후원 글자만 접는다 */
 @media (min-width: 900px) and (max-width: 1099px) {
   .topbar { gap: 4px; padding-left: 14px; padding-right: 14px; }
   .brand__text { display: none; }
   .topnav__btn { padding: 7px 3px; font-size: 11px; }
+  /* 영어(EN)는 글자가 길어 900px 부근에서 4번째 메뉴(수면)까지 넣으면 19px 넘쳤다 — EN 만 한 칸 더 조인다 (2026-12-31) */
+  html[lang="en"] .topnav__btn { padding: 7px 2px; font-size: 10.5px; letter-spacing: -.02em; }
   .shareBtn, .supportBtn { padding: 0 9px; gap: 0; }
   .shareBtn b, .supportBtn b { display: none; }
   .topbar__acts { gap: 4px; }

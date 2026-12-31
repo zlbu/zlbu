@@ -87,6 +87,8 @@
     { g: "서비스·상담", key: "link-publish-openchat", label: "출판 오픈채팅", buy: "external" },
     { g: "서비스·상담", key: "link-fate", label: "운세 FateLens(상단·채널)", buy: "external" },
     { g: "서비스·상담", key: "link-fate-home", label: "운세 FateLens(홈 카드)", buy: "external" },
+    { g: "서비스·상담", key: "link-sleep", label: "수면 Healu Sleep(상단·채널)", buy: "external" },
+    { g: "서비스·상담", key: "link-sleep-home", label: "수면 Healu Sleep(홈 카드)", buy: "external" },
 
     { g: "무료강의", key: "link-youtube", label: "유튜브 채널", buy: "external" },
     { g: "무료강의", key: "link-youtube-videos", label: "유튜브 영상 카드", buy: "external" },
