@@ -305,7 +305,7 @@
             "name": "물건검색 챌린지는 어떻게 하나요?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "매달 1일 시작하고, 매일 물건 1건을 검색해 게시판에 인증합니다. 그 달 15건 이상과 최종 검산도표를 채우면 완주입니다. 신청과 완주 검산은 매달 20일부터 말일(또는 1일)까지 받습니다. 회비는 신규·재도전 모두 10만 원, 지속 3만 원, 24회 이상은 평생 무료이고 완주자에게 7만 원을 환급합니다."
+              "text": "매달 1일 시작하고, 매일 물건 1건을 검색해 게시판에 인증합니다. 그 달 15건 이상과 최종 검산도표를 채우면 완주입니다. 신청과 완주 검산은 매달 20일부터 다음 달 7일(첫 주)까지 받습니다. 회비는 신규·재도전 모두 10만 원, 지속 3만 원, 24회 이상은 평생 무료이고 완주자에게 7만 원을 환급합니다."
             }
           },
           {
@@ -971,7 +971,7 @@
             </div>
             <div class="faq__item">
               <h3 class="faq__q">물건검색 챌린지는 어떻게 하나요?</h3>
-              <p class="faq__a">매달 1일 시작하고, 매일 물건 1건을 검색해 게시판에 인증합니다. 그 달 15건 이상과 최종 검산도표를 채우면 완주입니다. 신청과 완주 검산은 매달 20일부터 말일(또는 1일)까지 받습니다. 회비는 신규·재도전 모두 10만 원, 지속 3만 원, 24회 이상은 평생 무료이고 완주자에게 7만 원을 환급합니다.</p>
+              <p class="faq__a">매달 1일 시작하고, 매일 물건 1건을 검색해 게시판에 인증합니다. 그 달 15건 이상과 최종 검산도표를 채우면 완주입니다. 신청과 완주 검산은 매달 20일부터 다음 달 7일(첫 주)까지 받습니다. 회비는 신규·재도전 모두 10만 원, 지속 3만 원, 24회 이상은 평생 무료이고 완주자에게 7만 원을 환급합니다.</p>
             </div>
             <div class="faq__item">
               <h3 class="faq__q">책은 어떤 형태로 받나요?</h3>
@@ -1620,7 +1620,7 @@
             <span class="chalpick__ico" aria-hidden="true"><svg><use href="#i-doc"/></svg></span>
             <span class="chalpick__txt">
               <b id="chPickTitle">27년 1월 · 32회차 챌린지 신청서 (1분)</b>
-              <span id="chPickSub">지속·신규·재도전·중단·티타임 중 하나만 고르면 입금 금액이 바로 나옵니다. 신청·완주 검산 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일.</span>
+              <span id="chPickSub">지속·신규·재도전·중단·티타임 중 하나만 고르면 입금 금액이 바로 나옵니다. 신청·완주 검산 매달 20일 ~ 다음 달 7일(첫 주) · 챌린지 시작 매달 1일.</span>
             </span>
             <span class="chalpick__go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
           </a>
@@ -1735,7 +1735,7 @@
           <li><span>회비</span> 신규·재도전 모두 10만 원, 지속(1~23회) 3만 원, 24회 이상은 평생 무료</li>
           <li><span>환급</span> 그 달 완주자만 7만 원 환급 — 미완주에는 환급이 없습니다</li>
           <li><span>티타임</span> 매달 말 줌(Zoom)으로 온라인 진행, 완주자는 무료 · 티타임만 참석은 2.5만 원</li>
-          <li><span>기간</span> 신청·완주 검산은 매달 20일 ~ 말일(또는 1일) · 챌린지 시작은 매달 1일</li>
+          <li><span>기간</span> 신청·완주 검산은 매달 20일 ~ 다음 달 7일(첫 주) · 챌린지 시작은 매달 1일</li>
           <li><span>회차</span> <span id="chRoundRule">12월은 31회차 완주 검산, 1월은 32회차 신청을 받습니다</span></li>
         </ul>
 
@@ -1974,7 +1974,8 @@
 /* 챌린지 탭 안내 문구 — 한국 시간(Asia/Seoul) 기준으로 매달 저절로 굴러간다.
    1회차 = 2024년 6월 → 2026년 12월 = 31회차, 2027년 1월 = 32회차.
    · 회차: 이번 달 N회차 완주 검산, 다음 달 N+1회차 신청
-   · 기간: 신청·완주 검산 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일
+   · 매달 1~7일(첫 주)은 지난달 신청 기간이 이어진다 — 기준월은 지난달(2027-01-01 지시, 서버 challenge-period.js 와 같은 기준)
+   · 기간: 신청·완주 검산 매달 20일 ~ 다음 달 7일(첫 주) · 챌린지 시작 매달 1일
    · 명예의 전당: 서버(GET /api/challenge?hall=1) 명단을 그대로 그린다(바뀌면 자동 반영). */
 (function () {
   "use strict";
@@ -1984,6 +1985,8 @@
   function topMonth(nowMs) {
     var d = new Date((nowMs == null ? Date.now() : nowMs) + 9 * 3600 * 1000);
     var cy = d.getUTCFullYear(), cm = d.getUTCMonth() + 1, day = d.getUTCDate();
+    /* 매달 1~7일(첫 주)은 지난달 신청 기간이 이어진다 — 기준월을 지난달로(2027-01-01 지시) */
+    if (day <= 7) { cm -= 1; if (cm < 1) { cm = 12; cy -= 1; } }
     var ny = cy, nm = cm + 1;
     if (nm > 12) { nm = 1; ny += 1; }
     function yy(y) { return ("0" + (y % 100)).slice(-2); }
@@ -1999,7 +2002,7 @@
     var sub = document.getElementById("chPickSub");
     var rule = document.getElementById("chRoundRule");
     if (title) title.textContent = t.yyNext + "년 " + t.nm + "월 · " + t.nextRound + "회차 챌린지 신청서 (1분)";
-    if (sub) sub.textContent = "지속·신규·재도전·중단·티타임 중 하나만 고르면 입금 금액이 바로 나옵니다. 신청·완주 검산 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일.";
+    if (sub) sub.textContent = "지속·신규·재도전·중단·티타임 중 하나만 고르면 입금 금액이 바로 나옵니다. 신청·완주 검산 매달 20일 ~ 다음 달 7일(첫 주) · 챌린지 시작 매달 1일.";
     if (rule) rule.textContent = t.cm + "월은 " + t.curRound + "회차 완주 검산, " + t.nm + "월은 " + t.nextRound + "회차 신청을 받습니다";
   }
   paintChallengeWording();
@@ -2026,7 +2029,7 @@
 })();
 </script>
 <script src="stats.js?v=18" defer></script>
-<script src="subpage.js?v=7" defer></script>
+<script src="subpage.js?v=8" defer></script>
 
 <!-- 물건분석 → 대출상담사 연결 / 인테리어 연결 : 분석한 물건번호·법원·주소를 주소창에 실어 보낸다 -->
 <script>

@@ -281,7 +281,7 @@ h1 em{font-style:normal;color: #7d5a12}
       <span><b>2부</b>검산도표 6단계</span>
       <span><b>완주</b>물건 15건 + 검산도표</span>
     </div>
-    <p class="note" id="guideRoundNote"><b>회차·기간</b> — 12월은 31회차 완주 검산, 1월은 32회차 신청을 받습니다. 신청 및 완주 검산은 매달 <b>20일 ~ 말일(또는 1일)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.</p>
+    <p class="note" id="guideRoundNote"><b>회차·기간</b> — 12월은 31회차 완주 검산, 1월은 32회차 신청을 받습니다. 신청 및 완주 검산은 매달 <b>20일 ~ 다음 달 7일(첫 주)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.</p>
   </section>
 
   <!-- ===================== 1부. 신청 방법 ===================== -->
@@ -501,7 +501,7 @@ h1 em{font-style:normal;color: #7d5a12}
       <div class="section__h"><span></span>검산도표 완주 기준</div>
       <div class="card">
         <div class="row"><span>검산도표</span><b>물건 15건(20건까지) + 도표</b></div>
-        <div class="row"><span>신청·완주 검산</span><b>매달 20일 ~ 말일(또는 1일)</b></div>
+        <div class="row"><span>신청·완주 검산</span><b>매달 20일 ~ 다음 달 7일(첫 주)</b></div>
         <div class="row"><span>챌린지 시작</span><b>매달 1일</b></div>
         <div class="row"><span>제출 기한</span><b>매달 20일 (12회 이상 30일)</b></div>
         <div class="row"><span>값 저장</span><b>이 기기에 (로그인하면 계정에 누적)</b></div>
@@ -529,7 +529,7 @@ h1 em{font-style:normal;color: #7d5a12}
 
   <section class="cta">
     <h2 id="guideCtaTitle">27년 1월 · 32회차 챌린지 신청</h2>
-    <p id="guideCtaSub">참여 방식을 고르고 이름·카페 닉네임·연락처만 적으면 끝입니다.<br>12월은 31회차 완주 검산, 1월은 32회차 신청입니다 — 신청·완주 검산은 매달 20일 ~ 말일(또는 1일), 챌린지 시작은 매달 1일.</p>
+    <p id="guideCtaSub">참여 방식을 고르고 이름·카페 닉네임·연락처만 적으면 끝입니다.<br>12월은 31회차 완주 검산, 1월은 32회차 신청입니다 — 신청·완주 검산은 매달 20일 ~ 다음 달 7일(첫 주), 챌린지 시작은 매달 1일.</p>
     <a class="big" id="guideCtaBtn" href="challenge.html">27년 1월 · 32회차 챌린지 신청하러 가기 →</a>
     <a class="ghost" href="check-sheet.html">최종 검산도표 만들기 →</a>
   </section>
@@ -549,7 +549,7 @@ h1 em{font-style:normal;color: #7d5a12}
 
 <div class="sticky-cta"><a id="guideStickyBtn" href="challenge.html">27년 1월 · 32회차 챌린지 신청하러 가기 →</a></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="subpage.js?v=7"></script>
+<script src="subpage.js?v=8"></script>
 <script>
 (function () {
   "use strict";
@@ -606,13 +606,16 @@ h1 em{font-style:normal;color: #7d5a12}
 
 /* 회차·월 문구 — 한국 시간 기준으로 매달 저절로 바뀐다 (1회차 = 2024년 6월)
    · 예) 2026년 12월 → 12월은 31회차 완주 검산, 1월은 32회차 신청
-   · 신청·완주 검산은 매달 20일 ~ 말일(또는 1일) · 챌린지 시작 매달 1일 */
+   · 매달 1~7일(첫 주)은 지난달 신청 기간이 이어진다 — 기준월은 지난달(2027-01-01 지시, 서버 challenge-period.js 와 같은 기준)
+   · 신청·완주 검산은 매달 20일 ~ 다음 달 7일(첫 주) · 챌린지 시작 매달 1일 */
 (function () {
   "use strict";
   function roundOf(y, m) { return (Number(y) - 2024) * 12 + Number(m) - 6 + 1; }
   function paint(nowMs) {
     var d = new Date((nowMs == null ? Date.now() : nowMs) + 9 * 3600 * 1000);
-    var cy = d.getUTCFullYear(), cm = d.getUTCMonth() + 1;
+    var cy = d.getUTCFullYear(), cm = d.getUTCMonth() + 1, day = d.getUTCDate();
+    /* 매달 1~7일(첫 주)은 지난달 신청 기간이 이어진다 — 기준월을 지난달로 */
+    if (day <= 7) { cm -= 1; if (cm < 1) { cm = 12; cy -= 1; } }
     var ny = cy, nm = cm + 1;
     if (nm > 12) { nm = 1; ny += 1; }
     function yy(y) { return ("0" + (y % 100)).slice(-2); }
@@ -620,13 +623,13 @@ h1 em{font-style:normal;color: #7d5a12}
     var eb = document.getElementById("guideEyebrow");
     if (eb) eb.textContent = "물건검색 챌린지 · " + yy(ny) + "년 " + nm + "월 · " + nr + "회차";
     var nt = document.getElementById("guideRoundNote");
-    if (nt) nt.innerHTML = "<b>회차·기간</b> — " + cm + "월은 " + cr + "회차 완주 검산, " + nm + "월은 " + nr + "회차 신청을 받습니다. 신청 및 완주 검산은 매달 <b>20일 ~ 말일(또는 1일)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.";
+    if (nt) nt.innerHTML = "<b>회차·기간</b> — " + cm + "월은 " + cr + "회차 완주 검산, " + nm + "월은 " + nr + "회차 신청을 받습니다. 신청 및 완주 검산은 매달 <b>20일 ~ 다음 달 7일(첫 주)</b>이고, 챌린지 시작은 매달 <b>1일</b>입니다.";
     var ex = document.getElementById("guideRoundEx");
     if (ex) ex.textContent = yy(cy) + "년 " + cm + "월 " + cr + "회";
     var ct = document.getElementById("guideCtaTitle");
     if (ct) ct.textContent = yy(ny) + "년 " + nm + "월 · " + nr + "회차 챌린지 신청";
     var cs = document.getElementById("guideCtaSub");
-    if (cs) cs.innerHTML = "참여 방식을 고르고 이름·카페 닉네임·연락처만 적으면 끝입니다.<br>" + cm + "월은 " + cr + "회차 완주 검산, " + nm + "월은 " + nr + "회차 신청입니다 — 신청·완주 검산은 매달 20일 ~ 말일(또는 1일), 챌린지 시작은 매달 1일.";
+    if (cs) cs.innerHTML = "참여 방식을 고르고 이름·카페 닉네임·연락처만 적으면 끝입니다.<br>" + cm + "월은 " + cr + "회차 완주 검산, " + nm + "월은 " + nr + "회차 신청입니다 — 신청·완주 검산은 매달 20일 ~ 다음 달 7일(첫 주), 챌린지 시작은 매달 1일.";
     var cb = document.getElementById("guideCtaBtn");
     if (cb) cb.textContent = yy(ny) + "년 " + nm + "월 · " + nr + "회차 챌린지 신청하러 가기 →";
     var sb = document.getElementById("guideStickyBtn");
