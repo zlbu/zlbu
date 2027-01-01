@@ -1583,7 +1583,7 @@
       <div class="wrap">
         <header class="page-head">
           <p class="eyebrow">챌린지</p>
-          <h1>3년,<br>매일 물건 1건</h1>
+          <h1><span data-challenge-year>4년차</span>,<br>매일 물건 1건</h1>
           <p>경매는 머리로 아는 순간에는 아무것도 달라지지 않습니다. 매일 한 건씩 물건을 보는 사람만 달라집니다.</p>
         </header>
 
@@ -1646,13 +1646,13 @@
         </div>
 
         <ul class="stats stats--panel" aria-label="챌린지 기록">
-          <li><strong>3<sup>년</sup></strong><span>매일 이어진 기록</span></li>
+          <li><strong><span data-challenge-year="num">4</span><sup>년차</sup></strong><span>매일 이어진 기록</span></li>
           <li><strong>50<sup>여 명</sup></strong><span>끝까지 남은 사람</span></li>
           <li><strong>24<sup>회</sup></strong><span>완주 트랙</span></li>
         </ul>
 
         <div class="card narrative">
-          <p>3년 동안 수백 명이 다녀갔고, 50여 명이 남았습니다. 단 한 번도 빠뜨리지 않고 해낸 사람은 한 명입니다. 남은 사람들에게 일어난 일을 『경매근육』 8장에 그대로 담았습니다.</p>
+          <p><span data-challenge-year="phrase">4년차인 지금까지</span> 수백 명이 다녀갔고, 50여 명이 남았습니다. 단 한 번도 빠뜨리지 않고 해낸 사람은 한 명입니다. 남은 사람들에게 일어난 일을 『경매근육』 8장에 그대로 담았습니다.</p>
         </div>
 
         <h2 class="section-title">남은 사람들에게 일어난 일</h2>
@@ -1971,12 +1971,14 @@
   } catch (e) {}
 })();
 </script>
+<script src="challenge-year.js?v=1"></script>
 <script>
 /* 챌린지 탭 안내 문구 — 한국 시간(Asia/Seoul) 기준으로 매달 저절로 굴러간다.
    1회차 = 2024년 6월 → 2026년 12월 = 31회차, 2027년 1월 = 32회차.
    · 회차: 이번 달 N회차 완주 검산, 다음 달 N+1회차 신청
    · 매달 1~7일(첫 주)은 지난달 신청 기간이 이어진다 — 기준월은 지난달(2027-01-01 지시, 서버 challenge-period.js 와 같은 기준)
    · 기간: 신청·완주 검산 매달 20일 ~ 다음 달 7일(첫 주) · 챌린지 시작 매달 1일
+   · 운영 연차: 한국 시간 연도 기준 2024년 = 1년차 → 2027년 = 4년차 (challenge-year.js, kstYear - 2023)
    · 명예의 전당: 서버(GET /api/challenge?hall=1) 명단을 그대로 그린다(바뀌면 자동 반영). */
 (function () {
   "use strict";
@@ -1999,6 +2001,10 @@
   }
   function paintChallengeWording(nowMs) {
     var t = topMonth(nowMs);
+    /* 운영 연차 표기 — 2024년 1년차 → 2027년 4년차 · 2028년 5년차 (한국 시간 연도 기준) */
+    if (window.ZLBU_CHALLENGE_YEAR && typeof window.ZLBU_CHALLENGE_YEAR.paint === "function") {
+      window.ZLBU_CHALLENGE_YEAR.paint(nowMs);
+    }
     var title = document.getElementById("chPickTitle");
     var sub = document.getElementById("chPickSub");
     var rule = document.getElementById("chRoundRule");
